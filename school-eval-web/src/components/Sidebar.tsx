@@ -71,7 +71,7 @@ export const Sidebar: React.FC<{ activeTab: string; onSelectTab: (tab: string) =
     if (perms.includes('reviews.write')) {
       items.push(
         { id: 'review-reports', label: 'مراجعة تقرير التقييم', icon: <FileText size={18} /> },
-        { id: 'review-plans', label: 'مراجعة واعتماد خطة التحسين', icon: <Target size={18} /> }
+        { id: 'review-plans', label: 'مراجعة وإقرار خطة التحسين', icon: <Target size={18} /> }
       );
     }
     if (perms.includes('cycles.manage')) {

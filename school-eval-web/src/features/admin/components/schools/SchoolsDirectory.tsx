@@ -613,7 +613,7 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
                   ))
                 ) : filteredSchools.length === 0 ? (
                   <tr>
-                    <td colSpan={7} style={{ padding: '40px', textAlign: 'center', color: theme.colors.neutral[400] }}>
+                    <td colSpan={8} style={{ padding: '40px', textAlign: 'center', color: theme.colors.neutral[400] }}>
                       لا توجد مدارس مسجلة في هذا النطاق بالمعايير المحددة
                     </td>
                   </tr>

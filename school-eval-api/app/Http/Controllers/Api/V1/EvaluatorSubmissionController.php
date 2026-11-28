@@ -782,6 +782,6 @@ class EvaluatorSubmissionController extends Controller
             'authorName' => $note->author?->full_name ?? $user->full_name,
             'authorRole' => 'مدير المدرسة',
             'updatedAt'  => $note->updated_at?->toIso8601String(),
-        ], 'تم حفظ اعتماد وملاحظات مدير المدرسة بنجاح.');
+        ], 'تم حفظ ملاحظات المراجعة الداخلية لمدير المدرسة بنجاح.');
     }
 }

@@ -336,7 +336,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
                     dir="ltr"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="evaluator@al-farooq.edu.sa"
+                    placeholder="evaluator@al-farooq.edu.ye"
                     disabled={isSubmitting}
                     style={{
                       width: '100%',

@@ -201,7 +201,7 @@ export const SecurityAudit: React.FC<SecurityAuditProps> = ({ onNavigate, addToa
         <StatCard
           title="عمليات حوكمة حساسة"
           value={loading ? '...' : `${auditStats.sensitiveCount} عملية`}
-          subtitle="إجراءات حاسمة (حذف/صلاحيات/اعتماد)"
+          subtitle="إجراءات حاسمة (حذف/صلاحيات/إقرار)"
           icon={<ShieldAlert size={24} />}
           iconBgColor="#FEF3C7"
           iconColor="#D97706"

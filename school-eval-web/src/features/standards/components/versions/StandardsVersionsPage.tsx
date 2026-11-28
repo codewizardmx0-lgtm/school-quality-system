@@ -865,7 +865,7 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
                               وثيقة المعايير الوطنية ({v.versionNo})
                             </span>
                             <span style={{ fontSize: '11px', color: '#64748B' }}>
-                              {v.sourceNumber || v.sourceOrganization || 'مجلس الاعتماد الأكاديمي'}
+                              {v.sourceNumber || v.sourceOrganization || 'الإدارة العامة لتقويم الجودة المدرسية'}
                             </span>
                           </div>
                         </div>
@@ -1062,7 +1062,7 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#64748B' }}>
           <History size={16} color="#D97706" />
-          <span>سجل التغييرات وحوكمة الوثائق يخضعان لرقابة مجلس الاعتماد الأكاديمي والوزارة.</span>
+          <span>سجل التغييرات وحوكمة الوثائق يخضعان لرقابة الإدارة العامة لتقويم الجودة المدرسية والوزارة.</span>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>

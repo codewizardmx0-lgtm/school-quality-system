@@ -320,7 +320,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                     dir="ltr"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="evaluator@al-farooq.edu.sa"
+                    placeholder="evaluator@al-farooq.edu.ye"
                     disabled={isLoading}
                     style={{
                       width: '100%',

@@ -460,7 +460,7 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
                         fontWeight: 800,
                       }}
                     >
-                      صلاحية الملاحظة والاعتماد
+                      صلاحية الملاحظة والإقرار الداخلي
                     </span>
                   </div>
                   <p style={{ margin: 0, fontSize: '12px', color: '#92400E', fontWeight: 500, lineHeight: 1.5 }}>

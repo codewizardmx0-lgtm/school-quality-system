@@ -58,6 +58,19 @@ input, select, textarea {
   font-family: inherit;
 }
 
+/* Dark Mode support */
+[data-theme="dark"] body,
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+  background-color: #0F172A;
+  color: #F1F5F9;
+}
+
+[data-theme="dark"] #root {
+  background-color: #0F172A;
+  color: #F1F5F9;
+}
+
 a {
   color: inherit;
   text-decoration: none;

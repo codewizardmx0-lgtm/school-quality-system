@@ -266,7 +266,7 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
               </span>
             </div>
             <p style={{ fontSize: '12px', color: '#64748B', margin: '4px 0 0 0' }}>
-              المؤشرات التي تتطلب استيفاء التقديرات أو إرفاق الشواهد والأدلة قبل الرفع والاعتماد
+              المؤشرات التي تتطلب استيفاء التقديرات أو إرفاق الشواهد والأدلة قبل الرفع والإقرار الداخلي
             </p>
           </div>
         </div>
@@ -429,7 +429,7 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
             كافة مؤشرات التقييم مستوفاة بالكامل
           </div>
           <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
-            تم رصد جميع التقديرات وإرفاق كافة الشواهد بنجاح، ملف التقييم جاهز للاعتماد والمراجعة.
+            تم رصد جميع التقديرات وإرفاق كافة الشواهد بنجاح، ملف التقييم جاهز للإقرار الداخلي والمراجعة.
           </div>
         </div>
       ) : filteredIndicators.length === 0 ? (

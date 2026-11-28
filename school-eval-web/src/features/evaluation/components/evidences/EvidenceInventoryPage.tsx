@@ -199,7 +199,7 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
             </span>
           </div>
           <div style={{ fontSize: '11px', color: '#64748b', marginTop: '4px' }}>
-            حسب متطلبات الاعتماد الإلزامية
+            حسب متطلبات التقييم الإلزامية
           </div>
         </div>
 

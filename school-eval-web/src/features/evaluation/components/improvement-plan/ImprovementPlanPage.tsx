@@ -489,7 +489,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                   طلب استكمال نشط — أنت تعمل الآن على الإصدار الأحدث المستنسخ (v{planData?.versionNumber || 1})
                 </h4>
                 <p style={{ margin: '3px 0 0 0', fontSize: '12.5px', color: '#15803D' }}>
-                  الخطة الحالية مفتوحة للتعديل استجابةً لملاحظات المشرف الوزاري ({completionRequest.supervisorName}). يمكنك استكمال وإضافة الإجراءات التنفيذية لمعالجة الفجوات قبل إعادة الاعتماد.
+                  الخطة الحالية مفتوحة للتعديل استجابةً لملاحظات المشرف الوزاري ({completionRequest.supervisorName}). يمكنك استكمال وإضافة الإجراءات التنفيذية لمعالجة الفجوات قبل إعادة الرفع للمراجعة الإشرافية.
                 </p>
               </div>
             </div>
@@ -644,7 +644,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
             <span style={{ fontSize: '13px', color: '#475569', fontWeight: 600 }}>
               {planData?.status === 'Archived'
                 ? '🔒 هذه النسخة من خطة التحسين مؤرشفة كمرجع تاريخي للقراءة فقط.'
-                : '📤 هذه الخطة مرفوعة للاعتماد الوزاري ومقفلة عن التعديل.'}
+                : '📤 هذه الخطة مرفوعة للمراجعة الإشرافية ومقفلة عن التعديل.'}
             </span>
           </div>
           {newerVersion && (

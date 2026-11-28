@@ -23,7 +23,7 @@ export const CycleProgressTracker: React.FC<CycleProgressTrackerProps> = ({ step
             مسار دورة التقييم ومراجعة المخرج الحالية
           </h2>
           <p style={{ fontSize: '12px', color: '#64748B', margin: '4px 0 0 0' }}>
-            المراحل التنفيذية المعتمدة لملف التقييم الذاتي من الإطلاق وحتى الاعتماد الوزاري
+            المراحل التنفيذية المعتمدة لملف التقييم الذاتي من الإطلاق وحتى الإغلاق النهائي
           </p>
         </div>
         <div

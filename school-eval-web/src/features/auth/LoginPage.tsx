@@ -157,7 +157,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
                     marginTop: '2px',
                   }}
                 >
-                  نظام التقييم الذاتي والتحسين والاعتماد المدرسي
+                  نظام التقييم الذاتي والتحسين وضبط الجودة المدرسية
                 </div>
               </div>
             </div>
@@ -587,7 +587,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
           >
             نحو بيئة تعليمية يمنية <br />
             <span style={{ color: theme.colors.primary[400] }}>
-              تحقق أعلى معايير الجودة والاعتماد
+              تحقق أعلى معايير الجودة والتميز المدرسي
             </span>
           </h2>
           <p
@@ -646,7 +646,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
                   color: theme.colors.neutral.white,
                 }}
               >
-                ركائز دورة التقييم والاعتماد
+                ركائز دورة التقييم والتحسين المستمر
               </div>
               <div
                 style={{
