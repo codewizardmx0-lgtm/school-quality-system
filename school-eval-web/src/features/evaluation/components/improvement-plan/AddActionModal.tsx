@@ -200,8 +200,8 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                 width: '38px',
                 height: '38px',
                 borderRadius: '10px',
-                backgroundColor: '#ECFDF5',
-                color: '#059669',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -281,7 +281,7 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                 width: '100%',
                 padding: '10px 14px',
                 borderRadius: '10px',
-                border: isPopoverOpen ? '1.5px solid #059669' : '1px solid #CBD5E1',
+                border: isPopoverOpen ? '1.5px solid var(--brand-primary)' : '1px solid #CBD5E1',
                 backgroundColor: '#F8FAFC',
                 display: 'flex',
                 alignItems: 'center',
@@ -355,19 +355,19 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                         borderRadius: '6px',
                         backgroundColor:
                           selectedArea.status === 'completed'
-                            ? '#ECFDF5'
+                            ? 'var(--brand-soft)'
                             : selectedArea.status === 'in_progress'
                             ? 'var(--brand-soft)'
                             : '#FEF3C7',
                         color:
                           selectedArea.status === 'completed'
-                            ? '#059669'
+                            ? 'var(--brand-primary)'
                             : selectedArea.status === 'in_progress'
                             ? 'var(--brand-primary)'
                             : '#D97706',
                         border:
                           selectedArea.status === 'completed'
-                            ? '1px solid #A7F3D0'
+                            ? '1px solid var(--brand-border)'
                             : selectedArea.status === 'in_progress'
                             ? '1px solid var(--brand-border)'
                             : '1px solid #FDE68A',
@@ -505,9 +505,9 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                         style={{
                           padding: '3px 7px',
                           borderRadius: '5px',
-                          border: priorityFilter === lvl ? '1px solid #059669' : '1px solid #CBD5E1',
-                          backgroundColor: priorityFilter === lvl ? '#ECFDF5' : '#FFFFFF',
-                          color: priorityFilter === lvl ? '#065F46' : '#64748B',
+                          border: priorityFilter === lvl ? '1px solid var(--brand-primary)' : '1px solid #CBD5E1',
+                          backgroundColor: priorityFilter === lvl ? 'var(--brand-soft)' : '#FFFFFF',
+                          color: priorityFilter === lvl ? 'var(--brand-text)' : '#64748B',
                           fontSize: '10.5px',
                           fontWeight: 700,
                           cursor: 'pointer',
@@ -595,7 +595,7 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                           style={{
                             padding: '10px 12px',
                             borderRadius: '8px',
-                            border: isSelected ? '1.5px solid #059669' : '1px solid #F1F5F9',
+                            border: isSelected ? '1.5px solid var(--brand-primary)' : '1px solid #F1F5F9',
                             backgroundColor: isSelected ? '#F0FDF4' : '#FFFFFF',
                             cursor: 'pointer',
                             display: 'flex',
@@ -765,7 +765,7 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                                 ? 'متوسطة'
                                 : 'منخفضة'}
                             </span>
-                            {isSelected && <Check size={16} style={{ color: '#059669' }} />}
+                            {isSelected && <Check size={16} style={{ color: 'var(--brand-primary)' }} />}
                           </div>
                         </div>
                       );
@@ -923,7 +923,7 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                 value={status === 'Done' ? 100 : completionPercentage}
                 disabled={status === 'Done'}
                 onChange={(e) => setCompletionPercentage(Number(e.target.value))}
-                style={{ width: '100%', accentColor: '#059669', marginTop: '10px' }}
+                style={{ width: '100%', accentColor: 'var(--brand-primary)', marginTop: '10px' }}
               />
             </div>
           </div>

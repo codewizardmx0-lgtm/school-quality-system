@@ -41,7 +41,7 @@ export const PlanExplanationsCard: React.FC<PlanExplanationsCardProps> = ({ visi
         </p>
       </div>
       <div style={{ backgroundColor: '#FFFFFF', padding: '14px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
-        <h4 style={{ margin: '0 0 6px 0', color: '#059669', fontSize: '13.5px', fontWeight: 800 }}>
+        <h4 style={{ margin: '0 0 6px 0', color: 'var(--brand-primary)', fontSize: '13.5px', fontWeight: 800 }}>
           📋 الخطة التشغيلية السنوية
         </h4>
         <p style={{ margin: 0, color: '#475569' }}>

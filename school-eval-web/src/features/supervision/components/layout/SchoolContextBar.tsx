@@ -205,7 +205,7 @@ export const SchoolContextBar: React.FC<SchoolContextBarProps> = ({
               borderRadius: '6px',
             }}
           >
-            <MapPin size={12} color="#059669" />
+            <MapPin size={12} color="var(--brand-primary)" />
             <span>
               {activeSchool.governorate}
               {activeSchool.directorate ? ` — ${activeSchool.directorate}` : ''}

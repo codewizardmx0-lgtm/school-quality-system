@@ -127,7 +127,7 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
       case 'completion':
         return <AlertTriangle size={18} color="#D97706" />;
       case 'improvement':
-        return <Target size={18} color="#059669" />;
+        return <Target size={18} color="var(--brand-primary)" />;
       case 'procedural':
         return <ShieldAlert size={18} color="var(--brand-primary)" />;
       default:
@@ -303,9 +303,9 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
             gap: '6px',
             padding: '9px 16px',
             borderRadius: '10px',
-            backgroundColor: category === 'all' ? '#059669' : '#FFFFFF',
+            backgroundColor: category === 'all' ? 'var(--brand-primary)' : '#FFFFFF',
             color: category === 'all' ? '#FFFFFF' : '#334155',
-            border: `1px solid ${category === 'all' ? '#059669' : '#E2E8F0'}`,
+            border: `1px solid ${category === 'all' ? 'var(--brand-primary)' : '#E2E8F0'}`,
             fontSize: '12.5px',
             fontWeight: 700,
             cursor: 'pointer',
@@ -350,9 +350,9 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
             gap: '6px',
             padding: '9px 16px',
             borderRadius: '10px',
-            backgroundColor: category === 'improvement' ? '#059669' : '#FFFFFF',
+            backgroundColor: category === 'improvement' ? 'var(--brand-primary)' : '#FFFFFF',
             color: category === 'improvement' ? '#FFFFFF' : '#334155',
-            border: `1px solid ${category === 'improvement' ? '#059669' : '#E2E8F0'}`,
+            border: `1px solid ${category === 'improvement' ? 'var(--brand-primary)' : '#E2E8F0'}`,
             fontSize: '12.5px',
             fontWeight: 700,
             cursor: 'pointer',
@@ -543,9 +543,9 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                 gap: '5px',
                 padding: '3px 8px',
                 borderRadius: '6px',
-                backgroundColor: category === 'completion' ? '#FFFBEB' : category === 'improvement' ? '#ECFDF5' : 'var(--brand-soft)',
-                border: `1px solid ${category === 'completion' ? '#FDE68A' : category === 'improvement' ? '#A7F3D0' : 'var(--brand-border)'}`,
-                color: category === 'completion' ? '#92400E' : category === 'improvement' ? '#065F46' : 'var(--brand-text)',
+                backgroundColor: category === 'completion' ? '#FFFBEB' : category === 'improvement' ? 'var(--brand-soft)' : 'var(--brand-soft)',
+                border: `1px solid ${category === 'completion' ? '#FDE68A' : category === 'improvement' ? 'var(--brand-border)' : 'var(--brand-border)'}`,
+                color: category === 'completion' ? '#92400E' : category === 'improvement' ? 'var(--brand-text)' : 'var(--brand-text)',
                 fontSize: '11.5px',
                 fontWeight: 600,
               }}
@@ -720,8 +720,8 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                             fontWeight: 800,
                             padding: '2px 7px',
                             borderRadius: '10px',
-                            backgroundColor: '#ECFDF5',
-                            color: '#059669',
+                            backgroundColor: 'var(--brand-soft)',
+                            color: 'var(--brand-primary)',
                           }}
                         >
                           جديد

@@ -74,7 +74,7 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
     { key: 'Submitted', label: 'مرفوع جديد', count: statusCounts.Submitted, color: 'var(--brand-primary)' },
     { key: 'NeedsCompletion', label: 'يحتاج استكمال', count: statusCounts.NeedsCompletion, color: '#D97706' },
     { key: 'UnderReview', label: 'قيد التدقيق', count: statusCounts.UnderReview, color: 'var(--brand-primary)' },
-    { key: 'Completed', label: 'مكتمل', count: statusCounts.Completed, color: '#059669' },
+    { key: 'Completed', label: 'مكتمل', count: statusCounts.Completed, color: 'var(--sem-success-icon)' },
     { key: 'Delayed', label: 'متأخرة عن التسليم (80%)', count: statusCounts.Delayed, color: '#DC2626' },
     { key: 'Draft', label: 'مسودة', count: statusCounts.Draft, color: '#64748B' },
   ];
@@ -136,8 +136,8 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
               gap: '6px',
               padding: '9px 14px',
               backgroundColor: '#FFFFFF',
-              color: '#059669',
-              border: '1px solid #A7F3D0',
+              color: 'var(--brand-primary)',
+              border: '1px solid var(--brand-border)',
               borderRadius: '8px',
               fontSize: '13px',
               fontWeight: 700,
@@ -145,12 +145,12 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
               transition: 'all 0.15s ease',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#ECFDF5';
-              e.currentTarget.style.borderColor = '#059669';
+              e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
+              e.currentTarget.style.borderColor = 'var(--brand-primary)';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.backgroundColor = '#FFFFFF';
-              e.currentTarget.style.borderColor = '#A7F3D0';
+              e.currentTarget.style.borderColor = 'var(--brand-border)';
             }}
           >
             <FileSpreadsheet size={16} />
@@ -275,9 +275,9 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
                 style={{
                   fontSize: '11px',
                   fontWeight: 700,
-                  color: scope?.cycleStatus === 'Active' ? '#047857' : '#64748B',
-                  backgroundColor: scope?.cycleStatus === 'Active' ? '#ECFDF5' : '#F1F5F9',
-                  border: `1px solid ${scope?.cycleStatus === 'Active' ? '#A7F3D0' : '#E2E8F0'}`,
+                  color: scope?.cycleStatus === 'Active' ? 'var(--brand-primary-hover)' : '#64748B',
+                  backgroundColor: scope?.cycleStatus === 'Active' ? 'var(--brand-soft)' : '#F1F5F9',
+                  border: `1px solid ${scope?.cycleStatus === 'Active' ? 'var(--brand-border)' : '#E2E8F0'}`,
                   padding: '1px 8px',
                   borderRadius: '999px',
                 }}

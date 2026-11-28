@@ -49,8 +49,8 @@ export const EvidenceVaultStatsCards: React.FC<EvidenceVaultStatsCardsProps> = (
               width: '36px',
               height: '36px',
               borderRadius: '8px',
-              backgroundColor: '#ECFDF5',
-              color: '#059669',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -63,7 +63,7 @@ export const EvidenceVaultStatsCards: React.FC<EvidenceVaultStatsCardsProps> = (
           {stats.totalEvidences}{' '}
           <span style={{ fontSize: '13px', fontWeight: 600, color: '#64748B' }}>وثيقة</span>
         </div>
-        <div style={{ fontSize: '11.5px', color: '#059669', marginTop: '4px', fontWeight: 600 }}>
+        <div style={{ fontSize: '11.5px', color: 'var(--brand-primary)', marginTop: '4px', fontWeight: 600 }}>
           تغطي {coveredIndicators} من أصل {totalIndicators} مؤشراً معيارياً ({Math.min(100, Math.round((coveredIndicators / totalIndicators) * 100))}%)
         </div>
       </div>
@@ -87,8 +87,8 @@ export const EvidenceVaultStatsCards: React.FC<EvidenceVaultStatsCardsProps> = (
               width: '36px',
               height: '36px',
               borderRadius: '8px',
-              backgroundColor: '#ECFDF5',
-              color: '#10B981',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -97,11 +97,11 @@ export const EvidenceVaultStatsCards: React.FC<EvidenceVaultStatsCardsProps> = (
             <CheckCircle2 size={18} />
           </div>
         </div>
-        <div style={{ fontSize: '28px', fontWeight: 900, color: '#059669', marginTop: '10px' }}>
+        <div style={{ fontSize: '28px', fontWeight: 900, color: 'var(--brand-primary)', marginTop: '10px' }}>
           {stats.compliantEvidences}{' '}
           <span style={{ fontSize: '13px', fontWeight: 600, color: '#64748B' }}>وثيقة</span>
         </div>
-        <div style={{ fontSize: '11.5px', color: '#059669', marginTop: '4px', fontWeight: 600 }}>
+        <div style={{ fontSize: '11.5px', color: 'var(--brand-primary)', marginTop: '4px', fontWeight: 600 }}>
           مستوفية لشروط التوثيق
         </div>
       </div>

@@ -322,7 +322,7 @@ export const CentralSchoolsStatusTab: React.FC<CentralSchoolsStatusTabProps> = (
                               style={{
                                 width: `${sch.completionPercentage}%`,
                                 height: '100%',
-                                backgroundColor: sch.completionPercentage === 100 ? '#10B981' : '#0D9488',
+                                backgroundColor: sch.completionPercentage === 100 ? 'var(--brand-primary)' : '#0D9488',
                                 borderRadius: '999px',
                               }}
                             />

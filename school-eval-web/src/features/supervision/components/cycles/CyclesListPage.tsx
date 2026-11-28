@@ -410,9 +410,9 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
               style={{
                 fontSize: '11.5px',
                 fontWeight: 700,
-                color: isCentralSupervisor ? '#059669' : '#D97706',
-                backgroundColor: isCentralSupervisor ? '#ECFDF5' : '#FEF3C7',
-                border: isCentralSupervisor ? '1px solid #A7F3D0' : '1px solid #FDE68A',
+                color: isCentralSupervisor ? 'var(--brand-primary)' : '#D97706',
+                backgroundColor: isCentralSupervisor ? 'var(--brand-soft)' : '#FEF3C7',
+                border: isCentralSupervisor ? '1px solid var(--brand-border)' : '1px solid #FDE68A',
                 padding: '2px 8px',
                 borderRadius: '6px',
               }}
@@ -564,9 +564,9 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
               style={{
                 fontSize: '11px',
                 fontWeight: 700,
-                backgroundColor: '#ECFDF5',
-                color: '#065F46',
-                border: '1px solid #A7F3D0',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-text)',
+                border: '1px solid var(--brand-border)',
                 padding: '1px 6px',
                 borderRadius: '6px',
               }}
@@ -940,7 +940,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                           {/* 2. الإصدار المعياري */}
                           <td style={{ padding: '14px 16px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              <ShieldCheck size={16} color="#059669" />
+                              <ShieldCheck size={16} color="var(--brand-primary)" />
                               <span style={{ fontWeight: 700, color: '#1E293B' }}>
                                 {cycle.version?.versionName || 'وثيقة المعايير الوطنية'}
                               </span>
@@ -958,7 +958,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', marginTop: '2px' }}>
                               <span style={{ color: '#64748B' }}>المدة: {duration} يوماً</span>
                               {isActive && (
-                                <span style={{ color: daysLeft > 10 ? '#059669' : '#DC2626', fontWeight: 700 }}>
+                                <span style={{ color: daysLeft > 10 ? 'var(--brand-primary)' : '#DC2626', fontWeight: 700 }}>
                                   ({daysLeft > 0 ? `${daysLeft} يوماً متبقياً` : 'منتهية زمنياً'})
                                 </span>
                               )}
@@ -1039,14 +1039,14 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                 borderRadius: '999px',
                                 fontSize: '11.5px',
                                 fontWeight: 800,
-                                backgroundColor: isActive ? '#ECFDF5' : '#F1F5F9',
-                                color: isActive ? '#065F46' : '#64748B',
-                                border: isActive ? '1px solid #A7F3D0' : '1px solid #E2E8F0',
+                                backgroundColor: isActive ? 'var(--brand-soft)' : '#F1F5F9',
+                                color: isActive ? 'var(--brand-text)' : '#64748B',
+                                border: isActive ? '1px solid var(--brand-border)' : '1px solid #E2E8F0',
                               }}
                             >
                               {isActive ? (
                                 <>
-                                  <CheckCircle2 size={13} color="#059669" />
+                                  <CheckCircle2 size={13} color="var(--brand-primary)" />
                                   <span>نشطة وجارية</span>
                                 </>
                               ) : (

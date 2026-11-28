@@ -235,7 +235,7 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
                       {subStandards.length === 0 ? (
                         <span className="text-slate-400 font-medium">لا توجد فروع</span>
                       ) : balanceInfo.isBalanced ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 font-bold">
+                        <span className="inline-flex items-center gap-1 text-[var(--brand-text)] bg-[var(--brand-soft)] px-2.5 py-1 rounded-full border border-[var(--brand-border)] font-bold">
                           <Check size={12} />
                           <span>متزن مع الفروع ({balanceInfo.currentSum}%)</span>
                         </span>
@@ -351,7 +351,7 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
                               {indCount === 0 ? (
                                 <span className="text-slate-400 font-medium">لا توجد مؤشرات</span>
                               ) : indBalance.isBalanced ? (
-                                <span className="inline-flex items-center gap-1 text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 font-bold">
+                                <span className="inline-flex items-center gap-1 text-[var(--brand-text)] bg-[var(--brand-soft)] px-2 py-0.5 rounded-full border border-[var(--brand-border)] font-bold">
                                   <Check size={11} />
                                   <span>متزن مع المؤشرات ({indBalance.currentSum}%)</span>
                                 </span>
@@ -451,7 +451,7 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
             <tr
               className={`border-t-2 font-bold ${
                 isBalanced
-                  ? 'bg-emerald-50/70 border-emerald-300 text-emerald-950'
+                  ? 'bg-[var(--brand-soft)]/70 border-[var(--brand-border)] text-emerald-950'
                   : 'bg-amber-50/70 border-amber-300 text-amber-950'
               }`}
             >
@@ -463,7 +463,7 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
               </td>
               <td className="py-3 px-4 text-center text-xs font-bold">
                 {isBalanced ? (
-                  <span className="inline-flex items-center gap-1 text-emerald-800">
+                  <span className="inline-flex items-center gap-1 text-[var(--brand-text)]">
                     <Check size={14} />
                     <span>الميزان الثلاثي متزن 100.0% ومستوفٍ لشرط الإقرار الرسمي ✓</span>
                   </span>

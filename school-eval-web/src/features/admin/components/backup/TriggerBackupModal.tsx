@@ -121,11 +121,11 @@ export const TriggerBackupModal: React.FC<TriggerBackupModalProps> = ({
                 width: '36px',
                 height: '36px',
                 borderRadius: '8px',
-                backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                backgroundColor: 'var(--brand-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#34D399',
+                color: 'var(--brand-on-dark)',
               }}
             >
               <Database size={20} />
@@ -164,8 +164,8 @@ export const TriggerBackupModal: React.FC<TriggerBackupModalProps> = ({
                       style={{
                         padding: '12px 16px',
                         borderRadius: theme.radii.lg,
-                        border: `1px solid ${backupType === opt.id ? '#10B981' : theme.colors.neutral[200]}`,
-                        backgroundColor: backupType === opt.id ? '#ECFDF5' : theme.colors.neutral[50],
+                        border: `1px solid ${backupType === opt.id ? 'var(--brand-primary)' : theme.colors.neutral[200]}`,
+                        backgroundColor: backupType === opt.id ? 'var(--brand-soft)' : theme.colors.neutral[50],
                         display: 'flex',
                         alignItems: 'flex-start',
                         gap: '12px',
@@ -178,7 +178,7 @@ export const TriggerBackupModal: React.FC<TriggerBackupModalProps> = ({
                         value={opt.id}
                         checked={backupType === opt.id}
                         onChange={() => setBackupType(opt.id as BackupType)}
-                        style={{ marginTop: '3px', accentColor: '#10B981' }}
+                        style={{ marginTop: '3px', accentColor: 'var(--brand-primary)' }}
                       />
                       <div>
                         <div style={{ fontSize: theme.typography.fontSizes.sm, fontWeight: 700, color: theme.colors.neutral[900] }}>
@@ -241,7 +241,7 @@ export const TriggerBackupModal: React.FC<TriggerBackupModalProps> = ({
           ) : (
             <div style={{ padding: '16px 0', textAlign: 'center' }}>
               <div style={{ marginBottom: '16px', display: 'flex', justifyContent: 'center' }}>
-                <Database size={48} color="#10B981" className="animate-pulse" />
+                <Database size={48} color="var(--brand-primary)" className="animate-pulse" />
               </div>
 
               <div style={{ fontSize: theme.typography.fontSizes.base, fontWeight: 700, color: theme.colors.neutral[900], marginBottom: '8px' }}>
@@ -263,7 +263,7 @@ export const TriggerBackupModal: React.FC<TriggerBackupModalProps> = ({
                   style={{
                     width: `${progress}%`,
                     height: '100%',
-                    backgroundColor: progress === 100 ? '#10B981' : '#059669',
+                    backgroundColor: progress === 100 ? 'var(--brand-primary)' : 'var(--brand-primary)',
                     borderRadius: '9999px',
                     transition: 'width 0.4s ease',
                   }}

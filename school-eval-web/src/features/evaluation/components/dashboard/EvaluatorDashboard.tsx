@@ -163,7 +163,7 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
       id: 'level-3',
       label: 'المستوى 3: متحقق',
       value: l3,
-      color: '#10B981',
+      color: 'var(--brand-primary)',
       description: 'وصول المؤسسة للمستوى المطلوب تحقيقه وبشكل مستمر مع خطط لتحسين الجودة ومتابعتها',
     },
     {
@@ -272,7 +272,7 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
                 {isLocked ? 'مرفوع للقراءة فقط' : school?.statusArabic || 'مسودة قيد الإدخال'}
               </span>
             </div>
-            <div style={{ fontSize: '13px', color: '#D1FAE5', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+            <div style={{ fontSize: '13px', color: 'var(--brand-soft-hover)', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                 <UserCheck size={15} />
                 المقيّم المسؤول: {school?.currentEvaluator || 'قيد التعيين'}
@@ -364,7 +364,7 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
               padding: '10px 18px',
               borderRadius: '10px',
               backgroundColor: '#FFFFFF',
-              color: '#065F46',
+              color: 'var(--brand-text)',
               fontWeight: 800,
               fontSize: '13.5px',
               border: 'none',
@@ -518,8 +518,8 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
                 width: '38px',
                 height: '38px',
                 borderRadius: '10px',
-                backgroundColor: '#ECFDF5',
-                color: '#059669',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -533,7 +533,7 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
             <span style={{ fontSize: '32px', fontWeight: 900, color: '#0F172A', letterSpacing: '-0.5px' }}>
               {kpis.completionPercentage}%
             </span>
-            <span style={{ fontSize: '13px', color: '#059669', fontWeight: 700 }}>
+            <span style={{ fontSize: '13px', color: 'var(--brand-primary)', fontWeight: 700 }}>
               (تم رصد {kpis.scoredIndicators} من {kpis.totalIndicators || 109} مؤشراً)
             </span>
           </div>
@@ -613,7 +613,7 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
             </span>
           </div>
 
-          <div style={{ fontSize: '12px', color: '#059669', marginTop: '8px', fontWeight: 600 }}>
+          <div style={{ fontSize: '12px', color: 'var(--brand-primary)', marginTop: '8px', fontWeight: 600 }}>
             مغطاة عبر {kpis.uniqueDocumentsCount ?? 0} وثيقة وملفاً فعلياً في مستودع المدرسة
           </div>
           <div
@@ -661,8 +661,8 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
                 width: '38px',
                 height: '38px',
                 borderRadius: '10px',
-                backgroundColor: '#ECFDF5',
-                color: '#059669',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -673,7 +673,7 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
           </div>
 
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '12px' }}>
-            <span style={{ fontSize: '32px', fontWeight: 900, color: '#059669', letterSpacing: '-0.5px' }}>
+            <span style={{ fontSize: '32px', fontWeight: 900, color: 'var(--brand-primary)', letterSpacing: '-0.5px' }}>
               {kpis.strengthsCount}
             </span>
             <span style={{ fontSize: '13px', color: '#64748B', fontWeight: 600 }}>
@@ -681,7 +681,7 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
             </span>
           </div>
 
-          <div style={{ fontSize: '12px', color: '#059669', marginTop: '10px', fontWeight: 600 }}>
+          <div style={{ fontSize: '12px', color: 'var(--brand-primary)', marginTop: '10px', fontWeight: 600 }}>
             تستوفي اشتراطات المعايير الوطنية
           </div>
         </div>
@@ -779,9 +779,9 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
                 fontSize: '12px',
                 fontWeight: 700,
                 border: '1px solid',
-                borderColor: !isFilteringStandards ? '#059669' : '#CBD5E1',
-                backgroundColor: !isFilteringStandards ? '#ECFDF5' : '#FFFFFF',
-                color: !isFilteringStandards ? '#065F46' : '#64748B',
+                borderColor: !isFilteringStandards ? 'var(--brand-primary)' : '#CBD5E1',
+                backgroundColor: !isFilteringStandards ? 'var(--brand-soft)' : '#FFFFFF',
+                color: !isFilteringStandards ? 'var(--brand-text)' : '#64748B',
                 cursor: 'pointer',
                 transition: 'all 0.15s ease',
               }}
@@ -801,9 +801,9 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
                     fontSize: '12px',
                     fontWeight: 700,
                     border: '1px solid',
-                    borderColor: isSelected ? '#059669' : '#CBD5E1',
-                    backgroundColor: isSelected ? '#ECFDF5' : '#FFFFFF',
-                    color: isSelected ? '#065F46' : '#64748B',
+                    borderColor: isSelected ? 'var(--brand-primary)' : '#CBD5E1',
+                    backgroundColor: isSelected ? 'var(--brand-soft)' : '#FFFFFF',
+                    color: isSelected ? 'var(--brand-text)' : '#64748B',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
                   }}
@@ -836,20 +836,20 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
           {/* 4 Performance Level Description Cards */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 800, color: '#334155', marginBottom: '4px' }}>
-              <Info size={16} color="#059669" />
+              <Info size={16} color="var(--brand-primary)" />
               <span>دليل مستويات الأداء المعتمدة في الإطار الوطني:</span>
             </div>
 
             {/* Level 3 */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '10px', backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '10px', backgroundColor: 'var(--brand-soft)', border: '1px solid var(--brand-border)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#10B981' }} />
+                <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: 'var(--brand-primary)' }} />
                 <div>
-                  <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#065F46' }}>المستوى 3: متحقق</div>
-                  <div style={{ fontSize: '11px', color: '#047857' }}>وصول المؤسسة للمستوى المطلوب تحقيقه وبشكل مستمر مع خطط للتحسين</div>
+                  <div style={{ fontSize: '12.5px', fontWeight: 800, color: 'var(--sem-success-text)' }}>المستوى 3: متحقق</div>
+                  <div style={{ fontSize: '11px', color: 'var(--brand-primary-hover)' }}>وصول المؤسسة للمستوى المطلوب تحقيقه وبشكل مستمر مع خطط للتحسين</div>
                 </div>
               </div>
-              <span style={{ fontSize: '14px', fontWeight: 900, color: '#065F46' }}>{l3}</span>
+              <span style={{ fontSize: '14px', fontWeight: 900, color: 'var(--brand-text)' }}>{l3}</span>
             </div>
 
             {/* Level 2 */}

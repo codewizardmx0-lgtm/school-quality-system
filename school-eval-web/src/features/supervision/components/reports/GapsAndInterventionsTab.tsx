@@ -77,7 +77,7 @@ export const GapsAndInterventionsTab: React.FC<GapsAndInterventionsTabProps> = (
             backgroundColor: '#FFFFFF',
             borderRadius: '12px',
             border: '1px solid #E2E8F0',
-            borderTop: '4px solid #059669',
+            borderTop: '4px solid var(--brand-primary)',
             overflow: 'hidden',
             boxShadow: '0 1px 3px rgba(0, 0, 0, 0.03)',
           }}
@@ -98,8 +98,8 @@ export const GapsAndInterventionsTab: React.FC<GapsAndInterventionsTabProps> = (
                   width: '24px',
                   height: '24px',
                   borderRadius: '6px',
-                  backgroundColor: '#ECFDF5',
-                  color: '#059669',
+                  backgroundColor: 'var(--brand-soft)',
+                  color: 'var(--brand-primary)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -111,7 +111,7 @@ export const GapsAndInterventionsTab: React.FC<GapsAndInterventionsTabProps> = (
                 أبرز نقاط القوة الوطنية (أعلى المؤشرات تحققاً)
               </h3>
             </div>
-            <span style={{ fontSize: '11px', fontWeight: 700, color: '#059669', backgroundColor: '#ECFDF5', padding: '2px 8px', borderRadius: '4px' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--brand-primary)', backgroundColor: 'var(--brand-soft)', padding: '2px 8px', borderRadius: '4px' }}>
               Top 10
             </span>
           </div>
@@ -152,7 +152,7 @@ export const GapsAndInterventionsTab: React.FC<GapsAndInterventionsTabProps> = (
                       <td style={{ padding: '9px 12px', textAlign: 'center', fontWeight: 700, color: '#0F172A' }}>
                         {ind.meanScore.toFixed(2)}
                       </td>
-                      <td style={{ padding: '9px 12px', textAlign: 'center', fontWeight: 800, color: '#059669' }}>
+                      <td style={{ padding: '9px 12px', textAlign: 'center', fontWeight: 800, color: 'var(--brand-primary)' }}>
                         {ind.percentageAttainment.toFixed(1)}%
                       </td>
                     </tr>

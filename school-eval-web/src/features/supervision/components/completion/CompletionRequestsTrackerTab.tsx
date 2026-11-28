@@ -637,7 +637,7 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
                             متأخر عن المهلة
                           </span>
                         ) : req.status === 'Open' ? (
-                          <span style={{ color: '#059669', fontWeight: 600 }}>
+                          <span style={{ color: 'var(--brand-primary)', fontWeight: 600 }}>
                             متبقي {req.daysRemaining} يوم
                           </span>
                         ) : (
@@ -668,14 +668,14 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
                             ? '#E0F2FE'
                             : req.status === 'Open'
                             ? '#FEF3C7'
-                            : '#ECFDF5',
+                            : 'var(--brand-soft)',
                           color: req.isOverdue
                             ? '#DC2626'
                             : req.isResubmitted
                             ? '#0284C7'
                             : req.status === 'Open'
                             ? '#B45309'
-                            : '#059669',
+                            : 'var(--brand-primary)',
                         }}
                       >
                         {req.isOverdue ? (

@@ -185,9 +185,9 @@ export const UsersManagement: React.FC<UsersManagementProps> = ({ onNavigate, ad
               gap: '6px',
               padding: '9px 16px',
               borderRadius: theme.radii.lg,
-              border: '1px solid #10B981',
-              backgroundColor: '#ECFDF5',
-              color: '#065F46',
+              border: '1px solid var(--brand-primary)',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-text)',
               fontSize: theme.typography.fontSizes.sm,
               fontWeight: 700,
               cursor: 'pointer',
@@ -195,7 +195,7 @@ export const UsersManagement: React.FC<UsersManagementProps> = ({ onNavigate, ad
               boxShadow: theme.shadows.sm,
             }}
           >
-            <FileSpreadsheet size={16} color="#059669" />
+            <FileSpreadsheet size={16} color="var(--brand-primary)" />
             تصدير Excel (.xlsx)
           </button>
           
@@ -245,8 +245,8 @@ export const UsersManagement: React.FC<UsersManagementProps> = ({ onNavigate, ad
           value={loading ? '...' : `${schoolEvaluatorsCount} مستخدماً`}
           subtitle="المقيّمون المسجلون بالمدارس"
           icon={<UserCheck size={24} />}
-          iconBgColor="#ECFDF5"
-          iconColor="#059669"
+          iconBgColor="var(--brand-soft)"
+          iconColor="var(--brand-primary)"
         />
         <StatCard
           title="فريق الإشراف الوزاري"

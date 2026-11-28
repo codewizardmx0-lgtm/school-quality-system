@@ -516,7 +516,7 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <span
                   style={{
-                    backgroundColor: isPrincipal ? '#0284C7' : '#059669',
+                    backgroundColor: isPrincipal ? '#0284C7' : 'var(--brand-primary)',
                     color: '#FFFFFF',
                     padding: '2px 8px',
                     borderRadius: '6px',
@@ -540,7 +540,7 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '8px',
-                  backgroundColor: isPrincipal ? '#0284C7' : '#059669',
+                  backgroundColor: isPrincipal ? '#0284C7' : 'var(--brand-primary)',
                   color: '#FFFFFF',
                   border: 'none',
                   borderRadius: '8px',

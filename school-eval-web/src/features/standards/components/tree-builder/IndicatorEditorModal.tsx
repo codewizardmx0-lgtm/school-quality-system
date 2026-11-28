@@ -385,7 +385,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
         )}
 
         {successMessage && (
-          <div className="mx-6 mt-4 flex items-center gap-2 p-3 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl">
+          <div className="mx-6 mt-4 flex items-center gap-2 p-3 text-xs text-[var(--brand-text)] bg-[var(--brand-soft)] border border-[var(--brand-border)] rounded-xl">
             <Check className="w-4 h-4 shrink-0" />
             <span>{successMessage}</span>
           </div>
@@ -567,7 +567,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
               {/* Readonly preview of descriptors */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
-                  { level: 3, label: 'متميز (3)', color: 'emerald', border: 'border-emerald-200', bg: 'bg-emerald-50/50' },
+                  { level: 3, label: 'متميز (3)', color: 'emerald', border: 'border-[var(--sem-success-border)]', bg: 'bg-[var(--sem-success-bg)]/50' },
                   { level: 2, label: 'متحقق (2)', color: 'blue', border: 'border-[var(--brand-border)]', bg: 'bg-[var(--brand-soft)]/50' },
                   { level: 1, label: 'متحقق جزئياً (1)', color: 'amber', border: 'border-amber-200', bg: 'bg-amber-50/50' },
                   { level: 0, label: 'غير متحقق (0)', color: 'rose', border: 'border-rose-200', bg: 'bg-rose-50/50' },
@@ -681,7 +681,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
                             <button
                               type="button"
                               onClick={() => handleSaveEditReq(req.requirementId)}
-                              className="p-1 text-emerald-600 hover:bg-emerald-50 rounded"
+                              className="p-1 text-[var(--brand-text)] hover:bg-[var(--brand-soft-hover)] rounded"
                               title="حفظ"
                             >
                               <Check className="w-4 h-4" />

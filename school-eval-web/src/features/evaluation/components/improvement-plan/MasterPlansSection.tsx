@@ -56,7 +56,7 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Layers size={18} style={{ color: '#059669' }} />
+          <Layers size={18} style={{ color: 'var(--brand-primary)' }} />
           <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
             سجل الخطط المدرسية المعتمدة والجارية ({plansList.length} خطة مسجلة)
           </h3>
@@ -94,11 +94,11 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
               gap: '5px',
               padding: '5px 12px',
               borderRadius: '6px',
-              backgroundColor: isMasterTableExpanded ? '#FFFFFF' : '#ECFDF5',
-              border: isMasterTableExpanded ? '1px solid #CBD5E1' : '1px solid #A7F3D0',
+              backgroundColor: isMasterTableExpanded ? '#FFFFFF' : 'var(--brand-soft)',
+              border: isMasterTableExpanded ? '1px solid #CBD5E1' : '1px solid var(--brand-border)',
               fontSize: '11.5px',
               fontWeight: 700,
-              color: isMasterTableExpanded ? '#334155' : '#065F46',
+              color: isMasterTableExpanded ? '#334155' : 'var(--brand-text)',
               cursor: 'pointer',
             }}
           >
@@ -163,7 +163,7 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                           {p.title}
                         </div>
                         {p.versionTag && (
-                          <div style={{ fontSize: '11px', color: '#059669', fontWeight: 600, marginTop: '2px' }}>
+                          <div style={{ fontSize: '11px', color: 'var(--brand-primary)', fontWeight: 600, marginTop: '2px' }}>
                             {p.versionTag}
                           </div>
                         )}
@@ -221,7 +221,7 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                             fontWeight: 700,
                             backgroundColor:
                               p.status === 'Active'
-                                ? '#ECFDF5'
+                                ? 'var(--brand-soft)'
                                 : p.status === 'Submitted'
                                 ? 'var(--brand-soft)'
                                 : p.status === 'Archived'
@@ -229,7 +229,7 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                                 : '#FFFBEB',
                             color:
                               p.status === 'Active'
-                                ? '#059669'
+                                ? 'var(--brand-primary)'
                                 : p.status === 'Submitted'
                                 ? 'var(--brand-primary)'
                                 : p.status === 'Archived'
@@ -247,7 +247,7 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                               style={{
                                 width: `${p.overallProgressPercentage}%`,
                                 height: '100%',
-                                backgroundColor: p.overallProgressPercentage === 100 ? '#059669' : 'var(--brand-primary)',
+                                backgroundColor: p.overallProgressPercentage === 100 ? 'var(--brand-primary)' : 'var(--brand-primary)',
                               }}
                             />
                           </div>
@@ -274,8 +274,8 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                           style={{
                             padding: '4px 10px',
                             borderRadius: '6px',
-                            border: isCurrent ? '1px solid #059669' : '1px solid #CBD5E1',
-                            backgroundColor: isCurrent ? '#059669' : '#FFFFFF',
+                            border: isCurrent ? '1px solid var(--brand-primary)' : '1px solid #CBD5E1',
+                            backgroundColor: isCurrent ? 'var(--brand-primary)' : '#FFFFFF',
                             color: isCurrent ? '#FFFFFF' : '#334155',
                             fontSize: '11.5px',
                             fontWeight: 700,
@@ -315,11 +315,11 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                 style={{
                   padding: '2px 8px',
                   borderRadius: '12px',
-                  backgroundColor: '#ECFDF5',
-                  color: '#065F46',
+                  backgroundColor: 'var(--brand-soft)',
+                  color: 'var(--brand-text)',
                   fontWeight: 800,
                   fontSize: '11px',
-                  border: '1px solid #A7F3D0',
+                  border: '1px solid var(--brand-border)',
                 }}
               >
                 v{planData.versionNumber}
@@ -347,7 +347,7 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                 fontWeight: 700,
                 backgroundColor:
                   planData?.status === 'Active'
-                    ? '#ECFDF5'
+                    ? 'var(--brand-soft)'
                     : planData?.status === 'Submitted'
                     ? 'var(--brand-soft)'
                     : planData?.status === 'Archived'
@@ -355,7 +355,7 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                     : '#FFFBEB',
                 color:
                   planData?.status === 'Active'
-                    ? '#059669'
+                    ? 'var(--brand-primary)'
                     : planData?.status === 'Submitted'
                     ? 'var(--brand-primary)'
                     : planData?.status === 'Archived'
@@ -379,7 +379,7 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                   }}
                 />
               </div>
-              <strong style={{ color: '#059669', fontWeight: 800 }}>
+              <strong style={{ color: 'var(--brand-primary)', fontWeight: 800 }}>
                 {summary.totalActions > 0 ? Math.round((summary.doneActions / summary.totalActions) * 100) : 0}%
               </strong>
               <span style={{ color: '#64748B', fontSize: '11.5px' }}>

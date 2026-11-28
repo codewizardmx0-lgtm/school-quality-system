@@ -175,7 +175,7 @@ export const StandardsTreePage: React.FC<StandardsTreePageProps> = ({
               gap: '6px',
               padding: '9px 16px',
               borderRadius: '8px',
-              backgroundColor: '#10B981',
+              backgroundColor: 'var(--brand-primary)',
               color: '#FFFFFF',
               fontSize: '12.5px',
               fontWeight: 700,
@@ -236,13 +236,13 @@ export const StandardsTreePage: React.FC<StandardsTreePageProps> = ({
               gap: '6px',
               padding: '4px 10px',
               borderRadius: '6px',
-              backgroundColor: '#ECFDF5',
-              color: '#065F46',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-text)',
               fontWeight: 700,
-              border: '1px solid #A7F3D0',
+              border: '1px solid var(--brand-border)',
             }}
           >
-            <ShieldCheck size={15} color="#059669" />
+            <ShieldCheck size={15} color="var(--brand-primary)" />
             <span>الوثيقة الحاكمة:</span>
             <strong>{treeData?.title || 'المعايير الوطنية لتقويم الأداء المدرسي 2026'}</strong>
           </div>
@@ -391,9 +391,9 @@ export const StandardsTreePage: React.FC<StandardsTreePageProps> = ({
                       style={{
                         fontSize: '11.5px',
                         fontWeight: 700,
-                        color: '#065F46',
-                        backgroundColor: '#ECFDF5',
-                        border: '1px solid #A7F3D0',
+                        color: 'var(--brand-text)',
+                        backgroundColor: 'var(--brand-soft)',
+                        border: '1px solid var(--brand-border)',
                         padding: '4px 8px',
                         borderRadius: '8px',
                         display: 'inline-flex',
@@ -608,9 +608,9 @@ export const StandardsTreePage: React.FC<StandardsTreePageProps> = ({
                                 fontWeight: 800,
                                 padding: '1px 8px',
                                 borderRadius: '4px',
-                                backgroundColor: '#ECFDF5',
-                                color: '#065F46',
-                                border: '1px solid #A7F3D0',
+                                backgroundColor: 'var(--brand-soft)',
+                                color: 'var(--brand-text)',
+                                border: '1px solid var(--brand-border)',
                               }}
                             >
                               الوزن: {sub.weight}%
@@ -705,9 +705,9 @@ export const StandardsTreePage: React.FC<StandardsTreePageProps> = ({
                                           fontWeight: 700,
                                           padding: '2px 6px',
                                           borderRadius: '6px',
-                                          backgroundColor: isEvSufficient ? '#ECFDF5' : evCount > 0 ? '#FFFBEB' : '#FEF2F2',
-                                          color: isEvSufficient ? '#059669' : evCount > 0 ? '#B45309' : '#DC2626',
-                                          border: `1px solid ${isEvSufficient ? '#A7F3D0' : evCount > 0 ? '#FDE68A' : '#FECACA'}`,
+                                          backgroundColor: isEvSufficient ? 'var(--brand-soft)' : evCount > 0 ? '#FFFBEB' : '#FEF2F2',
+                                          color: isEvSufficient ? 'var(--brand-primary)' : evCount > 0 ? '#B45309' : '#DC2626',
+                                          border: `1px solid ${isEvSufficient ? 'var(--brand-border)' : evCount > 0 ? '#FDE68A' : '#FECACA'}`,
                                         }}
                                       >
                                         {evCount} {evCount === 1 ? 'شاهد' : 'شواهد'}

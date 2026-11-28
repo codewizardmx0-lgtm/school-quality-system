@@ -80,12 +80,12 @@ export const VersionAuditLockPage: React.FC<VersionAuditLockPageProps> = ({
             borderRadius: '9999px',
             fontSize: '11px',
             fontWeight: 800,
-            backgroundColor: '#ECFDF5',
-            color: '#047857',
-            border: '1px solid #A7F3D0',
+            backgroundColor: 'var(--brand-soft)',
+            color: 'var(--brand-primary-hover)',
+            border: '1px solid var(--brand-border)',
           }}
         >
-          <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#10B981' }} />
+          <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: 'var(--brand-primary)' }} />
           نافذ ومُفعّل للدورة الحالية (Active)
         </span>
       );
@@ -236,15 +236,15 @@ export const VersionAuditLockPage: React.FC<VersionAuditLockPageProps> = ({
             alignItems: 'center',
             gap: '8px',
             padding: '12px 18px',
-            backgroundColor: '#ECFDF5',
-            border: '1px solid #A7F3D0',
+            backgroundColor: 'var(--brand-soft)',
+            border: '1px solid var(--brand-border)',
             borderRadius: '12px',
-            color: '#065F46',
+            color: 'var(--brand-text)',
             fontSize: '13px',
             fontWeight: 700,
           }}
         >
-          <CheckCircle2 size={18} color="#059669" />
+          <CheckCircle2 size={18} color="var(--brand-primary)" />
           <span>تم إقرار وقفل الإصدار المعياري رسمياً بنجاح واكتساب حصانة عدم التعديل (Immutability).</span>
         </div>
       )}

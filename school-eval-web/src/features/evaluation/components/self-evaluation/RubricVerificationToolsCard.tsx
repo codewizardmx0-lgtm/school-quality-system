@@ -150,11 +150,11 @@ export const RubricVerificationToolsCard: React.FC<RubricVerificationToolsCardPr
                   <div
                     style={{
                       fontSize: '11px',
-                      color: '#059669',
-                      backgroundColor: '#ECFDF5',
+                      color: 'var(--brand-primary)',
+                      backgroundColor: 'var(--brand-soft)',
                       padding: '4px 8px',
                       borderRadius: '6px',
-                      border: '1px solid #A7F3D0',
+                      border: '1px solid var(--brand-border)',
                       display: 'flex',
                       alignItems: 'center',
                       gap: '4px',

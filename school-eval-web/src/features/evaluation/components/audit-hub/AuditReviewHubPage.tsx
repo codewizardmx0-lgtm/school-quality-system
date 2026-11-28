@@ -297,20 +297,20 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
             <div
               style={{
-                backgroundColor: isPrincipal ? 'rgba(2, 132, 199, 0.3)' : 'rgba(16, 185, 129, 0.3)',
+                backgroundColor: isPrincipal ? 'rgba(2, 132, 199, 0.3)' : 'var(--brand-soft)',
                 padding: '8px',
                 borderRadius: '10px',
                 display: 'inline-flex',
               }}
             >
-              <ClipboardCheck size={24} style={{ color: isPrincipal ? '#38BDF8' : '#34D399' }} />
+              <ClipboardCheck size={24} style={{ color: isPrincipal ? '#38BDF8' : 'var(--brand-on-dark)' }} />
             </div>
             <h1 style={{ fontSize: '22px', fontWeight: 800, margin: 0 }}>
               {isPrincipal ? 'مركز التدقيق والمراجعة الإدارية الشاملة' : 'سجل تدقيق ومراجعات مدير المدرسة'}
             </h1>
             <span
               style={{
-                backgroundColor: isPrincipal ? '#0284C7' : '#059669',
+                backgroundColor: isPrincipal ? '#0284C7' : 'var(--brand-primary)',
                 fontSize: '11px',
                 fontWeight: 700,
                 padding: '3px 10px',
@@ -372,10 +372,10 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
         <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
             <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>تمت مراجعتها</span>
-            <CheckCircle2 size={18} style={{ color: '#10B981' }} />
+            <CheckCircle2 size={18} style={{ color: 'var(--brand-primary)' }} />
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-            <span style={{ fontSize: '26px', fontWeight: 800, color: '#10B981' }}>{summary.reviewedIndicatorsCount}</span>
+            <span style={{ fontSize: '26px', fontWeight: 800, color: 'var(--brand-primary)' }}>{summary.reviewedIndicatorsCount}</span>
             <span style={{ backgroundColor: '#DCFCE7', color: '#15803D', fontSize: '11px', fontWeight: 700, padding: '2px 6px', borderRadius: '4px' }}>
               {summary.reviewCoveragePercentage}% تغطية
             </span>
@@ -389,7 +389,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
             <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>بانتظار المراجعة</span>
             <Clock size={18} style={{ color: '#F59E0B' }} />
           </div>
-          <div style={{ fontSize: '26px', fontWeight: 800, color: summary.pendingIndicatorsCount > 0 ? '#D97706' : '#10B981' }}>
+          <div style={{ fontSize: '26px', fontWeight: 800, color: summary.pendingIndicatorsCount > 0 ? '#D97706' : 'var(--brand-primary)' }}>
             {summary.pendingIndicatorsCount}
           </div>
           <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>مؤشرات بحاجة لتدقيق المدير</div>
@@ -414,9 +414,9 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
         <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
             <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>الإجراءات المتأخرة</span>
-            <AlertTriangle size={18} style={{ color: (summary.overdueActionsCount || 0) > 0 ? '#EF4444' : '#10B981' }} />
+            <AlertTriangle size={18} style={{ color: (summary.overdueActionsCount || 0) > 0 ? '#EF4444' : 'var(--brand-primary)' }} />
           </div>
-          <div style={{ fontSize: '26px', fontWeight: 800, color: (summary.overdueActionsCount || 0) > 0 ? '#DC2626' : '#10B981' }}>
+          <div style={{ fontSize: '26px', fontWeight: 800, color: (summary.overdueActionsCount || 0) > 0 ? '#DC2626' : 'var(--brand-primary)' }}>
             {summary.overdueActionsCount ?? 0}
           </div>
           <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>
@@ -428,9 +428,9 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
         <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
             <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>طلبات الاستكمال</span>
-            <AlertCircle size={18} style={{ color: summary.hasOpenCompletionRequest ? '#EF4444' : '#10B981' }} />
+            <AlertCircle size={18} style={{ color: summary.hasOpenCompletionRequest ? '#EF4444' : 'var(--brand-primary)' }} />
           </div>
-          <div style={{ fontSize: '18px', fontWeight: 800, color: summary.hasOpenCompletionRequest ? '#DC2626' : '#10B981' }}>
+          <div style={{ fontSize: '18px', fontWeight: 800, color: summary.hasOpenCompletionRequest ? '#DC2626' : 'var(--brand-primary)' }}>
             {summary.hasOpenCompletionRequest ? 'يوجد طلب مفتوح' : 'لا توجد طلبات'}
           </div>
           <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>
@@ -442,9 +442,9 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
         <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
             <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>الإقرار الإداري</span>
-            <FileCheck2 size={18} style={{ color: summary.finalReviewAcknowledged ? '#10B981' : '#F59E0B' }} />
+            <FileCheck2 size={18} style={{ color: summary.finalReviewAcknowledged ? 'var(--brand-primary)' : '#F59E0B' }} />
           </div>
-          <div style={{ fontSize: '18px', fontWeight: 800, color: summary.finalReviewAcknowledged ? '#10B981' : '#D97706' }}>
+          <div style={{ fontSize: '18px', fontWeight: 800, color: summary.finalReviewAcknowledged ? 'var(--brand-primary)' : '#D97706' }}>
             {summary.finalReviewAcknowledged ? 'تم الإقرار الإداري' : 'بانتظار الإقرار'}
           </div>
           <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>
@@ -1186,7 +1186,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                 gap: '12px',
               }}
             >
-              <CheckCircle2 size={44} style={{ color: '#10B981' }} />
+              <CheckCircle2 size={44} style={{ color: 'var(--brand-primary)' }} />
               <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#0F172A', margin: 0 }}>
                 لا توجد طلبات استكمال وزارية مفتوحة
               </h3>

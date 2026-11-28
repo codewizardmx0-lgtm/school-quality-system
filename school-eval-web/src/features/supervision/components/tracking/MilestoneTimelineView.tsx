@@ -117,7 +117,7 @@ export const MilestoneTimelineView: React.FC<MilestoneTimelineViewProps> = ({
       case 'submission':
         return <FileCheck size={18} color="var(--brand-primary)" />;
       case 'automated_check':
-        return <Cpu size={18} color="#059669" />;
+        return <Cpu size={18} color="var(--brand-primary)" />;
       case 'completion_request':
         return <AlertTriangle size={18} color="#D97706" />;
       case 'field_visit':
@@ -135,7 +135,7 @@ export const MilestoneTimelineView: React.FC<MilestoneTimelineViewProps> = ({
   const getBadgeStyle = (badgeColor?: string) => {
     switch (badgeColor) {
       case 'emerald':
-        return { bg: '#ECFDF5', text: '#065F46', border: '#A7F3D0' };
+        return { bg: 'var(--brand-soft)', text: 'var(--brand-text)', border: 'var(--brand-border)' };
       case 'amber':
         return { bg: '#FEF3C7', text: '#92400E', border: '#FDE68A' };
       case 'purple':

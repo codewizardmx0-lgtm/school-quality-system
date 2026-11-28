@@ -201,7 +201,7 @@ export const DocumentVersionsModal: React.FC<DocumentVersionsModalProps> = ({
                 <div
                   key={ver.versionId}
                   style={{
-                    border: ver.isCurrent ? '1.5px solid #10B981' : '1px solid #E2E8F0',
+                    border: ver.isCurrent ? '1.5px solid var(--brand-primary)' : '1px solid #E2E8F0',
                     borderRadius: '12px',
                     padding: '14px 16px',
                     backgroundColor: ver.isCurrent ? '#F0FDF4' : '#FFFFFF',

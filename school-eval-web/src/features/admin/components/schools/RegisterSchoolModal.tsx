@@ -242,11 +242,11 @@ export const RegisterSchoolModal: React.FC<RegisterSchoolModalProps> = ({
                 width: '36px',
                 height: '36px',
                 borderRadius: theme.radii.lg,
-                backgroundColor: '#ECFDF5',
+                backgroundColor: 'var(--brand-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#059669',
+                color: 'var(--brand-primary)',
               }}
             >
               <SchoolIcon size={20} />
@@ -330,7 +330,7 @@ export const RegisterSchoolModal: React.FC<RegisterSchoolModalProps> = ({
                 dir="ltr"
               />
               {errors.schoolCode && <p style={errorStyle}>{errors.schoolCode}</p>}
-              <span style={{ fontSize: '0.7rem', color: '#059669', display: 'block', marginTop: '3px', fontWeight: 600 }}>
+              <span style={{ fontSize: '0.7rem', color: 'var(--brand-primary)', display: 'block', marginTop: '3px', fontWeight: 600 }}>
                 ⚡ يتولد الكود تلقائياً حسب المحافظة المختارة وفق الترقيم التراكمي المستمر
               </span>
             </div>

@@ -98,11 +98,11 @@ export const ActiveVersionBadge: React.FC<ActiveVersionBadgeProps> = ({
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#CBD5E1' }}>
-          <ShieldCheck size={16} color="#34D399" />
+          <ShieldCheck size={16} color="var(--brand-on-dark)" />
           <span>{version?.standardsCount ?? 7} معايير وطنية</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#CBD5E1' }}>
-          <CheckCircle2 size={16} color="#34D399" />
+          <CheckCircle2 size={16} color="var(--brand-on-dark)" />
           <span>{version?.indicatorsCount ?? 109} مؤشرات مقفلة</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#CBD5E1' }}>

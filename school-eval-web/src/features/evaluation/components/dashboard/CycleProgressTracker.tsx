@@ -30,8 +30,8 @@ export const CycleProgressTracker: React.FC<CycleProgressTrackerProps> = ({ step
           style={{
             padding: '4px 10px',
             borderRadius: '16px',
-            backgroundColor: '#ECFDF5',
-            color: '#059669',
+            backgroundColor: 'var(--brand-soft)',
+            color: 'var(--brand-primary)',
             fontSize: '11.5px',
             fontWeight: 700,
           }}
@@ -49,9 +49,9 @@ export const CycleProgressTracker: React.FC<CycleProgressTrackerProps> = ({ step
           const isPending = step.status === 'pending';
 
           const circleBg = isCompleted
-            ? '#059669'
+            ? 'var(--brand-primary)'
             : isCurrent
-            ? '#10B981'
+            ? 'var(--brand-primary)'
             : '#E2E8F0';
 
           const circleColor = isPending ? '#64748B' : '#FFFFFF';
@@ -81,7 +81,7 @@ export const CycleProgressTracker: React.FC<CycleProgressTrackerProps> = ({ step
                     justifyContent: 'center',
                     fontWeight: 800,
                     fontSize: '14px',
-                    boxShadow: isCurrent ? '0 0 0 4px rgba(16, 185, 129, 0.25)' : 'none',
+                    boxShadow: isCurrent ? '0 0 0 4px var(--brand-soft)' : 'none',
                     transition: 'all 0.2s',
                   }}
                 >
@@ -100,7 +100,7 @@ export const CycleProgressTracker: React.FC<CycleProgressTrackerProps> = ({ step
                   style={{
                     fontSize: '13px',
                     fontWeight: isCurrent ? 800 : 600,
-                    color: isCurrent ? '#059669' : isCompleted ? '#0F172A' : '#64748B',
+                    color: isCurrent ? 'var(--sem-success-icon)' : isCompleted ? '#0F172A' : '#64748B',
                     marginTop: '8px',
                   }}
                 >
@@ -118,7 +118,7 @@ export const CycleProgressTracker: React.FC<CycleProgressTrackerProps> = ({ step
                   style={{
                     flex: 1,
                     height: '3px',
-                    backgroundColor: isCompleted ? '#059669' : '#E2E8F0',
+                    backgroundColor: isCompleted ? 'var(--sem-success-icon)' : '#E2E8F0',
                     margin: '0 8px',
                     marginBottom: '28px',
                     transition: 'background-color 0.3s',

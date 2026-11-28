@@ -99,16 +99,16 @@ export const UnifiedStandardsAssessmentPage: React.FC<UnifiedStandardsAssessment
               padding: '16px 18px',
               fontSize: '13.5px',
               fontWeight: 800,
-              color: activeTab === 'tree' ? '#065F46' : '#64748B',
+              color: activeTab === 'tree' ? 'var(--brand-text)' : '#64748B',
               border: 'none',
-              borderBottom: activeTab === 'tree' ? '3px solid #059669' : '3px solid transparent',
+              borderBottom: activeTab === 'tree' ? '3px solid var(--brand-primary)' : '3px solid transparent',
               backgroundColor: 'transparent',
               cursor: 'pointer',
               transition: 'all 0.15s ease',
               whiteSpace: 'nowrap',
             }}
           >
-            <ClipboardList size={18} color={activeTab === 'tree' ? '#059669' : '#64748B'} />
+            <ClipboardList size={18} color={activeTab === 'tree' ? 'var(--brand-primary)' : '#64748B'} />
             <span>شجرة المعايير الوطنية</span>
           </button>
 
@@ -123,16 +123,16 @@ export const UnifiedStandardsAssessmentPage: React.FC<UnifiedStandardsAssessment
               padding: '16px 18px',
               fontSize: '13.5px',
               fontWeight: 800,
-              color: activeTab === 'rubric' ? '#065F46' : '#64748B',
+              color: activeTab === 'rubric' ? 'var(--brand-text)' : '#64748B',
               border: 'none',
-              borderBottom: activeTab === 'rubric' ? '3px solid #059669' : '3px solid transparent',
+              borderBottom: activeTab === 'rubric' ? '3px solid var(--brand-primary)' : '3px solid transparent',
               backgroundColor: 'transparent',
               cursor: 'pointer',
               transition: 'all 0.15s ease',
               whiteSpace: 'nowrap',
             }}
           >
-            <SlidersHorizontal size={18} color={activeTab === 'rubric' ? '#059669' : '#64748B'} />
+            <SlidersHorizontal size={18} color={activeTab === 'rubric' ? 'var(--brand-primary)' : '#64748B'} />
             <span>استمارة الرصد والتقييم</span>
           </button>
 
@@ -150,16 +150,16 @@ export const UnifiedStandardsAssessmentPage: React.FC<UnifiedStandardsAssessment
               padding: '16px 18px',
               fontSize: '13.5px',
               fontWeight: 800,
-              color: activeTab === 'pending' ? '#065F46' : '#64748B',
+              color: activeTab === 'pending' ? 'var(--brand-text)' : '#64748B',
               border: 'none',
-              borderBottom: activeTab === 'pending' ? '3px solid #059669' : '3px solid transparent',
+              borderBottom: activeTab === 'pending' ? '3px solid var(--brand-primary)' : '3px solid transparent',
               backgroundColor: 'transparent',
               cursor: 'pointer',
               transition: 'all 0.15s ease',
               whiteSpace: 'nowrap',
             }}
           >
-            <AlertCircle size={18} color={activeTab === 'pending' ? '#059669' : '#64748B'} />
+            <AlertCircle size={18} color={activeTab === 'pending' ? 'var(--brand-primary)' : '#64748B'} />
             <span>عناصر بحاجة لاستيفاء التوثيق</span>
             {pendingCount > 0 && (
               <span
@@ -190,9 +190,9 @@ export const UnifiedStandardsAssessmentPage: React.FC<UnifiedStandardsAssessment
               gap: '6px',
               padding: '7px 14px',
               borderRadius: '8px',
-              backgroundColor: '#ECFDF5',
-              color: '#065F46',
-              border: '1.5px solid #10B981',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-text)',
+              border: '1.5px solid var(--brand-primary)',
               fontSize: '12px',
               fontWeight: 800,
               cursor: 'pointer',
@@ -201,12 +201,12 @@ export const UnifiedStandardsAssessmentPage: React.FC<UnifiedStandardsAssessment
               transition: 'all 0.15s ease',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#D1FAE5';
-              e.currentTarget.style.borderColor = '#059669';
+              e.currentTarget.style.backgroundColor = 'var(--brand-soft-hover)';
+              e.currentTarget.style.borderColor = 'var(--brand-primary)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#ECFDF5';
-              e.currentTarget.style.borderColor = '#10B981';
+              e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
+              e.currentTarget.style.borderColor = 'var(--brand-primary)';
             }}
           >
             <ArrowRight size={14} />

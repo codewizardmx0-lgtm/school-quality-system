@@ -96,7 +96,7 @@ export const CloseCycleModal: React.FC<CloseCycleModalProps> = ({
           </div>
 
           {closeSuccessMessage && (
-            <div style={{ padding: '10px 14px', borderRadius: '8px', backgroundColor: '#ECFDF5', color: '#065F46', fontWeight: 700, marginBottom: '12px' }}>
+            <div style={{ padding: '10px 14px', borderRadius: '8px', backgroundColor: 'var(--brand-soft)', color: 'var(--brand-text)', fontWeight: 700, marginBottom: '12px' }}>
               {closeSuccessMessage}
             </div>
           )}

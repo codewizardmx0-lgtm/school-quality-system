@@ -177,11 +177,11 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
               gap: '8px',
               padding: '6px 14px',
               borderRadius: '9999px',
-              backgroundColor: '#ECFDF5',
-              border: '1px solid #A7F3D0',
+              backgroundColor: 'var(--brand-soft)',
+              border: '1px solid var(--brand-border)',
               fontSize: '12px',
               fontWeight: 700,
-              color: '#065F46',
+              color: 'var(--brand-text)',
               whiteSpace: 'nowrap',
             }}
           >
@@ -190,12 +190,12 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
                 width: '8px',
                 height: '8px',
                 borderRadius: '50%',
-                backgroundColor: '#10B981',
-                boxShadow: '0 0 6px rgba(16, 185, 129, 0.6)',
+                backgroundColor: 'var(--brand-primary)',
+                boxShadow: '0 0 6px var(--brand-soft)',
                 display: 'inline-block',
               }}
             />
-            <ShieldCheck size={15} color="#059669" />
+            <ShieldCheck size={15} color="var(--brand-primary)" />
             <span>إصدار رسمي مُقرّ ونافذ ({activeVersionNo})</span>
           </div>
 

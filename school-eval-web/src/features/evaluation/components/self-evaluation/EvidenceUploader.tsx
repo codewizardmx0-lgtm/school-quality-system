@@ -206,7 +206,7 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
       {/* 1. Official Evidence Requirements specific to this Indicator (FR-SCH-12 / Prototype feature) */}
       <div style={{ backgroundColor: '#F8FAFC', borderRadius: '10px', border: '1px solid #E2E8F0', padding: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-          <FileCheck size={18} color="#059669" />
+          <FileCheck size={18} color="var(--brand-primary)" />
           <h4 style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
             متطلبات الشواهد والأدلة الرسمية المقررة لهذا المؤشر (الإطار الوطني):
           </h4>
@@ -235,9 +235,9 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
                       fontWeight: 800,
                       padding: '2px 8px',
                       borderRadius: '4px',
-                      backgroundColor: req.isCovered ? '#ECFDF5' : req.required ? '#FEF2F2' : 'var(--brand-soft)',
-                      color: req.isCovered ? '#059669' : req.required ? '#DC2626' : 'var(--brand-primary)',
-                      border: `1px solid ${req.isCovered ? '#A7F3D0' : req.required ? '#FECACA' : 'var(--brand-border)'}`,
+                      backgroundColor: req.isCovered ? 'var(--brand-soft)' : req.required ? '#FEF2F2' : 'var(--brand-soft)',
+                      color: req.isCovered ? 'var(--brand-primary)' : req.required ? '#DC2626' : 'var(--brand-primary)',
+                      border: `1px solid ${req.isCovered ? 'var(--brand-border)' : req.required ? '#FECACA' : 'var(--brand-border)'}`,
                       whiteSpace: 'nowrap',
                       marginTop: '2px',
                     }}
@@ -396,9 +396,9 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
             fontWeight: 700,
             padding: '3px 10px',
             borderRadius: '12px',
-            backgroundColor: evidenceLinks.length > 0 ? '#ECFDF5' : '#FEF2F2',
-            color: evidenceLinks.length > 0 ? '#059669' : '#DC2626',
-            border: `1px solid ${evidenceLinks.length > 0 ? '#A7F3D0' : '#FECACA'}`,
+            backgroundColor: evidenceLinks.length > 0 ? 'var(--brand-soft)' : '#FEF2F2',
+            color: evidenceLinks.length > 0 ? 'var(--brand-primary)' : '#DC2626',
+            border: `1px solid ${evidenceLinks.length > 0 ? 'var(--brand-border)' : '#FECACA'}`,
           }}
         >
           {evidenceLinks.length} {evidenceLinks.length === 1 ? 'شاهد مربوط' : 'شواهد مربوطة'}
@@ -489,11 +489,11 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
           onDrop={handleDrop}
           onClick={() => triggerSelectFile()}
           style={{
-            border: `2px dashed ${isDragOver ? '#059669' : '#CBD5E1'}`,
+            border: `2px dashed ${isDragOver ? 'var(--brand-primary)' : '#CBD5E1'}`,
             borderRadius: '12px',
             padding: '22px',
             textAlign: 'center',
-            backgroundColor: isDragOver ? '#ECFDF5' : '#F8FAFC',
+            backgroundColor: isDragOver ? 'var(--brand-soft)' : '#F8FAFC',
             cursor: 'pointer',
             transition: 'all 0.2s ease',
           }}
@@ -503,8 +503,8 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
               width: '44px',
               height: '44px',
               borderRadius: '50%',
-              backgroundColor: '#ECFDF5',
-              color: '#059669',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -524,7 +524,7 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
           {/* Upload Progress Bar */}
           {isUploading && (
             <div style={{ marginTop: '16px', maxWidth: '320px', margin: '16px auto 0' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#059669', marginBottom: '4px', fontWeight: 700 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--brand-primary)', marginBottom: '4px', fontWeight: 700 }}>
                 <span>جاري الرفع والتوثيق الرقمي...</span>
                 <span>{uploadProgress}%</span>
               </div>
@@ -605,7 +605,7 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
                     <div style={{ fontSize: '11px', color: '#64748B', display: 'flex', gap: '8px', marginTop: '2px', flexWrap: 'wrap' }}>
                       <span>{link.fileName}</span>
                       <span>•</span>
-                      <span style={{ color: '#059669', fontWeight: 600 }}>الإصدار v{link.versionNumber}</span>
+                      <span style={{ color: 'var(--brand-primary)', fontWeight: 600 }}>الإصدار v{link.versionNumber}</span>
                     </div>
                     {/* Amber badge for preliminary cover documents */}
                     {isPreliminaryCover(link) && (
@@ -711,11 +711,11 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
                         gap: '4px',
                         padding: '5px 10px',
                         borderRadius: '6px',
-                        backgroundColor: '#ECFDF5',
-                        color: '#059669',
+                        backgroundColor: 'var(--brand-soft)',
+                        color: 'var(--brand-primary)',
                         fontSize: '11.5px',
                         fontWeight: 700,
-                        border: '1px solid #A7F3D0',
+                        border: '1px solid var(--brand-border)',
                         cursor: 'pointer',
                       }}
                       title="تحميل ومعاينة هذا الشاهد"
@@ -779,11 +779,11 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
                           gap: '5px',
                           padding: '3px 8px',
                           borderRadius: '5px',
-                          backgroundColor: isCovered ? '#ECFDF5' : '#FFFFFF',
-                          border: `1px solid ${isCovered ? '#10B981' : '#CBD5E1'}`,
+                          backgroundColor: isCovered ? 'var(--brand-soft)' : '#FFFFFF',
+                          border: `1px solid ${isCovered ? 'var(--brand-primary)' : '#CBD5E1'}`,
                           fontSize: '11px',
                           fontWeight: 600,
-                          color: isCovered ? '#065F46' : '#64748B',
+                          color: isCovered ? 'var(--brand-text)' : '#64748B',
                           cursor: readOnly || updatingReqLinkId === link.linkId ? 'default' : 'pointer',
                         }}
                       >
@@ -792,7 +792,7 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
                           checked={isCovered}
                           disabled={readOnly || updatingReqLinkId === link.linkId}
                           onChange={() => handleToggleExistingLinkReq(link, req.id)}
-                          style={{ accentColor: '#059669' }}
+                          style={{ accentColor: 'var(--brand-primary)' }}
                         />
                         <span>{req.title}</span>
                       </label>
@@ -872,7 +872,7 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
                   <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px', display: 'flex', gap: '8px' }}>
                     <span>{activeTemplate.standardCode} — {activeTemplate.standardTitle}</span>
                     <span>•</span>
-                    <span style={{ color: '#059669', fontWeight: 700 }}>نموذج رسمي لتقويم الجودة ({activeTemplate.id})</span>
+                    <span style={{ color: 'var(--brand-primary)', fontWeight: 700 }}>نموذج رسمي لتقويم الجودة ({activeTemplate.id})</span>
                   </div>
                 </div>
               </div>
@@ -918,9 +918,9 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
                       fontWeight: 700,
                       padding: '3px 10px',
                       borderRadius: '6px',
-                      border: `1px solid ${tpl.id === activeTemplate.id ? '#10B981' : '#CBD5E1'}`,
-                      backgroundColor: tpl.id === activeTemplate.id ? '#ECFDF5' : '#FFFFFF',
-                      color: tpl.id === activeTemplate.id ? '#047857' : '#334155',
+                      border: `1px solid ${tpl.id === activeTemplate.id ? 'var(--brand-primary)' : '#CBD5E1'}`,
+                      backgroundColor: tpl.id === activeTemplate.id ? 'var(--brand-soft)' : '#FFFFFF',
+                      color: tpl.id === activeTemplate.id ? 'var(--brand-primary-hover)' : '#334155',
                       cursor: 'pointer',
                     }}
                   >
@@ -1000,7 +1000,7 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
                     cursor: 'pointer',
                   }}
                 >
-                  {isCopied ? <Check size={14} color="#059669" /> : <Copy size={14} />}
+                  {isCopied ? <Check size={14} color="var(--brand-primary)" /> : <Copy size={14} />}
                   <span>{isCopied ? 'تم النسخ!' : 'نسخ النص'}</span>
                 </button>
 

@@ -230,9 +230,9 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
             borderRadius: '9999px',
             fontSize: '11px',
             fontWeight: 700,
-            backgroundColor: '#ECFDF5',
-            color: '#047857',
-            border: '1px solid #A7F3D0',
+            backgroundColor: 'var(--brand-soft)',
+            color: 'var(--brand-primary-hover)',
+            border: '1px solid var(--brand-border)',
           }}
         >
           <span
@@ -240,7 +240,7 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
               width: '6px',
               height: '6px',
               borderRadius: '50%',
-              backgroundColor: '#10B981',
+              backgroundColor: 'var(--brand-primary)',
             }}
           />
           مُقرّ ونافذ للدورة الحالية
@@ -346,15 +346,15 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
                 alignItems: 'center',
                 gap: '6px',
                 fontSize: '11px',
-                color: '#047857',
+                color: 'var(--brand-primary-hover)',
                 fontWeight: 700,
-                backgroundColor: '#ECFDF5',
+                backgroundColor: 'var(--brand-soft)',
                 padding: '2px 10px',
                 borderRadius: '9999px',
-                border: '1px solid #A7F3D0',
+                border: '1px solid var(--brand-border)',
               }}
             >
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#10B981' }} />
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--brand-primary)' }} />
               إصدار رسمي مُقرّ ونافذ
             </div>
           </div>
@@ -397,7 +397,7 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
       <div className="std-kpi-grid">
         {/* Card 1: Active Standard Version */}
         <div className="std-kpi-card">
-          <div className="std-kpi-card-stripe" style={{ backgroundColor: '#10B981' }} />
+          <div className="std-kpi-card-stripe" style={{ backgroundColor: 'var(--brand-primary)' }} />
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
             <div>
               <span style={{ fontSize: '11px', fontWeight: 700, color: '#64748B', display: 'block', marginBottom: '4px' }}>
@@ -406,8 +406,8 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
               <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
                 {activeVersion?.versionNo ? `الإصدار الوطني (${activeVersion.versionNo})` : 'الإصدار الوطني (2026.1)'}
               </h3>
-              <p style={{ fontSize: '12px', color: '#047857', fontWeight: 600, marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}>
-                <ShieldCheck size={14} color="#059669" />
+              <p style={{ fontSize: '12px', color: 'var(--brand-primary-hover)', fontWeight: 600, marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}>
+                <ShieldCheck size={14} color="var(--brand-primary)" />
                 <span>
                   مقفل برقم إقرار رسمي • مرتبط بـ {activeVersion?.uniqueSchoolsCount ?? activeVersion?.activeSchoolsCount ?? 0} مدرسة ({activeVersion?.evaluationCyclesCount ?? 0} دورة تقويم)
                 </span>
@@ -418,8 +418,8 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
                 width: '44px',
                 height: '44px',
                 borderRadius: '12px',
-                backgroundColor: '#ECFDF5',
-                color: '#059669',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -853,9 +853,9 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
                               fontSize: '11px',
                               fontWeight: 800,
                               flexShrink: 0,
-                              backgroundColor: isCurrentActive ? '#ECFDF5' : isDraft ? '#FFFBEB' : '#F1F5F9',
-                              color: isCurrentActive ? '#047857' : isDraft ? '#B45309' : '#475569',
-                              border: isCurrentActive ? '1px solid #A7F3D0' : isDraft ? '1px solid #FDE68A' : '1px solid #CBD5E1',
+                              backgroundColor: isCurrentActive ? 'var(--brand-soft)' : isDraft ? '#FFFBEB' : '#F1F5F9',
+                              color: isCurrentActive ? 'var(--brand-primary-hover)' : isDraft ? '#B45309' : '#475569',
+                              border: isCurrentActive ? '1px solid var(--brand-border)' : isDraft ? '1px solid #FDE68A' : '1px solid #CBD5E1',
                             }}
                           >
                             {String(v.versionNo).slice(0, 4)}
@@ -897,7 +897,7 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
                       {/* الدورات المرتبطة */}
                       <td>
                         {(v.evaluationCyclesCount && v.evaluationCyclesCount > 0) || (v.uniqueSchoolsCount && v.uniqueSchoolsCount > 0) || isCurrentActive ? (
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', color: '#047857', fontWeight: 600, fontSize: '12px' }}>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', color: 'var(--brand-primary-hover)', fontWeight: 600, fontSize: '12px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                               <Building2 size={14} />
                               <span>{v.uniqueSchoolsCount ?? v.activeSchoolsCount ?? 0} مدرسة نشطة</span>
@@ -991,9 +991,9 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
                               borderRadius: '8px',
                               fontSize: '11px',
                               fontWeight: 700,
-                              backgroundColor: isCurrentActive ? '#ECFDF5' : '#FEF3C7',
-                              color: isCurrentActive ? '#047857' : '#92400E',
-                              border: isCurrentActive ? '1px solid #A7F3D0' : '1px solid #FCD34D',
+                              backgroundColor: isCurrentActive ? 'var(--brand-soft)' : '#FEF3C7',
+                              color: isCurrentActive ? 'var(--brand-primary-hover)' : '#92400E',
+                              border: isCurrentActive ? '1px solid var(--brand-border)' : '1px solid #FCD34D',
                               cursor: 'pointer',
                               display: 'inline-flex',
                               alignItems: 'center',

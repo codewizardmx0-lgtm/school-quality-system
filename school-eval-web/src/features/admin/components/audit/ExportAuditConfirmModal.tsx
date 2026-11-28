@@ -93,8 +93,8 @@ export const ExportAuditConfirmModal: React.FC<ExportAuditConfirmModalProps> = (
                 width: '40px',
                 height: '40px',
                 borderRadius: '10px',
-                backgroundColor: '#ECFDF5',
-                color: '#059669',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -235,25 +235,25 @@ export const ExportAuditConfirmModal: React.FC<ExportAuditConfirmModalProps> = (
             style={{
               padding: '12px 16px',
               borderRadius: '10px',
-              backgroundColor: '#ECFDF5',
-              border: '1px solid #A7F3D0',
+              backgroundColor: 'var(--brand-soft)',
+              border: '1px solid var(--brand-border)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
             }}
           >
-            <span style={{ fontSize: '13px', fontWeight: 700, color: '#065F46' }}>
+            <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-text)' }}>
               إجمالي السجلات التي سيتم استخراجها:
             </span>
             <span
               style={{
                 fontSize: '14px',
                 fontWeight: 800,
-                color: '#047857',
+                color: 'var(--brand-primary-hover)',
                 padding: '4px 12px',
                 borderRadius: '8px',
                 backgroundColor: '#FFFFFF',
-                border: '1px solid #6EE7B7',
+                border: '1px solid var(--brand-border)',
               }}
             >
               {totalCount} عملية مسجلة
@@ -298,7 +298,7 @@ export const ExportAuditConfirmModal: React.FC<ExportAuditConfirmModalProps> = (
               padding: '8px 20px',
               borderRadius: '8px',
               border: 'none',
-              backgroundColor: totalCount === 0 ? '#94A3B8' : '#059669',
+              backgroundColor: totalCount === 0 ? '#94A3B8' : 'var(--brand-primary)',
               color: '#FFFFFF',
               fontSize: '13px',
               fontWeight: 700,

@@ -29,7 +29,7 @@ export const OfficialLockSealModal: React.FC<OfficialLockSealModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm animate-fade-in text-slate-800">
-      <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border-2 border-emerald-500/40 overflow-hidden text-right">
+      <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border-2 border-[var(--brand-primary)]/40 overflow-hidden text-right">
         {/* Seal Badge Decoration Header */}
         <div className="bg-gradient-to-br from-emerald-600 via-emerald-700 to-emerald-900 text-white p-8 text-center relative">
           <button
@@ -44,7 +44,7 @@ export const OfficialLockSealModal: React.FC<OfficialLockSealModalProps> = ({
             <Award className="w-10 h-10 text-amber-300" />
           </div>
 
-          <span className="text-[11px] font-bold tracking-wider uppercase bg-emerald-900/60 text-emerald-200 px-3 py-1 rounded-full border border-emerald-500/30">
+          <span className="text-[11px] font-bold tracking-wider uppercase bg-emerald-900/60 text-emerald-200 px-3 py-1 rounded-full border border-[var(--brand-primary)]/30">
             أمانة المعايير والمؤشرات الوطنية
           </span>
 
@@ -66,13 +66,13 @@ export const OfficialLockSealModal: React.FC<OfficialLockSealModalProps> = ({
 
             <div className="flex items-center justify-between">
               <span className="text-slate-500">رقم قرار الإقرار المعياري:</span>
-              <span className="font-mono font-bold text-emerald-700">{approvalCode}</span>
+              <span className="font-mono font-bold text-[var(--brand-text)]">{approvalCode}</span>
             </div>
 
             <div className="flex items-center justify-between">
               <span className="text-slate-500">حالة المناعة المنهجية:</span>
-              <span className="font-bold text-emerald-700 flex items-center gap-1">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <span className="font-bold text-[var(--brand-text)] flex items-center gap-1">
+                <ShieldCheck className="w-4 h-4 text-[var(--brand-text)]" />
                 <span>مُقرّ ومجمد للتعديل (Immutable)</span>
               </span>
             </div>
@@ -90,9 +90,9 @@ export const OfficialLockSealModal: React.FC<OfficialLockSealModalProps> = ({
             <button
               type="button"
               onClick={onDownloadReport}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-xl transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-[var(--brand-text)] bg-[var(--brand-soft)] hover:bg-[var(--brand-soft-hover)] border border-[var(--brand-border)] rounded-xl transition-colors cursor-pointer"
             >
-              <FileDown className="w-4 h-4 text-emerald-600" />
+              <FileDown className="w-4 h-4 text-[var(--brand-text)]" />
               <span>تحميل تقرير الإقرار المعياري (PDF)</span>
             </button>
 

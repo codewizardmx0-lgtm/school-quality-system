@@ -203,8 +203,8 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
               width: '42px',
               height: '42px',
               borderRadius: '10px',
-              backgroundColor: '#ECFDF5',
-              color: '#059669',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -520,9 +520,9 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
                         fontWeight: 700,
                         padding: '3px 10px',
                         borderRadius: '12px',
-                        backgroundColor: '#ECFDF5',
-                        color: '#065F46',
-                        border: '1px solid #A7F3D0',
+                        backgroundColor: 'var(--brand-soft)',
+                        color: 'var(--brand-text)',
+                        border: '1px solid var(--brand-border)',
                       }}
                       title="المؤشرات المرتبطة بالنسخة الحالية"
                     >
@@ -858,7 +858,7 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', borderBottom: '1px solid #F1F5F9', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{ width: '38px', height: '38px', borderRadius: '8px', backgroundColor: selectedDetails.isCurrent ? '#ECFDF5' : '#FEF3C7', color: selectedDetails.isCurrent ? '#059669' : '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ width: '38px', height: '38px', borderRadius: '8px', backgroundColor: selectedDetails.isCurrent ? 'var(--brand-soft)' : '#FEF3C7', color: selectedDetails.isCurrent ? 'var(--brand-primary)' : '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Info size={20} />
                 </div>
                 <div>
@@ -912,7 +912,7 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
                         تم تفريغ الملف الفيزيائي
                       </span>
                     ) : (
-                      <span style={{ fontSize: '11px', fontWeight: 700, color: '#047857', backgroundColor: '#ECFDF5', padding: '2px 8px', borderRadius: '4px' }}>
+                      <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--brand-primary-hover)', backgroundColor: 'var(--brand-soft)', padding: '2px 8px', borderRadius: '4px' }}>
                         موجود على وسائط التخزين
                       </span>
                     )}
@@ -933,7 +933,7 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     {selectedDetails.document.linkedIndicators.map((l) => (
                       <div key={l.indicatorId} style={{ fontSize: '12px', padding: '6px 10px', backgroundColor: '#F0FDF4', borderRadius: '6px', border: '1px solid #BBF7D0', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <strong style={{ color: '#047857' }}>{l.indicatorCode}:</strong>
+                        <strong style={{ color: 'var(--brand-primary-hover)' }}>{l.indicatorCode}:</strong>
                         <span style={{ color: '#166534' }}>{l.indicatorTitle}</span>
                       </div>
                     ))}

@@ -132,7 +132,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
               اكتمال التقديرات ({scoredCount}/{totalCount}):
             </span>
             {isAllScored ? (
-              <span style={{ color: '#059669', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ color: 'var(--brand-primary)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <CheckCircle2 size={14} /> مستوفٍ بالكامل
               </span>
             ) : (
@@ -162,7 +162,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
                 <AlertTriangle size={14} /> ملاحظات ({defectiveCount} بنود)
               </span>
             ) : attachedEvidencesCount > 0 ? (
-              <span style={{ color: '#059669', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ color: 'var(--brand-primary)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <CheckCircle2 size={14} /> متوفرة
               </span>
             ) : (
@@ -186,7 +186,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
           >
             <span style={{ color: '#475569' }}>خطة تحسين الأداء:</span>
             {actionsCount > 0 ? (
-              <span style={{ color: '#059669', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ color: 'var(--brand-primary)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <CheckCircle2 size={14} /> {actionsCount} أولويات مرصودة
               </span>
             ) : (
@@ -230,22 +230,22 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
           style={{
             padding: '16px',
             borderRadius: '8px',
-            backgroundColor: '#ECFDF5',
-            border: '1.5px solid #059669',
+            backgroundColor: 'var(--brand-soft)',
+            border: '1.5px solid var(--brand-primary)',
             display: 'flex',
             flexDirection: 'column',
             gap: '8px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#065F46', fontWeight: 800, fontSize: '13px' }}>
-            <CheckCircle2 size={18} color="#059669" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--brand-text)', fontWeight: 800, fontSize: '13px' }}>
+            <CheckCircle2 size={18} color="var(--brand-primary)" />
             <span>تم إغلاق المراجعة الإشرافية بنجاح</span>
           </div>
-          <div style={{ fontSize: '12px', color: '#047857' }}>
+          <div style={{ fontSize: '12px', color: 'var(--brand-primary-hover)' }}>
             حالة المخرج الحالية: <strong>مكتمل (Completed)</strong>. الملف مقفل بصيغة التوثيق والقراءة فقط.
           </div>
           {closedAt && (
-            <div style={{ fontSize: '11px', color: '#065F46' }}>
+            <div style={{ fontSize: '11px', color: 'var(--brand-text)' }}>
               تاريخ الإغلاق:{' '}
               {new Date(closedAt).toLocaleDateString('ar-YE', {
                 year: 'numeric',
@@ -261,7 +261,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
                 padding: '8px 10px',
                 backgroundColor: '#FFFFFF',
                 borderRadius: '6px',
-                border: '1px solid #A7F3D0',
+                border: '1px solid var(--brand-border)',
                 fontSize: '11px',
                 color: '#1E293B',
               }}
@@ -396,11 +396,11 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
               style={{
                 padding: '10px 12px',
                 borderRadius: '6px',
-                backgroundColor: '#ECFDF5',
-                color: '#065F46',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-text)',
                 fontSize: '12px',
                 fontWeight: 700,
-                border: '1px solid #A7F3D0',
+                border: '1px solid var(--brand-border)',
               }}
             >
               {actionSuccessMessage}

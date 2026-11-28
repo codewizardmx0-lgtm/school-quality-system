@@ -155,9 +155,9 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
           style={{
             padding: '14px 20px',
             borderRadius: '10px',
-            backgroundColor: '#ECFDF5',
-            border: '1px solid #A7F3D0',
-            color: '#065F46',
+            backgroundColor: 'var(--brand-soft)',
+            border: '1px solid var(--brand-border)',
+            color: 'var(--brand-text)',
             fontSize: '13.5px',
             fontWeight: 700,
             display: 'flex',
@@ -307,14 +307,14 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div style={{ width: '44px', height: '44px', borderRadius: '10px', backgroundColor: '#ECFDF5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <Table size={22} color="#059669" />
+                  <div style={{ width: '44px', height: '44px', borderRadius: '10px', backgroundColor: 'var(--brand-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Table size={22} color="var(--brand-primary)" />
                   </div>
                   <div>
                     <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
                       مصفوفة نتائج التقييم وجدول المؤشرات (Excel)
                     </h3>
-                    <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 7px', borderRadius: '5px', backgroundColor: '#ECFDF5', color: '#065F46', display: 'inline-block', marginTop: '3px' }}>
+                    <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 7px', borderRadius: '5px', backgroundColor: 'var(--brand-soft)', color: 'var(--brand-text)', display: 'inline-block', marginTop: '3px' }}>
                       Excel • مصفوفة تحليلية رقمية
                     </span>
                   </div>
@@ -362,7 +362,7 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
                     padding: '8px 14px',
                     borderRadius: '8px',
                     backgroundColor: 'transparent',
-                    color: '#059669',
+                    color: 'var(--brand-primary)',
                     fontSize: '12px',
                     fontWeight: 700,
                     border: 'none',
@@ -496,14 +496,14 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div style={{ width: '44px', height: '44px', borderRadius: '10px', backgroundColor: '#ECFDF5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <FileCheck2 size={22} color="#059669" />
+                  <div style={{ width: '44px', height: '44px', borderRadius: '10px', backgroundColor: 'var(--brand-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <FileCheck2 size={22} color="var(--brand-primary)" />
                   </div>
                   <div>
                     <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
                       إكسل الشواهد — سجل جرد ومطابقة الشواهد (Excel)
                     </h3>
-                    <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 7px', borderRadius: '5px', backgroundColor: '#ECFDF5', color: '#065F46', border: '1px solid #A7F3D0', display: 'inline-block', marginTop: '3px' }}>
+                    <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 7px', borderRadius: '5px', backgroundColor: 'var(--brand-soft)', color: 'var(--brand-text)', border: '1px solid var(--brand-border)', display: 'inline-block', marginTop: '3px' }}>
                       Excel • تقرير جرد الوثائق والمطابقة
                     </span>
                   </div>
@@ -599,14 +599,14 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div style={{ width: '44px', height: '44px', borderRadius: '10px', backgroundColor: '#ECFDF5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <TrendingUp size={22} color="#059669" />
+                  <div style={{ width: '44px', height: '44px', borderRadius: '10px', backgroundColor: 'var(--brand-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <TrendingUp size={22} color="var(--brand-primary)" />
                   </div>
                   <div>
                     <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
                       وثيقة خطة التحسين والتطوير المعتمدة (Excel)
                     </h3>
-                    <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 7px', borderRadius: '5px', backgroundColor: '#ECFDF5', color: '#065F46', border: '1px solid #A7F3D0', display: 'inline-block', marginTop: '3px' }}>
+                    <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 7px', borderRadius: '5px', backgroundColor: 'var(--brand-soft)', color: 'var(--brand-text)', border: '1px solid var(--brand-border)', display: 'inline-block', marginTop: '3px' }}>
                       Excel • 3 أوراق عمل تنفيذية
                     </span>
                   </div>
@@ -654,7 +654,7 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
                     padding: '8px 14px',
                     borderRadius: '8px',
                     backgroundColor: 'transparent',
-                    color: '#059669',
+                    color: 'var(--brand-primary)',
                     fontSize: '12px',
                     fontWeight: 700,
                     border: 'none',
@@ -740,7 +740,7 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
                     padding: '8px 14px',
                     borderRadius: '8px',
                     backgroundColor: 'transparent',
-                    color: '#059669',
+                    color: 'var(--brand-primary)',
                     fontSize: '12px',
                     fontWeight: 700,
                     border: 'none',

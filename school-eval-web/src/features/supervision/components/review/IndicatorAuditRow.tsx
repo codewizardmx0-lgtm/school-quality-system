@@ -66,7 +66,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
   const getScoreBadge = (score: number, levelName: string) => {
     const config =
       score === 3
-        ? { bg: '#ECFDF5', text: '#065F46', border: '#A7F3D0' }
+        ? { bg: 'var(--brand-soft)', text: 'var(--brand-text)', border: 'var(--brand-border)' }
         : score === 2
         ? { bg: 'var(--brand-soft)', text: 'var(--brand-text)', border: 'var(--brand-border)' }
         : score === 1
@@ -523,7 +523,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
               • لا يوجد شاهد مرفوع
             </span>
           ) : (
-            <span style={{ fontSize: '11px', color: '#059669', fontWeight: 600 }}>
+            <span style={{ fontSize: '11px', color: 'var(--brand-primary)', fontWeight: 600 }}>
               • متوفرة للمعاينة
             </span>
           )}
@@ -645,7 +645,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
           {indicator.verificationTools && indicator.verificationTools.length > 0 && (
             <div>
               <div style={{ fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Wrench size={14} color="#059669" />
+                <Wrench size={14} color="var(--brand-primary)" />
                 <span>أدوات التحقق الميدانية المطلوبة:</span>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
@@ -655,9 +655,9 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
                     style={{
                       fontSize: '11px',
                       fontWeight: 600,
-                      color: '#065F46',
-                      backgroundColor: '#ECFDF5',
-                      border: '1px solid #A7F3D0',
+                      color: 'var(--brand-text)',
+                      backgroundColor: 'var(--brand-soft)',
+                      border: '1px solid var(--brand-border)',
                       padding: '2px 8px',
                       borderRadius: '4px',
                     }}
@@ -716,7 +716,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
                               alignItems: 'center',
                               gap: '2px',
                               fontSize: '10px',
-                              color: '#059669',
+                              color: 'var(--brand-primary)',
                               fontWeight: 700,
                             }}
                           >

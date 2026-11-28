@@ -349,9 +349,9 @@ export const PlanActionFilterBar: React.FC<PlanActionFilterBarProps> = ({
                 gap: '5px',
                 padding: '3px 8px',
                 borderRadius: '6px',
-                backgroundColor: '#ECFDF5',
-                border: '1px solid #A7F3D0',
-                color: '#065F46',
+                backgroundColor: 'var(--brand-soft)',
+                border: '1px solid var(--brand-border)',
+                color: 'var(--brand-text)',
                 fontSize: '11.5px',
                 fontWeight: 600,
               }}

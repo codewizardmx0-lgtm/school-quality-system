@@ -644,7 +644,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
         style={{
           flex: '1 1 50%',
           backgroundColor: theme.colors.primary[900],
-          backgroundImage: 'radial-gradient(circle at 20% 20%, #065F46 0%, #064E3B 50%, #022C22 100%)',
+          backgroundImage: 'radial-gradient(circle at 20% 20%, var(--brand-text) 0%, #064E3B 50%, #022C22 100%)',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
@@ -668,7 +668,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
               border: '1px solid rgba(255, 255, 255, 0.2)',
             }}
           >
-            <ShieldCheck size={32} color="#6EE7B7" />
+            <ShieldCheck size={32} color="var(--brand-border)" />
           </div>
 
           <h2
@@ -686,7 +686,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
           <p
             style={{
               fontSize: theme.typography.fontSizes.base,
-              color: '#D1FAE5',
+              color: 'var(--brand-soft-hover)',
               lineHeight: 1.7,
               marginBottom: '32px',
             }}
@@ -701,14 +701,14 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
                   width: '24px',
                   height: '24px',
                   borderRadius: '50%',
-                  backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                  backgroundColor: 'var(--brand-soft)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
                 }}
               >
-                <CheckCircle2 size={14} color="#34D399" />
+                <CheckCircle2 size={14} color="var(--brand-on-dark)" />
               </div>
               <span style={{ fontSize: theme.typography.fontSizes.sm, color: '#F0FDF4' }}>
                 تشفير غير قابل للعكس بكلمات المرور (Argon2id / Bcrypt)
@@ -721,14 +721,14 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
                   width: '24px',
                   height: '24px',
                   borderRadius: '50%',
-                  backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                  backgroundColor: 'var(--brand-soft)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
                 }}
               >
-                <CheckCircle2 size={14} color="#34D399" />
+                <CheckCircle2 size={14} color="var(--brand-on-dark)" />
               </div>
               <span style={{ fontSize: theme.typography.fontSizes.sm, color: '#F0FDF4' }}>
                 صلاحية مؤقتة للرمز (تنتهي بعد 60 دقيقة من إصداره)
@@ -741,14 +741,14 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
                   width: '24px',
                   height: '24px',
                   borderRadius: '50%',
-                  backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                  backgroundColor: 'var(--brand-soft)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
                 }}
               >
-                <CheckCircle2 size={14} color="#34D399" />
+                <CheckCircle2 size={14} color="var(--brand-on-dark)" />
               </div>
               <span style={{ fontSize: theme.typography.fontSizes.sm, color: '#F0FDF4' }}>
                 تسجيل ومراقبة كاملة في سجل التدقيق الأمني (Audit Log)

@@ -17,7 +17,7 @@ interface EditScoreDescriptorsModalProps {
 }
 
 const defaultLevelTemplates = [
-  { scoreValue: 3, label: 'متحقق / مستوفٍ', color: '#059669', bg: '#ECFDF5', border: '#A7F3D0', range: '85% – 100%' },
+  { scoreValue: 3, label: 'متحقق / مستوفٍ', color: 'var(--sem-success-icon)', bg: 'var(--sem-success-bg)', border: 'var(--sem-success-border)', range: '85% – 100%' },
   { scoreValue: 2, label: 'متحقق بدرجة متوسطة', color: 'var(--brand-primary)', bg: 'var(--brand-soft)', border: 'var(--brand-border)', range: '65% – 84%' },
   { scoreValue: 1, label: 'متحقق بدرجة ضعيفة', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A', range: '40% – 64%' },
   { scoreValue: 0, label: 'غير متوفر', color: '#DC2626', bg: '#FEF2F2', border: '#FECACA', range: '0% – 39%' },

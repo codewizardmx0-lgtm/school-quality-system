@@ -165,9 +165,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
                 borderRadius: '9999px',
                 fontSize: '0.75rem',
                 fontWeight: 700,
-                backgroundColor: '#ECFDF5',
-                color: '#059669',
-                border: '1px solid #A7F3D0',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
+                border: '1px solid var(--brand-border)',
               }}
             >
               <span
@@ -175,8 +175,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
                   width: '8px',
                   height: '8px',
                   borderRadius: '50%',
-                  backgroundColor: '#10B981',
-                  boxShadow: '0 0 0 2px rgba(16, 185, 129, 0.2)',
+                  backgroundColor: 'var(--brand-primary)',
+                  boxShadow: '0 0 0 2px var(--brand-soft)',
                 }}
               />
               المنظومة متصلة ومستقرة
@@ -350,8 +350,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
               style={{
                 fontSize: '0.75rem',
                 fontWeight: 700,
-                color: '#059669',
-                backgroundColor: '#ECFDF5',
+                color: 'var(--brand-primary)',
+                backgroundColor: 'var(--brand-soft)',
                 padding: '2px 8px',
                 borderRadius: '6px',
               }}
@@ -360,7 +360,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
             </span>
           </div>
           <div style={{ fontSize: '0.8rem', color: '#64748B', display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ color: '#059669', fontWeight: 600 }}>{loading ? '...' : schools.filter(isCompleteSchool).length} مدرسة مكتملة</span><span>•</span><span style={{ color: '#D97706', fontWeight: 600 }}>{loading ? '...' : incompleteSchools.length} بحاجة لإجراءات</span>
+            <span style={{ color: 'var(--sem-success-icon)', fontWeight: 600 }}>{loading ? '...' : schools.filter(isCompleteSchool).length} مدرسة مكتملة</span><span>•</span><span style={{ color: '#D97706', fontWeight: 600 }}>{loading ? '...' : incompleteSchools.length} بحاجة لإجراءات</span>
           </div>
         </div>
 
@@ -394,11 +394,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
                 width: '42px',
                 height: '42px',
                 borderRadius: '10px',
-                backgroundColor: '#ECFDF5',
+                backgroundColor: 'var(--brand-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#059669',
+                color: 'var(--brand-primary)',
               }}
             >
               <Users size={20} />
@@ -441,7 +441,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
           onMouseEnter={(e) => {
             e.currentTarget.style.transform = 'translateY(-2px)';
             e.currentTarget.style.boxShadow = '0 8px 20px rgba(0,0,0,0.06)';
-            e.currentTarget.style.borderColor = '#A7F3D0';
+            e.currentTarget.style.borderColor = 'var(--brand-border)';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'translateY(0)';
@@ -458,11 +458,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
                 width: '42px',
                 height: '42px',
                 borderRadius: '10px',
-                backgroundColor: '#ECFDF5',
+                backgroundColor: 'var(--brand-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#10B981',
+                color: 'var(--brand-primary)',
               }}
             >
               <ShieldCheck size={20} />
@@ -541,9 +541,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
               style={{
                 fontSize: '0.75rem',
                 fontWeight: 700,
-                color: stats?.infrastructureStatus === 'operational' ? '#059669' : '#DC2626',
-                backgroundColor: stats?.infrastructureStatus === 'operational' ? '#ECFDF5' : '#FEF2F2',
-                border: stats?.infrastructureStatus === 'operational' ? '1px solid #A7F3D0' : '1px solid #FECACA',
+                color: stats?.infrastructureStatus === 'operational' ? 'var(--brand-primary)' : '#DC2626',
+                backgroundColor: stats?.infrastructureStatus === 'operational' ? 'var(--brand-soft)' : '#FEF2F2',
+                border: stats?.infrastructureStatus === 'operational' ? '1px solid var(--brand-border)' : '1px solid #FECACA',
                 padding: '2px 8px',
                 borderRadius: '6px',
               }}
@@ -638,7 +638,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
               transition: 'all 0.15s ease',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = '#10B981';
+              e.currentTarget.style.borderColor = 'var(--brand-primary)';
               e.currentTarget.style.backgroundColor = '#F8FAFC';
             }}
             onMouseLeave={(e) => {
@@ -651,8 +651,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
                 width: '40px',
                 height: '40px',
                 borderRadius: '10px',
-                backgroundColor: '#ECFDF5',
-                color: '#059669',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',

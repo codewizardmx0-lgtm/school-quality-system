@@ -31,7 +31,7 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
       style={{
         backgroundColor: '#FFFFFF',
         borderRadius: '12px',
-        border: isAccepted ? '1.5px solid #059669' : isIgnored ? '1px dashed #CBD5E1' : '1px solid #E2E8F0',
+        border: isAccepted ? '1.5px solid var(--brand-primary)' : isIgnored ? '1px dashed #CBD5E1' : '1px solid #E2E8F0',
         padding: '20px',
         display: 'flex',
         flexDirection: 'column',
@@ -67,7 +67,7 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
               borderRadius: '12px',
               backgroundColor:
                 initiative.status === 'Accepted'
-                  ? '#ECFDF5'
+                  ? 'var(--brand-soft)'
                   : initiative.status === 'Modified'
                   ? 'var(--brand-soft)'
                   : initiative.status === 'Ignored'
@@ -75,7 +75,7 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
                   : '#FFFBEB',
               color:
                 initiative.status === 'Accepted'
-                  ? '#059669'
+                  ? 'var(--brand-primary)'
                   : initiative.status === 'Modified'
                   ? 'var(--brand-primary)'
                   : initiative.status === 'Ignored'
@@ -104,7 +104,7 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
                 width: '100%',
                 padding: '8px 12px',
                 borderRadius: '8px',
-                border: '1px solid #059669',
+                border: '1px solid var(--brand-primary)',
                 fontSize: '13px',
                 fontFamily: 'inherit',
                 boxSizing: 'border-box',

@@ -252,9 +252,9 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
               gap: '6px',
               padding: '9px 16px',
               borderRadius: theme.radii.lg,
-              border: '1px solid #10B981',
-              backgroundColor: '#ECFDF5',
-              color: '#065F46',
+              border: '1px solid var(--brand-primary)',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-text)',
               fontSize: theme.typography.fontSizes.sm,
               fontWeight: 700,
               cursor: 'pointer',
@@ -262,7 +262,7 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
               boxShadow: theme.shadows.sm,
             }}
           >
-            <FileSpreadsheet size={16} color="#059669" />
+            <FileSpreadsheet size={16} color="var(--brand-primary)" />
             تصدير Excel (.xlsx)
           </button>
           
@@ -312,8 +312,8 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
           value={`${totalGov} مدرسة`}
           subtitle={`نسبة ${govPercentage}% من الإجمالي`}
           icon={<Building2 size={24} />}
-          iconBgColor="#ECFDF5"
-          iconColor="#059669"
+          iconBgColor="var(--brand-soft)"
+          iconColor="var(--brand-primary)"
         />
         <StatCard
           title="المدارس الأهلية / الخاصة"
@@ -439,7 +439,7 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
                       borderRadius: theme.radii.md,
                       border: 'none',
                       backgroundColor: readinessFilter === r.id ? theme.colors.neutral.white : 'transparent',
-                      color: readinessFilter === r.id ? (r.id === 'complete' ? '#059669' : r.id === 'incomplete' ? '#D97706' : theme.colors.neutral[900]) : theme.colors.neutral[500],
+                      color: readinessFilter === r.id ? (r.id === 'complete' ? 'var(--brand-primary)' : r.id === 'incomplete' ? '#D97706' : theme.colors.neutral[900]) : theme.colors.neutral[500],
                       fontSize: theme.typography.fontSizes.xs,
                       fontWeight: readinessFilter === r.id ? 700 : 500,
                       cursor: 'pointer',
@@ -704,7 +704,7 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
                           {hasPrincipal ? (
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
                               <div>
-                                <span style={{ fontSize: theme.typography.fontSizes.sm, fontWeight: 700, color: '#065F46', display: 'block' }}>
+                                <span style={{ fontSize: theme.typography.fontSizes.sm, fontWeight: 700, color: 'var(--brand-text)', display: 'block' }}>
                                   {schoolPrincipal.fullName || (schoolPrincipal as { username?: string }).username}
                                 </span>
                                 <span style={{ fontSize: '0.7rem', color: theme.colors.neutral[400] }}>
@@ -898,14 +898,14 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
           backgroundColor: '#F8FAFC',
           borderRadius: theme.radii.xl,
           border: '1px solid #E2E8F0',
-          borderRight: '4px solid #10B981',
+          borderRight: '4px solid var(--brand-primary)',
           marginBottom: '28px',
           display: 'flex',
           gap: '12px',
           alignItems: 'flex-start',
         }}
       >
-        <ShieldAlert size={20} color="#10B981" style={{ flexShrink: 0, marginTop: '2px' }} />
+        <ShieldAlert size={20} color="var(--brand-primary)" style={{ flexShrink: 0, marginTop: '2px' }} />
         <div>
           <div style={{ fontSize: theme.typography.fontSizes.sm, fontWeight: 700, color: '#1E293B', marginBottom: '4px' }}>
             قاعدة التسكين الجغرافي والكادر المدرسي

@@ -585,7 +585,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                           style={{
                             width: `${stats.coveragePercentage}%`,
                             height: '100%',
-                            backgroundColor: stats.coveragePercentage >= 90 ? '#10B981' : '#F59E0B',
+                            backgroundColor: stats.coveragePercentage >= 90 ? 'var(--brand-primary)' : '#F59E0B',
                           }}
                         />
                       </div>
@@ -779,19 +779,19 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                             fontWeight: 700,
                                             backgroundColor:
                                               ind.mandatoryRequirementsCount > 0 && ind.coveredRequirementsCount >= ind.mandatoryRequirementsCount && ind.evidenceCount > 0
-                                                ? '#ECFDF5'
+                                                ? 'var(--brand-soft)'
                                                 : ind.evidenceCount > 0
                                                 ? 'var(--brand-soft)'
                                                 : '#FFFBEB',
                                             color:
                                               ind.mandatoryRequirementsCount > 0 && ind.coveredRequirementsCount >= ind.mandatoryRequirementsCount && ind.evidenceCount > 0
-                                                ? '#059669'
+                                                ? 'var(--brand-primary)'
                                                 : ind.evidenceCount > 0
                                                 ? 'var(--brand-primary-hover)'
                                                 : '#B45309',
                                             border: `1px solid ${
                                               ind.mandatoryRequirementsCount > 0 && ind.coveredRequirementsCount >= ind.mandatoryRequirementsCount && ind.evidenceCount > 0
-                                                ? '#A7F3D0'
+                                                ? 'var(--brand-border)'
                                                 : ind.evidenceCount > 0
                                                 ? 'var(--brand-border)'
                                                 : '#FDE68A'
@@ -1182,7 +1182,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                         border: 'none',
                                                         padding: '4px',
                                                         cursor: 'pointer',
-                                                        color: '#059669',
+                                                        color: 'var(--brand-primary)',
                                                         display: 'flex',
                                                         alignItems: 'center',
                                                       }}

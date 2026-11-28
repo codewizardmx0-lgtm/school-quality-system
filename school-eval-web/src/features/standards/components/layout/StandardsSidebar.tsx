@@ -334,8 +334,8 @@ export const StandardsSidebar: React.FC<StandardsSidebarProps> = ({
                   width: '7px',
                   height: '7px',
                   borderRadius: '50%',
-                  backgroundColor: '#10B981',
-                  boxShadow: '0 0 8px #10B981',
+                  backgroundColor: 'var(--brand-primary)',
+                  boxShadow: '0 0 8px var(--brand-primary)',
                   display: 'inline-block',
                 }}
               />
@@ -362,8 +362,8 @@ export const StandardsSidebar: React.FC<StandardsSidebarProps> = ({
                 width: '8px',
                 height: '8px',
                 borderRadius: '50%',
-                backgroundColor: '#10B981',
-                boxShadow: '0 0 8px #10B981',
+                backgroundColor: 'var(--brand-primary)',
+                boxShadow: '0 0 8px var(--brand-primary)',
               }}
               title="المنظومة متصلة ومستقرة v1.0"
             />

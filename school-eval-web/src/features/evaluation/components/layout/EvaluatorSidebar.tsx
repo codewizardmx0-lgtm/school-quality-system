@@ -115,7 +115,7 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
           label: isPrincipal ? 'المراجعة والإقرار الداخلي' : 'المراجعة والختم',
           icon: <FileCheck2 size={19} />,
           badge: isLocked ? 'مختوم' : isPrincipal ? 'مطلوب إقرارك' : undefined,
-          badgeColor: isLocked ? '#10B981' : '#D97706',
+          badgeColor: isLocked ? 'var(--brand-primary)' : '#D97706',
         },
         {
           id: 'completion-request',
@@ -390,7 +390,7 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                      <span style={{ color: isActive ? '#10B981' : '#64748B', flexShrink: 0 }}>{item.icon}</span>
+                      <span style={{ color: isActive ? 'var(--brand-primary)' : '#64748B', flexShrink: 0 }}>{item.icon}</span>
                       {(!isCollapsed || isMobile) && (
                         <span
                           style={{
@@ -415,14 +415,14 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                               fontWeight: 700,
                               padding: '1px 6px',
                               borderRadius: '12px',
-                              backgroundColor: item.badgeColor || '#059669',
+                              backgroundColor: item.badgeColor || 'var(--brand-primary)',
                               color: '#FFFFFF',
                             }}
                           >
                             {item.badge}
                           </span>
                         )}
-                        {isActive && <ChevronLeft size={15} color="#10B981" />}
+                        {isActive && <ChevronLeft size={15} color="var(--brand-primary)" />}
                       </div>
                     )}
                   </button>
@@ -481,8 +481,8 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                   width: '9px',
                   height: '9px',
                   borderRadius: '50%',
-                  backgroundColor: '#10B981',
-                  boxShadow: '0 0 8px rgba(16, 185, 129, 0.7)',
+                  backgroundColor: 'var(--brand-primary)',
+                  boxShadow: '0 0 8px var(--brand-soft)',
                 }}
               />
               <span style={{ fontSize: '0.62rem', color: '#64748B', fontWeight: 700 }}>v1.0</span>
@@ -530,8 +530,8 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                     width: '7px',
                     height: '7px',
                     borderRadius: '50%',
-                    backgroundColor: '#10B981',
-                    boxShadow: '0 0 8px #10B981',
+                    backgroundColor: 'var(--brand-primary)',
+                    boxShadow: '0 0 8px var(--brand-primary)',
                     display: 'inline-block',
                   }}
                 />

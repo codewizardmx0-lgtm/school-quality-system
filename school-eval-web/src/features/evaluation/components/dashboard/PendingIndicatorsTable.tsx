@@ -45,7 +45,7 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
     if (sortKey !== key) {
       return <ArrowUpDown size={12} color="#94A3B8" />;
     }
-    return sortDir === 'asc' ? <ArrowUp size={12} color="#059669" /> : <ArrowDown size={12} color="#059669" />;
+    return sortDir === 'asc' ? <ArrowUp size={12} color="var(--brand-primary)" /> : <ArrowDown size={12} color="var(--brand-primary)" />;
   };
 
   const hasActiveFilters = Boolean(searchQuery.trim() || filterType !== 'all');
@@ -128,7 +128,7 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
 
     const level = item.score ?? 0;
     const config: Record<number, { bg: string; text: string; border: string; label: string }> = {
-      3: { bg: '#ECFDF5', text: '#059669', border: '#A7F3D0', label: 'المستوى 3: متحقق' },
+      3: { bg: 'var(--sem-success-bg)', text: 'var(--sem-success-icon)', border: 'var(--sem-success-border)', label: 'المستوى 3: متحقق' },
       2: { bg: 'var(--brand-soft)', text: 'var(--brand-primary)', border: 'var(--brand-border)', label: 'المستوى 2: متحقق بدرجة متوسطة' },
       1: { bg: '#FFFBEB', text: '#D97706', border: '#FDE68A', label: 'المستوى 1: متحقق بدرجة ضعيفة' },
       0: { bg: '#FEF2F2', text: '#DC2626', border: '#FECACA', label: 'المستوى 0: غير متوفر' },
@@ -170,9 +170,9 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
             fontWeight: 700,
             padding: '4px 10px',
             borderRadius: '12px',
-            backgroundColor: '#ECFDF5',
-            color: '#059669',
-            border: '1px solid #A7F3D0',
+            backgroundColor: 'var(--brand-soft)',
+            color: 'var(--brand-primary)',
+            border: '1px solid var(--brand-border)',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '4px',
@@ -257,9 +257,9 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
                   fontWeight: 800,
                   padding: '2px 8px',
                   borderRadius: '20px',
-                  backgroundColor: indicators.length > 0 ? '#FEF2F2' : '#ECFDF5',
-                  color: indicators.length > 0 ? '#DC2626' : '#059669',
-                  border: `1px solid ${indicators.length > 0 ? '#FECACA' : '#A7F3D0'}`,
+                  backgroundColor: indicators.length > 0 ? '#FEF2F2' : 'var(--brand-soft)',
+                  color: indicators.length > 0 ? '#DC2626' : 'var(--brand-primary)',
+                  border: `1px solid ${indicators.length > 0 ? '#FECACA' : 'var(--brand-border)'}`,
                 }}
               >
                 {indicators.length} عنصر بحاجة لإجراء
@@ -424,7 +424,7 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
             border: '1px dashed #CBD5E1',
           }}
         >
-          <CheckCircle2 size={36} color="#059669" style={{ margin: '0 auto 8px' }} />
+          <CheckCircle2 size={36} color="var(--brand-primary)" style={{ margin: '0 auto 8px' }} />
           <div style={{ fontSize: '14px', fontWeight: 700, color: '#0F172A' }}>
             كافة مؤشرات التقييم مستوفاة بالكامل
           </div>
@@ -523,9 +523,9 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
                         fontWeight: 700,
                         padding: '3px 8px',
                         borderRadius: '4px',
-                        backgroundColor: '#ECFDF5',
-                        color: '#059669',
-                        border: '1px solid #A7F3D0',
+                        backgroundColor: 'var(--brand-soft)',
+                        color: 'var(--brand-primary)',
+                        border: '1px solid var(--brand-border)',
                       }}
                     >
                       {item.code}
@@ -561,8 +561,8 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
                         cursor: 'pointer',
                         transition: 'background-color 0.15s',
                       }}
-                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#047857')}
-                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#059669')}
+                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--brand-primary-hover)')}
+                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--brand-primary)')}
                     >
                       <span>{isPrincipal ? 'استعراض' : 'استكمال'}</span>
                       <ArrowLeft size={14} />

@@ -23,9 +23,9 @@ export const WeightsBalanceBanner: React.FC<WeightsBalanceBannerProps> = ({
 }) => {
   if (isBalanced) {
     return (
-      <div className="bg-emerald-50 border border-emerald-300 rounded-2xl p-4 flex items-center justify-between text-emerald-900 animate-fade-in">
+      <div className="bg-[var(--brand-soft)] border border-[var(--brand-border)] rounded-2xl p-4 flex items-center justify-between text-[var(--brand-text)] animate-fade-in">
         <div className="flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-emerald-100 border border-emerald-300 flex items-center justify-center text-emerald-700 shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[var(--brand-soft)] border border-[var(--brand-border)] flex items-center justify-center text-[var(--brand-text)] shrink-0">
             <CheckCircle2 className="w-6 h-6" />
           </div>
           <div>
@@ -35,14 +35,14 @@ export const WeightsBalanceBanner: React.FC<WeightsBalanceBannerProps> = ({
                 متزن ومطابق 100% لكافة المستويات الثلاثة ✓
               </span>
             </h4>
-            <p className="text-xs text-emerald-800/90 mt-0.5">
+            <p className="text-xs text-[var(--brand-text)]/90 mt-0.5">
               تم استيفاء شرط التوازن الثلاثي (معايير رئيسية 100%، وتطابق المعايير الفرعية مع الرئيسية، وتطابق المؤشرات مع الفرعية)، ومستوفٍ لشرط الإقرار الرسمي.
             </p>
           </div>
         </div>
 
-        <div className="hidden sm:flex items-center gap-2 text-xs font-mono font-bold bg-white/80 px-3 py-1.5 rounded-xl border border-emerald-200">
-          <Scale className="w-4 h-4 text-emerald-600" />
+        <div className="hidden sm:flex items-center gap-2 text-xs font-mono font-bold bg-white/80 px-3 py-1.5 rounded-xl border border-[var(--brand-border)]">
+          <Scale className="w-4 h-4 text-[var(--brand-text)]" />
           <span>100.0% / 100.0%</span>
         </div>
       </div>

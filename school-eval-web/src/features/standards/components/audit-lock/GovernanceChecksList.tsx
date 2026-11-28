@@ -169,10 +169,10 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
     const isArchivedVersion = effectiveStatus === 'Archived';
 
     return (
-      <div className="bg-gradient-to-br from-amber-50 via-white to-emerald-50 rounded-2xl border-2 border-emerald-300 shadow-md p-6 text-right space-y-5">
-        <div className="flex items-center justify-between border-b border-emerald-200 pb-4 flex-wrap gap-2">
+      <div className="bg-gradient-to-br from-amber-50 via-white to-emerald-50 rounded-2xl border-2 border-[var(--brand-border)] shadow-md p-6 text-right space-y-5">
+        <div className="flex items-center justify-between border-b border-[var(--brand-border)] pb-4 flex-wrap gap-2">
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-xl ${isArchivedVersion ? 'bg-slate-600' : 'bg-emerald-600'} text-white flex items-center justify-center shadow-sm`}>
+            <div className={`w-10 h-10 rounded-xl ${isArchivedVersion ? 'bg-slate-600' : 'bg-[var(--brand-primary)]'} text-white flex items-center justify-center shadow-sm`}>
               {isArchivedVersion ? <Archive className="w-6 h-6" /> : <Award className="w-6 h-6" />}
             </div>
             <div>
@@ -195,11 +195,11 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
 
           <span className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-full shadow-sm ${
             isActiveVersion
-              ? 'bg-emerald-600 text-white'
+              ? 'bg-[var(--brand-primary)] text-white'
               : isArchivedVersion
               ? 'bg-slate-700 text-white'
               : isScheduledState
-              ? 'bg-emerald-600 text-white'
+              ? 'bg-[var(--brand-primary)] text-white'
               : 'bg-[var(--brand-primary)] text-white'
           }`}>
             <ShieldCheck className="w-4 h-4" />
@@ -217,7 +217,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
 
         {/* Sealed Details Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div className="p-3 bg-white/80 rounded-xl border border-emerald-200 space-y-1">
+          <div className="p-3 bg-white/80 rounded-xl border border-[var(--brand-border)] space-y-1">
             <span className="text-slate-500 font-semibold flex items-center gap-1">
               <Award size={13} className="text-amber-600" />
               <span>قرار الإقرار الرسمي:</span>
@@ -227,7 +227,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
             </div>
           </div>
 
-          <div className="p-3 bg-white/80 rounded-xl border border-emerald-200 space-y-1">
+          <div className="p-3 bg-white/80 rounded-xl border border-[var(--brand-border)] space-y-1">
             <span className="text-slate-500 font-semibold flex items-center gap-1">
               <UserCheck size={13} className="text-[var(--brand-primary)]" />
               <span>المسؤول المُقِرّ:</span>
@@ -237,9 +237,9 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
             </div>
           </div>
 
-          <div className="p-3 bg-white/80 rounded-xl border border-emerald-200 space-y-1">
+          <div className="p-3 bg-white/80 rounded-xl border border-[var(--brand-border)] space-y-1">
             <span className="text-slate-500 font-semibold flex items-center gap-1">
-              <Calendar size={13} className="text-emerald-600" />
+              <Calendar size={13} className="text-[var(--brand-text)]" />
               <span>تاريخ الإقرار والإنفاذ:</span>
             </span>
             <div className="font-bold text-slate-900 text-sm">
@@ -251,30 +251,30 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
         {/* Digital Fingerprint */}
         <div className="flex items-center justify-between p-3 bg-slate-900 text-slate-200 rounded-xl font-mono text-xs border border-slate-800 flex-wrap gap-2">
           <div className="flex items-center gap-2 overflow-hidden">
-            <Hash className="w-4 h-4 text-emerald-400 shrink-0" />
+            <Hash className="w-4 h-4 text-[var(--brand-primary)] shrink-0" />
             <span className="text-slate-400 shrink-0">بصمة الإقرار الرقمية (SHA-256):</span>
             <span className="text-emerald-300 font-bold truncate max-w-sm sm:max-w-md">
               {diffData?.integrityHash || preconditions?.integrityHash || '069e798b2d4b8e92a77e7f55d95c712bb1b48ee13e050820e4078bea7b2b5329'}
             </span>
           </div>
-          <span className="text-[10px] text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800 shrink-0">
+          <span className="text-[10px] text-[var(--brand-primary)] bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800 shrink-0">
             وثيقة مصدقة ومقفلة رسمياً ✓
           </span>
         </div>
 
         {/* Status Actions: Active / Archived / Scheduled / Can Schedule */}
         {isActiveVersion ? (
-          <div className="p-4 bg-emerald-50 rounded-xl border border-emerald-200 shadow-xs flex items-center justify-between flex-wrap gap-3">
+          <div className="p-4 bg-[var(--brand-soft)] rounded-xl border border-[var(--brand-border)] shadow-xs flex items-center justify-between flex-wrap gap-3">
             <div className="space-y-1">
-              <h4 className="text-xs font-black text-emerald-900 flex items-center gap-1.5">
-                <CheckCircle2 size={16} className="text-emerald-700" />
+              <h4 className="text-xs font-black text-[var(--brand-text)] flex items-center gap-1.5">
+                <CheckCircle2 size={16} className="text-[var(--brand-text)]" />
                 <span>الوثيقة الوطنية النشطة والنافذة (Active)</span>
               </h4>
-              <p className="text-xs text-emerald-700">
+              <p className="text-xs text-[var(--brand-text)]">
                 هذا الإصدار هو الوثيقة الوطنية النشطة المطبقة حالياً في دورات التقييم الميداني والمحمية بحصانة القفل الرقمي التام (BR-GEN-04).
               </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold text-emerald-800 bg-emerald-100 border border-emerald-300 rounded-xl">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold text-[var(--brand-text)] bg-[var(--brand-soft)] border border-[var(--brand-border)] rounded-xl">
               <ShieldCheck size={15} />
               <span>نافذ ومُفعّل ميدانياً ✓</span>
             </span>
@@ -331,7 +331,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
                 )}
               </button>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold text-emerald-800 bg-emerald-100 border border-emerald-300 rounded-xl">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold text-[var(--brand-text)] bg-[var(--brand-soft)] border border-[var(--brand-border)] rounded-xl">
                 <CheckCircle2 size={15} />
                 <span>مجدول رسمياً للدورة القادمة ✓</span>
               </span>
@@ -359,7 +359,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
         <span
           className={`text-xs font-bold px-3 py-1 rounded-full border ${
             passesAll
-              ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+              ? 'bg-[var(--brand-soft)] text-[var(--brand-text)] border-[var(--brand-border)]'
               : 'bg-amber-50 text-amber-800 border-amber-300'
           }`}
         >
@@ -374,14 +374,14 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
             key={rule.id}
             className={`p-3.5 rounded-xl border transition-all ${
               rule.passed
-                ? 'bg-emerald-50/50 border-emerald-200/80 text-emerald-950'
+                ? 'bg-[var(--brand-soft)]/50 border-[var(--brand-border)]/80 text-emerald-950'
                 : 'bg-rose-50/60 border-rose-200 text-rose-950'
             }`}
           >
             <div className="flex items-start gap-3">
               <div className="mt-0.5 shrink-0">
                 {rule.passed ? (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                  <CheckCircle2 className="w-5 h-5 text-[var(--brand-text)]" />
                 ) : (
                   <XCircle className="w-5 h-5 text-rose-600" />
                 )}
@@ -395,7 +395,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
                   <span
                     className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                       rule.passed
-                        ? 'bg-emerald-200/70 text-emerald-900'
+                        ? 'bg-emerald-200/70 text-[var(--brand-text)]'
                         : 'bg-rose-200 text-rose-900'
                     }`}
                   >
@@ -509,8 +509,8 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
                   width: '40px',
                   height: '40px',
                   borderRadius: '10px',
-                  backgroundColor: '#ECFDF5',
-                  color: '#047857',
+                  backgroundColor: 'var(--brand-soft)',
+                  color: 'var(--brand-primary-hover)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',

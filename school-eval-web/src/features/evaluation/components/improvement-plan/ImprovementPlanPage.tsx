@@ -365,10 +365,10 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
 
   const renderActionSortIcon = (columnKey: string) => {
     if (sortBy === `${columnKey}_asc`) {
-      return <ArrowUp size={12} color="#059669" />;
+      return <ArrowUp size={12} color="var(--brand-primary)" />;
     }
     if (sortBy === `${columnKey}_desc`) {
-      return <ArrowDown size={12} color="#059669" />;
+      return <ArrowDown size={12} color="var(--brand-primary)" />;
     }
     return <ArrowUpDown size={12} color="#94A3B8" />;
   };
@@ -479,7 +479,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#059669',
+                  color: 'var(--brand-primary)',
                 }}
               >
                 <CheckCircle2 size={22} />
@@ -697,9 +697,9 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                 style={{
                   padding: '10px 18px',
                   borderRadius: '10px',
-                  border: active ? '2px solid #059669' : '1px solid #E2E8F0',
-                  backgroundColor: active ? '#ECFDF5' : '#FFFFFF',
-                  color: active ? '#065F46' : '#475569',
+                  border: active ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
+                  backgroundColor: active ? 'var(--brand-soft)' : '#FFFFFF',
+                  color: active ? 'var(--brand-text)' : '#475569',
                   fontWeight: active ? 800 : 600,
                   fontSize: '13px',
                   cursor: 'pointer',
@@ -711,7 +711,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                 }}
               >
                 <span>{tab.label}</span>
-                <span style={{ fontSize: '11px', fontWeight: 500, color: active ? '#047857' : '#94A3B8' }}>
+                <span style={{ fontSize: '11px', fontWeight: 500, color: active ? 'var(--brand-primary-hover)' : '#94A3B8' }}>
                   {tab.desc}
                 </span>
               </button>
@@ -736,7 +736,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
             cursor: 'pointer',
           }}
         >
-          <BookOpen size={14} style={{ color: '#059669' }} />
+          <BookOpen size={14} style={{ color: 'var(--brand-primary)' }} />
           <span>دليل مسارات الخطط المعتمدة</span>
           {showExplanations ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
         </button>
@@ -778,8 +778,8 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
               width: '46px',
               height: '46px',
               borderRadius: '12px',
-              backgroundColor: '#ECFDF5',
-              color: '#059669',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -797,11 +797,11 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                   style={{
                     padding: '2px 8px',
                     borderRadius: '12px',
-                    backgroundColor: '#ECFDF5',
-                    color: '#065F46',
+                    backgroundColor: 'var(--brand-soft)',
+                    color: 'var(--brand-text)',
                     fontSize: '11px',
                     fontWeight: 800,
-                    border: '1px solid #A7F3D0',
+                    border: '1px solid var(--brand-border)',
                   }}
                 >
                   v{planData.versionNumber}
@@ -825,7 +825,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
             <div style={{ fontSize: '12.5px', color: '#64748B', marginTop: '4px', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
               <span>الفترة: {planData?.startDate || '2026-10-01'} إلى {planData?.endDate || '2027-03-31'}</span>
               <span>•</span>
-              <span style={{ color: planData?.status === 'Active' ? '#059669' : 'var(--brand-primary)', fontWeight: 700 }}>
+              <span style={{ color: planData?.status === 'Active' ? 'var(--brand-primary)' : 'var(--brand-primary)', fontWeight: 700 }}>
                 الحالة: {planData?.status === 'Active' ? 'نشطة ومعتمدة للمتابعة' : planData?.status === 'Submitted' ? 'مرفوعة للمراجعة الوزارية' : planData?.status === 'Archived' ? 'نسخة سابقة مؤرشفة (للقراءة فقط)' : 'مسودة'}
               </span>
             </div>
@@ -1038,19 +1038,19 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                       fontWeight: 800,
                       backgroundColor:
                         area.status === 'completed'
-                          ? '#ECFDF5'
+                          ? 'var(--brand-soft)'
                           : area.status === 'in_progress'
                           ? 'var(--brand-soft)'
                           : '#FEF3C7',
                       color:
                         area.status === 'completed'
-                          ? '#059669'
+                          ? 'var(--brand-primary)'
                           : area.status === 'in_progress'
                           ? 'var(--brand-primary)'
                           : '#D97706',
                       border:
                         area.status === 'completed'
-                          ? '1px solid #A7F3D0'
+                          ? '1px solid var(--brand-border)'
                           : area.status === 'in_progress'
                           ? '1px solid var(--brand-border)'
                           : '1px solid #FDE68A',

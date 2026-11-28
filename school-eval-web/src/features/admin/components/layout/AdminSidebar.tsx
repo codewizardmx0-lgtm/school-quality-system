@@ -229,7 +229,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                   }}
                 />
               )}
-              <span style={{ color: isActive ? '#34D399' : '#64748B', flexShrink: 0 }}>
+              <span style={{ color: isActive ? 'var(--brand-on-dark)' : '#64748B', flexShrink: 0 }}>
                 {item.icon}
               </span>
               {(!isCollapsed || isMobile) && (
@@ -242,8 +242,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                   style={{
                     padding: '1px 6px',
                     borderRadius: '4px',
-                    backgroundColor: 'rgba(16, 185, 129, 0.2)',
-                    color: '#34D399',
+                    backgroundColor: 'var(--brand-soft)',
+                    color: 'var(--brand-on-dark)',
                     fontSize: '0.65rem',
                     fontWeight: 700,
                   }}
@@ -307,8 +307,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                 width: '10px',
                 height: '10px',
                 borderRadius: '50%',
-                backgroundColor: '#10B981',
-                boxShadow: '0 0 10px rgba(16, 185, 129, 0.7)',
+                backgroundColor: 'var(--brand-primary)',
+                boxShadow: '0 0 10px var(--brand-soft)',
               }}
             />
             <span style={{ fontSize: '0.62rem', color: '#64748B', fontWeight: 700 }}>
@@ -324,8 +324,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                     width: '8px',
                     height: '8px',
                     borderRadius: '50%',
-                    backgroundColor: '#10B981',
-                    boxShadow: '0 0 8px rgba(16, 185, 129, 0.6)',
+                    backgroundColor: 'var(--brand-primary)',
+                    boxShadow: '0 0 8px var(--brand-soft)',
                   }}
                 />
                 <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#94A3B8' }}>

@@ -208,7 +208,7 @@ export const SafeResetConfirmModal: React.FC<SafeResetConfirmModalProps> = ({
                     <div style={{ fontWeight: 700, color: '#0F172A' }}>
                       فك ارتباط الشواهد المربوطة {isStandard ? 'بمؤشرات هذا المعيار' : 'بهذا المؤشر'} أيضاً (اختياري)
                     </div>
-                    <div style={{ fontSize: '11.5px', color: '#059669', marginTop: '3px', fontWeight: 600 }}>
+                    <div style={{ fontSize: '11.5px', color: 'var(--brand-primary)', marginTop: '3px', fontWeight: 600 }}>
                       ملاحظة مطمئنة: لن يتم حذف أي ملف فعلي من مستودع المدرسة؛ ستبقى جميع الوثائق محفوظة بالأرشيف ويمكن إعادة ربطها لاحقاً.
                     </div>
                   </div>

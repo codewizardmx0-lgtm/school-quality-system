@@ -117,7 +117,7 @@ export const ParticipatingSchoolsModal: React.FC<ParticipatingSchoolsModalProps>
 
         {/* رسائل التنبيهات في المودال */}
         {enrollSuccessMessage && (
-          <div style={{ margin: '12px 24px 0', padding: '10px 14px', borderRadius: '8px', backgroundColor: '#ECFDF5', color: '#065F46', fontSize: '12.5px', fontWeight: 700 }}>
+          <div style={{ margin: '12px 24px 0', padding: '10px 14px', borderRadius: '8px', backgroundColor: 'var(--brand-soft)', color: 'var(--brand-text)', fontSize: '12.5px', fontWeight: 700 }}>
             {enrollSuccessMessage}
           </div>
         )}
@@ -171,8 +171,8 @@ export const ParticipatingSchoolsModal: React.FC<ParticipatingSchoolsModalProps>
                 fontWeight: 700,
                 cursor: filteredModalSchools.length === 0 ? 'not-allowed' : 'pointer',
                 backgroundColor: '#FFFFFF',
-                color: filteredModalSchools.length === 0 ? '#94A3B8' : '#059669',
-                border: filteredModalSchools.length === 0 ? '1px solid #E2E8F0' : '1px solid #A7F3D0',
+                color: filteredModalSchools.length === 0 ? '#94A3B8' : 'var(--brand-primary)',
+                border: filteredModalSchools.length === 0 ? '1px solid #E2E8F0' : '1px solid var(--brand-border)',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
@@ -180,14 +180,14 @@ export const ParticipatingSchoolsModal: React.FC<ParticipatingSchoolsModalProps>
               }}
               onMouseEnter={(e) => {
                 if (filteredModalSchools.length > 0) {
-                  e.currentTarget.style.backgroundColor = '#ECFDF5';
-                  e.currentTarget.style.borderColor = '#059669';
+                  e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
+                  e.currentTarget.style.borderColor = 'var(--brand-primary)';
                 }
               }}
               onMouseLeave={(e) => {
                 if (filteredModalSchools.length > 0) {
                   e.currentTarget.style.backgroundColor = '#FFFFFF';
-                  e.currentTarget.style.borderColor = '#A7F3D0';
+                  e.currentTarget.style.borderColor = 'var(--brand-border)';
                 }
               }}
             >

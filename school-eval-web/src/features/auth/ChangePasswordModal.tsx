@@ -198,7 +198,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
         <form onSubmit={handleSubmit} style={{ padding: '22px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {/* Policy Info */}
           <div style={{ backgroundColor: '#F0FDF4', padding: '10px 14px', borderRadius: theme.radii.md, border: '1px solid #BBF7D0', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <ShieldCheck size={18} color="#059669" style={{ flexShrink: 0 }} />
+            <ShieldCheck size={18} color="var(--brand-primary)" style={{ flexShrink: 0 }} />
             <span style={{ fontSize: '0.75rem', color: '#166534', lineHeight: 1.4 }}>
               يجب ألا تقل كلمة المرور عن 8 خانات، وتحتوي على مزيج من أحرف وأرقام.
             </span>

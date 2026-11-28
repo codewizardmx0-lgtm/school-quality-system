@@ -380,9 +380,9 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
                 style={{
                   padding: '5px 12px',
                   borderRadius: '20px',
-                  border: statusFilter === 'scored' ? '1.5px solid #059669' : '1px solid #E2E8F0',
-                  backgroundColor: statusFilter === 'scored' ? '#ECFDF5' : '#F8FAFC',
-                  color: statusFilter === 'scored' ? '#065F46' : '#64748B',
+                  border: statusFilter === 'scored' ? '1.5px solid var(--brand-primary)' : '1px solid #E2E8F0',
+                  backgroundColor: statusFilter === 'scored' ? 'var(--brand-soft)' : '#F8FAFC',
+                  color: statusFilter === 'scored' ? 'var(--brand-text)' : '#64748B',
                   fontSize: '12px',
                   fontWeight: 700,
                   cursor: 'pointer',
@@ -391,7 +391,7 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
                   gap: '5px',
                 }}
               >
-                <CheckCircle2 size={13} color="#059669" />
+                <CheckCircle2 size={13} color="var(--brand-primary)" />
                 المرصودة ({globalStats.scored})
               </button>
               <button
@@ -567,8 +567,8 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
                             fontWeight: 700,
                             padding: '3px 9px',
                             borderRadius: '12px',
-                            backgroundColor: scoredCount === totalCount && totalCount > 0 ? '#ECFDF5' : '#FFFBEB',
-                            color: scoredCount === totalCount && totalCount > 0 ? '#065F46' : '#B45309',
+                            backgroundColor: scoredCount === totalCount && totalCount > 0 ? 'var(--brand-soft)' : '#FFFBEB',
+                            color: scoredCount === totalCount && totalCount > 0 ? 'var(--brand-text)' : '#B45309',
                           }}
                         >
                           رصد: {scoredCount} من {totalCount}
@@ -745,7 +745,7 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
                                       justifyContent: 'space-between',
                                       fontSize: '10.5px',
                                       fontWeight: 600,
-                                      color: isEvidenceSatisfied ? '#059669' : '#DC2626',
+                                      color: isEvidenceSatisfied ? 'var(--brand-primary)' : '#DC2626',
                                       marginTop: '2px',
                                     }}
                                   >

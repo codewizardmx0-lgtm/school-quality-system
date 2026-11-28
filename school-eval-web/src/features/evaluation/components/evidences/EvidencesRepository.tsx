@@ -465,9 +465,9 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
             fontSize: '13.5px',
             fontWeight: 700,
             cursor: 'pointer',
-            border: activeTab === 'repository' ? '2px solid #059669' : '1px solid #E2E8F0',
-            backgroundColor: activeTab === 'repository' ? '#ECFDF5' : '#FFFFFF',
-            color: activeTab === 'repository' ? '#065F46' : '#64748B',
+            border: activeTab === 'repository' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
+            backgroundColor: activeTab === 'repository' ? 'var(--brand-soft)' : '#FFFFFF',
+            color: activeTab === 'repository' ? 'var(--brand-text)' : '#64748B',
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
@@ -625,9 +625,9 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
                 style={{
                   padding: '7px 12px',
                   borderRadius: '8px',
-                  border: `1px solid ${selectedStandardIds.length > 0 ? '#10B981' : '#CBD5E1'}`,
-                  backgroundColor: selectedStandardIds.length > 0 ? '#ECFDF5' : '#FFFFFF',
-                  color: selectedStandardIds.length > 0 ? '#065F46' : '#334155',
+                  border: `1px solid ${selectedStandardIds.length > 0 ? 'var(--brand-primary)' : '#CBD5E1'}`,
+                  backgroundColor: selectedStandardIds.length > 0 ? 'var(--brand-soft)' : '#FFFFFF',
+                  color: selectedStandardIds.length > 0 ? 'var(--brand-text)' : '#334155',
                   fontSize: '12.5px',
                   fontWeight: selectedStandardIds.length > 0 ? 700 : 500,
                   cursor: 'pointer',
@@ -636,7 +636,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
                   gap: '6px',
                 }}
               >
-                <Filter size={13} color={selectedStandardIds.length > 0 ? '#059669' : '#64748B'} />
+                <Filter size={13} color={selectedStandardIds.length > 0 ? 'var(--brand-primary)' : '#64748B'} />
                 <span>
                   {selectedStandardIds.length === 0
                     ? 'المعايير الوطنية'
@@ -671,7 +671,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
                       <button
                         type="button"
                         onClick={() => setSelectedStandardIds(STANDARD_OPTIONS.map((s) => s.id))}
-                        style={{ border: 'none', background: 'none', color: '#059669', fontSize: '10.5px', fontWeight: 700, cursor: 'pointer', padding: 0 }}
+                        style={{ border: 'none', background: 'none', color: 'var(--brand-primary)', fontSize: '10.5px', fontWeight: 700, cursor: 'pointer', padding: 0 }}
                       >
                         الكل
                       </button>
@@ -710,7 +710,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
                             );
                           }}
                         />
-                        <span style={{ fontWeight: 700, color: '#059669' }}>{opt.code}</span>
+                        <span style={{ fontWeight: 700, color: 'var(--brand-primary)' }}>{opt.code}</span>
                         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{opt.label.split(':')[1] || opt.label}</span>
                       </label>
                     );
@@ -974,9 +974,9 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
                 fontSize: '11px',
                 fontWeight: 700,
                 cursor: 'pointer',
-                border: selectedStandardIds.length === 0 && selectedFormats.length === 0 && selectedDocumentTypes.length === 0 && linkFilter === 'all' && !needsReplacementOnly && !searchTerm ? '1px solid #059669' : '1px solid #E2E8F0',
-                backgroundColor: selectedStandardIds.length === 0 && selectedFormats.length === 0 && selectedDocumentTypes.length === 0 && linkFilter === 'all' && !needsReplacementOnly && !searchTerm ? '#ECFDF5' : '#FFFFFF',
-                color: selectedStandardIds.length === 0 && selectedFormats.length === 0 && selectedDocumentTypes.length === 0 && linkFilter === 'all' && !needsReplacementOnly && !searchTerm ? '#065F46' : '#64748B',
+                border: selectedStandardIds.length === 0 && selectedFormats.length === 0 && selectedDocumentTypes.length === 0 && linkFilter === 'all' && !needsReplacementOnly && !searchTerm ? '1px solid var(--brand-primary)' : '1px solid #E2E8F0',
+                backgroundColor: selectedStandardIds.length === 0 && selectedFormats.length === 0 && selectedDocumentTypes.length === 0 && linkFilter === 'all' && !needsReplacementOnly && !searchTerm ? 'var(--brand-soft)' : '#FFFFFF',
+                color: selectedStandardIds.length === 0 && selectedFormats.length === 0 && selectedDocumentTypes.length === 0 && linkFilter === 'all' && !needsReplacementOnly && !searchTerm ? 'var(--brand-text)' : '#64748B',
               }}
             >
               الكل ({evidences.length})
@@ -1060,7 +1060,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
                 </span>
               )}
               {selectedStandardIds.map((sid) => (
-                <span key={sid} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '6px', backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0', fontSize: '11px', color: '#065F46', fontWeight: 700 }}>
+                <span key={sid} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '6px', backgroundColor: 'var(--brand-soft)', border: '1px solid var(--brand-border)', fontSize: '11px', color: 'var(--brand-text)', fontWeight: 700 }}>
                   {STANDARD_OPTIONS.find((s) => s.id === sid)?.code || `STD-${sid}`}
                   <X size={11} style={{ cursor: 'pointer' }} onClick={() => setSelectedStandardIds((prev) => prev.filter((id) => id !== sid))} />
                 </span>
@@ -1131,7 +1131,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
                 padding: '6px 10px',
                 borderRadius: '6px',
                 backgroundColor: viewMode === 'table' ? '#FFFFFF' : 'transparent',
-                color: viewMode === 'table' ? '#059669' : '#64748B',
+                color: viewMode === 'table' ? 'var(--brand-primary)' : '#64748B',
                 border: 'none',
                 cursor: 'pointer',
                 display: 'flex',
@@ -1147,7 +1147,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
                 padding: '6px 10px',
                 borderRadius: '6px',
                 backgroundColor: viewMode === 'grid' ? '#FFFFFF' : 'transparent',
-                color: viewMode === 'grid' ? '#059669' : '#64748B',
+                color: viewMode === 'grid' ? 'var(--brand-primary)' : '#64748B',
                 border: 'none',
                 cursor: 'pointer',
                 display: 'flex',

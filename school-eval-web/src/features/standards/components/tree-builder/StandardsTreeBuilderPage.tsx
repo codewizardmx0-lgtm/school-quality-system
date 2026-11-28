@@ -324,9 +324,9 @@ export const StandardsTreeBuilderPage: React.FC<StandardsTreeBuilderPageProps> =
               padding: '9px 16px',
               fontSize: '12px',
               fontWeight: 700,
-              color: '#065F46',
-              backgroundColor: '#ECFDF5',
-              border: '1px solid #A7F3D0',
+              color: 'var(--brand-text)',
+              backgroundColor: 'var(--brand-soft)',
+              border: '1px solid var(--brand-border)',
               borderRadius: '10px',
               cursor: 'pointer',
             }}

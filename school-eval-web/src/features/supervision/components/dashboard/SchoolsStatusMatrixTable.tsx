@@ -249,15 +249,15 @@ export const SchoolsStatusMatrixTable: React.FC<SchoolsStatusMatrixTableProps> =
               gap: '6px',
               padding: '4px 10px',
               borderRadius: '999px',
-              backgroundColor: '#ECFDF5',
-              color: '#047857',
-              border: '1px solid #A7F3D0',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary-hover)',
+              border: '1px solid var(--brand-border)',
               fontSize: '12px',
               fontWeight: 700,
               whiteSpace: 'nowrap',
             }}
           >
-            <CheckCircle2 size={13} color="#059669" />
+            <CheckCircle2 size={13} color="var(--brand-primary)" />
             {statusArabic || 'مكتمل'}
           </span>
         );
@@ -488,7 +488,7 @@ export const SchoolsStatusMatrixTable: React.FC<SchoolsStatusMatrixTableProps> =
                   <td style={{ padding: '14px 14px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxWidth: '210px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 700 }}>
-                        <span style={{ color: school.selfEvaluationProgress === 100 ? '#059669' : '#D97706' }}>
+                        <span style={{ color: school.selfEvaluationProgress === 100 ? 'var(--brand-primary)' : '#D97706' }}>
                           {school.selfEvaluationProgress}%
                         </span>
                         <span style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
@@ -509,7 +509,7 @@ export const SchoolsStatusMatrixTable: React.FC<SchoolsStatusMatrixTableProps> =
                             width: `${school.selfEvaluationProgress}%`,
                             height: '100%',
                             backgroundColor:
-                              school.selfEvaluationProgress === 100 ? '#10B981' : '#F59E0B',
+                              school.selfEvaluationProgress === 100 ? 'var(--brand-primary)' : '#F59E0B',
                             borderRadius: '999px',
                             transition: 'width 0.3s ease',
                           }}
@@ -569,7 +569,7 @@ export const SchoolsStatusMatrixTable: React.FC<SchoolsStatusMatrixTableProps> =
                       style={{
                         fontSize: '12px',
                         fontWeight: 600,
-                        color: school.improvementPlanStatus === 'مكتملة' ? '#059669' : '#64748B',
+                        color: school.improvementPlanStatus === 'مكتملة' ? 'var(--sem-success-icon)' : '#64748B',
                       }}
                     >
                       {school.improvementPlanStatus}

@@ -608,15 +608,15 @@ export const CreateCompletionRequestPage: React.FC<CreateCompletionRequestPagePr
                 alignItems: 'center',
                 gap: '12px',
                 padding: '14px 18px',
-                backgroundColor: '#ECFDF5',
-                border: '1px solid #A7F3D0',
+                backgroundColor: 'var(--brand-soft)',
+                border: '1px solid var(--brand-border)',
                 borderRadius: '10px',
-                color: '#065F46',
+                color: 'var(--brand-text)',
                 fontSize: '13px',
                 fontWeight: 700,
               }}
             >
-              <CheckCircle2 size={20} color="#059669" />
+              <CheckCircle2 size={20} color="var(--brand-primary)" />
               <span>{successMessage} جاري تحويلك إلى سجل المتابعة...</span>
             </div>
           )}

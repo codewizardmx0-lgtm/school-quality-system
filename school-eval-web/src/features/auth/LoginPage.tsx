@@ -562,7 +562,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
                 height: '8px',
                 borderRadius: '50%',
                 backgroundColor: theme.colors.primary[400],
-                boxShadow: '0 0 8px #34D399',
+                boxShadow: '0 0 8px var(--brand-on-dark)',
               }}
             />
             <span

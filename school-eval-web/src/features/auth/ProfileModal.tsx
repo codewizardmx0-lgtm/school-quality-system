@@ -309,8 +309,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               padding: '12px 14px',
               fontSize: '13px',
               fontWeight: 800,
-              color: activeTab === 'info' ? '#059669' : '#64748B',
-              borderBottom: activeTab === 'info' ? '2.5px solid #059669' : '2.5px solid transparent',
+              color: activeTab === 'info' ? 'var(--brand-primary)' : '#64748B',
+              borderBottom: activeTab === 'info' ? '2.5px solid var(--brand-primary)' : '2.5px solid transparent',
               background: 'transparent',
               borderTop: 'none',
               borderLeft: 'none',
@@ -334,8 +334,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               padding: '12px 14px',
               fontSize: '13px',
               fontWeight: 800,
-              color: activeTab === 'password' ? '#059669' : '#64748B',
-              borderBottom: activeTab === 'password' ? '2.5px solid #059669' : '2.5px solid transparent',
+              color: activeTab === 'password' ? 'var(--brand-primary)' : '#64748B',
+              borderBottom: activeTab === 'password' ? '2.5px solid var(--brand-primary)' : '2.5px solid transparent',
               background: 'transparent',
               borderTop: 'none',
               borderLeft: 'none',
@@ -359,8 +359,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               padding: '12px 14px',
               fontSize: '13px',
               fontWeight: 800,
-              color: activeTab === 'preferences' ? '#059669' : '#64748B',
-              borderBottom: activeTab === 'preferences' ? '2.5px solid #059669' : '2.5px solid transparent',
+              color: activeTab === 'preferences' ? 'var(--brand-primary)' : '#64748B',
+              borderBottom: activeTab === 'preferences' ? '2.5px solid var(--brand-primary)' : '2.5px solid transparent',
               background: 'transparent',
               borderTop: 'none',
               borderLeft: 'none',
@@ -475,7 +475,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   gap: '12px',
                 }}
               >
-                <Building size={22} color="#059669" />
+                <Building size={22} color="var(--brand-primary)" />
                 <div>
                   <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 700 }}>المؤسسة التابع لها</div>
                   <div style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A' }}>
@@ -501,7 +501,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   gap: '8px',
                 }}
               >
-                <ShieldCheck size={18} color="#059669" />
+                <ShieldCheck size={18} color="var(--brand-primary)" />
                 <span>تغيير كلمة المرور يؤدي إلى إنهاء الجلسات الأخرى للمستخدم لأمان الحساب.</span>
               </div>
 
@@ -768,7 +768,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     fontWeight: 700,
                     border: 'none',
                     cursor: 'pointer',
-                    backgroundColor: audioAlerts ? '#059669' : '#CBD5E1',
+                    backgroundColor: audioAlerts ? 'var(--brand-primary)' : '#CBD5E1',
                     color: '#FFFFFF',
                   }}
                 >

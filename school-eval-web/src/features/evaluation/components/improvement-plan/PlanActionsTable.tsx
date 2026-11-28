@@ -295,7 +295,7 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                           {action.indicatorName || action.areaName}
                         </div>
                         {action.standardName && (
-                          <div style={{ fontSize: '11px', color: '#059669', fontWeight: 600 }}>
+                          <div style={{ fontSize: '11px', color: 'var(--brand-primary)', fontWeight: 600 }}>
                             {action.standardName}
                           </div>
                         )}
@@ -367,7 +367,7 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                           {action.score !== undefined && action.score !== null ? `${action.score}★` : '-'}
                         </span>
                         <span style={{ margin: '0 3px', color: '#94A3B8' }}>←</span>
-                        <span style={{ color: '#059669', fontWeight: 800 }} title="الدرجة المستهدفة">
+                        <span style={{ color: 'var(--brand-primary)', fontWeight: 800 }} title="الدرجة المستهدفة">
                           {action.targetScore ? `${action.targetScore}★` : '3★'}
                         </span>
                       </div>
@@ -378,7 +378,7 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                           <span>الأساس: </span>
                           <strong style={{ color: '#475569' }}>{action.baselineScore}★</strong>
                           {action.score > action.baselineScore && (
-                            <span style={{ color: '#059669', fontWeight: 800, marginRight: '3px' }}>
+                            <span style={{ color: 'var(--brand-primary)', fontWeight: 800, marginRight: '3px' }}>
                               (+{action.score - action.baselineScore}★)
                             </span>
                           )}
@@ -392,11 +392,11 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                             display: 'inline-block',
                             padding: '1px 6px',
                             borderRadius: '4px',
-                            backgroundColor: isGapZero ? '#ECFDF5' : '#FFFBEB',
-                            color: isGapZero ? '#059669' : '#D97706',
+                            backgroundColor: isGapZero ? 'var(--brand-soft)' : '#FFFBEB',
+                            color: isGapZero ? 'var(--brand-primary)' : '#D97706',
                             fontSize: '10.5px',
                             fontWeight: 700,
-                            border: isGapZero ? '1px solid #A7F3D0' : '1px solid #FDE68A',
+                            border: isGapZero ? '1px solid var(--brand-border)' : '1px solid #FDE68A',
                           }}
                         >
                           {isGapZero ? 'فجوة: 0 (تم سد الفجوة)' : `فجوة: ${action.gap}`}
@@ -433,16 +433,16 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                             gap: '3px',
                             padding: '2px 7px',
                             borderRadius: '5px',
-                            backgroundColor: '#ECFDF5',
-                            color: '#047857',
-                            border: '1px solid #A7F3D0',
+                            backgroundColor: 'var(--brand-soft)',
+                            color: 'var(--brand-primary-hover)',
+                            border: '1px solid var(--brand-border)',
                             fontSize: '10.5px',
                             fontWeight: 800,
                             width: 'fit-content',
                           }}
                           title="الدرجة المستهدفة للمؤشر محققة بالكامل في التقييم الذاتي (الفجوة = 0) — إشعار إنجاز للمعلومة دون تغيير حالة التنفيذ الميداني للإجراء"
                         >
-                          <CheckCircle2 size={11} style={{ color: '#059669' }} />
+                          <CheckCircle2 size={11} style={{ color: 'var(--brand-primary)' }} />
                           <span>مكتمل (الفجوة 0)</span>
                         </span>
                       )}
@@ -481,7 +481,7 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                           style={{
                             height: '100%',
                             width: `${action.completionPercentage}%`,
-                            backgroundColor: action.status === 'Done' ? '#059669' : 'var(--brand-primary)',
+                            backgroundColor: action.status === 'Done' ? 'var(--brand-primary)' : 'var(--brand-primary)',
                             borderRadius: '4px',
                           }}
                         />
@@ -505,19 +505,19 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                         fontWeight: 700,
                         backgroundColor:
                           action.status === 'Done'
-                            ? '#ECFDF5'
+                            ? 'var(--brand-soft)'
                             : action.status === 'InProgress'
                             ? 'var(--brand-soft)'
                             : '#FFFBEB',
                         color:
                           action.status === 'Done'
-                            ? '#059669'
+                            ? 'var(--brand-primary)'
                             : action.status === 'InProgress'
                             ? 'var(--brand-primary)'
                             : '#D97706',
                         border:
                           action.status === 'Done'
-                            ? '1px solid #A7F3D0'
+                            ? '1px solid var(--brand-border)'
                             : action.status === 'InProgress'
                             ? '1px solid var(--brand-border)'
                             : '1px solid #FDE68A',

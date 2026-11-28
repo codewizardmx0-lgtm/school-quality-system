@@ -215,11 +215,11 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
                 width: '38px',
                 height: '38px',
                 borderRadius: '10px',
-                backgroundColor: '#ecfdf5',
+                backgroundColor: 'var(--brand-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#059669',
+                color: 'var(--brand-primary)',
               }}
             >
               <Target size={22} />
@@ -327,7 +327,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
           {/* Field 1: Target Plan Selector */}
           <div>
             <label style={{ fontSize: '13px', fontWeight: 700, color: '#334155', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-              <FolderCheck size={16} style={{ color: '#059669' }} />
+              <FolderCheck size={16} style={{ color: 'var(--brand-primary)' }} />
               الخطة المستهدفة لاستيعاب الإجراء <span style={{ color: '#DC2626' }}>*</span>
             </label>
             <select
@@ -389,7 +389,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
           {/* Field 3: Responsible Person / Leader */}
           <div>
             <label style={{ fontSize: '13px', fontWeight: 700, color: '#334155', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-              <User size={15} style={{ color: '#059669' }} />
+              <User size={15} style={{ color: 'var(--brand-primary)' }} />
               المسؤول عن التنفيذ والمتابعة <span style={{ color: '#DC2626' }}>*</span>
             </label>
             <input

@@ -621,9 +621,9 @@ export const HistoricalPerformancePage: React.FC<HistoricalPerformancePageProps>
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>مؤشرات تحسنت</span>
-                <TrendingUp size={18} color="#10B981" />
+                <TrendingUp size={18} color="var(--brand-primary)" />
               </div>
-              <div style={{ fontSize: '26px', fontWeight: 900, color: '#10B981' }}>
+              <div style={{ fontSize: '26px', fontWeight: 900, color: 'var(--brand-primary)' }}>
                 {trajectory?.improvedCount ?? 0}
               </div>
               <div style={{ fontSize: '11px', color: '#64748B' }}>
@@ -673,7 +673,7 @@ export const HistoricalPerformancePage: React.FC<HistoricalPerformancePageProps>
                 <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>مؤشرات تراجعت</span>
                 <TrendingDown size={18} color="#EF4444" />
               </div>
-              <div style={{ fontSize: '26px', fontWeight: 900, color: (trajectory?.regressedCount ?? 0) > 0 ? '#DC2626' : '#10B981' }}>
+              <div style={{ fontSize: '26px', fontWeight: 900, color: (trajectory?.regressedCount ?? 0) > 0 ? '#DC2626' : 'var(--brand-primary)' }}>
                 {trajectory?.regressedCount ?? 0}
               </div>
               <div style={{ fontSize: '11px', color: '#64748B' }}>

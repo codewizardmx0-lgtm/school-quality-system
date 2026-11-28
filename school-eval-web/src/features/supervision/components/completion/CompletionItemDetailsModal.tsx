@@ -117,14 +117,14 @@ export const CompletionItemDetailsModal: React.FC<CompletionItemDetailsModalProp
                       ? '#0284C7'
                       : request.status === 'Open'
                       ? '#D97706'
-                      : '#059669',
+                      : 'var(--brand-primary)',
                     backgroundColor: request.isOverdue
                       ? '#FEE2E2'
                       : request.isResubmitted
                       ? '#E0F2FE'
                       : request.status === 'Open'
                       ? '#FEF3C7'
-                      : '#ECFDF5',
+                      : 'var(--brand-soft)',
                     padding: '2px 8px',
                     borderRadius: '4px',
                   }}
@@ -210,7 +210,7 @@ export const CompletionItemDetailsModal: React.FC<CompletionItemDetailsModalProp
                 {request.isOverdue ? (
                   <span style={{ fontSize: '11px', color: '#DC2626' }}>(متأخر)</span>
                 ) : (
-                  <span style={{ fontSize: '11px', color: '#059669' }}>
+                  <span style={{ fontSize: '11px', color: 'var(--brand-primary)' }}>
                     (متبقي {request.daysRemaining} يوم)
                   </span>
                 )}
@@ -339,8 +339,8 @@ export const CompletionItemDetailsModal: React.FC<CompletionItemDetailsModalProp
                             fontWeight: 700,
                             padding: '2px 8px',
                             borderRadius: '4px',
-                            backgroundColor: item.status === 'Resolved' ? '#ECFDF5' : '#FEF3C7',
-                            color: item.status === 'Resolved' ? '#059669' : '#D97706',
+                            backgroundColor: item.status === 'Resolved' ? 'var(--brand-soft)' : '#FEF3C7',
+                            color: item.status === 'Resolved' ? 'var(--brand-primary)' : '#D97706',
                           }}
                         >
                           {item.status === 'Resolved' ? 'مستوفى' : 'قيد الانتظار'}

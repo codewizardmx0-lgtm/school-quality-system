@@ -170,11 +170,11 @@ export const AssignPrincipalModal: React.FC<AssignPrincipalModalProps> = ({
                 width: '36px',
                 height: '36px',
                 borderRadius: theme.radii.lg,
-                backgroundColor: '#ECFDF5',
+                backgroundColor: 'var(--brand-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#059669',
+                color: 'var(--brand-primary)',
               }}
             >
               <ShieldCheck size={20} />
@@ -270,7 +270,7 @@ export const AssignPrincipalModal: React.FC<AssignPrincipalModalProps> = ({
               placeholder="-- اضغط للبحث واختيار مدير المدرسة --"
               searchPlaceholder="ابحث باسم المدير، اسم المستخدم أو البريد..."
               emptyText="لا يوجد مدراء مطابقين للبحث"
-              icon={<UserIcon size={16} color="#059669" style={{ flexShrink: 0 }} />}
+              icon={<UserIcon size={16} color="var(--brand-primary)" style={{ flexShrink: 0 }} />}
               error={error}
             />
             {error && (

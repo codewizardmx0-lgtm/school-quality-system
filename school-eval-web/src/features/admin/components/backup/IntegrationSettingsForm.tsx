@@ -103,7 +103,7 @@ export const IntegrationSettingsForm: React.FC<IntegrationSettingsFormProps> = (
         width: '44px',
         height: '24px',
         borderRadius: '12px',
-        backgroundColor: checked ? '#10B981' : '#CBD5E1',
+        backgroundColor: checked ? 'var(--brand-primary)' : '#CBD5E1',
         border: 'none',
         cursor: 'pointer',
         position: 'relative',
@@ -208,7 +208,7 @@ export const IntegrationSettingsForm: React.FC<IntegrationSettingsFormProps> = (
                   border: `1px solid ${theme.colors.neutral[200]}`,
                   fontSize: '0.8rem',
                   backgroundColor: '#F8FAFC',
-                  color: '#059669',
+                  color: 'var(--brand-primary)',
                   fontWeight: 600,
                   boxSizing: 'border-box',
                 }}

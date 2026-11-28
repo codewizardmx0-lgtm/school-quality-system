@@ -87,9 +87,9 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
             fontSize: '13.5px',
             fontWeight: 700,
             cursor: 'pointer',
-            border: activeView === 'suggestions' ? '2px solid #059669' : '1px solid #e2e8f0',
-            backgroundColor: activeView === 'suggestions' ? '#ecfdf5' : '#ffffff',
-            color: activeView === 'suggestions' ? '#065f46' : '#64748b',
+            border: activeView === 'suggestions' ? '2px solid var(--brand-primary)' : '1px solid #e2e8f0',
+            backgroundColor: activeView === 'suggestions' ? 'var(--brand-soft)' : '#ffffff',
+            color: activeView === 'suggestions' ? 'var(--brand-text)' : '#64748b',
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
@@ -183,13 +183,13 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
               backdropFilter: 'blur(8px)',
             }}
           >
-            <Sparkles size={28} color="#A7F3D0" />
+            <Sparkles size={28} color="var(--brand-border)" />
           </div>
           <div>
             <h2 style={{ fontSize: '19px', fontWeight: 800, margin: 0 }}>
               المساعد الذكي وتحليل الفجوات المعيارية (AI Gap Analysis)
             </h2>
-            <p style={{ fontSize: '13px', color: '#D1FAE5', margin: '4px 0 0 0' }}>
+            <p style={{ fontSize: '13px', color: 'var(--brand-soft-hover)', margin: '4px 0 0 0' }}>
               تحليل نتائج التقييم والمبررات واقتراح مبادرات التحسين وفق ضوابط الحوكمة الوطنية (BR-AI-01 / BR-AI-02)
             </p>
           </div>
@@ -206,7 +206,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
               padding: '11px 22px',
               borderRadius: '10px',
               backgroundColor: '#FFFFFF',
-              color: '#065F46',
+              color: 'var(--brand-text)',
               fontWeight: 800,
               fontSize: '13.5px',
               border: 'none',
@@ -226,9 +226,9 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
           style={{
             padding: '12px 18px',
             borderRadius: '10px',
-            backgroundColor: '#ECFDF5',
-            border: '1px solid #A7F3D0',
-            color: '#065F46',
+            backgroundColor: 'var(--brand-soft)',
+            border: '1px solid var(--brand-border)',
+            color: 'var(--brand-text)',
             fontSize: '13px',
             fontWeight: 700,
             display: 'flex',
@@ -255,7 +255,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
             backgroundColor: '#FFFFFF',
             borderRadius: '14px',
             padding: '24px',
-            border: '1px solid #A7F3D0',
+            border: '1px solid var(--brand-border)',
             boxShadow: 'var(--brand-glow)',
           }}
         >
@@ -265,8 +265,8 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
                 width: '34px',
                 height: '34px',
                 borderRadius: '8px',
-                backgroundColor: '#ECFDF5',
-                color: '#059669',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -278,7 +278,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
               <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#064E3B', margin: 0 }}>
                 نقاط القوة التمكينية الموثقة (المستويان 2 و 3)
               </h3>
-              <p style={{ fontSize: '12px', color: '#047857', margin: '2px 0 0 0' }}>
+              <p style={{ fontSize: '12px', color: 'var(--brand-primary-hover)', margin: '2px 0 0 0' }}>
                 الممارسات القيادية والتربوية التي حققت التميز المؤسسي المستدام
               </p>
             </div>
@@ -547,7 +547,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
                               fontWeight: 700,
                               backgroundColor:
                                 init.status === 'Accepted'
-                                  ? '#ECFDF5'
+                                  ? 'var(--brand-soft)'
                                   : init.status === 'Modified'
                                   ? 'var(--brand-soft)'
                                   : init.status === 'Ignored'
@@ -555,7 +555,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
                                   : '#FFFBEB',
                               color:
                                 init.status === 'Accepted'
-                                  ? '#059669'
+                                  ? 'var(--brand-primary)'
                                   : init.status === 'Modified'
                                   ? 'var(--brand-primary)'
                                   : init.status === 'Ignored'
@@ -593,9 +593,9 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
                                 gap: '4px',
                                 padding: '6px 12px',
                                 borderRadius: '6px',
-                                backgroundColor: isAccepted ? '#ECFDF5' : '#059669',
-                                color: isAccepted ? '#065F46' : '#FFFFFF',
-                                border: isAccepted ? '1px solid #A7F3D0' : 'none',
+                                backgroundColor: isAccepted ? 'var(--brand-soft)' : 'var(--brand-primary)',
+                                color: isAccepted ? 'var(--brand-text)' : '#FFFFFF',
+                                border: isAccepted ? '1px solid var(--brand-border)' : 'none',
                                 fontSize: '11.5px',
                                 fontWeight: 700,
                                 cursor: readOnly ? 'not-allowed' : 'pointer',

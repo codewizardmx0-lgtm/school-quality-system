@@ -632,7 +632,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                         width: `${stats.averageProgress}%`,
                         height: '100%',
                         backgroundColor:
-                          stats.averageProgress >= 70 ? '#10B981' : stats.averageProgress >= 40 ? 'var(--brand-primary)' : '#F59E0B',
+                          stats.averageProgress >= 70 ? 'var(--brand-primary)' : stats.averageProgress >= 40 ? 'var(--brand-primary)' : '#F59E0B',
                       }}
                     />
                   </div>
@@ -785,7 +785,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                         </div>
                         <div>
                           <div style={{ fontSize: '10px', color: '#64748B', fontWeight: 600 }}>الدرجة المستهدفة</div>
-                          <div style={{ fontSize: '15px', fontWeight: 800, color: '#10B981', marginTop: '2px' }}>
+                          <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--brand-primary)', marginTop: '2px' }}>
                             {area.targetScore}
                           </div>
                         </div>
@@ -939,7 +939,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                                   style={{
                                     width: `${act.completionPercentage}%`,
                                     height: '100%',
-                                    backgroundColor: act.completionPercentage === 100 ? '#10B981' : 'var(--brand-primary)',
+                                    backgroundColor: act.completionPercentage === 100 ? 'var(--brand-primary)' : 'var(--brand-primary)',
                                   }}
                                 />
                               </div>
@@ -959,9 +959,9 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                                     style={{
                                       padding: '3px 8px',
                                       borderRadius: '4px',
-                                      backgroundColor: '#ECFDF5',
-                                      border: '1px solid #A7F3D0',
-                                      color: '#059669',
+                                      backgroundColor: 'var(--brand-soft)',
+                                      border: '1px solid var(--brand-border)',
+                                      color: 'var(--brand-primary)',
                                       fontSize: '11px',
                                       fontWeight: 600,
                                       display: 'inline-flex',
@@ -980,7 +980,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                                         border: 'none',
                                         padding: '2px',
                                         cursor: 'pointer',
-                                        color: '#059669',
+                                        color: 'var(--brand-primary)',
                                         display: 'inline-flex',
                                         alignItems: 'center',
                                       }}
@@ -996,7 +996,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                                         border: 'none',
                                         padding: '2px',
                                         cursor: 'pointer',
-                                        color: '#047857',
+                                        color: 'var(--brand-primary-hover)',
                                         display: 'inline-flex',
                                         alignItems: 'center',
                                       }}

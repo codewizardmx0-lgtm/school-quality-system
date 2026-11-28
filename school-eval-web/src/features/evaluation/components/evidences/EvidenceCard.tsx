@@ -27,7 +27,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
 }) => {
   const docTypeLabels: Record<string, { label: string; bg: string; text: string; border: string }> = {
     minutes: { label: 'محضر اجتماع', bg: 'var(--brand-soft)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)' },
-    plan: { label: 'خطة عمل', bg: '#ECFDF5', text: '#047857', border: '#A7F3D0' },
+    plan: { label: 'خطة عمل', bg: 'var(--brand-soft)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)' },
     record: { label: 'سجل رسمي', bg: '#F5F3FF', text: 'var(--brand-text)', border: 'var(--brand-border)' },
     report: { label: 'تقرير وإحصائية', bg: '#FFFBEB', text: '#B45309', border: '#FDE68A' },
     board: { label: 'لوحة إعلانات', bg: '#FDF2F8', text: '#BE185D', border: '#FBCFE8' },
@@ -194,7 +194,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
             <>
               {evidence.standardName && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
-                  <span style={{ fontWeight: 700, color: '#059669', flexShrink: 0 }}>{evidence.standardCode}:</span>
+                  <span style={{ fontWeight: 700, color: 'var(--brand-primary)', flexShrink: 0 }}>{evidence.standardCode}:</span>
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{evidence.standardName}</span>
                 </div>
               )}
@@ -272,9 +272,9 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
               width: '30px',
               height: '30px',
               borderRadius: '6px',
-              backgroundColor: '#ECFDF5',
-              border: '1px solid #A7F3D0',
-              color: '#059669',
+              backgroundColor: 'var(--brand-soft)',
+              border: '1px solid var(--brand-border)',
+              color: 'var(--brand-primary)',
               cursor: 'pointer',
             }}
             title="تحميل الشاهد"

@@ -37,7 +37,7 @@ export const DiffTimelineView: React.FC<DiffTimelineViewProps> = ({ diffData }) 
   const getDiffIcon = (type: string) => {
     switch (type) {
       case 'added':
-        return <PlusCircle className="w-4 h-4 text-emerald-600" />;
+        return <PlusCircle className="w-4 h-4 text-[var(--brand-text)]" />;
       case 'reweighted':
         return <Scale className="w-4 h-4 text-[var(--brand-primary)]" />;
       case 'tool':
@@ -51,7 +51,7 @@ export const DiffTimelineView: React.FC<DiffTimelineViewProps> = ({ diffData }) 
   const renderDiffBadge = (diffVal: number) => {
     if (diffVal > 0) {
       return (
-        <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+        <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[var(--brand-text)] bg-[var(--brand-soft)] px-1.5 py-0.5 rounded border border-[var(--brand-border)]">
           <TrendingUp size={11} />
           <span>+{diffVal}</span>
         </span>
@@ -149,7 +149,7 @@ export const DiffTimelineView: React.FC<DiffTimelineViewProps> = ({ diffData }) 
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-col justify-between">
             <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
               <span className="font-semibold flex items-center gap-1.5">
-                <FileCheck2 size={14} className="text-emerald-600" />
+                <FileCheck2 size={14} className="text-[var(--brand-text)]" />
                 <span>المؤشرات المعتمدة</span>
               </span>
               {renderDiffBadge(realStats.indicatorsDiff)}
@@ -170,7 +170,7 @@ export const DiffTimelineView: React.FC<DiffTimelineViewProps> = ({ diffData }) 
                 <span>اتزان الأوزان</span>
               </span>
               {realStats.isBalanced ? (
-                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[var(--brand-text)] bg-[var(--brand-soft)] px-1.5 py-0.5 rounded border border-[var(--brand-border)]">
                   <CheckCircle2 size={11} />
                   <span>متزن 100%</span>
                 </span>
@@ -209,7 +209,7 @@ export const DiffTimelineView: React.FC<DiffTimelineViewProps> = ({ diffData }) 
           <span className="text-slate-400 shrink-0">SHA-256 Seal:</span>
           <span className="text-amber-300 font-bold truncate max-w-sm sm:max-w-md">{hash}</span>
         </div>
-        <span className="text-[10px] text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800/60 shrink-0">
+        <span className="text-[10px] text-[var(--brand-primary)] bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800/60 shrink-0">
           بصمة رقمية صالحة وموثقة ✓
         </span>
       </div>

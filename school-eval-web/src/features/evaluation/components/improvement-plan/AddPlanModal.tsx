@@ -207,9 +207,9 @@ export const AddPlanModal: React.FC<AddPlanModalProps> = ({
               style={{
                 padding: '12px 16px',
                 borderRadius: '10px',
-                backgroundColor: '#ECFDF5',
-                border: '1.5px solid #10B981',
-                color: '#065F46',
+                backgroundColor: 'var(--brand-soft)',
+                border: '1.5px solid var(--brand-primary)',
+                color: 'var(--brand-text)',
                 fontSize: '12.5px',
                 lineHeight: 1.5,
                 fontWeight: 600,
@@ -265,7 +265,7 @@ export const AddPlanModal: React.FC<AddPlanModalProps> = ({
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                       <span>{t.label}</span>
                       {isAlreadyActive && (
-                        <span style={{ fontSize: '10px', color: '#059669', fontWeight: 800, backgroundColor: '#ECFDF5', padding: '1px 6px', borderRadius: '4px', border: '1px solid #A7F3D0' }}>
+                        <span style={{ fontSize: '10px', color: 'var(--brand-primary)', fontWeight: 800, backgroundColor: 'var(--brand-soft)', padding: '1px 6px', borderRadius: '4px', border: '1px solid var(--brand-border)' }}>
                           نشطة
                         </span>
                       )}
@@ -350,7 +350,7 @@ export const AddPlanModal: React.FC<AddPlanModalProps> = ({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
               <label style={{ fontSize: '13px', fontWeight: 700, color: '#334155', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Target size={15} color="#059669" />
+                <Target size={15} color="var(--brand-primary)" />
                 <span>مجالات التحسين المرتبطة ({selectedAreaIds.length} من {availableAreas.length})</span>
               </label>
               {availableAreas.length > 0 && (

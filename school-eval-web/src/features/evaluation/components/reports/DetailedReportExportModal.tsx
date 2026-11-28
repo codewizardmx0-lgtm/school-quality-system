@@ -122,7 +122,7 @@ export const DetailedReportExportModal: React.FC<DetailedReportExportModalProps>
         <div
           style={{
             padding: '18px 24px',
-            background: 'linear-gradient(135deg, #065F46 0%, #0F766E 100%)',
+            background: 'linear-gradient(135deg, var(--brand-text) 0%, #0F766E 100%)',
             color: '#FFFFFF',
             display: 'flex',
             alignItems: 'center',
@@ -241,19 +241,19 @@ export const DetailedReportExportModal: React.FC<DetailedReportExportModalProps>
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '12.5px', color: '#1E293B' }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-                <CheckCircle2 size={16} color="#059669" style={{ flexShrink: 0, marginTop: '2px' }} />
+                <CheckCircle2 size={16} color="var(--brand-primary)" style={{ flexShrink: 0, marginTop: '2px' }} />
                 <span>
                   <strong>مصفوفة المؤشرات الـ 109 كاملة:</strong> مرتبة حسب المعايير السبعة الرئيسية والفرعية برموزها ونصوصها الرسمية.
                 </span>
               </div>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-                <CheckCircle2 size={16} color="#059669" style={{ flexShrink: 0, marginTop: '2px' }} />
+                <CheckCircle2 size={16} color="var(--brand-primary)" style={{ flexShrink: 0, marginTop: '2px' }} />
                 <span>
                   <strong>توزيع المستويات الأربعة ومتوسط الجودة:</strong> مقارنة جودة المجالات السبعة (من 3.00 نقاط) وأوزانها النسبية.
                 </span>
               </div>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-                <CheckCircle2 size={16} color="#059669" style={{ flexShrink: 0, marginTop: '2px' }} />
+                <CheckCircle2 size={16} color="var(--brand-primary)" style={{ flexShrink: 0, marginTop: '2px' }} />
                 <span>
                   <strong>أدوات التحقق والشواهد وتبريرات المقيم:</strong> تعداد وعناوين الشواهد المربوطة بكل مؤشر وملاحظات الرصد الميداني.
                 </span>
@@ -363,13 +363,13 @@ export const DetailedReportExportModal: React.FC<DetailedReportExportModalProps>
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
-                backgroundColor: feedbackMsg.type === 'success' ? '#ECFDF5' : '#FEF2F2',
-                color: feedbackMsg.type === 'success' ? '#065F46' : '#991B1B',
-                border: `1px solid ${feedbackMsg.type === 'success' ? '#A7F3D0' : '#FECACA'}`,
+                backgroundColor: feedbackMsg.type === 'success' ? 'var(--sem-success-bg)' : '#FEF2F2',
+                color: feedbackMsg.type === 'success' ? 'var(--sem-success-text)' : '#991B1B',
+                border: `1px solid ${feedbackMsg.type === 'success' ? 'var(--sem-success-border)' : '#FECACA'}`,
               }}
             >
               {feedbackMsg.type === 'success' ? (
-                <CheckCircle2 size={16} color="#059669" style={{ flexShrink: 0 }} />
+                <CheckCircle2 size={16} color="var(--brand-primary)" style={{ flexShrink: 0 }} />
               ) : (
                 <AlertCircle size={16} color="#DC2626" style={{ flexShrink: 0 }} />
               )}

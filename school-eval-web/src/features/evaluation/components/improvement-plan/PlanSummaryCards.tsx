@@ -31,7 +31,7 @@ export const PlanSummaryCards: React.FC<PlanSummaryCardsProps> = ({
           backgroundColor: '#FFFFFF',
           borderRadius: '12px',
           padding: '18px',
-          border: filterStatus === 'ALL' ? '2px solid #059669' : '1px solid #E2E8F0',
+          border: filterStatus === 'ALL' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
           cursor: 'pointer',
           boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
         }}
@@ -40,7 +40,7 @@ export const PlanSummaryCards: React.FC<PlanSummaryCardsProps> = ({
           <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#64748B' }}>
             إجمالي الإجراءات المعتمدة
           </span>
-          <Target size={18} color="#059669" />
+          <Target size={18} color="var(--brand-primary)" />
         </div>
         <div style={{ fontSize: '28px', fontWeight: 900, color: '#0F172A', marginTop: '6px' }}>
           {summary.totalActions}{' '}
@@ -79,7 +79,7 @@ export const PlanSummaryCards: React.FC<PlanSummaryCardsProps> = ({
           backgroundColor: '#FFFFFF',
           borderRadius: '12px',
           padding: '18px',
-          border: filterStatus === 'Done' ? '2px solid #059669' : '1px solid #E2E8F0',
+          border: filterStatus === 'Done' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
           cursor: 'pointer',
           boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
         }}
@@ -88,9 +88,9 @@ export const PlanSummaryCards: React.FC<PlanSummaryCardsProps> = ({
           <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#64748B' }}>
             إجراءات مكتملة بنجاح
           </span>
-          <CheckCircle2 size={18} color="#059669" />
+          <CheckCircle2 size={18} color="var(--brand-primary)" />
         </div>
-        <div style={{ fontSize: '28px', fontWeight: 900, color: '#059669', marginTop: '6px' }}>
+        <div style={{ fontSize: '28px', fontWeight: 900, color: 'var(--brand-primary)', marginTop: '6px' }}>
           {summary.doneActions}{' '}
           <span style={{ fontSize: '13px', fontWeight: 600, color: '#64748B' }}>منجزة بالكامل</span>
         </div>

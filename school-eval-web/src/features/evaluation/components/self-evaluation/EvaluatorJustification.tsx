@@ -60,7 +60,7 @@ export const EvaluatorJustification: React.FC<EvaluatorJustificationProps> = ({
           transition: 'border-color 0.15s',
         }}
         onFocus={(e) => {
-          if (!readOnly) e.target.style.borderColor = '#059669';
+          if (!readOnly) e.target.style.borderColor = 'var(--brand-primary)';
         }}
         onBlur={(e) => {
           if (!readOnly) e.target.style.borderColor = '#CBD5E1';

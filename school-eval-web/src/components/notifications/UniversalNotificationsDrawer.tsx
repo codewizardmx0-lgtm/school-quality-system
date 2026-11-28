@@ -140,12 +140,12 @@ export const UniversalNotificationsDrawer: React.FC<UniversalNotificationsDrawer
         };
       case 'version_activated':
         return {
-          icon: <ShieldCheck size={17} color="#059669" />,
-          bgColor: '#ECFDF5',
-          borderColor: '#A7F3D0',
+          icon: <ShieldCheck size={17} color="var(--brand-primary)" />,
+          bgColor: 'var(--brand-soft)',
+          borderColor: 'var(--brand-border)',
           badgeText: 'إقرار معياري',
-          badgeColor: '#047857',
-          badgeBg: '#ECFDF5',
+          badgeColor: 'var(--brand-primary-hover)',
+          badgeBg: 'var(--brand-soft)',
         };
       case 'action_due_soon':
       case 'security_alert':
@@ -160,12 +160,12 @@ export const UniversalNotificationsDrawer: React.FC<UniversalNotificationsDrawer
       case 'submission_reviewed':
       case 'evaluation_submitted':
         return {
-          icon: <FileCheck2 size={17} color="#059669" />,
-          bgColor: '#ECFDF5',
-          borderColor: '#A7F3D0',
+          icon: <FileCheck2 size={17} color="var(--brand-primary)" />,
+          bgColor: 'var(--brand-soft)',
+          borderColor: 'var(--brand-border)',
           badgeText: 'مراجعة إشرافية',
-          badgeColor: '#065F46',
-          badgeBg: '#ECFDF5',
+          badgeColor: 'var(--brand-text)',
+          badgeBg: 'var(--brand-soft)',
         };
       default:
         return {
@@ -345,7 +345,7 @@ export const UniversalNotificationsDrawer: React.FC<UniversalNotificationsDrawer
                   borderRadius: '7px',
                   border: '1px solid #E2E8F0',
                   backgroundColor: '#FFFFFF',
-                  color: '#059669',
+                  color: 'var(--brand-primary)',
                   fontSize: '11.5px',
                   fontWeight: 700,
                   cursor: 'pointer',

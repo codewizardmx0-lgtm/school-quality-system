@@ -155,8 +155,8 @@ export const VerificationToolsManagerModal: React.FC<VerificationToolsManagerMod
         )}
 
         {success && (
-          <div className="mx-6 mt-4 p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-sm flex items-center gap-2">
-            <CheckCircle className="w-5 h-5 flex-shrink-0 text-emerald-600" />
+          <div className="mx-6 mt-4 p-3.5 bg-[var(--brand-soft)] border border-[var(--brand-border)] rounded-xl text-[var(--brand-text)] text-sm flex items-center gap-2">
+            <CheckCircle className="w-5 h-5 flex-shrink-0 text-[var(--brand-text)]" />
             <span>{success}</span>
           </div>
         )}
@@ -284,7 +284,7 @@ export const VerificationToolsManagerModal: React.FC<VerificationToolsManagerMod
                               </span>
                             )}
                             {isLinked ? (
-                              <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
+                              <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--brand-soft)] text-[var(--brand-text)] border border-[var(--brand-border)]">
                                 مرتبطة بـ {tool.indicatorsCount} مؤشر
                               </span>
                             ) : (

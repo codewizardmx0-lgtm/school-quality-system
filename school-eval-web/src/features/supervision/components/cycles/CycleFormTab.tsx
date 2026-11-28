@@ -692,7 +692,7 @@ export const CycleFormTab: React.FC<CycleFormTabProps> = ({
               </option>
             ))}
           </select>
-          <span style={{ fontSize: '12px', color: '#059669', fontWeight: 600 }}>
+          <span style={{ fontSize: '12px', color: 'var(--brand-primary)', fontWeight: 600 }}>
             ✓ سيتم استنساخ المدارس المشاركة فقط، ولن يتم ترحيل أي نتائج أو تقييمات سابقة (BR-GEN-05)
           </span>
         </div>
@@ -772,15 +772,15 @@ export const CycleFormTab: React.FC<CycleFormTabProps> = ({
             alignItems: 'center',
             gap: '10px',
             padding: '14px 18px',
-            backgroundColor: '#ECFDF5',
-            border: '1px solid #A7F3D0',
+            backgroundColor: 'var(--brand-soft)',
+            border: '1px solid var(--brand-border)',
             borderRadius: '10px',
-            color: '#065F46',
+            color: 'var(--brand-text)',
             fontSize: '13px',
             fontWeight: 700,
           }}
         >
-          <CheckCircle2 size={20} color="#059669" />
+          <CheckCircle2 size={20} color="var(--brand-primary)" />
           <span>{submitSuccess}</span>
         </div>
       )}

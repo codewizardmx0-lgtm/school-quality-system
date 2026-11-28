@@ -223,10 +223,10 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
         {/* Overall Status */}
         <div
           style={{
-            backgroundColor: summary?.auditPassed ? '#ECFDF5' : '#FEF2F2',
+            backgroundColor: summary?.auditPassed ? 'var(--sem-success-bg)' : '#FEF2F2',
             borderRadius: '12px',
             padding: '18px 20px',
-            border: summary?.auditPassed ? '1px solid #A7F3D0' : '1px solid #FECACA',
+            border: summary?.auditPassed ? '1px solid var(--sem-success-border)' : '1px solid #FECACA',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
@@ -234,7 +234,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             {summary?.auditPassed ? (
-              <ShieldCheck size={22} color="#059669" />
+              <ShieldCheck size={22} color="var(--brand-primary)" />
             ) : (
               <ShieldAlert size={22} color="#DC2626" />
             )}
@@ -242,7 +242,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
               style={{
                 fontSize: '14px',
                 fontWeight: 800,
-                color: summary?.auditPassed ? '#065F46' : '#991B1B',
+                color: summary?.auditPassed ? 'var(--sem-success-text)' : '#991B1B',
               }}
             >
               {summary?.auditPassed ? 'سجل التقييم مطابق تماماً' : 'يتطلب معالجة المفارقات'}
@@ -251,7 +251,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
           <p
             style={{
               fontSize: '11.5px',
-              color: summary?.auditPassed ? '#047857' : '#B91C1C',
+              color: summary?.auditPassed ? 'var(--sem-success-text)' : '#B91C1C',
               margin: '4px 0 0 0',
               lineHeight: 1.4,
             }}
@@ -343,7 +343,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
             textAlign: 'center',
             backgroundColor: '#FFFFFF',
             borderRadius: '16px',
-            border: '1px solid #A7F3D0',
+            border: '1px solid var(--brand-border)',
           }}
         >
           <div
@@ -351,8 +351,8 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
               width: '64px',
               height: '64px',
               borderRadius: '50%',
-              backgroundColor: '#ECFDF5',
-              color: '#059669',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -361,10 +361,10 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
           >
             <ShieldCheck size={36} />
           </div>
-          <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#065F46', margin: 0 }}>
+          <h3 style={{ fontSize: '18px', fontWeight: 800, color: 'var(--brand-text)', margin: 0 }}>
             تهانينا! لم يُسفر التدقيق المنطقي عن أي مفارقات أو تناقضات
           </h3>
-          <p style={{ fontSize: '13.5px', color: '#047857', maxWidth: '520px', margin: '8px auto 0' }}>
+          <p style={{ fontSize: '13.5px', color: 'var(--brand-primary-hover)', maxWidth: '520px', margin: '8px auto 0' }}>
             بيانات التقييم الذاتي للمدرسة مدعومة بشواهد كاملة ومبررات مستوفاة ومتطابقة تماماً مع متطلبات المعايير الوطنية.
           </p>
         </div>
@@ -487,7 +487,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
                             ⚠️ {item.issue}
                           </div>
 
-                          <div style={{ fontSize: '11.5px', color: '#059669', fontWeight: 500 }}>
+                          <div style={{ fontSize: '11.5px', color: 'var(--brand-primary)', fontWeight: 500 }}>
                             💡 <strong>التوجيه:</strong> {item.recommendation}
                           </div>
                         </div>

@@ -145,20 +145,20 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
     : schoolInfo?.statusArabic || 'مسودة قيد الإدخال';
 
   const statusBg = isPrincipal
-    ? 'rgba(217, 119, 6, 0.12)'
+    ? 'var(--sem-warning-bg)'
     : isLocked
-    ? 'rgba(16, 185, 129, 0.15)'
+    ? 'var(--sem-success-bg)'
     : hasOpenCompletionRequest
-    ? 'rgba(245, 158, 11, 0.15)'
-    : 'rgba(5, 150, 105, 0.12)';
+    ? 'var(--sem-warning-bg)'
+    : 'var(--brand-soft)';
 
   const statusColor = isPrincipal
-    ? '#D97706'
+    ? 'var(--sem-warning-text)'
     : isLocked
-    ? '#059669'
+    ? 'var(--sem-success-text)'
     : hasOpenCompletionRequest
-    ? '#D97706'
-    : '#059669';
+    ? 'var(--sem-warning-text)'
+    : 'var(--brand-text)';
 
   return (
     <header
@@ -282,14 +282,14 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
               style={{
                 alignItems: 'center',
                 gap: '6px',
-                backgroundColor: selectedArchiveEvalId ? 'var(--brand-soft)' : '#F0FDF4',
-                border: `1px solid ${selectedArchiveEvalId ? 'var(--brand-border)' : '#BBF7D0'}`,
-                borderRadius: '8px',
+                backgroundColor: selectedArchiveEvalId ? 'var(--sem-info-bg)' : 'var(--brand-soft)',
+                border: `1px solid ${selectedArchiveEvalId ? 'var(--sem-info-border)' : 'var(--brand-border)'}`,
+                borderRadius: '10px',
                 padding: '4px 8px',
               }}
               title="استعراض أرشيف دورات التقييم السابقة للمدرسة (للقراءة فقط)"
             >
-              <Calendar size={14} color={selectedArchiveEvalId ? 'var(--brand-primary)' : '#16A34A'} />
+              <Calendar size={14} color={selectedArchiveEvalId ? 'var(--sem-info-icon)' : 'var(--brand-primary)'} />
               <select
                 value={selectedArchiveEvalId ? String(selectedArchiveEvalId) : ''}
                 onChange={(e) => {
@@ -301,7 +301,7 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
                   background: 'transparent',
                   fontSize: '12px',
                   fontWeight: 700,
-                  color: selectedArchiveEvalId ? 'var(--brand-text)' : '#166534',
+                  color: selectedArchiveEvalId ? 'var(--sem-info-text)' : 'var(--brand-text)',
                   outline: 'none',
                   cursor: 'pointer',
                   paddingLeft: '4px',
@@ -323,17 +323,17 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
               style={{
                 alignItems: 'center',
                 gap: '5px',
-                backgroundColor: '#F0FDF4',
-                border: '1px solid #BBF7D0',
-                borderRadius: '8px',
-                padding: '4px 8px',
+                backgroundColor: 'var(--brand-soft)',
+                border: '1px solid var(--brand-border)',
+                borderRadius: '10px',
+                padding: '4px 10px',
                 fontSize: '11.5px',
                 fontWeight: 700,
-                color: '#166534',
+                color: 'var(--brand-text)',
               }}
               title="الدورة التقييمية الحالية للمدرسة"
             >
-              <Calendar size={13} color="#16A34A" />
+              <Calendar size={13} color="var(--brand-primary)" />
               <span>الدورة التقييمية: {schoolInfo?.evaluationCycle?.academicYear || schoolInfo?.academicYear || '2025/2026'}</span>
             </div>
           )}
@@ -496,7 +496,7 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
                     onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                   >
-                    <UserIcon size={15} color={isPrincipal ? '#0284C7' : '#059669'} />
+                    <UserIcon size={15} color="var(--brand-primary)" />
                     <span>ملفي الشخصي</span>
                   </button>
                 )}

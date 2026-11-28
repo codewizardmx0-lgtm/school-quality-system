@@ -28,11 +28,11 @@ export const StandardsProgressBar: React.FC<StandardsProgressBarProps> = ({
               width: '32px',
               height: '32px',
               borderRadius: '8px',
-              backgroundColor: '#ECFDF5',
+              backgroundColor: 'var(--brand-soft)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#059669',
+              color: 'var(--brand-primary)',
             }}
           >
             <BookOpen size={18} />
@@ -53,7 +53,7 @@ export const StandardsProgressBar: React.FC<StandardsProgressBarProps> = ({
         {standards.map((std) => {
           const isHigh = std.percentage >= 80;
           const isMedium = std.percentage >= 60 && std.percentage < 80;
-          const barColor = isHigh ? '#059669' : isMedium ? '#10B981' : '#F59E0B';
+          const barColor = isHigh ? 'var(--brand-primary)' : isMedium ? 'var(--brand-primary)' : '#F59E0B';
 
           return (
             <div
@@ -100,11 +100,11 @@ export const StandardsProgressBar: React.FC<StandardsProgressBarProps> = ({
                         padding: '2px 8px',
                         borderRadius: '6px',
                         backgroundColor:
-                          (std.coveredRequirements ?? 0) >= std.totalMandatoryRequirements ? '#ECFDF5' : '#FFFBEB',
+                          (std.coveredRequirements ?? 0) >= std.totalMandatoryRequirements ? 'var(--brand-soft)' : '#FFFBEB',
                         color:
-                          (std.coveredRequirements ?? 0) >= std.totalMandatoryRequirements ? '#059669' : '#B45309',
+                          (std.coveredRequirements ?? 0) >= std.totalMandatoryRequirements ? 'var(--brand-primary)' : '#B45309',
                         border: `1px solid ${
-                          (std.coveredRequirements ?? 0) >= std.totalMandatoryRequirements ? '#A7F3D0' : '#FDE68A'
+                          (std.coveredRequirements ?? 0) >= std.totalMandatoryRequirements ? 'var(--brand-border)' : '#FDE68A'
                         }`,
                       }}
                     >

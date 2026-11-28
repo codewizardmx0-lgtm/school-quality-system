@@ -733,9 +733,9 @@ export const StandardsTreeView: React.FC<StandardsTreeViewProps> = ({
                                       style={{
                                         padding: '5px 12px',
                                         borderRadius: '6px',
-                                        backgroundColor: '#ECFDF5',
-                                        border: '1px solid #A7F3D0',
-                                        color: '#047857',
+                                        backgroundColor: 'var(--brand-soft)',
+                                        border: '1px solid var(--brand-border)',
+                                        color: 'var(--brand-primary-hover)',
                                         fontSize: '11px',
                                         fontWeight: 700,
                                         cursor: 'pointer',
@@ -831,7 +831,7 @@ export const StandardsTreeView: React.FC<StandardsTreeViewProps> = ({
                                         {/* Indicator Footer Badges */}
                                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #F1F5F9', paddingTop: '8px', marginTop: 'auto' }}>
                                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: '#64748B' }}>
-                                            <FileCheck2 size={12} color="#059669" />
+                                            <FileCheck2 size={12} color="var(--brand-primary)" />
                                             <span>
                                               {ind.evidenceRequirements?.length || 0} شواهد معتمدة
                                             </span>

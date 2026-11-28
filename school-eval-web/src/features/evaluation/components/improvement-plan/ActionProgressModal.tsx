@@ -171,7 +171,7 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
                 <strong style={{ color: 'var(--brand-primary)' }}>{action.score !== undefined && action.score !== null ? `${action.score}★` : 'غير مرصودة'}</strong>
                 <span style={{ color: '#CBD5E1' }}>|</span>
                 <span style={{ color: '#64748B' }}>المستهدف:</span>
-                <strong style={{ color: '#059669' }}>{action.targetScore || 3}★</strong>
+                <strong style={{ color: 'var(--brand-primary)' }}>{action.targetScore || 3}★</strong>
                 <span style={{ color: '#CBD5E1' }}>|</span>
                 <span style={{ color: '#64748B' }}>الفجوة:</span>
                 <strong style={{ color: '#DC2626' }}>{action.gap !== undefined && action.gap !== null ? `${action.gap} درجات` : '-'}</strong>
@@ -351,9 +351,9 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
                     style={{
                       padding: '9px 10px',
                       borderRadius: '8px',
-                      border: isSelected ? '1.5px solid #059669' : '1px solid #CBD5E1',
-                      backgroundColor: isSelected ? '#ECFDF5' : '#FFFFFF',
-                      color: isSelected ? '#059669' : '#334155',
+                      border: isSelected ? '1.5px solid var(--brand-primary)' : '1px solid #CBD5E1',
+                      backgroundColor: isSelected ? 'var(--brand-soft)' : '#FFFFFF',
+                      color: isSelected ? 'var(--brand-primary)' : '#334155',
                       fontSize: '12.5px',
                       fontWeight: isSelected ? 800 : 500,
                       cursor: 'pointer',
@@ -372,7 +372,7 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
               <label style={{ fontSize: '13px', fontWeight: 700, color: '#334155' }}>
                 نسبة الإنجاز الفعلية
               </label>
-              <span style={{ fontSize: '13px', fontWeight: 800, color: '#059669' }}>
+              <span style={{ fontSize: '13px', fontWeight: 800, color: 'var(--brand-primary)' }}>
                 {completionPercentage}%
               </span>
             </div>
@@ -384,7 +384,7 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
               value={completionPercentage}
               disabled={status === 'Done'}
               onChange={(e) => setCompletionPercentage(Number(e.target.value))}
-              style={{ width: '100%', accentColor: '#059669' }}
+              style={{ width: '100%', accentColor: 'var(--brand-primary)' }}
             />
           </div>
 

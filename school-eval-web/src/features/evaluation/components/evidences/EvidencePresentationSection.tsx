@@ -38,7 +38,7 @@ interface EvidencePresentationSectionProps {
 
 const DOC_TYPE_STYLES: Record<string, { label: string; bg: string; text: string; border: string }> = {
   minutes: { label: 'محضر اجتماع', bg: 'var(--brand-soft)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)' },
-  plan: { label: 'خطة عمل', bg: '#ECFDF5', text: '#047857', border: '#A7F3D0' },
+  plan: { label: 'خطة عمل', bg: 'var(--brand-soft)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)' },
   record: { label: 'سجل رسمي', bg: '#F5F3FF', text: 'var(--brand-text)', border: 'var(--brand-border)' },
   report: { label: 'تقرير وإحصائية', bg: '#FFFBEB', text: '#B45309', border: '#FDE68A' },
   board: { label: 'لوحة إعلانات', bg: '#FDF2F8', text: '#BE185D', border: '#FBCFE8' },
@@ -56,9 +56,9 @@ const renderSortIcon = (
     return <ArrowUpDown size={12} color="#94A3B8" />;
   }
   return direction === 'asc' ? (
-    <ArrowUp size={13} color="#059669" />
+    <ArrowUp size={13} color="var(--brand-primary)" />
   ) : (
-    <ArrowDown size={13} color="#059669" />
+    <ArrowDown size={13} color="var(--brand-primary)" />
   );
 };
 
@@ -119,7 +119,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                   padding: '12px 16px',
                   fontSize: '12px',
                   fontWeight: 700,
-                  color: sortField === 'title' ? '#059669' : '#475569',
+                  color: sortField === 'title' ? 'var(--brand-primary)' : '#475569',
                   cursor: 'pointer',
                   userSelect: 'none',
                 }}
@@ -137,7 +137,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                   padding: '12px 16px',
                   fontSize: '12px',
                   fontWeight: 700,
-                  color: sortField === 'standard' ? '#059669' : '#475569',
+                  color: sortField === 'standard' ? 'var(--brand-primary)' : '#475569',
                   cursor: 'pointer',
                   userSelect: 'none',
                 }}
@@ -159,7 +159,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                   padding: '12px 16px',
                   fontSize: '12px',
                   fontWeight: 700,
-                  color: sortField === 'version' ? '#059669' : '#475569',
+                  color: sortField === 'version' ? 'var(--brand-primary)' : '#475569',
                   cursor: 'pointer',
                   userSelect: 'none',
                 }}
@@ -177,7 +177,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                   padding: '12px 16px',
                   fontSize: '12px',
                   fontWeight: 700,
-                  color: sortField === 'size' ? '#059669' : '#475569',
+                  color: sortField === 'size' ? 'var(--brand-primary)' : '#475569',
                   cursor: 'pointer',
                   userSelect: 'none',
                 }}
@@ -267,7 +267,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                           {uniqueStds.map((std, sIdx) => (
                             <div key={sIdx} style={{ fontSize: '12px' }}>
-                              <span style={{ fontWeight: 700, color: '#059669' }}>{std.code}:</span> {std.name}
+                              <span style={{ fontWeight: 700, color: 'var(--brand-primary)' }}>{std.code}:</span> {std.name}
                             </div>
                           ))}
                         </div>
@@ -355,7 +355,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                           style={designTokens.buttons.iconAction}
                           title="تحميل الشاهد"
                         >
-                          <Download size={15} color="#059669" />
+                          <Download size={15} color="var(--brand-primary)" />
                         </button>
 
                         {!readOnly && (

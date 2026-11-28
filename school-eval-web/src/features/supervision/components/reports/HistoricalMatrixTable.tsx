@@ -196,9 +196,9 @@ export const HistoricalMatrixTable: React.FC<HistoricalMatrixTableProps> = ({
             gap: '4px',
             padding: '3px 8px',
             borderRadius: '999px',
-            backgroundColor: '#ECFDF5',
-            color: '#047857',
-            border: '1px solid #A7F3D0',
+            backgroundColor: 'var(--brand-soft)',
+            color: 'var(--brand-primary-hover)',
+            border: '1px solid var(--brand-border)',
             fontSize: '11px',
             fontWeight: 800,
           }}
@@ -261,9 +261,9 @@ export const HistoricalMatrixTable: React.FC<HistoricalMatrixTableProps> = ({
               gap: '3px',
               padding: '2px 7px',
               borderRadius: '999px',
-              backgroundColor: '#ECFDF5',
-              color: '#047857',
-              border: '1px solid #A7F3D0',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary-hover)',
+              border: '1px solid var(--brand-border)',
               fontSize: '11px',
               fontWeight: 800,
             }}
@@ -396,16 +396,16 @@ export const HistoricalMatrixTable: React.FC<HistoricalMatrixTableProps> = ({
               borderRadius: '999px',
               fontSize: '12px',
               fontWeight: indicatorFilter === 'improved' ? 800 : 600,
-              backgroundColor: indicatorFilter === 'improved' ? '#ECFDF5' : '#FFFFFF',
-              color: indicatorFilter === 'improved' ? '#047857' : '#475569',
-              border: '1px solid ' + (indicatorFilter === 'improved' ? '#A7F3D0' : '#CBD5E1'),
+              backgroundColor: indicatorFilter === 'improved' ? 'var(--brand-soft)' : '#FFFFFF',
+              color: indicatorFilter === 'improved' ? 'var(--brand-primary-hover)' : '#475569',
+              border: '1px solid ' + (indicatorFilter === 'improved' ? 'var(--brand-border)' : '#CBD5E1'),
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '4px',
             }}
           >
-            <ArrowUp size={12} color="#059669" />
+            <ArrowUp size={12} color="var(--brand-primary)" />
             <span>المتحسنة ({indicatorsCounts.improved})</span>
           </button>
 
@@ -807,7 +807,7 @@ export const HistoricalMatrixTable: React.FC<HistoricalMatrixTableProps> = ({
                     gap: '4px',
                     padding: '4px 10px',
                     borderRadius: '999px',
-                    backgroundColor: isSameCycle ? '#64748B' : (displayNetDelta >= 0 ? '#10B981' : '#EF4444'),
+                    backgroundColor: isSameCycle ? '#64748B' : (displayNetDelta >= 0 ? 'var(--brand-primary)' : '#EF4444'),
                     color: '#FFFFFF',
                     fontSize: '12px',
                     fontWeight: 800,

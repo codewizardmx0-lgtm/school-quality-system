@@ -73,7 +73,7 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
     if (sortKey !== key) {
       return <ArrowUpDown size={12} color="#94A3B8" />;
     }
-    return sortDir === 'asc' ? <ArrowUp size={12} color="#059669" /> : <ArrowDown size={12} color="#059669" />;
+    return sortDir === 'asc' ? <ArrowUp size={12} color="var(--brand-primary)" /> : <ArrowDown size={12} color="var(--brand-primary)" />;
   };
 
   const onErrorToastRef = useRef(onErrorToast);
@@ -185,14 +185,14 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
             borderRadius: '12px',
             padding: '16px',
             border: '1px solid #e2e8f0',
-            borderRight: '4px solid #10b981',
+            borderRight: '4px solid var(--brand-primary)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
           }}
         >
           <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600, marginBottom: '6px' }}>
             مؤشرات مستوفية الشواهد
           </div>
-          <div style={{ fontSize: '26px', fontWeight: 800, color: '#059669' }}>
+          <div style={{ fontSize: '26px', fontWeight: 800, color: 'var(--brand-primary)' }}>
             {summary.indicatorsWithSufficientEvidence}{' '}
             <span style={{ fontSize: '14px', color: '#94a3b8', fontWeight: 500 }}>
               من {summary.totalIndicators}
@@ -309,9 +309,9 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
               fontSize: '12.5px',
               fontWeight: 600,
               cursor: 'pointer',
-              border: filterType === 'sufficient' ? '1px solid #10b981' : '1px solid #e2e8f0',
-              backgroundColor: filterType === 'sufficient' ? '#ecfdf5' : '#ffffff',
-              color: filterType === 'sufficient' ? '#047857' : '#64748b',
+              border: filterType === 'sufficient' ? '1px solid var(--brand-primary)' : '1px solid #e2e8f0',
+              backgroundColor: filterType === 'sufficient' ? 'var(--brand-soft)' : '#ffffff',
+              color: filterType === 'sufficient' ? 'var(--brand-primary-hover)' : '#64748b',
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
@@ -435,9 +435,9 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
                 gap: '5px',
                 padding: '3px 8px',
                 borderRadius: '6px',
-                backgroundColor: filterType === 'missing' ? '#FEF2F2' : '#ECFDF5',
-                border: `1px solid ${filterType === 'missing' ? '#FECACA' : '#A7F3D0'}`,
-                color: filterType === 'missing' ? '#DC2626' : '#059669',
+                backgroundColor: filterType === 'missing' ? '#FEF2F2' : 'var(--brand-soft)',
+                border: `1px solid ${filterType === 'missing' ? '#FECACA' : 'var(--brand-border)'}`,
+                color: filterType === 'missing' ? '#DC2626' : 'var(--brand-primary)',
                 fontSize: '11.5px',
                 fontWeight: 600,
               }}
@@ -789,8 +789,8 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
                                   gap: '4px',
                                   padding: '3px 8px',
                                   borderRadius: '6px',
-                                  backgroundColor: '#ecfdf5',
-                                  color: '#047857',
+                                  backgroundColor: 'var(--brand-soft)',
+                                  color: 'var(--brand-primary-hover)',
                                   fontSize: '11.5px',
                                   fontWeight: 600,
                                 }}

@@ -120,8 +120,8 @@ export const AdminUrgentSchoolsWidget: React.FC<AdminUrgentSchoolsWidgetProps> =
             style={{
               padding: '32px 16px',
               textAlign: 'center',
-              color: '#059669',
-              backgroundColor: '#ECFDF5',
+              color: 'var(--brand-primary)',
+              backgroundColor: 'var(--brand-soft)',
               borderRadius: '12px',
               fontSize: '0.875rem',
               fontWeight: 600,
@@ -210,8 +210,8 @@ export const AdminUrgentSchoolsWidget: React.FC<AdminUrgentSchoolsWidgetProps> =
                         cursor: 'pointer',
                         transition: 'background-color 0.15s',
                       }}
-                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#047857')}
-                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#059669')}
+                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--brand-primary-hover)')}
+                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--brand-primary)')}
                     >
                       <UserCheck size={13} />
                       <span>إسناد مدير</span>

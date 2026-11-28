@@ -172,8 +172,8 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
 
               {/* Status Pill Badge */}
               {isActive && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[var(--brand-soft)] text-[var(--brand-text)] border border-[var(--brand-border)]">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[var(--brand-text)]" />
                   <span>مُقرّ ونافذ حاكم للدورة الجارية (للقراءة فقط)</span>
                 </span>
               )}

@@ -160,9 +160,9 @@ export const SecurityAudit: React.FC<SecurityAuditProps> = ({ onNavigate, addToa
               gap: '6px',
               padding: '9px 16px',
               borderRadius: theme.radii.lg,
-              border: '1px solid #10B981',
-              backgroundColor: '#ECFDF5',
-              color: '#065F46',
+              border: '1px solid var(--brand-primary)',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-text)',
               fontSize: theme.typography.fontSizes.sm,
               fontWeight: 700,
               cursor: isExporting ? 'not-allowed' : 'pointer',
@@ -171,7 +171,7 @@ export const SecurityAudit: React.FC<SecurityAuditProps> = ({ onNavigate, addToa
               boxShadow: theme.shadows.sm,
             }}
           >
-            <FileSpreadsheet size={16} color="#059669" />
+            <FileSpreadsheet size={16} color="var(--brand-primary)" />
             {isExporting ? 'جاري تصدير السجل...' : 'تصدير Excel (.xlsx)'}
           </button>
         </div>
@@ -219,8 +219,8 @@ export const SecurityAudit: React.FC<SecurityAuditProps> = ({ onNavigate, addToa
           value={auditStats.archiveSyncStatus || 'متزامن 100%'}
           subtitle="سلامة البصمات الرقمية SHA-256"
           icon={<CheckCircle2 size={24} />}
-          iconBgColor="#ECFDF5"
-          iconColor="#059669"
+          iconBgColor="var(--brand-soft)"
+          iconColor="var(--brand-primary)"
         />
       </div>
 

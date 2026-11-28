@@ -591,11 +591,11 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
                               <span
                                 style={{
                                   fontSize: '10px',
-                                  color: '#059669',
-                                  backgroundColor: '#ECFDF5',
+                                  color: 'var(--brand-primary)',
+                                  backgroundColor: 'var(--brand-soft)',
                                   padding: '1px 5px',
                                   borderRadius: '4px',
-                                  border: '1px solid #A7F3D0',
+                                  border: '1px solid var(--brand-border)',
                                   fontWeight: 600,
                                 }}
                               >
@@ -713,7 +713,7 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
                             <span style={{ color: 'var(--brand-primary)' }}>{ind.code}</span>
                             <span>{ind.title}</span>
                             {isPrior && (
-                              <span style={{ fontSize: '10.5px', padding: '1px 6px', borderRadius: '4px', backgroundColor: '#ECFDF5', color: '#047857', border: '1px solid #A7F3D0', fontWeight: 700 }}>
+                              <span style={{ fontSize: '10.5px', padding: '1px 6px', borderRadius: '4px', backgroundColor: 'var(--brand-soft)', color: 'var(--brand-primary-hover)', border: '1px solid var(--brand-border)', fontWeight: 700 }}>
                                 مربوط مسبقاً
                               </span>
                             )}
@@ -772,11 +772,11 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
                                   <span
                                     style={{
                                       fontSize: '10px',
-                                      color: '#059669',
-                                      backgroundColor: '#ECFDF5',
+                                      color: 'var(--brand-primary)',
+                                      backgroundColor: 'var(--brand-soft)',
                                       padding: '1px 5px',
                                       borderRadius: '4px',
-                                      border: '1px solid #A7F3D0',
+                                      border: '1px solid var(--brand-border)',
                                       fontWeight: 600,
                                       marginRight: '4px',
                                     }}

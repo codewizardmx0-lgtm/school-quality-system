@@ -301,7 +301,7 @@ export const IndicatorEditorPanel: React.FC<IndicatorEditorPanelProps> = ({
             </div>
           )}
           {saveStatus === 'saved' && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#047857', backgroundColor: '#ECFDF5', padding: '4px 10px', borderRadius: '9999px', border: '1px solid #A7F3D0' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--brand-primary-hover)', backgroundColor: 'var(--brand-soft)', padding: '4px 10px', borderRadius: '9999px', border: '1px solid var(--brand-border)' }}>
               <CheckCircle2 size={13} />
               <span>تم حفظ التعديلات ✓</span>
             </div>

@@ -73,9 +73,9 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
       return <ArrowUpDown size={13} color="#94A3B8" />;
     }
     return sortDirection === 'asc' ? (
-      <ArrowUp size={13} color="#059669" />
+      <ArrowUp size={13} color="var(--brand-primary)" />
     ) : (
-      <ArrowDown size={13} color="#059669" />
+      <ArrowDown size={13} color="var(--brand-primary)" />
     );
   };
 
@@ -410,7 +410,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                 fontWeight: 700,
                 cursor: 'pointer',
                 backgroundColor: targetScore === 3 ? '#FFFFFF' : 'transparent',
-                color: targetScore === 3 ? '#059669' : '#64748B',
+                color: targetScore === 3 ? 'var(--sem-success-icon)' : '#64748B',
                 boxShadow: targetScore === 3 ? '0 1px 2px rgba(0,0,0,0.08)' : 'none',
               }}
             >
@@ -791,9 +791,9 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                 gap: '5px',
                 padding: '3px 8px',
                 borderRadius: '6px',
-                backgroundColor: '#ECFDF5',
-                border: '1px solid #A7F3D0',
-                color: '#065F46',
+                backgroundColor: 'var(--brand-soft)',
+                border: '1px solid var(--brand-border)',
+                color: 'var(--brand-text)',
                 fontSize: '11.5px',
                 fontWeight: 600,
               }}
@@ -1192,7 +1192,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '4px',
-                                color: '#059669',
+                                color: 'var(--brand-primary)',
                                 fontSize: '12px',
                                 fontWeight: 800,
                               }}
@@ -1332,7 +1332,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                                 style={{
                                   padding: '5px 10px',
                                   borderRadius: '6px',
-                                  backgroundColor: sugg.isPreviouslyAdopted ? 'var(--brand-primary)' : '#059669',
+                                  backgroundColor: sugg.isPreviouslyAdopted ? 'var(--brand-primary)' : 'var(--brand-primary)',
                                   color: '#ffffff',
                                   border: 'none',
                                   fontSize: '11.5px',
@@ -1430,8 +1430,8 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                             <span
                               style={{
                                 fontSize: '11px',
-                                color: sugg.isAdopted ? '#059669' : '#64748B',
-                                backgroundColor: sugg.isAdopted ? '#ECFDF5' : '#F1F5F9',
+                                color: sugg.isAdopted ? 'var(--brand-primary)' : '#64748B',
+                                backgroundColor: sugg.isAdopted ? 'var(--brand-soft)' : '#F1F5F9',
                                 padding: '2px 8px',
                                 borderRadius: '4px',
                                 fontWeight: 600,

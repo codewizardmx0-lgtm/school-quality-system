@@ -69,7 +69,7 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
           style={{
             backgroundColor: '#FFFFFF',
             borderRadius: '18px',
-            border: '2px solid #059669',
+            border: '2px solid var(--brand-primary)',
             padding: '36px 30px',
             boxShadow: 'var(--brand-glow)',
             textAlign: 'center',
@@ -84,14 +84,14 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
               width: '72px',
               height: '72px',
               borderRadius: '50%',
-              backgroundColor: '#ECFDF5',
-              border: '2px solid #A7F3D0',
+              backgroundColor: 'var(--brand-soft)',
+              border: '2px solid var(--brand-border)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <CheckCircle2 size={44} color="#059669" />
+            <CheckCircle2 size={44} color="var(--brand-primary)" />
           </div>
 
           <div>
@@ -102,8 +102,8 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
                 gap: '6px',
                 padding: '4px 14px',
                 borderRadius: '20px',
-                backgroundColor: '#ECFDF5',
-                color: '#065F46',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-text)',
                 fontSize: '12px',
                 fontWeight: 800,
                 marginBottom: '10px',
@@ -214,7 +214,7 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px', color: '#64748B', paddingTop: '6px', borderTop: '1px solid #E2E8F0' }}>
               <span>تاريخ الإرسال: {resubmitResult.resubmittedAt ? new Date(resubmitResult.resubmittedAt).toLocaleString('ar-SA') : 'الآن'}</span>
-              <span>الحالة: <strong style={{ color: '#059669' }}>بانتظار مراجعة المشرف الوزاري</strong></span>
+              <span>الحالة: <strong style={{ color: 'var(--brand-primary)' }}>بانتظار مراجعة المشرف الوزاري</strong></span>
             </div>
           </div>
 
@@ -259,7 +259,7 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
   if (!completionData && !isLoading) {
     return (
       <div style={{ padding: '60px 24px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', maxWidth: '800px', margin: '32px auto' }}>
-        <CheckCircle2 size={48} color="#059669" style={{ margin: '0 auto 12px' }} />
+        <CheckCircle2 size={48} color="var(--brand-primary)" style={{ margin: '0 auto 12px' }} />
         <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#0F172A' }}>لا توجد طلبات استكمال معلقة حالياً</h3>
         <p style={{ fontSize: '13px', color: '#64748B', maxWidth: '480px', margin: '8px auto 20px', lineHeight: 1.6 }}>
           ملف التقييم الذاتي للمدرسة يسير وفق المسار النظامي، ولم تصدر المراجعة الوزارية أي طلبات استكمال أو نواقص على ملف المدرسة.
@@ -412,9 +412,9 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
           style={{
             padding: '12px 18px',
             borderRadius: '10px',
-            backgroundColor: '#ECFDF5',
-            border: '1px solid #A7F3D0',
-            color: '#065F46',
+            backgroundColor: 'var(--brand-soft)',
+            border: '1px solid var(--brand-border)',
+            color: 'var(--brand-text)',
             fontSize: '13px',
             fontWeight: 700,
             display: 'flex',
@@ -461,7 +461,7 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
           boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
         }}
       >
-        <Unlock size={22} color="#059669" />
+        <Unlock size={22} color="var(--brand-primary)" />
         <div style={{ fontSize: '13px', color: '#334155', lineHeight: 1.5 }}>
           <strong>نطاق الفتح الجزئي للصلاحيات:</strong> تم فك القفل عن المؤشرات الموضحة أدناه فقط لإتاحة تعديل التقدير
           ورفع الشواهد المكملة، بينما تظل بقية مؤشرات المعايير الوطنية السبعة في حالة القراءة فقط لحماية النزاهة التوثيقية وعدم الإنكار.
@@ -480,9 +480,9 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
               fontWeight: 700,
               padding: '4px 10px',
               borderRadius: '20px',
-              backgroundColor: allResolved ? '#ECFDF5' : '#FFFBEB',
-              color: allResolved ? '#059669' : '#D97706',
-              border: `1px solid ${allResolved ? '#A7F3D0' : '#FDE68A'}`,
+              backgroundColor: allResolved ? 'var(--brand-soft)' : '#FFFBEB',
+              color: allResolved ? 'var(--brand-primary)' : '#D97706',
+              border: `1px solid ${allResolved ? 'var(--brand-border)' : '#FDE68A'}`,
             }}
           >
             {allResolved ? '✓ تم استيفاء كافة البنود' : `متبقي ${pendingCount} بند غير مستوفى`}
@@ -491,7 +491,7 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
 
         {items.length === 0 ? (
           <div style={{ padding: '48px 24px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0' }}>
-            <CheckCircle2 size={44} color="#059669" style={{ margin: '0 auto 10px' }} />
+            <CheckCircle2 size={44} color="var(--brand-primary)" style={{ margin: '0 auto 10px' }} />
             <div style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', marginBottom: '6px' }}>
               لا توجد طلبات استكمال مفتوحة حالياً
             </div>
@@ -517,7 +517,7 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
                 style={{
                   backgroundColor: '#FFFFFF',
                   borderRadius: '14px',
-                  border: isResolved ? '1.5px solid #059669' : '1.5px solid #FCD34D',
+                  border: isResolved ? '1.5px solid var(--brand-primary)' : '1.5px solid #FCD34D',
                   padding: '22px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -535,9 +535,9 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
                           fontWeight: 800,
                           padding: '3px 8px',
                           borderRadius: '6px',
-                          backgroundColor: isResolved ? '#ECFDF5' : '#FFFBEB',
-                          color: isResolved ? '#059669' : '#D97706',
-                          border: `1px solid ${isResolved ? '#A7F3D0' : '#FDE68A'}`,
+                          backgroundColor: isResolved ? 'var(--brand-soft)' : '#FFFBEB',
+                          color: isResolved ? 'var(--brand-primary)' : '#D97706',
+                          border: `1px solid ${isResolved ? 'var(--brand-border)' : '#FDE68A'}`,
                         }}
                       >
                         {item.indicatorCode}
@@ -568,7 +568,7 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
                         </span>
                       )}
                       {canUploadEvidence && (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '10.5px', fontWeight: 700, padding: '2px 7px', borderRadius: '4px', backgroundColor: '#ECFDF5', color: '#047857', border: '1px solid #A7F3D0' }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '10.5px', fontWeight: 700, padding: '2px 7px', borderRadius: '4px', backgroundColor: 'var(--brand-soft)', color: 'var(--brand-primary-hover)', border: '1px solid var(--brand-border)' }}>
                           <UploadCloud size={11} />
                           <span>رفع / استبدال وثائق الشواهد</span>
                         </span>
@@ -590,8 +590,8 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
                         fontWeight: 700,
                         padding: '4px 10px',
                         borderRadius: '12px',
-                        backgroundColor: isResolved ? '#ECFDF5' : '#FFFBEB',
-                        color: isResolved ? '#059669' : '#D97706',
+                        backgroundColor: isResolved ? 'var(--brand-soft)' : '#FFFBEB',
+                        color: isResolved ? 'var(--brand-primary)' : '#D97706',
                       }}
                     >
                       {isResolved ? '✓ تم الاستيفاء والمعالجة' : 'قيد المعالجة'}
@@ -630,11 +630,11 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
                           gap: '5px',
                           padding: '6px 12px',
                           borderRadius: '6px',
-                          backgroundColor: '#ECFDF5',
-                          color: '#047857',
+                          backgroundColor: 'var(--brand-soft)',
+                          color: 'var(--brand-primary-hover)',
                           fontSize: '12px',
                           fontWeight: 700,
-                          border: '1px solid #A7F3D0',
+                          border: '1px solid var(--brand-border)',
                           cursor: 'pointer',
                           transition: 'background-color 0.15s ease',
                         }}
@@ -774,7 +774,7 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
                   <div
                     style={{
                       fontSize: '12.5px',
-                      color: '#065F46',
+                      color: 'var(--brand-text)',
                       backgroundColor: '#F0FDF4',
                       padding: '12px 16px',
                       borderRadius: '8px',
@@ -787,7 +787,7 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
                     <div>
                       <strong>رد المدرسة والمصادقة:</strong> {item.resolutionNotes || 'تم استيفاء النقص وإرفاق الشاهد المطلوب بنجاح.'}
                     </div>
-                    <div style={{ fontSize: '11.5px', color: '#047857' }}>
+                    <div style={{ fontSize: '11.5px', color: 'var(--brand-primary-hover)' }}>
                       ✓ تم تسجيل المعالجة ويمكنك تعديلها بالضغط على المؤشر أعلاه إذا دعت الحاجة قبل إعادة الرفع النهائي.
                     </div>
                   </div>
@@ -867,7 +867,7 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
               gap: '8px',
               padding: '11px 24px',
               borderRadius: '8px',
-              backgroundColor: allResolved ? '#059669' : '#94A3B8',
+              backgroundColor: allResolved ? 'var(--brand-primary)' : '#94A3B8',
               color: '#FFFFFF',
               fontSize: '13.5px',
               fontWeight: 800,

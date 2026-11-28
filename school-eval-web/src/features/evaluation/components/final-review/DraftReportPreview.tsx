@@ -86,7 +86,7 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
 
   const getStatusBadge = (percentage: number) => {
     if (percentage === 100) {
-      return { text: 'مستوفى بالكامل', bg: '#ECFDF5', color: '#059669' };
+      return { text: 'مستوفى بالكامل', bg: 'var(--brand-soft)', color: 'var(--brand-primary)' };
     }
     if (percentage >= 70) {
       return { text: 'متحقق بدرجة جيدة', bg: '#F0FDF4', color: '#16A34A' };
@@ -195,7 +195,7 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
         </div>
         <div>
           <span style={{ fontSize: '11px', color: '#64748B', display: 'block' }}>رمز التوثيق والتتبع</span>
-          <span style={{ fontSize: '13.5px', fontWeight: 800, color: '#059669' }}>{finalTrackingCode}</span>
+          <span style={{ fontSize: '13.5px', fontWeight: 800, color: 'var(--brand-primary)' }}>{finalTrackingCode}</span>
         </div>
       </div>
 
@@ -235,7 +235,7 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
                     <td style={{ padding: '10px 12px', fontWeight: 700, color: '#1E293B' }}>
                       {row.code ? `${row.code}: ` : ''}{row.title}
                     </td>
-                    <td style={{ padding: '10px 12px', color: '#059669', fontWeight: 600 }}>
+                    <td style={{ padding: '10px 12px', color: 'var(--brand-primary)', fontWeight: 600 }}>
                       {row.scoredIndicators} / {row.totalIndicators}
                     </td>
                     <td style={{ padding: '10px 12px', fontWeight: 800 }}>{row.percentage}%</td>
@@ -264,18 +264,18 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
       {/* Internal Review Note from School Principal */}
       <div
         style={{
-          border: '1px dashed #059669',
+          border: '1px dashed var(--brand-primary)',
           borderRadius: '10px',
           padding: '16px 20px',
           backgroundColor: '#F0FDF4',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
-          <div style={{ fontSize: '13px', fontWeight: 800, color: '#065F46' }}>
+          <div style={{ fontSize: '13px', fontWeight: 800, color: 'var(--brand-text)' }}>
             إقرار ومصادقة المراجعة الداخلية لمدير المدرسة
           </div>
           {isPrincipal && (
-            <span style={{ fontSize: '11px', color: '#047857', backgroundColor: '#D1FAE5', padding: '2px 8px', borderRadius: '4px', fontWeight: 700 }}>
+            <span style={{ fontSize: '11px', color: 'var(--brand-primary-hover)', backgroundColor: 'var(--brand-soft-hover)', padding: '2px 8px', borderRadius: '4px', fontWeight: 700 }}>
               صلاحية التدوين والمصادقة متاحة لمدير المدرسة
             </span>
           )}
@@ -284,7 +284,7 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
         {isPrincipal ? (
           <div>
             {noteMetadata && (
-              <div style={{ fontSize: '11px', color: '#047857', marginBottom: '6px', fontWeight: 600 }}>
+              <div style={{ fontSize: '11px', color: 'var(--brand-primary-hover)', marginBottom: '6px', fontWeight: 600 }}>
                 آخر تحديث بواسطة {noteMetadata.authorName || 'مدير المدرسة'} {noteMetadata.updatedAt ? `بتاريخ ${noteMetadata.updatedAt.slice(0, 10)}` : ''}
               </div>
             )}
@@ -299,7 +299,7 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
                 width: '100%',
                 padding: '10px 12px',
                 borderRadius: '8px',
-                border: '1px solid #A7F3D0',
+                border: '1px solid var(--brand-border)',
                 backgroundColor: '#FFFFFF',
                 color: '#0F172A',
                 fontSize: '12.5px',
@@ -334,7 +334,7 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
                 <span>{isSavingNote ? 'جاري الحفظ...' : 'حفظ وتثبيت ملاحظات المراجعة الداخلية'}</span>
               </button>
               {isSaved && (
-                <span style={{ fontSize: '11.5px', color: '#059669', fontWeight: 700 }}>
+                <span style={{ fontSize: '11.5px', color: 'var(--brand-primary)', fontWeight: 700 }}>
                   ✓ تم حفظ ملاحظات المراجعة بنجاح
                 </span>
               )}
@@ -346,7 +346,7 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
               «{principalNotes}»
             </p>
             {noteMetadata && (
-              <div style={{ fontSize: '11px', color: '#047857', marginTop: '6px', fontWeight: 600 }}>
+              <div style={{ fontSize: '11px', color: 'var(--brand-primary-hover)', marginTop: '6px', fontWeight: 600 }}>
                 — {noteMetadata.authorName || 'مدير المدرسة'} {noteMetadata.updatedAt ? `(${noteMetadata.updatedAt.slice(0, 10)})` : ''}
               </div>
             )}

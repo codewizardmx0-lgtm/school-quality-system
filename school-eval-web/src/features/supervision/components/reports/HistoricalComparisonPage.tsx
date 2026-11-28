@@ -150,13 +150,13 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
                   fontWeight: 800,
                   color: isSameCycle
                     ? '#475569'
-                    : ((historicalData?.trajectory?.netDelta ?? 0) >= 0 ? '#047857' : '#B91C1C'),
+                    : ((historicalData?.trajectory?.netDelta ?? 0) >= 0 ? 'var(--brand-primary-hover)' : '#B91C1C'),
                   backgroundColor: isSameCycle
                     ? '#F1F5F9'
-                    : ((historicalData?.trajectory?.netDelta ?? 0) >= 0 ? '#ECFDF5' : '#FEF2F2'),
+                    : ((historicalData?.trajectory?.netDelta ?? 0) >= 0 ? 'var(--brand-soft)' : '#FEF2F2'),
                   border: '1px solid ' + (isSameCycle
                     ? '#CBD5E1'
-                    : ((historicalData?.trajectory?.netDelta ?? 0) >= 0 ? '#A7F3D0' : '#FECACA')),
+                    : ((historicalData?.trajectory?.netDelta ?? 0) >= 0 ? 'var(--brand-border)' : '#FECACA')),
                   padding: '3px 12px',
                   borderRadius: '999px',
                   display: 'inline-flex',
@@ -167,7 +167,7 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
                 {isSameCycle ? (
                   <Minus size={14} color="#64748B" />
                 ) : (
-                  <TrendingUp size={14} color={(historicalData?.trajectory?.netDelta ?? 0) >= 0 ? '#059669' : '#DC2626'} />
+                  <TrendingUp size={14} color={(historicalData?.trajectory?.netDelta ?? 0) >= 0 ? 'var(--brand-primary)' : '#DC2626'} />
                 )}
                 <span>
                   {isSameCycle
@@ -295,8 +295,8 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
                 gap: '6px',
                 padding: '8px 14px',
                 backgroundColor: '#FFFFFF',
-                color: '#059669',
-                border: '1px solid #A7F3D0',
+                color: 'var(--brand-primary)',
+                border: '1px solid var(--brand-border)',
                 borderRadius: '8px',
                 fontSize: '12px',
                 fontWeight: 700,
@@ -489,7 +489,7 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
                   fontWeight: 800,
                   color: isSameCycle
                     ? '#64748B'
-                    : ((historicalData?.trajectory?.netDelta ?? 0) >= 0 ? '#047857' : '#B91C1C'),
+                    : ((historicalData?.trajectory?.netDelta ?? 0) >= 0 ? 'var(--brand-primary-hover)' : '#B91C1C'),
                 }}
               >
                 {isSameCycle
@@ -506,16 +506,16 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
               backgroundColor: '#FFFFFF',
               borderRadius: '10px',
               border: '1px solid #E2E8F0',
-              borderTop: '3px solid #059669',
+              borderTop: '3px solid var(--brand-primary)',
               boxShadow: '0 1px 3px rgba(0, 0, 0, 0.03)',
             }}
           >
-            <div style={{ fontSize: '12px', color: '#047857', fontWeight: 600, marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <ArrowUp size={14} color="#059669" />
+            <div style={{ fontSize: '12px', color: 'var(--brand-primary-hover)', fontWeight: 600, marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <ArrowUp size={14} color="var(--brand-primary)" />
               <span>مؤشرات أظهرت تحسناً صاعداً</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-              <span style={{ fontSize: '22px', fontWeight: 800, color: '#047857' }}>
+              <span style={{ fontSize: '22px', fontWeight: 800, color: 'var(--brand-primary-hover)' }}>
                 {isSameCycle ? 0 : (historicalData?.trajectory?.improvedCount ?? 0)}
               </span>
               <span style={{ fontSize: '12px', color: '#64748B' }}>مؤشراً حقق نمواً</span>

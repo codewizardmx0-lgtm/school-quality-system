@@ -20,10 +20,10 @@ export const BalanceIndicatorPill: React.FC<BalanceIndicatorPillProps> = ({
   if (isBalanced) {
     return (
       <div
-        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 ${className}`}
+        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--brand-soft)] text-[var(--brand-text)] border border-[var(--brand-border)] ${className}`}
         title="مجموع الأوزان متزن تماماً 100.0%"
       >
-        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+        <CheckCircle2 className="w-3.5 h-3.5 text-[var(--brand-text)]" />
         <span>متزن 100.0% ✓</span>
       </div>
     );

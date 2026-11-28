@@ -257,8 +257,8 @@ export const BackupAndSettings: React.FC<BackupAndSettingsProps> = ({ onNavigate
           value={latestSuccessBackup ? formatRelativeArabic(latestSuccessBackup.createdAt) : 'لا توجد نسخ بعد'}
           subtitle={latestSuccessBackup ? 'مكتملة ومؤمّنة SHA-256' : 'اضغط لإنشاء نسخة احتياطية'}
           icon={<Database size={24} />}
-          iconBgColor="#ECFDF5"
-          iconColor="#059669"
+          iconBgColor="var(--brand-soft)"
+          iconColor="var(--brand-primary)"
         />
         <StatCard
           title="إجمالي النسخ المحفوظة"

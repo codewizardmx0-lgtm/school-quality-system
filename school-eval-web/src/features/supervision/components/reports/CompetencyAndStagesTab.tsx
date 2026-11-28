@@ -44,8 +44,8 @@ export const CompetencyAndStagesTab: React.FC<CompetencyAndStagesTabProps> = ({
             style={{
               backgroundColor: '#FFFFFF',
               borderRadius: '12px',
-              border: '1px solid #A7F3D0',
-              borderTop: '4px solid #059669',
+              border: '1px solid var(--brand-border)',
+              borderTop: '4px solid var(--brand-primary)',
               padding: '20px',
               boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
             }}
@@ -57,8 +57,8 @@ export const CompetencyAndStagesTab: React.FC<CompetencyAndStagesTabProps> = ({
                     width: '32px',
                     height: '32px',
                     borderRadius: '8px',
-                    backgroundColor: '#ECFDF5',
-                    color: '#059669',
+                    backgroundColor: 'var(--brand-soft)',
+                    color: 'var(--brand-primary)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -71,7 +71,7 @@ export const CompetencyAndStagesTab: React.FC<CompetencyAndStagesTabProps> = ({
                   <div style={{ fontSize: '11px', color: '#64748B' }}>نسبة تحقق &ge; 80% (معدل &ge; 2.40)</div>
                 </div>
               </div>
-              <span style={{ fontSize: '24px', fontWeight: 900, color: '#059669' }}>
+              <span style={{ fontSize: '24px', fontWeight: 900, color: 'var(--brand-primary)' }}>
                 {distribution.advancedPercentage}%
               </span>
             </div>
@@ -259,7 +259,7 @@ export const CompetencyAndStagesTab: React.FC<CompetencyAndStagesTabProps> = ({
                         {item.averageScore.toFixed(2)}
                       </td>
                       <td style={{ padding: '12px 16px', textAlign: 'center', fontWeight: 700 }}>
-                        <span style={{ color: isAdvanced ? '#059669' : isProficient ? 'var(--brand-primary)' : '#DC2626' }}>
+                        <span style={{ color: isAdvanced ? 'var(--brand-primary)' : isProficient ? 'var(--brand-primary)' : '#DC2626' }}>
                           {pct}%
                         </span>
                       </td>
@@ -271,9 +271,9 @@ export const CompetencyAndStagesTab: React.FC<CompetencyAndStagesTabProps> = ({
                             borderRadius: '4px',
                             fontSize: '11.5px',
                             fontWeight: 700,
-                            backgroundColor: isAdvanced ? '#ECFDF5' : isProficient ? 'var(--brand-soft)' : '#FFF1F2',
-                            color: isAdvanced ? '#059669' : isProficient ? 'var(--brand-primary)' : '#DC2626',
-                            border: `1px solid ${isAdvanced ? '#A7F3D0' : isProficient ? 'var(--brand-border)' : '#FECDD3'}`,
+                            backgroundColor: isAdvanced ? 'var(--brand-soft)' : isProficient ? 'var(--brand-soft)' : '#FFF1F2',
+                            color: isAdvanced ? 'var(--brand-primary)' : isProficient ? 'var(--brand-primary)' : '#DC2626',
+                            border: `1px solid ${isAdvanced ? 'var(--brand-border)' : isProficient ? 'var(--brand-border)' : '#FECDD3'}`,
                           }}
                         >
                           {isAdvanced ? 'متميز' : isProficient ? 'متوسط ومستقر' : 'بحاجة لدعم'}

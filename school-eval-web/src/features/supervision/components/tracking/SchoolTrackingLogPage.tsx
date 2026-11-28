@@ -433,7 +433,7 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
             <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#64748B', display: 'block' }}>
               القرار الإشرافي الحالي
             </span>
-            <span style={{ fontSize: '14.5px', fontWeight: 800, color: '#059669', display: 'block', marginTop: '4px' }}>
+            <span style={{ fontSize: '14.5px', fontWeight: 800, color: 'var(--brand-primary)', display: 'block', marginTop: '4px' }}>
               {kpis?.currentDecision || school?.outputStatusArabic || 'قيد المتابعة'}
             </span>
             <span style={{ fontSize: '10.5px', color: '#94A3B8' }}>حالة ملف المدرسة</span>
@@ -443,8 +443,8 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
               width: '42px',
               height: '42px',
               borderRadius: '10px',
-              backgroundColor: '#ECFDF5',
-              color: '#059669',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -764,11 +764,11 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: '4px',
-                              color: '#059669',
-                              backgroundColor: '#ECFDF5',
+                              color: 'var(--brand-primary)',
+                              backgroundColor: 'var(--brand-soft)',
                               padding: '3px 8px',
                               borderRadius: '6px',
-                              border: '1px solid #A7F3D0',
+                              border: '1px solid var(--brand-border)',
                               fontWeight: 700,
                             }}
                           >
