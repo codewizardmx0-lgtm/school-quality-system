@@ -41,6 +41,7 @@ export const AssignPrincipalModal: React.FC<AssignPrincipalModalProps> = ({
           const principals = res.data.filter(
             (u) =>
               u.roleName === 'school_principal' ||
+              u.roleCode === 'S2' ||
               u.roleCode === 'P1' ||
               u.roleName?.includes('principal') ||
               u.roleName === 'مدير المدرسة'

@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 
 interface GapAnalysisPageProps {
-  onNavigate: (screen: EvaluatorScreen) => void;
+  onNavigate: (screen: EvaluatorScreen, param?: number) => void;
   readOnly?: boolean;
 }
 
@@ -150,7 +150,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
         />
       ) : activeView === 'audit' ? (
         <AiDiscrepancyReviewTab
-          onNavigateToIndicator={() => onNavigate('rubric-assessment')}
+          onNavigateToIndicator={(_stdId, indicatorId) => onNavigate('rubric-assessment', indicatorId)}
           onToast={(type, msg) => addToast(type, msg)}
         />
       ) : (

@@ -807,9 +807,9 @@ class SupervisionAnalyticsController extends Controller
             'allIndicatorsDeltas' => $allIndicatorsDeltas,
             'availableCycles'     => $availableCycles,
             'impactMetrics'       => [
-                'planGapsClosedPercentage'             => 78.5,
-                'evidenceQualityGrowthPercentage'      => 14.2,
-                'completionRequestsReductionPercentage'=> 33.3,
+                'planGapsClosedPercentage'             => count($allIndicatorsDeltas) > 0 ? round(($improvedCount / max(1, count($allIndicatorsDeltas))) * 100, 1) : 0.0,
+                'evidenceQualityGrowthPercentage'      => $hasPrev ? round(max(0, $netDelta), 1) : 0.0,
+                'completionRequestsReductionPercentage'=> $hasPrev && $improvedCount > $regressedCount ? round((($improvedCount - $regressedCount) / max(1, count($allIndicatorsDeltas))) * 100, 1) : 0.0,
             ],
             'recommendations' => [
                 'الاستمرار في تنفيذ خطط التحسين المعتمدة للمعايير والمؤشرات المتراجعة.',
@@ -859,48 +859,98 @@ class SupervisionAnalyticsController extends Controller
      * 10. تصدير سجل متابعة المدرسة PDF
      * GET /api/v1/schools/{id}/tracking-log/pdf
      */
-    public function exportTrackingLogPdf(Request $request, int $id): JsonResponse
+    public function exportTrackingLogPdf(Request $request, int $id)
     {
         $school = School::findOrFail($id);
         if ($denied = $this->ensureSchoolInSupervisorScope($request->user(), $school)) {
             return $denied;
         }
 
-        $schoolName = $school->name ?? $school->school_name ?? 'مدرسة التقييم';
+        $schoolName = $school->school_name ?? $school->name ?? 'مدرسة التقييم';
+        $schoolCode = $school->identification_data ?? "SCH-{$id}";
+        $notes = \App\Models\SupervisorNote::with('supervisor')
+            ->where('school_id', $id)
+            ->orderByDesc('created_at')
+            ->get();
 
-        return ApiResponse::success([
-            'reportTitle'    => "سجل إجراءات المتابعة والزيارات الإشرافية - {$schoolName}",
-            'systemFullName' => 'منصة ارتقاء للتقييم الذاتي والتحسين المدرسي',
-            'authority'      => 'الإدارة العامة لتقويم الجودة المدرسية',
-            'schoolId'       => $id,
-            'schoolName'     => $schoolName,
-            'generatedAt'    => now()->toIso8601String(),
-            'downloadUrl'    => "/api/v1/schools/{$id}/tracking-log/pdf/download",
-        ], 'تم توليد سجل المتابعة الرسمي بصيغة PDF بنجاح.');
+        $rowsHtml = '';
+        foreach ($notes as $idx => $n) {
+            $num = $idx + 1;
+            $author = htmlspecialchars($n->supervisor?->full_name ?? 'مشرف وزاري', ENT_QUOTES, 'UTF-8');
+            $type = htmlspecialchars((string) ($n->note_type ?? 'ملاحظة إشرافية'), ENT_QUOTES, 'UTF-8');
+            $content = htmlspecialchars((string) ($n->note_text ?? $n->content ?? ''), ENT_QUOTES, 'UTF-8');
+            $date = $n->created_at?->format('Y-m-d H:i') ?? '';
+            $rowsHtml .= "<tr><td>{$num}</td><td>{$date}</td><td>{$type}</td><td>{$author}</td><td>{$content}</td></tr>";
+        }
+        if ($rowsHtml === '') {
+            $rowsHtml = '<tr><td colspan="5" style="text-align:center;">لا توجد ملاحظات أو مذكرات إشرافية مسجلة حتى الآن.</td></tr>';
+        }
+
+        $html = <<<HTML
+<div style="direction:rtl; font-family: amiri, dejavusans, sans-serif;">
+  <h2 style="text-align:center; color:#1E293B; margin-bottom:4px;">الجمهورية اليمنية — وزارة التربية والتعليم والبحث العلمي</h2>
+  <h3 style="text-align:center; color:#059669; margin-top:0;">سجل إجراءات المتابعة والمذكرات الإشرافية</h3>
+  <p><strong>المدرسة:</strong> {$schoolName} ({$schoolCode}) &nbsp;|&nbsp; <strong>تاريخ التصدير:</strong> {$this->nowDateStr()}</p>
+  <table border="1" cellpadding="6" cellspacing="0" width="100%" style="border-collapse:collapse; font-size:11pt;">
+    <thead>
+      <tr style="background-color:#F1F5F9;">
+        <th>#</th><th>التاريخ</th><th>النوع</th><th>المشرف</th><th>النص / الإجراء</th>
+      </tr>
+    </thead>
+    <tbody>{$rowsHtml}</tbody>
+  </table>
+</div>
+HTML;
+
+        $pdfContent = $this->renderArabicMpdf($html, "سجل المتابعة الإشرافية - {$schoolName}");
+        $safeName = preg_replace('/[\\\\\\/:*?"<>|]/', '_', $schoolName);
+        $filename = "tracking_log_{$safeName}_" . date('Ymd_His') . '.pdf';
+
+        return response($pdfContent, 200, [
+            'Content-Type'        => 'application/pdf',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Cache-Control'       => 'private, max-age=0, must-revalidate',
+        ]);
+    }
+
+    private function nowDateStr(): string
+    {
+        return date('Y-m-d H:i');
     }
 
     /**
      * 10.b تصدير سجل متابعة المدرسة Excel (.xlsx)
      * GET /api/v1/schools/{id}/tracking-log/excel
      */
-    public function exportTrackingLogExcel(Request $request, int $id): JsonResponse
+    public function exportTrackingLogExcel(Request $request, int $id)
     {
         $school = School::findOrFail($id);
         if ($denied = $this->ensureSchoolInSupervisorScope($request->user(), $school)) {
             return $denied;
         }
 
-        $schoolName = $school->name ?? $school->school_name ?? 'مدرسة التقييم';
+        $schoolName = $school->school_name ?? $school->name ?? 'مدرسة التقييم';
+        $notes = \App\Models\SupervisorNote::with('supervisor')
+            ->where('school_id', $id)
+            ->orderByDesc('created_at')
+            ->get();
 
-        return ApiResponse::success([
-            'reportTitle'    => "سجل إجراءات المتابعة والزيارات الإشرافية - {$schoolName}",
-            'systemFullName' => 'منصة ارتقاء للتقييم الذاتي والتحسين المدرسي',
-            'authority'      => 'الإدارة العامة لتقويم الجودة المدرسية',
-            'schoolId'       => $id,
-            'schoolName'     => $schoolName,
-            'generatedAt'    => now()->toIso8601String(),
-            'downloadUrl'    => "/api/v1/schools/{$id}/tracking-log/excel/download",
-        ], 'تم توليد سجل المتابعة الرسمي بصيغة Excel بنجاح.');
+        $rows = $notes->map(fn ($n, $idx) => [
+            $idx + 1,
+            $n->created_at?->format('Y-m-d H:i') ?? '',
+            $n->note_type ?? 'ملاحظة إشرافية',
+            $n->supervisor?->full_name ?? 'مشرف وزاري',
+            $n->note_text ?? $n->content ?? '',
+        ]);
+
+        $export = new class($rows) implements \Maatwebsite\Excel\Concerns\FromCollection, \Maatwebsite\Excel\Concerns\WithHeadings {
+            public function __construct(private $rows) {}
+            public function collection() { return $this->rows; }
+            public function headings(): array { return ['#', 'التاريخ', 'النوع', 'المشرف', 'النص / الإجراء']; }
+        };
+
+        $safeName = preg_replace('/[\\\\\\/:*?"<>|]/', '_', $schoolName);
+        return \Maatwebsite\Excel\Facades\Excel::download($export, "tracking_log_{$safeName}_" . date('Ymd_His') . '.xlsx');
     }
 
     /**

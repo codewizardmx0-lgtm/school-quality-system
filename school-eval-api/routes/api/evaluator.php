@@ -36,6 +36,8 @@ Route::get('/evaluation-results/{indicatorId}', [EvaluatorApiController::class, 
 Route::post('/evaluation-results', [EvaluatorApiController::class, 'saveEvaluationResult'])->middleware('permission:evaluations.edit')->name('api.v1.evaluation-results.store');
 
 Route::post('/evidences/upload', [EvaluatorEvidenceController::class, 'uploadEvidence'])->middleware('permission:evidence.manage')->name('api.v1.evidences.upload');
+Route::get('/evidences/templates', [EvaluatorEvidenceController::class, 'listEvidenceTemplates'])->middleware('permission:evaluations.view')->name('api.v1.evidences.templates.index');
+Route::get('/evidences/templates/{templateCode}/download', [EvaluatorEvidenceController::class, 'downloadEvidenceTemplate'])->middleware('permission:evaluations.view')->name('api.v1.evidences.templates.download');
 Route::get('/evidences', [EvaluatorEvidenceController::class, 'getEvidences'])->middleware('permission:evaluations.view')->name('api.v1.evidences.index');
 Route::get('/evidences/versions-archive', [EvaluatorEvidenceController::class, 'getVersionsArchive'])->middleware('permission:evaluations.view')->name('api.v1.evidences.versions.archive');
 Route::delete('/evidences/versions/{versionId}/file', [EvaluatorEvidenceController::class, 'pruneVersionPhysicalFile'])->middleware('permission:evidence.manage')->name('api.v1.evidences.versions.prune-file');

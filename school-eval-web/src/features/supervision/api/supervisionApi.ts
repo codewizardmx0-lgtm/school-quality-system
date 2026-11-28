@@ -478,14 +478,38 @@ export const supervisionApi = {
     window.URL.revokeObjectURL(url);
   },
 
-  async exportTrackingLogPdf(schoolId: number): Promise<JsonRecord> {
-    const response = await get<JsonRecord>(`/schools/${schoolId}/tracking-log/pdf`);
-    return (response?.data ?? response) as JsonRecord;
+  async exportTrackingLogPdf(schoolId: number, schoolName?: string): Promise<void> {
+    const response = await apiClient.get(`/schools/${schoolId}/tracking-log/pdf`, {
+      responseType: 'blob',
+    });
+    const blob = new Blob([response as unknown as BlobPart], { type: 'application/pdf' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    const cleanSchoolName = schoolName ? schoolName.replace(/[\\/:*?"<>|\s]/g, '_') : `school_${schoolId}`;
+    link.download = `سجل_المتابعة_${cleanSchoolName}_${new Date().toISOString().split('T')[0]}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    link.parentNode?.removeChild(link);
+    window.URL.revokeObjectURL(url);
   },
 
-  async exportTrackingLogExcel(schoolId: number): Promise<JsonRecord> {
-    const response = await get<JsonRecord>(`/schools/${schoolId}/tracking-log/excel`);
-    return (response?.data ?? response) as JsonRecord;
+  async exportTrackingLogExcel(schoolId: number, schoolName?: string): Promise<void> {
+    const response = await apiClient.get(`/schools/${schoolId}/tracking-log/excel`, {
+      responseType: 'blob',
+    });
+    const blob = new Blob([response as unknown as BlobPart], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    const cleanSchoolName = schoolName ? schoolName.replace(/[\\/:*?"<>|\s]/g, '_') : `school_${schoolId}`;
+    link.download = `سجل_المتابعة_${cleanSchoolName}_${new Date().toISOString().split('T')[0]}.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    link.parentNode?.removeChild(link);
+    window.URL.revokeObjectURL(url);
   },
 
   async exportHistoricalComparisonPdf(

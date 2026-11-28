@@ -13,7 +13,6 @@ export const apiClient = axios.create({
 apiClient.interceptors.request.use(
   (config) => {
     const token =
-      localStorage.getItem('auth_token') ||
       sessionStorage.getItem('school_eval_auth_token') ||
       localStorage.getItem('school_eval_auth_token');
 

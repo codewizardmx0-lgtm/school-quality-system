@@ -236,7 +236,7 @@
 
 ### الحزمة 3: تدفق الملفات، التقارير الحقيقية، وتكامل الواجهة الأمامية
 
-#### - [ ] `B3-01`: تصحيح `storage_uri` في الـ ZIP والحذف، وخدمة القوالب الـ 15، وترويسة شهادة الختم
+#### - [x] `B3-01`: تصحيح `storage_uri` في الـ ZIP والحذف، وخدمة القوالب الـ 15، وترويسة شهادة الختم
 - **الملفات التي ستتغير:**
   - [`EvaluatorSubmissionController.php`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Http/Controllers/Api/V1/EvaluatorSubmissionController.php#L611-L635) و[`EvaluatorEvidenceController.php`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Http/Controllers/Api/V1/EvaluatorEvidenceController.php#L678) — استبدال `$ver->file_path` بـ `$ver->storage_uri` لتضمين الملفات الفيزيائية الحقيقية في الـ ZIP وحذفها فعلياً عند إزالة المستند غير المرتبط.
   - [`EvaluationReportService.php`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Services/EvaluationReportService.php#L109) و[`L433-L444`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Services/EvaluationReportService.php#L433-L444) — إنشاء مجلد `temp-mpdf` قبل `new Mpdf` وتصحيح خصائص المدرسة والدورة (`educational_stage`, `name`).
@@ -249,7 +249,7 @@
   2. افتح ملف الـ ZIP المحمّل وتأكد من وجود ملف الـ PDF الأصلي بحجمه ومحتواه وليس ملفاً نصياً بديلاً.
   3. حمّل **«شهادة الختم الرقمي (PDF)»** وتأكد من ظهور ترويسة «الجمهورية اليمنية».
 
-#### - [ ] `B3-02`: إصلاح تصدير سجل المتابعة PDF/Excel وأعمدة مصفوفة التحسين في Excel
+#### - [x] `B3-02`: إصلاح تصدير سجل المتابعة PDF/Excel وأعمدة مصفوفة التحسين في Excel
 - **الملفات التي ستتغير:**
   - [`SupervisionAnalyticsController.php`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Http/Controllers/Api/V1/SupervisionAnalyticsController.php#L862-L905) — جعل `exportTrackingLogPdf` و`exportTrackingLogExcel` يرجعان ملف PDF (عبر `Mpdf` + قالب Blade) وملف `.xlsx` ثنائياً مباشرة (بدلاً من إرجاع JSON يحيل إلى `/download` غير موجود).
   - [`supervisionApi.ts`](file:///d:/laragon/www/school-quality-system/school-eval-web/src/features/supervision/api/supervisionApi.ts#L481-L489) و[`useSchoolTrackingLog.ts`](file:///d:/laragon/www/school-quality-system/school-eval-web/src/features/supervision/hooks/useSchoolTrackingLog.ts#L130-L150) — تنزيل الـ Blob مباشرة في المتصفح وتفعيل مؤشر/إشعار عند النجاح أو الفشل.
@@ -261,7 +261,7 @@
   2. اضغط زر **PDF** وزر **Excel** ← يجب تنزيل الملفين فعلياً في المتصفح وفتحهما بدون أخطاء.
   3. كمقيّم، حمّل **مصنف خطط التحسين المدرسية (Excel)** وافتح ورقة الإجراءات ← تأكد من امتلاء عمود نص الإجراء والمسؤول ونسبة الإنجاز.
 
-#### - [ ] `B3-03`: إصلاح التوكن في التحميلات، توحيد التخزين، ومعالجة أخطاء `ApiError`
+#### - [x] `B3-03`: إصلاح التوكن في التحميلات، توحيد التخزين، ومعالجة أخطاء `ApiError`
 - **الملفات التي ستتغير:**
   - [`backupApi.ts`](file:///d:/laragon/www/school-quality-system/school-eval-web/src/features/admin/api/backupApi.ts#L82-L89), [`IndicatorAuditRow.tsx`](file:///d:/laragon/www/school-quality-system/school-eval-web/src/features/supervision/components/review/IndicatorAuditRow.tsx#L575-L608), [`standardsApi.ts`](file:///d:/laragon/www/school-quality-system/school-eval-web/src/features/standards/api/standardsApi.ts#L396) — استخدام عميل API الموحد (`Blob Download` مع Bearer Token) وتصحيح الرابط الأساسي.
   - [`client.ts`](file:///d:/laragon/www/school-quality-system/school-eval-web/src/api/client.ts#L14-L34), [`apiClient.ts`](file:///d:/laragon/www/school-quality-system/school-eval-web/src/api/apiClient.ts#L15-L18), [`AuthContext.tsx`](file:///d:/laragon/www/school-quality-system/school-eval-web/src/features/auth/AuthContext.tsx#L85-L112), [`LoginPage.tsx`](file:///d:/laragon/www/school-quality-system/school-eval-web/src/features/auth/LoginPage.tsx#L417) — توحيد قراءة/كتابة/مسح التوكن حسب خيار «تذكرني» ومسح كلا المخزنين عند تسجيل الخروج.
@@ -273,7 +273,8 @@
   2. كمسؤول نظام، افتح **«النسخ الاحتياطي والتهيئة»** واضغط تنزيل نسخة احتياطية ← يجب تنزيل الملف دون `401`.
   3. اضغط **تسجيل الخروج** ثم حدّث الصفحة (`F5`) ← يجب بقاء المستخدم في صفحة تسجيل الدخول.
 
-#### - [ ] `B3-04`: إصلاح الروابط والأزرار المعطلة وإزالة/تمييز البيانات الوهمية
+#### - [x] `B3-04`: إصلاح الروابط والأزرار المعطلة وإزالة/تمييز البيانات الوهمية
+- **حالة التنفيذ والتحقق (الحزمة 3 مكتملة):** تم إصلاح مسارات الملفات الحقيقية (`storage_uri`) وخدمة القوالب الـ 15 وترويسة الجمهورية اليمنية في شهادة الختم، وتصدير PDF/Excel الحقيقي لسجل المتابعة ومصفوفة التحسين، وتوحيد التوكن والتنزيلات المصادقة، وإزالة البيانات الوهمية وربط البطاقات بالإحصاءات الحقيقية، وتم التحقق عبر `PHPUnit` (516/516 اختبار ناجح) و`Vitest` (16/16 اختبار ناجح) وبناء الإنتاج `tsc -b && vite build` (0 أخطاء).
 - **الملفات التي ستتغير:**
   - [`UniversalNotificationsDrawer.tsx`](file:///d:/laragon/www/school-quality-system/school-eval-web/src/components/notifications/UniversalNotificationsDrawer.tsx#L215-L227), `AdminTopBar.tsx`, `StandardsTopBar.tsx`, `SupervisionTopBar.tsx`, `AppContent.tsx` — تصحيح مفاتيح التنقل (`completion-requests`, `workspace`), تمرير `onNavigate` و`addToast` الفعليين، وإزالة/ربط التبويبات غير المربوطة في `Sidebar.tsx`.
   - [`AssignPrincipalModal.tsx`](file:///d:/laragon/www/school-quality-system/school-eval-web/src/features/admin/components/schools/AssignPrincipalModal.tsx#L44) — مطابقة كود دور المدير `'S2'`/`'school_principal'`.

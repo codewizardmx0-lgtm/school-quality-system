@@ -80,8 +80,12 @@ export const backupApi = {
    * Download real encrypted backup archive from server
    */
   async downloadBackup(backupId: number, fileName: string): Promise<void> {
-    const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
-    const res = await fetch(`/api/v1/backups/${backupId}/download`, {
+    const token =
+      sessionStorage.getItem('school_eval_auth_token') ||
+      localStorage.getItem('school_eval_auth_token') ||
+      '';
+    const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
+    const res = await fetch(`${baseUrl}/backups/${backupId}/download`, {
       headers: {
         Authorization: token ? `Bearer ${token}` : '',
         Accept: 'application/octet-stream',

@@ -23,6 +23,7 @@ import {
   DEFICIENCY_CATEGORIES,
   type IndicatorAuditItem,
 } from '../../api/supervisionTypes';
+import { apiClient } from '../../../../api/apiClient';
 
 interface IndicatorAuditRowProps {
   indicator: IndicatorAuditItem;
@@ -572,12 +573,27 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
             {indicator.evidences.length > 0 ? (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                 {indicator.evidences.map((ev) => (
-                  <a
+                  <button
                     key={ev.id}
-                    href={ev.fileUrl || '#'}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    download
+                    type="button"
+                    onClick={async () => {
+                      if (!ev.fileUrl) return;
+                      try {
+                        const cleanPath = ev.fileUrl.replace(/^https?:\/\/[^/]+\/api\/v1/, '').replace(/^\/api\/v1/, '');
+                        const res = await apiClient.get(cleanPath, { responseType: 'blob' });
+                        const blob = new Blob([res as unknown as BlobPart]);
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = ev.fileName || 'evidence';
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        window.URL.revokeObjectURL(url);
+                      } catch (e) {
+                        console.error('Evidence download failed:', e);
+                      }
+                    }}
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -589,7 +605,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
                       color: '#2563EB',
                       fontSize: '11px',
                       fontWeight: 600,
-                      textDecoration: 'none',
+                      cursor: 'pointer',
                       transition: 'all 0.15s ease',
                     }}
                     onMouseEnter={(e) => {
@@ -605,7 +621,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
                     <span>{ev.fileName}</span>
                     <span style={{ color: '#64748B', fontSize: '10px' }}>({ev.fileSizeFormatted})</span>
                     <ExternalLink size={11} color="#64748B" />
-                  </a>
+                  </button>
                 ))}
               </div>
             ) : (

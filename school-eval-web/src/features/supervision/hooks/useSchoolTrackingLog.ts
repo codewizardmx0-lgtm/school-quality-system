@@ -130,7 +130,7 @@ export function useSchoolTrackingLog(schoolId?: number) {
   const handleExportPdf = async () => {
     if (!schoolId) return;
     try {
-      await supervisionApi.exportTrackingLogPdf(schoolId);
+      await supervisionApi.exportTrackingLogPdf(schoolId, data?.school?.schoolName);
     } catch (err) {
       console.error('PDF export request error:', err);
     }
@@ -140,8 +140,9 @@ export function useSchoolTrackingLog(schoolId?: number) {
   const handleExportExcel = async () => {
     if (!schoolId || !data) return;
     try {
-      // تفضيل التحقق عبر خادم الـ API ثم التوليد الفوري للملف بـ SheetJS
-      supervisionApi.exportTrackingLogExcel(schoolId).catch(() => {});
+      await supervisionApi.exportTrackingLogExcel(schoolId, data.school?.schoolName);
+    } catch (err) {
+      console.error('Excel export error:', err);
       exportTrackingLogToExcel({
         schoolName: data.school?.schoolName || 'مدرسة التقييم',
         schoolCode: data.school?.schoolCode || `SCH-${schoolId}`,
@@ -149,8 +150,6 @@ export function useSchoolTrackingLog(schoolId?: number) {
         milestones: data.milestones || [],
         memos: data.memos || [],
       });
-    } catch (err) {
-      console.error('Excel export error:', err);
     }
   };
 

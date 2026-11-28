@@ -20,11 +20,7 @@ class AdminSecurityController extends Controller
      */
     protected function getDefaultBlockedIps(): array
     {
-        return [
-            ['ipId' => 1, 'ipAddress' => '45.139.210.88', 'reason' => 'محاولات دخول غير مصرح بها متكررة (3 محاولات)', 'blockedAt' => '2026-11-02T06:33:00Z', 'attemptCount' => 3, 'location' => 'موسكو، روسيا'],
-            ['ipId' => 2, 'ipAddress' => '103.45.88.211', 'reason' => 'هجوم قوة غاشمة (Brute Force) - 15 محاولة فاشلة', 'blockedAt' => '2026-11-01T18:30:00Z', 'attemptCount' => 15, 'location' => 'بكين، الصين'],
-            ['ipId' => 3, 'ipAddress' => '185.220.101.42', 'reason' => 'نشاط مشبوه - مسح منافذ الشبكة', 'blockedAt' => '2026-10-30T03:15:00Z', 'attemptCount' => 7, 'location' => 'فرانكفورت، ألمانيا'],
-        ];
+        return [];
     }
 
     /**

@@ -104,12 +104,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       } finally {
         sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+        localStorage.removeItem(TOKEN_STORAGE_KEY);
+        localStorage.removeItem('auth_token');
         setToken(null);
         queryClient.clear();
       }
     },
     onSuccess: () => {
       sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      localStorage.removeItem('auth_token');
       setToken(null);
       queryClient.clear();
     },

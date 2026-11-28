@@ -19,16 +19,7 @@ class AdminBackupController extends Controller
      */
     public function backups(Request $request): JsonResponse
     {
-        $defaultBackups = [
-            ['backupId' => 1, 'fileName' => 'backup_full_2026-11-02_0200.enc', 'backupType' => 'full', 'sizeBytes' => 4133949440, 'status' => 'completed', 'sha256Hash' => 'a1b2c3d4e5f6789012345678901234567890abcd', 'createdAt' => '2026-11-02T02:00:00Z', 'completedAt' => '2026-11-02T02:18:30Z'],
-            ['backupId' => 2, 'fileName' => 'backup_db_2026-11-01_0200.enc', 'backupType' => 'db_only', 'sizeBytes' => 4134768640, 'status' => 'completed', 'sha256Hash' => 'b2c3d4e5f6789012345678901234567890abcde1', 'createdAt' => '2026-11-01T02:00:00Z', 'completedAt' => '2026-11-01T02:07:45Z'],
-            ['backupId' => 3, 'fileName' => 'backup_full_2026-10-31_0200.enc', 'backupType' => 'full', 'sizeBytes' => 4127195136, 'status' => 'completed', 'sha256Hash' => 'c3d4e5f6789012345678901234567890abcde1f2', 'createdAt' => '2026-10-31T02:00:00Z', 'completedAt' => '2026-10-31T02:19:10Z'],
-            ['backupId' => 4, 'fileName' => 'backup_incr_2026-10-30_1400.enc', 'backupType' => 'incremental', 'sizeBytes' => 524288000, 'status' => 'completed', 'sha256Hash' => 'd4e5f6789012345678901234567890abcde1f2g3', 'createdAt' => '2026-10-30T14:00:00Z', 'completedAt' => '2026-10-30T14:02:30Z'],
-            ['backupId' => 5, 'fileName' => 'backup_full_2026-10-30_0200.enc', 'backupType' => 'full', 'sizeBytes' => 4118806528, 'status' => 'completed', 'sha256Hash' => 'e5f6789012345678901234567890abcde1f2g3h4', 'createdAt' => '2026-10-30T02:00:00Z', 'completedAt' => '2026-10-30T02:18:00Z'],
-            ['backupId' => 6, 'fileName' => 'backup_full_2026-10-29_0200.enc', 'backupType' => 'full', 'sizeBytes' => 4111417344, 'status' => 'failed', 'sha256Hash' => 'f67890-FAILED', 'createdAt' => '2026-10-29T02:00:00Z', 'completedAt' => null],
-        ];
-
-        $backups = Cache::get('admin_backups', $defaultBackups);
+        $backups = Cache::get('admin_backups', []);
 
         return ApiResponse::success(
             data: $backups,

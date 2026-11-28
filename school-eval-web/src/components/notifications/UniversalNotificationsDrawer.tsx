@@ -212,8 +212,9 @@ export const UniversalNotificationsDrawer: React.FC<UniversalNotificationsDrawer
     }
 
     // التوجيه الذكي للشاشة المعنية بحسب نوع الإشعار
+    const isSupervisionRoute = typeof window !== 'undefined' && window.location.pathname.includes('supervision');
     if (item.type === 'completion_requested') {
-      onNavigate('completion-request', item.relatedEntityId);
+      onNavigate(isSupervisionRoute ? 'completion-requests' : 'completion-request', item.relatedEntityId);
       onClose();
     } else if (item.type === 'cycle_launched') {
       onNavigate('dashboard');

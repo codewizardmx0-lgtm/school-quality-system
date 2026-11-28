@@ -92,6 +92,11 @@ class EvaluationReportService
         $customFontsDir = resource_path('fonts');
         $hasAmiri = file_exists($customFontsDir . '/Amiri-Regular.ttf');
 
+        $tempDir = storage_path('app/temp-mpdf');
+        if (!is_dir($tempDir)) {
+            mkdir($tempDir, 0755, true);
+        }
+
         $mpdfConfig = [
             'mode'             => 'utf-8',
             'format'           => 'A4',
@@ -365,6 +370,11 @@ class EvaluationReportService
             mkdir($tempDir, 0755, true);
         }
 
+        $tempDir = storage_path('app/temp-mpdf');
+        if (!is_dir($tempDir)) {
+            mkdir($tempDir, 0755, true);
+        }
+
         $mpdfConfig = [
             'mode'             => 'utf-8',
             'format'           => 'A4',
@@ -429,20 +439,20 @@ class EvaluationReportService
         $viewData = [
             'school' => [
                 'school_name' => $school?->school_name ?? 'المدرسة المستفيدة',
-                'school_code' => $school?->school_code ?? 'SCH-000',
-                'stage' => $school?->stage ?? 'التعليم العام',
-                'gender' => $school?->gender ?? 'مشترك',
+                'school_code' => $school?->identification_data ?? $school?->school_code ?? 'SCH-000',
+                'stage'       => $school?->educational_stage ?? $school?->stage ?? 'التعليم العام',
+                'gender'      => $school?->school_type ?? $school?->gender ?? 'حكومي',
             ],
             'cycle' => [
                 'academic_year' => $evaluation->cycle?->academic_year ?? '2025/2026',
-                'cycle_name' => $evaluation->cycle?->cycle_name ?? 'الدورة الرئيسية',
+                'cycle_name'    => $evaluation->cycle?->name ?? $evaluation->cycle?->cycle_name ?? 'الدورة الرئيسية',
             ],
-            'tracking_code' => $trackingCode,
-            'digital_hash' => $digitalHash,
-            'submitted_at' => $submittedAt,
-            'attempt_no' => $attemptNo,
-            'evaluator_name' => $requester?->name ?? 'مسؤول التقييم المعتمد',
-            'principal_name' => 'إدارة المدرسة المعتمدة',
+            'tracking_code'  => $trackingCode,
+            'digital_hash'   => $digitalHash,
+            'submitted_at'   => $submittedAt,
+            'attempt_no'     => $attemptNo,
+            'evaluator_name' => $requester?->full_name ?? $requester?->name ?? 'مسؤول التقييم المعتمد',
+            'principal_name' => 'إدارة المدرسة',
         ];
 
         $html = View::make('reports.seal_certificate', $viewData)->render();
@@ -459,6 +469,11 @@ class EvaluationReportService
 
         $customFontsDir = resource_path('fonts');
         $hasAmiri = file_exists($customFontsDir . '/Amiri-Regular.ttf');
+
+        $tempDir = storage_path('app/temp-mpdf');
+        if (!is_dir($tempDir)) {
+            mkdir($tempDir, 0755, true);
+        }
 
         $mpdfConfig = [
             'mode' => 'utf-8',

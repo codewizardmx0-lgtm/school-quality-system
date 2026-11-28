@@ -741,9 +741,9 @@ class EvaluatorEvidenceController extends Controller
 
         $versions = DocumentVersion::where('school_document_id', $document->id)->get();
         foreach ($versions as $v) {
-            if ($v->file_path && Storage::disk('local')->exists($v->file_path)) {
+            if ($v->storage_uri && Storage::disk('local')->exists($v->storage_uri)) {
                 try {
-                    Storage::disk('local')->delete($v->file_path);
+                    Storage::disk('local')->delete($v->storage_uri);
                 } catch (\Throwable) {
                 }
             }
@@ -930,5 +930,84 @@ class EvaluatorEvidenceController extends Controller
             'unlinkedCount' => is_array($unlinkedIds) ? count($unlinkedIds) : 0,
             'linkIds'       => $createdLinks,
         ], count($createdLinks) > 0 ? 'تم ربط الشاهد بالمؤشرات المحددة بنجاح' : 'تم تحديث روابط الشاهد بنجاح');
+    }
+
+    /**
+     * GET /api/v1/evidences/templates
+     * استعراض قائمة القوالب الـ 15 الرسمية من docs/evidence_templates
+     */
+    public function listEvidenceTemplates(): JsonResponse
+    {
+        $baseDir = realpath(base_path('../docs/evidence_templates'));
+        if (!$baseDir || !is_dir($baseDir)) {
+            return ApiResponse::success(['templates' => []], 'لا توجد قوالب متاحة.');
+        }
+
+        $templates = [];
+        $stdDirs = glob($baseDir . DIRECTORY_SEPARATOR . 'STD-*', GLOB_ONLYDIR) ?: [];
+        foreach ($stdDirs as $stdDir) {
+            $subDirs = glob($stdDir . DIRECTORY_SEPARATOR . 'STD-*', GLOB_ONLYDIR) ?: [$stdDir];
+            foreach ($subDirs as $dir) {
+                $code = basename($dir);
+                $files = array_values(array_filter(scandir($dir) ?: [], fn ($f) => $f !== '.' && $f !== '..'));
+                $templates[] = [
+                    'code'      => $code,
+                    'fileCount' => count($files),
+                    'files'     => $files,
+                ];
+            }
+        }
+
+        return ApiResponse::success(['templates' => $templates]);
+    }
+
+    /**
+     * GET /api/v1/evidences/templates/{templateCode}/download
+     * تنزيل قالب شاهد رسمي من القوالب الـ 15 (ملف TEMPLATE.md أو أرشيف ZIP للقالب)
+     */
+    public function downloadEvidenceTemplate(string $templateCode): mixed
+    {
+        if (!preg_match('/^STD-\d{2}(?:-\d+)?$/', $templateCode)) {
+            return ApiResponse::validationError(['templateCode' => ['رمز القالب غير صالح.']]);
+        }
+
+        $baseDir = realpath(base_path('../docs/evidence_templates'));
+        if (!$baseDir || !is_dir($baseDir)) {
+            return ApiResponse::notFound('مجلد القوالب غير موجود.');
+        }
+
+        $stdPrefix = substr($templateCode, 0, 6);
+        $candidateDir = $baseDir . DIRECTORY_SEPARATOR . $stdPrefix . DIRECTORY_SEPARATOR . $templateCode;
+        if (!is_dir($candidateDir)) {
+            $candidateDir = $baseDir . DIRECTORY_SEPARATOR . $templateCode;
+        }
+        $realDir = realpath($candidateDir);
+
+        if (!$realDir || !str_starts_with($realDir, $baseDir) || !is_dir($realDir)) {
+            return ApiResponse::notFound('القالب المطلوب غير موجود.');
+        }
+
+        $tempZipPath = storage_path('app/template_' . $templateCode . '_' . time() . '.zip');
+        $zip = new \ZipArchive();
+        if ($zip->open($tempZipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === true) {
+            foreach (scandir($realDir) ?: [] as $file) {
+                if ($file === '.' || $file === '..') {
+                    continue;
+                }
+                $fullPath = $realDir . DIRECTORY_SEPARATOR . $file;
+                if (is_file($fullPath)) {
+                    $zip->addFile($fullPath, $file);
+                }
+            }
+            $zip->close();
+            return response()->download($tempZipPath, "{$templateCode}_template.zip")->deleteFileAfterSend(true);
+        }
+
+        $mdPath = $realDir . DIRECTORY_SEPARATOR . 'TEMPLATE.md';
+        if (is_file($mdPath)) {
+            return response()->download($mdPath, "{$templateCode}_TEMPLATE.md");
+        }
+
+        return ApiResponse::notFound('لم يتم العثور على ملفات القالب.');
     }
 }

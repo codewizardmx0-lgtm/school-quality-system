@@ -629,12 +629,12 @@ class EvaluatorSubmissionController extends Controller
                     $vNo = $ver->version_no ?? 1;
                     $docTitle = $ver->file_name ?? "evidence_{$indicatorCode}_v{$vNo}.pdf";
                     $manifestContent .= "{$counter}. [{$standardCode}] المؤشر: {$indicatorCode} | الإصدار: v{$vNo} | اسم المستند: {$docTitle}\n";
-                    $filePath = $ver->file_path;
+                    $filePath = $ver->storage_uri;
                     if ($filePath && Storage::disk('local')->exists($filePath)) {
                         $fileContent = Storage::disk('local')->get($filePath);
                         $zip->addFromString("evidences/{$standardCode}/{$indicatorCode}_v{$vNo}_{$docTitle}", $fileContent);
                     } else {
-                        $simulatedContent = "وثيقة شاهد معتمدة رقمياً بنظام ارتقاء\nالمؤشر: {$indicatorCode}\nالإصدار: v{$vNo}\nالاسم: {$docTitle}\nتاريخ الاعتماد: " . date('Y-m-d');
+                        $simulatedContent = "وثيقة شاهد معتمدة رقمياً بنظام ارتقاء\nالمؤشر: {$indicatorCode}\nالإصدار: v{$vNo}\nالاسم: {$docTitle}\nتاريخ التصدير: " . date('Y-m-d');
                         $zip->addFromString("evidences/{$standardCode}/{$indicatorCode}_v{$vNo}_{$docTitle}.txt", $simulatedContent);
                     }
                 }
@@ -642,7 +642,7 @@ class EvaluatorSubmissionController extends Controller
                 $docTitle = $link->documentVersion?->file_name ?? "evidence_{$indicatorCode}.pdf";
                 $manifestContent .= "{$counter}. [{$standardCode}] المؤشر: {$indicatorCode} | اسم المستند: {$docTitle}\n";
 
-                $filePath = $link->documentVersion?->file_path;
+                $filePath = $link->documentVersion?->storage_uri;
                 if ($filePath && Storage::disk('local')->exists($filePath)) {
                     $fileContent = Storage::disk('local')->get($filePath);
                     $zip->addFromString("evidences/{$standardCode}/{$indicatorCode}_{$docTitle}", $fileContent);

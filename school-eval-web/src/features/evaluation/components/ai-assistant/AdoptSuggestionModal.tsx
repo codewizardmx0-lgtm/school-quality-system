@@ -37,6 +37,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
   const [plans, setPlans] = useState<ImprovementPlanListItem[]>([]);
   const [isLoadingPlans, setIsLoadingPlans] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string>('');
 
   // Load available improvement plans
   useEffect(() => {
@@ -160,6 +161,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
       onClose();
     } catch (err) {
       console.error('Failed to adopt in unified modal:', err);
+      setErrorMsg(err instanceof Error && err.message ? err.message : 'تعذر اعتماد المقترح وإدراجه في خطة التحسين.');
     } finally {
       setIsSubmitting(false);
     }
@@ -552,6 +554,12 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
               }}
             />
           </div>
+
+          {errorMsg && (
+            <div style={{ padding: '10px 12px', borderRadius: '8px', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: '12.5px', fontWeight: 700 }}>
+              {errorMsg}
+            </div>
+          )}
 
           {/* Footer Controls */}
           <div

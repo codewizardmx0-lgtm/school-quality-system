@@ -92,9 +92,9 @@ class EvaluationPlansSheet implements FromCollection, WithHeadings, WithTitle, S
                 $rows[] = [
                     'plan_type'    => $planTypeLabel,
                     'plan_title'   => $plan->title,
-                    'action_desc'  => $action->title ?? $action->description,
+                    'action_desc'  => $action->title ?? $action->description ?? 'إجراء تنفيذي',
                     'indicator'    => $action->area?->indicator ? "{$action->area->indicator->code} - {$action->area->indicator->name}" : 'عام',
-                    'target_group' => $action->target_group ?? 'الكادر المدرسي',
+                    'target_group' => $action->responsible_person_description ?? $action->target_group ?? 'الكادر المدرسي',
                     'target_count' => $action->target_count ?? 1,
                     'due_date'     => $action->due_date ? (string) $action->due_date : 'غير محدد',
                     'completion'   => ($action->completion_percentage ?? 0) . '%',

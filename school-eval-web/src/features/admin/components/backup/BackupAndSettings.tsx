@@ -254,32 +254,32 @@ export const BackupAndSettings: React.FC<BackupAndSettingsProps> = ({ onNavigate
       >
         <StatCard
           title="آخر نسخة احتياطية ناجحة"
-          value={latestSuccessBackup ? formatRelativeArabic(latestSuccessBackup.createdAt) : 'اليوم • 02:00 ص'}
-          subtitle="مكتملة ومؤمّنة SHA-256"
+          value={latestSuccessBackup ? formatRelativeArabic(latestSuccessBackup.createdAt) : 'لا توجد نسخ بعد'}
+          subtitle={latestSuccessBackup ? 'مكتملة ومؤمّنة SHA-256' : 'اضغط لإنشاء نسخة احتياطية'}
           icon={<Database size={24} />}
           iconBgColor="#ECFDF5"
           iconColor="#059669"
         />
         <StatCard
-          title="حجم قاعدة البيانات العلائقية"
-          value="3.85 GB"
-          subtitle="محاكاة تجريبية - غير مفعلة"
+          title="إجمالي النسخ المحفوظة"
+          value={`${safeBackups.length} نسخة`}
+          subtitle={`الحجم الإجمالي: ${safeBackups.reduce((acc, b) => acc + (Number(b.sizeBytes) || 0), 0) > 0 ? (safeBackups.reduce((acc, b) => acc + (Number(b.sizeBytes) || 0), 0) / (1024 * 1024)).toFixed(2) + ' MB' : '0 MB'}`}
           icon={<HardDrive size={24} />}
           iconBgColor="#EFF6FF"
           iconColor="#2563EB"
         />
         <StatCard
-          title="مستودع الشواهد والملفات"
-          value="2,410 ملفاً"
-          subtitle="محاكاة تجريبية - غير مفعلة"
+          title="التخزين السحابي للنسخ"
+          value={settings?.cloudStorage?.isEnabled ? 'مفعل' : 'تخزين محلي'}
+          subtitle="حسب إعدادات الخادم"
           icon={<FileText size={24} />}
           iconBgColor="#FEF3C7"
           iconColor="#D97706"
         />
         <StatCard
-          title="محرك الذكاء الاصطناعي المساند"
-          value="غير مفعل حالياً"
-          subtitle="ميزة مستقبلية قيد الربط"
+          title="حالة ربط الذكاء الاصطناعي"
+          value={settings?.aiEngine?.isEnabled ? 'مفعل وجاهز' : 'غير مفعل حالياً'}
+          subtitle="إعدادات التكامل المؤسسي"
           icon={<Bot size={24} />}
           iconBgColor="#EDE9FE"
           iconColor="#7C3AED"

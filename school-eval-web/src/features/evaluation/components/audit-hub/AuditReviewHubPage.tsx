@@ -604,11 +604,14 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                   fontWeight: 600,
                 }}
               >
-                <option value="all">كافة المعايير (4)</option>
-                <option value="STD-01">القيادة المدرسية (STD-01)</option>
+                <option value="all">كافة المعايير (7)</option>
+                <option value="STD-01">القيادة والإدارة المدرسية (STD-01)</option>
                 <option value="STD-02">التعليم والتعلم (STD-02)</option>
                 <option value="STD-03">نواتج التعلم (STD-03)</option>
                 <option value="STD-04">البيئة المدرسية (STD-04)</option>
+                <option value="STD-05">الشراكة المجتمعية (STD-05)</option>
+                <option value="STD-06">الأمن والسلامة (STD-06)</option>
+                <option value="STD-07">التطوير المهني (STD-07)</option>
               </select>
 
               {/* Review Status Filter */}
