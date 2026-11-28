@@ -21,6 +21,7 @@ use App\Models\SchoolDocument;
 use App\Models\ScoreLevel;
 use App\Models\Standard;
 use App\Models\StandardVersion;
+use App\Services\EvaluationLockChecker;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -651,11 +652,51 @@ class EvaluatorApiController extends Controller
         }
 
         $evaluation = $this->getActiveEvaluation($request);
-        if (in_array($evaluation->status, ['Submitted', 'UnderReview', 'Completed'], true) || ($evaluation->cycle && $evaluation->cycle->status === 'Closed')) {
-            return ApiResponse::error('لا يمكن التعديل على ملف تقييم مقفل أو دورة مغلقة (للقراءة فقط).', 422);
+        $indicatorId = (int) $request->input('indicatorId');
+        $score = (int) $request->input('score');
+
+        $generalLock = EvaluationLockChecker::checkEvaluationGeneralStatus($evaluation);
+        if (!$generalLock['allowed'] && !$generalLock['isNeedsCompletion']) {
+            return ApiResponse::error($generalLock['reason'] ?? 'لا يمكن التعديل على ملف تقييم مقفل أو دورة مغلقة (للقراءة فقط).', 422);
         }
-        $indicatorId = $request->input('indicatorId');
-        $score = $request->input('score');
+
+        if ($generalLock['isNeedsCompletion']) {
+            $baseCheck = EvaluationLockChecker::canModifyIndicator($evaluation, $indicatorId);
+            if (!$baseCheck['allowed']) {
+                return ApiResponse::error($baseCheck['message'] ?? 'هذا المؤشر مقفل ولا يندرج ضمن بنود الاستكمال المفتوحة.', 422);
+            }
+
+            $existingResult = EvaluationResult::where('evaluation_id', $evaluation->evaluation_id)
+                ->where('indicator_id', $indicatorId)
+                ->first();
+
+            $scoreChanged = !$existingResult || (int) $existingResult->score !== $score;
+            if ($scoreChanged) {
+                $scoreCheck = EvaluationLockChecker::canModifyIndicator($evaluation, $indicatorId, 'review_score');
+                if (!$scoreCheck['allowed']) {
+                    return ApiResponse::error($scoreCheck['message'] ?? 'غير مصرح بتعديل درجة هذا المؤشر.', 422);
+                }
+            }
+
+            if ($request->has('justification')) {
+                $newJust = trim((string) $request->input('justification'));
+                $oldJust = trim((string) ($existingResult?->textual_result ?? ''));
+                if ($newJust !== $oldJust) {
+                    $justCheck = EvaluationLockChecker::canModifyIndicator($evaluation, $indicatorId, 'edit_justification');
+                    if (!$justCheck['allowed']) {
+                        return ApiResponse::error($justCheck['message'] ?? 'غير مصرح بتعديل المبرر التوثيقي لهذا المؤشر.', 422);
+                    }
+                }
+            }
+
+            if ($request->has('verificationMethods') && !$scoreChanged) {
+                $canScore = EvaluationLockChecker::canModifyIndicator($evaluation, $indicatorId, 'review_score')['allowed'];
+                $canJust = EvaluationLockChecker::canModifyIndicator($evaluation, $indicatorId, 'edit_justification')['allowed'];
+                if (!$canScore && !$canJust) {
+                    return ApiResponse::error('غير مصرح بتعديل بيانات التحقق لهذا المؤشر ضمن صلاحيات طلب الاستكمال.', 422);
+                }
+            }
+        }
 
         // البحث عن وصف الدرجة التلقائي إذا لم يتم تمريره
         $descriptorId = $request->input('scoreDescriptorId');
@@ -818,9 +859,9 @@ class EvaluatorApiController extends Controller
         }
 
         $evaluation = $this->getActiveEvaluation($request);
-        $lockStatus = \App\Services\EvaluationLockChecker::checkEvaluationGeneralStatus($evaluation);
+        $lockStatus = EvaluationLockChecker::canModifyIndicator($evaluation, $indicatorId, 'review_score');
         if (!$lockStatus['allowed']) {
-            return ApiResponse::error($lockStatus['reason'] ?? 'التقييم مقفل ولا يمكن تصفيره.', 422);
+            return ApiResponse::error($lockStatus['message'] ?? 'التقييم مقفل ولا يمكن تصفيره.', 422);
         }
 
         $unlinkEvidences = filter_var($request->input('unlinkEvidences', false), FILTER_VALIDATE_BOOLEAN);

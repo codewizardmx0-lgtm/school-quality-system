@@ -40,6 +40,7 @@ class CompletionRequest extends Model
         'submission_id',
         'issued_by_user_id',
         'completion_deadline',
+        'notes',
         'deadline_extended_at',
         'deadline_extensions_count',
         'resolved_at',

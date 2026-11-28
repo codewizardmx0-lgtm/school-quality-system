@@ -66,4 +66,3 @@ Route::post('/evaluation-submissions/submit', [EvaluatorSubmissionController::cl
 
 Route::get('/completion-requests/current', [EvaluatorSubmissionController::class, 'getCurrentCompletionRequest'])->name('api.v1.completion-requests.current');
 Route::post('/completion-request-items/{id}/resolve', [EvaluatorSubmissionController::class, 'resolveCompletionRequestItem'])->name('api.v1.completion-request-items.resolve');
-Route::post('/completion-requests/{id}/resubmit', [EvaluatorSubmissionController::class, 'resubmitCompletionRequest'])->name('api.v1.completion-requests.resubmit.evaluator');

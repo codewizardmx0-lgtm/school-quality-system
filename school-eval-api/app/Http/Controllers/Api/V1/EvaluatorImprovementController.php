@@ -17,6 +17,7 @@ use App\Models\Indicator;
 use App\Models\IndicatorEvidenceRequirement;
 use App\Models\PlanImprovementArea;
 use App\Models\PlanReviewNote;
+use App\Services\EvaluationLockChecker;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -407,11 +408,16 @@ class EvaluatorImprovementController extends Controller
      */
     public function createImprovementPlan(Request $request): JsonResponse
     {
+        $user = $request->user();
+        if ($user && !$user->hasPermission('plans.manage')) {
+            return ApiResponse::forbidden('ليس لديك صلاحية إنشاء خطة تحسين.');
+        }
+
         $evaluation = $this->getActiveEvaluation($request);
-        if (in_array($evaluation->status, ['Submitted', 'UnderReview', 'Completed'], true) || $evaluation->cycle?->status === 'Closed') {
-            return ApiResponse::validationError([
-                'evaluation' => ['لا يمكن إنشاء خطة تحسين لدورة تقييم مقفلة أو مؤرشفة (وضع القراءة فقط).'],
-            ], 'لا يمكن إنشاء خطة تحسين لدورة تقييم مقفلة أو مؤرشفة (وضع القراءة فقط).');
+        $planLock = EvaluationLockChecker::canModifyImprovementPlan($evaluation);
+        if (!$planLock['allowed']) {
+            $reason = $planLock['message'] ?? 'دورة التقييم مقفلة أو مؤرشفة (وضع القراءة فقط).';
+            return ApiResponse::error("لا يمكن إنشاء خطة تحسين: {$reason}", 422);
         }
 
         $validator = Validator::make($request->all(), [
@@ -638,6 +644,11 @@ class EvaluatorImprovementController extends Controller
             return ApiResponse::forbidden('ليس لديك صلاحية استنساخ إصدار جديد من خطة التحسين.');
         }
 
+        $planLock = EvaluationLockChecker::canModifyImprovementPlan($evaluation);
+        if (!$planLock['allowed']) {
+            return ApiResponse::error($planLock['message'] ?? 'غير مصرح باستنساخ خطة التحسين في الحالة الحالية.', 422);
+        }
+
         $sourcePlan = ImprovementPlan::where('plan_id', $id)
             ->where('school_id', $evaluation->school_id)
             ->with(['planImprovementAreas', 'actions'])
@@ -754,8 +765,9 @@ class EvaluatorImprovementController extends Controller
         }
 
         $evaluation = $this->getActiveEvaluation($request);
-        if (in_array($evaluation->status, ['Submitted', 'UnderReview', 'Completed'], true)) {
-            return ApiResponse::error('لا يمكن إضافة إجراءات في تقييم مقفل أو مرفوع للمراجعة.', 422);
+        $planLock = EvaluationLockChecker::canModifyImprovementPlan($evaluation);
+        if (!$planLock['allowed']) {
+            return ApiResponse::error($planLock['message'] ?? 'لا يمكن إضافة إجراءات في تقييم مقفل أو مرفوع للمراجعة.', 422);
         }
 
         $planQuery = ImprovementPlan::where('school_id', $evaluation->school_id)
@@ -910,9 +922,22 @@ class EvaluatorImprovementController extends Controller
             return ApiResponse::forbidden('ليس لديك صلاحية تعديل إجراءات خطة التحسين.');
         }
 
-        $action = ImprovementAction::with('area')->find($id);
+        $action = ImprovementAction::with(['area', 'plan'])->find($id);
         if (!$action) {
-            return ApiResponse::success(null, 'تم حفظ التحديث (وضع التجربة)');
+            return ApiResponse::notFound('إجراء التحسين المطلوب غير موجود.');
+        }
+
+        if ($user && $user->user_type === 'school' && (int) ($action->plan?->school_id ?? 0) !== (int) $user->school_id) {
+            return ApiResponse::notFound('إجراء التحسين المطلوب غير موجود.');
+        }
+
+        $evaluation = $this->getActiveEvaluation($request);
+        $isStructuralEdit = $request->hasAny(['title', 'leader', 'startDate', 'dueDate', 'priority', 'targetScore']);
+        if ($isStructuralEdit) {
+            $planLock = EvaluationLockChecker::canModifyImprovementPlan($evaluation);
+            if (!$planLock['allowed']) {
+                return ApiResponse::error($planLock['message'] ?? 'غير مصرح بتعديل بنية إجراء التحسين في الحالة الحالية.', 422);
+            }
         }
 
         if ($request->filled('title')) {

@@ -10,6 +10,7 @@ use App\Models\EvidenceLink;
 use App\Models\Indicator;
 use App\Models\IndicatorEvidenceRequirement;
 use App\Models\SchoolDocument;
+use App\Services\EvaluationLockChecker;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -56,8 +57,33 @@ class EvaluatorEvidenceController extends Controller
         }
 
         $evaluation = $this->getActiveEvaluation($request);
-        if (in_array($evaluation->status, ['Submitted', 'UnderReview', 'Completed'], true) || ($evaluation->cycle && $evaluation->cycle->status === 'Closed')) {
-            return ApiResponse::error('لا يمكن رفع شواهد على ملف تقييم مقفل أو دورة مغلقة (للقراءة فقط).', 422);
+        $generalLock = EvaluationLockChecker::checkEvaluationGeneralStatus($evaluation);
+        if (!$generalLock['allowed'] && !$generalLock['isNeedsCompletion']) {
+            return ApiResponse::error($generalLock['reason'] ?? 'لا يمكن رفع شواهد على ملف تقييم مقفل أو دورة مغلقة (للقراءة فقط).', 422);
+        }
+
+        if ($generalLock['isNeedsCompletion']) {
+            if ($request->filled('indicatorId')) {
+                $evCheck = EvaluationLockChecker::canModifyEvidenceLink($evaluation, (int) $request->input('indicatorId'), null, 'upload_replace_evidence');
+                if (!$evCheck['allowed']) {
+                    return ApiResponse::error($evCheck['message'] ?? 'غير مصرح برفع شاهد لهذا المؤشر أثناء الاستكمال.', 422);
+                }
+            } elseif ($request->filled('documentId')) {
+                $docVerIds = DocumentVersion::where('school_document_id', (int) $request->input('documentId'))->pluck('id');
+                $linkedIndicators = EvidenceLink::where('evaluation_id', $evaluation->evaluation_id)
+                    ->whereIn('document_version_id', $docVerIds)
+                    ->pluck('indicator_id')
+                    ->filter()
+                    ->unique();
+                $anyAllowed = $linkedIndicators->contains(function ($indId) use ($evaluation) {
+                    return EvaluationLockChecker::canModifyEvidenceLink($evaluation, (int) $indId, null, 'upload_replace_evidence')['allowed'];
+                });
+                if (!$anyAllowed) {
+                    return ApiResponse::error('غير مصرح باستبدال هذا الشاهد لأنه غير مرتبط بمؤشر مفتوح بصلاحية رفع/استبدال الشواهد في طلب الاستكمال.', 422);
+                }
+            } else {
+                return ApiResponse::error('أثناء طلب الاستكمال، يجب ربط الشاهد المرفوع بمؤشر مشمول بصلاحية رفع الشواهد.', 422);
+            }
         }
         $schoolId = $evaluation->school_id;
         $uploadedFile = $request->file('file');
@@ -365,11 +391,20 @@ class EvaluatorEvidenceController extends Controller
     public function pruneVersionPhysicalFile(Request $request, int $versionId): JsonResponse
     {
         $evaluation = $this->getActiveEvaluation($request);
+        $lockStatus = EvaluationLockChecker::checkEvaluationGeneralStatus($evaluation);
+        if (!$lockStatus['allowed']) {
+            return ApiResponse::error($lockStatus['reason'] ?? 'لا يمكن حذف الشواهد في تقييم مقفل أو قيد الاستكمال.', 422);
+        }
         $schoolId = $evaluation->school_id;
 
         $user = $request->user();
         if ($user && !$user->hasPermission('evidence.manage') && !$user->hasPermission('evaluations.edit')) {
             return ApiResponse::forbidden('غير مصرح لك بإدارة وحذف ملفات الشواهد.');
+        }
+
+        $lockStatus = EvaluationLockChecker::checkEvaluationGeneralStatus($evaluation);
+        if (!$lockStatus['allowed']) {
+            return ApiResponse::error($lockStatus['reason'] ?? 'لا يمكن حذف ملفات الشواهد في تقييم مقفل أو قيد الاستكمال.', 422);
         }
 
         $version = DocumentVersion::where('id', $versionId)
@@ -423,10 +458,6 @@ class EvaluatorEvidenceController extends Controller
         }
 
         $evaluation = $this->getActiveEvaluation($request);
-        if (in_array($evaluation->status, ['Submitted', 'UnderReview', 'Completed'], true)) {
-            return ApiResponse::error('لا يمكن تعديل تغطية الشواهد لأن ملف التقييم مقفل أو مرفوع للمراجعة.', 422);
-        }
-
         $link = EvidenceLink::where('id', $linkId)
             ->where('evaluation_id', $evaluation->evaluation_id)
             ->where('school_id', $evaluation->school_id)
@@ -434,6 +465,11 @@ class EvaluatorEvidenceController extends Controller
 
         if (!$link) {
             return ApiResponse::notFound('رابط الشاهد المطلوب غير موجود ضمن هذا التقييم.');
+        }
+
+        $evCheck = EvaluationLockChecker::canModifyEvidenceLink($evaluation, (int) $link->indicator_id, (int) $link->id, 'upload_replace_evidence');
+        if (!$evCheck['allowed']) {
+            return ApiResponse::error($evCheck['message'] ?? 'لا يمكن تعديل تغطية الشواهد لأن ملف التقييم مقفل.', 422);
         }
 
         $validator = Validator::make($request->all(), [
@@ -591,12 +627,38 @@ class EvaluatorEvidenceController extends Controller
      */
     public function updateDocumentMetadata(Request $request, int $documentId): JsonResponse
     {
+        $user = $request->user();
+        if ($user && !$user->hasPermission('evidence.manage')) {
+            return ApiResponse::forbidden('ليس لديك صلاحية تعديل بيانات الشواهد.');
+        }
+
         $evaluation = $this->getActiveEvaluation($request);
         $schoolId = $evaluation->school_id;
+
+        $generalLock = EvaluationLockChecker::checkEvaluationGeneralStatus($evaluation);
+        if (!$generalLock['allowed'] && !$generalLock['isNeedsCompletion']) {
+            return ApiResponse::error($generalLock['reason'] ?? 'لا يمكن تعديل بيانات الشواهد في تقييم مقفل.', 422);
+        }
 
         $document = SchoolDocument::where('school_id', $schoolId)->where('id', $documentId)->first();
         if (!$document) {
             return ApiResponse::notFound('المستند غير موجود في ملف المدرسة.');
+        }
+
+        if ($generalLock['isNeedsCompletion']) {
+            $docVerIds = DocumentVersion::where('school_document_id', $document->id)->pluck('id');
+            $linkedIndicators = EvidenceLink::where('evaluation_id', $evaluation->evaluation_id)
+                ->whereIn('document_version_id', $docVerIds)
+                ->pluck('indicator_id')
+                ->filter()
+                ->unique();
+            $anyAllowed = $linkedIndicators->contains(function ($indId) use ($evaluation) {
+                return EvaluationLockChecker::canModifyEvidenceLink($evaluation, (int) $indId, null, 'upload_replace_evidence')['allowed']
+                    || EvaluationLockChecker::canModifyIndicator($evaluation, (int) $indId, 'edit_justification')['allowed'];
+            });
+            if (!$anyAllowed) {
+                return ApiResponse::error('غير مصرح بتعديل بيانات هذا الشاهد أثناء طلب الاستكمال.', 422);
+            }
         }
 
         $validator = Validator::make($request->all(), [
@@ -658,6 +720,10 @@ class EvaluatorEvidenceController extends Controller
         }
 
         $evaluation = $this->getActiveEvaluation($request);
+        $lockStatus = EvaluationLockChecker::checkEvaluationGeneralStatus($evaluation);
+        if (!$lockStatus['allowed']) {
+            return ApiResponse::error($lockStatus['reason'] ?? 'لا يمكن حذف الشواهد في تقييم مقفل أو قيد الاستكمال.', 422);
+        }
         $schoolId = $evaluation->school_id;
 
         $document = SchoolDocument::where('school_id', $schoolId)->where('id', $documentId)->first();
@@ -744,8 +810,22 @@ class EvaluatorEvidenceController extends Controller
         }
 
         $evaluation = $this->getActiveEvaluation($request);
-        if (in_array($evaluation->status, ['Submitted', 'UnderReview', 'Completed'], true)) {
-            return ApiResponse::error('لا يمكن تعديل روابط الشواهد لأن ملف التقييم مقفل أو مرفوع للمراجعة.', 422);
+        $generalLock = EvaluationLockChecker::checkEvaluationGeneralStatus($evaluation);
+        if (!$generalLock['allowed'] && !$generalLock['isNeedsCompletion']) {
+            return ApiResponse::error($generalLock['reason'] ?? 'لا يمكن تعديل روابط الشواهد لأن ملف التقييم مقفل أو مرفوع للمراجعة.', 422);
+        }
+
+        if ($generalLock['isNeedsCompletion']) {
+            $allTargetIds = array_unique(array_merge(
+                is_array($indicatorIds) ? $indicatorIds : [],
+                is_array($unlinkedIds) ? $unlinkedIds : []
+            ));
+            foreach ($allTargetIds as $targetIndId) {
+                $evCheck = EvaluationLockChecker::canModifyEvidenceLink($evaluation, (int) $targetIndId, null, 'upload_replace_evidence');
+                if (!$evCheck['allowed']) {
+                    return ApiResponse::error($evCheck['message'] ?? 'أحد المؤشرات المحددة مقفل أثناء طلب الاستكمال.', 422);
+                }
+            }
         }
 
         $documentId = $request->input('documentId');

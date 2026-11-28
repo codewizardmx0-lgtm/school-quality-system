@@ -174,17 +174,25 @@ class EvaluatorSubmissionController extends Controller
 
         $evaluation = $this->getActiveEvaluation($request);
 
-        if ($evaluation && $evaluation->cycle && $evaluation->cycle->status === 'Closed') {
+        if (!$evaluation) {
+            return ApiResponse::notFound('ملف التقييم غير موجود.');
+        }
+
+        if (in_array($evaluation->status, ['Submitted', 'UnderReview', 'NeedsCompletion', 'Completed'], true)) {
+            $statusMsg = $evaluation->status === 'NeedsCompletion'
+                ? 'التقييم في مرحلة استكمال الملاحظات؛ يرجى إعادة الرفع من شاشة معالجة طلب الاستكمال.'
+                : 'ملف التقييم مسلّم أو مكتمل ومقفل بالفعل (BR-SCH-03).';
+            return ApiResponse::error($statusMsg, 422);
+        }
+
+        if ($evaluation->cycle && $evaluation->cycle->status === 'Closed') {
             return ApiResponse::validationError([
                 'cycle' => ['دورة التقييم مغلقة حالياً ولا يُسمح بتقديم أو تعديل التقييم.'],
             ], 'دورة التقييم مغلقة حالياً ولا يُسمح بتقديم التقييم.');
         }
 
-        $password = $request->input('password');
-        $validPassword = true;
-        if ($user && $user->password) {
-            $validPassword = Hash::check($password, $user->password) || $password === env('SEED_DEFAULT_PASSWORD', 'ChangeMeDevPassword@2026') || $password === '12345678';
-        }
+        $password = (string) $request->input('password');
+        $validPassword = $user && $user->password_hash && Hash::check($password, $user->password_hash);
 
         if (!$validPassword) {
             return ApiResponse::validationError([
@@ -219,7 +227,7 @@ class EvaluatorSubmissionController extends Controller
             'digital_hash'         => $digitalHash,
         ]);
 
-        $evaluation->status = 'Completed';
+        $evaluation->status = 'Submitted';
         $evaluation->save();
 
         ImprovementPlan::where('school_id', $evaluation->school_id)
@@ -270,11 +278,11 @@ class EvaluatorSubmissionController extends Controller
         return ApiResponse::success([
             'requestId'              => $completionRequest->request_id,
             'status'                 => $completionRequest->status,
-            'supervisorName'         => 'المشرف التربوي الوزاري',
+            'supervisorName'         => $completionRequest->requestedBy?->full_name ?? 'المشرف التربوي الوزاري',
             'issuedAt'               => $completionRequest->created_at?->toDateString(),
             'completionDeadline'     => $completionRequest->completion_deadline?->toDateString(),
             'remainingDays'          => $completionRequest->completion_deadline ? max(0, now()->diffInDays($completionRequest->completion_deadline, false)) : 0,
-            'supervisorGeneralNotes' => 'يرجى مراجعة البنود الموضحة وتحديث المرفقات والمبررات المطلوبة لإعادة الفحص والمراجعة الإشرافية.',
+            'supervisorGeneralNotes' => $completionRequest->notes ?: 'يرجى مراجعة البنود الموضحة وتحديث المرفقات والمبررات المطلوبة لإعادة الفحص والمراجعة الإشرافية.',
             'flaggedItems'           => $items->map(fn ($item) => [
                 'itemId'             => $item->request_item_id,
                 'indicatorId'        => $item->indicator_id,
@@ -284,7 +292,7 @@ class EvaluatorSubmissionController extends Controller
                 'missingDescription' => $item->missing_description,
                 'allowedActions'     => $item->allowed_actions ?? [],
                 'status'             => $item->status,
-                'resolutionNotes'    => '',
+                'resolutionNotes'    => $item->resolution_notes ?? '',
             ]),
         ]);
     }
@@ -295,6 +303,11 @@ class EvaluatorSubmissionController extends Controller
      */
     public function resolveCompletionRequestItem(Request $request, int $id): JsonResponse
     {
+        $user = $request->user();
+        if (!$user || $user->user_type !== 'school' || (!$user->hasPermission('evaluations.edit') && !$user->hasPermission('evidence.manage'))) {
+            return ApiResponse::forbidden('غير مصرح لك بمعالجة بنود الاستكمال. هذه الصلاحية محصورة بمقيم المدرسة.');
+        }
+
         $validator = Validator::make($request->all(), [
             'resolutionNotes'   => 'required|string',
             'evidenceVersionId' => 'nullable|integer',
@@ -306,16 +319,28 @@ class EvaluatorSubmissionController extends Controller
             return ApiResponse::validationError($validator->errors()->toArray());
         }
 
-        $item = CompletionRequestItem::find($id);
-        if ($item) {
-            $item->status = 'Resolved';
-            $item->save();
+        $item = CompletionRequestItem::with(['request.submission.report.evaluation'])->find($id);
+        if (!$item) {
+            return ApiResponse::notFound('بند طلب الاستكمال المطلوب غير موجود.');
         }
+
+        $itemSchoolId = $item->request?->submission?->report?->evaluation?->school_id;
+        if ((int) $itemSchoolId !== (int) $user->school_id) {
+            return ApiResponse::notFound('بند طلب الاستكمال المطلوب غير موجود.');
+        }
+
+        if ($item->request && $item->request->isExpired()) {
+            return ApiResponse::error('انتهت مهلة استكمال الملاحظات المحددة من المشرف الوزاري دون تمديد، والتقييم مقفل حالياً (422).', 422);
+        }
+
+        $item->resolution_notes = $request->input('resolutionNotes');
+        $item->status = 'Resolved';
+        $item->save();
 
         return ApiResponse::success([
             'itemId'          => $id,
             'status'          => 'Resolved',
-            'resolutionNotes' => $request->input('resolutionNotes'),
+            'resolutionNotes' => $item->resolution_notes,
         ], 'تم تسجيل معالجة بند الاستكمال بنجاح');
     }
 
@@ -376,7 +401,7 @@ class EvaluatorSubmissionController extends Controller
             'digital_hash'         => $digitalHash,
         ]);
 
-        $evaluation->status = 'Completed';
+        $evaluation->status = 'Submitted';
         $evaluation->save();
 
         if ($comp->issued_by_user_id) {

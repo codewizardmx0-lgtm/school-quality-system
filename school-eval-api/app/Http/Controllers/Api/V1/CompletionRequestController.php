@@ -120,7 +120,7 @@ class CompletionRequestController extends Controller
         // 4.ب التحقق من قيد نهاية الدورة التقييمية وقيد سقف مهلة الاستكمال للدورة (FR-SUP-09, BR-MIN-02)
         $cycle = $evaluation->cycle;
         if ($cycle) {
-            if ($cycle->end_date && Carbon::parse($request->input('completion_deadline'))->gt(Carbon::parse($cycle->end_date))) {
+            if ($cycle->end_date && Carbon::parse($request->input('completion_deadline'))->gt(Carbon::parse($cycle->end_date)->endOfDay())) {
                 return ApiResponse::validationError([
                     'completion_deadline' => [
                         'مهلة الاستكمال لا يمكن أن تتجاوز تاريخ نهاية الدورة التقييمية (' . Carbon::parse($cycle->end_date)->format('Y/m/d') . '). يرجى تمديد الدورة أولاً أو تحديد مهلة تنتهي قبل إغلاقها.'
@@ -171,6 +171,7 @@ class CompletionRequestController extends Controller
                 'issued_by_user_id' => $user->user_id,
                 'status' => 'Open',
                 'completion_deadline' => $request->input('completion_deadline'),
+                'notes' => $request->input('notes'),
                 'deadline_extensions_count' => 0,
             ]);
 
@@ -366,7 +367,7 @@ class CompletionRequestController extends Controller
 
         // التحقق من قيد نهاية الدورة التقييمية (FR-SUP-09)
         $cycle = $completionRequest->submission?->report?->evaluation?->cycle ?? $completionRequest->evaluation?->cycle;
-        if ($cycle && $cycle->end_date && $newDeadline->gt(Carbon::parse($cycle->end_date))) {
+        if ($cycle && $cycle->end_date && $newDeadline->gt(Carbon::parse($cycle->end_date)->endOfDay())) {
             return ApiResponse::validationError([
                 'new_deadline' => [
                     'مهلة التمديد لا يمكن أن تتجاوز تاريخ نهاية الدورة التقييمية (' . Carbon::parse($cycle->end_date)->format('Y/m/d') . '). يرجى تمديد الدورة أولاً أو تحديد مهلة تقع ضمن الدورة.'
@@ -445,6 +446,17 @@ class CompletionRequestController extends Controller
             return ApiResponse::validationError([
                 'deadline' => ['انتهت مهلة استكمال الملاحظات المحددة من المشرف الوزاري دون تمديد، ولا يمكن إعادة تقديم التقييم (422).'],
             ], 'انتهت مهلة استكمال الملاحظات المحددة من المشرف الوزاري دون تمديد، ولا يمكن إعادة تقديم التقييم (422).');
+        }
+
+        // 3.ب التحقق من سقف محاولات التسليم (attempt_no <= 3)
+        $reportForCap = $completionRequest->submission?->report;
+        if ($reportForCap) {
+            $currentMaxAttempt = (int) (EvaluationSubmission::where('report_id', $reportForCap->report_id)->max('attempt_no') ?? 1);
+            if ($currentMaxAttempt >= 3) {
+                return ApiResponse::validationError([
+                    'attempt_no' => ['تم بلوغ الحد الأقصى لمحاولات التسليم والاستكمال (3 محاولات). لا يمكن إعادة التقديم مجدداً.'],
+                ], 'تم بلوغ الحد الأقصى لمحاولات التسليم المسموح بها (3 محاولات).');
+            }
         }
 
         // 4. التحقق الصارم من معالجة كافة البنود (عدم وجود أي بند Pending أو Rejected)

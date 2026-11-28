@@ -19,6 +19,7 @@ import { DetailedReportExportModal } from '../reports/DetailedReportExportModal'
 import { SafeResetConfirmModal } from './SafeResetConfirmModal';
 import { useAuth } from '../../../auth/AuthContext';
 import { designTokens, getScoreLevelColor } from '../../../../styles/designTokens';
+import { useCompletionRequest } from '../../hooks/useCompletionRequest';
 
 interface StandardsTreePageProps {
   onSelectIndicator: (indicatorId: number) => void;
@@ -37,6 +38,7 @@ export const StandardsTreePage: React.FC<StandardsTreePageProps> = ({
 }) => {
   const { user } = useAuth();
   const { treeData, isLoadingTree, resetStandardAssessment, reloadTree } = useSelfEvaluation(undefined, isLocked);
+  const { isNeedsCompletionMode } = useCompletionRequest();
   const [searchTerm, setSearchTerm] = useState('');
   const [expandedStandards, setExpandedStandards] = useState<Record<number, boolean>>({ 1: true, 2: true });
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
@@ -543,7 +545,7 @@ export const StandardsTreePage: React.FC<StandardsTreePageProps> = ({
                       </span>
                     )}
 
-                    {!isLocked && !isPrincipal && (stats.scoredIndicators > 0 || stats.totalEvidences > 0) && (
+                    {!isLocked && !isPrincipal && !isNeedsCompletionMode && (stats.scoredIndicators > 0 || stats.totalEvidences > 0) && (
                       <button
                         type="button"
                         onClick={(e) => {

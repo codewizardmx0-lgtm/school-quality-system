@@ -39,6 +39,7 @@ import {
 } from 'lucide-react';
 import { SafeResetConfirmModal } from './SafeResetConfirmModal';
 import { QuickNavModal } from './QuickNavModal';
+import { useCompletionRequest } from '../../hooks/useCompletionRequest';
 
 interface RubricAssessmentPageProps {
   selectedIndicatorId?: number | null;
@@ -80,6 +81,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
 
   const { uploadEvidenceFile, isUploading, uploadProgress } = useEvidences();
   const { toasts, addToast, dismissToast } = useToast();
+  const { isNeedsCompletionMode, getItemPermissions, completionData } = useCompletionRequest();
 
   // Local form state
   const { user } = useAuth();
@@ -228,8 +230,16 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
     ? indicator.verificationMethods
     : [];
 
+  // صلاحيات طلب الاستكمال الدقيق (NeedsCompletion) على مستوى المؤشر والإجراء
+  const itemPerms = getItemPermissions(activeId ?? 0);
+  const isBlockedByCompletion = isNeedsCompletionMode && (!itemPerms.isFlagged || itemPerms.isResolved);
+  const isEffectiveLocked = isLocked || isBlockedByCompletion;
+  const canScore = !isEffectiveLocked && !isPrincipal && (!isNeedsCompletionMode || itemPerms.canReviewScore);
+  const canEditJustification = !isEffectiveLocked && !isPrincipal && (!isNeedsCompletionMode || itemPerms.canEditJustification);
+  const canUploadEvidence = !isEffectiveLocked && !isPrincipal && (!isNeedsCompletionMode || itemPerms.canUploadEvidence);
+
   const handleScoreSelect = (level: number) => {
-    if (isLocked || isPrincipal) return;
+    if (!canScore) return;
     setSelectedScore(level);
     // Instant save according to zero dead button guideline
     saveRubricAssessment({
@@ -243,7 +253,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
   };
 
   const handleToggleVerificationMethod = (methodId: number) => {
-    if (isLocked || isPrincipal) return;
+    if (!canScore && !canEditJustification) return;
     const next = selectedVerificationMethods.includes(methodId)
       ? selectedVerificationMethods.filter((id) => id !== methodId)
       : [...selectedVerificationMethods, methodId];
@@ -264,7 +274,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
     (justification !== (currentResult?.justification || ''));
 
   const handleSaveDraft = async () => {
-    if (isLocked || isPrincipal || selectedScore === null) return;
+    if ((!canScore && !canEditJustification) || selectedScore === null) return;
     await saveRubricAssessment({
       score: selectedScore,
       justification,
@@ -276,7 +286,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
   };
 
   const handleSaveAndNext = async () => {
-    if (isLocked || isPrincipal) {
+    if (isEffectiveLocked || isPrincipal || (!canScore && !canEditJustification)) {
       goToNextIndicator();
       return;
     }
@@ -460,6 +470,37 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
         >
           <Lock size={18} />
           <span>تم إقفال ملف التقييم بالختم الرقمي النهائي. شاشة الرصد في وضع القراءة فقط.</span>
+        </div>
+      ) : isNeedsCompletionMode ? (
+        <div
+          style={{
+            backgroundColor: !itemPerms.isFlagged ? '#FEF2F2' : itemPerms.isResolved ? '#ECFDF5' : '#EFF6FF',
+            border: !itemPerms.isFlagged ? '1px solid #FECACA' : itemPerms.isResolved ? '1px solid #A7F3D0' : '1px solid #BFDBFE',
+            borderRadius: '10px',
+            padding: '12px 18px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+            color: !itemPerms.isFlagged ? '#B91C1C' : itemPerms.isResolved ? '#065F46' : '#1E40AF',
+            fontSize: '13px',
+            fontWeight: 700,
+          }}
+        >
+          <Lock size={18} />
+          <span>
+            {!itemPerms.isFlagged
+              ? `طلب استكمال نشط (${completionData?.supervisorName || 'المشرف الوزاري'}) — هذا المؤشر غير مشمول في بنود الاستكمال المطلوبة وهو مقفل للقراءة فقط.`
+              : itemPerms.isResolved
+                ? 'تم تعليم هذا المؤشر كمُعالج في طلب الاستكمال — وهو مقفل حالياً للقراءة فقط.'
+                : `بند مطلوب للاستكمال — الصلاحيات الممنوحة: ${[
+                    itemPerms.canReviewScore && 'تعديل التقدير',
+                    itemPerms.canEditJustification && 'تعديل التبرير',
+                    itemPerms.canUploadEvidence && 'رفع/استبدال الشواهد',
+                    itemPerms.canLinkPlan && 'ربط خطة التحسين',
+                  ]
+                    .filter(Boolean)
+                    .join(' • ') || 'قراءة فقط'}`}
+          </span>
         </div>
       ) : null}
 
@@ -954,25 +995,32 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
                   <div
                     key={lvl.level}
                     onClick={() => handleScoreSelect(lvl.level)}
-                    title={isPrincipal ? 'تحديد المستوى محصور بمقيم المدرسة المعتمد (وضع الملاحظة والإقرار)' : isLocked ? 'ملف التقييم مقفل' : undefined}
+                    title={
+                      isPrincipal
+                        ? 'تحديد المستوى محصور بمقيم المدرسة المعتمد (وضع الملاحظة والإقرار)'
+                        : !canScore
+                          ? 'تعديل التقدير مقفل في هذا المؤشر وفق صلاحيات طلب الاستكمال'
+                          : undefined
+                    }
                     style={{
                       padding: '16px',
                       borderRadius: '12px',
                       border: isSelected ? `2px solid ${lvl.borderActive}` : '1px solid #E2E8F0',
                       backgroundColor: isSelected ? lvl.badgeBg : '#FFFFFF',
-                      cursor: isLocked ? 'default' : 'pointer',
+                      cursor: !canScore ? 'not-allowed' : 'pointer',
+                      opacity: !canScore && !isSelected ? 0.65 : 1,
                       transition: 'all 0.18s ease',
                       position: 'relative',
                       boxShadow: isSelected ? '0 4px 12px rgba(5, 150, 105, 0.12)' : 'none',
                     }}
                     onMouseEnter={(e) => {
-                      if (!isLocked && !isSelected) {
+                      if (canScore && !isSelected) {
                         e.currentTarget.style.borderColor = '#CBD5E1';
                         e.currentTarget.style.backgroundColor = '#F8FAFC';
                       }
                     }}
                     onMouseLeave={(e) => {
-                      if (!isLocked && !isSelected) {
+                      if (canScore && !isSelected) {
                         e.currentTarget.style.borderColor = '#E2E8F0';
                         e.currentTarget.style.backgroundColor = '#FFFFFF';
                       }
@@ -1020,7 +1068,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
             <EvaluatorJustification
               value={justification}
               onChange={setJustification}
-              readOnly={isLocked}
+              readOnly={!canEditJustification}
             />
           </div>
 
@@ -1028,7 +1076,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
           <RubricVerificationToolsCard
             officialMethods={officialMethods}
             selectedVerificationMethods={selectedVerificationMethods}
-            isLocked={isLocked}
+            isLocked={!canScore}
             isPrincipal={isPrincipal}
             onToggleVerificationMethod={handleToggleVerificationMethod}
           />
@@ -1197,7 +1245,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
               onUpdateCoveredRequirements={handleUpdateCoveredRequirements}
               isUploading={isUploading}
               uploadProgress={uploadProgress}
-              readOnly={isLocked}
+              readOnly={!canUploadEvidence}
             />
           </div>
 
@@ -1387,7 +1435,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
             </div>
           )}
 
-          {!isLocked && !isPrincipal && hasIndicatorData && (
+          {!isEffectiveLocked && !isPrincipal && !isNeedsCompletionMode && hasIndicatorData && (
             <button
               type="button"
               onClick={() => setIsResetModalOpen(true)}
@@ -1412,7 +1460,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
             </button>
           )}
 
-          {!isLocked && !isPrincipal && (
+          {(canScore || canEditJustification) && (
             <button
               onClick={handleSaveDraft}
               disabled={isSaving || selectedScore === null}
@@ -1456,9 +1504,9 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
               cursor: hasNext ? 'pointer' : 'not-allowed',
               boxShadow: '0 2px 8px rgba(5, 150, 105, 0.25)',
             }}
-            title={isPrincipal || isLocked ? 'الانتقال المباشر للمؤشر التالي' : 'حفظ التقدير والانتقال المباشر للمؤشر التالي'}
+            title={isPrincipal || (!canScore && !canEditJustification) ? 'الانتقال المباشر للمؤشر التالي' : 'حفظ التقدير والانتقال المباشر للمؤشر التالي'}
           >
-            <span>{isPrincipal || isLocked ? 'المؤشر التالي' : 'حفظ والانتقال للمؤشر التالي'}</span>
+            <span>{isPrincipal || (!canScore && !canEditJustification) ? 'المؤشر التالي' : 'حفظ والانتقال للمؤشر التالي'}</span>
             <ArrowLeft size={16} />
           </button>
         </div>

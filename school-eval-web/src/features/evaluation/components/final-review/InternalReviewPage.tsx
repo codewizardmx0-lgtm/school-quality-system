@@ -517,7 +517,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
               {isLoadingCheck ? 'نسبة الجاهزية: جارٍ الفحص...' : `نسبة الجاهزية: ${readiness}%`}
             </div>
 
-            {!isLocked && !isPrincipal && submissionStatus !== 'Submitted' && (
+            {!isLocked && !isPrincipal && submissionStatus !== 'Submitted' && submissionStatus !== 'NeedsCompletion' && (
               <button
                 onClick={() => setIsLockModalOpen(true)}
                 disabled={!canSubmit || isSubmitting || isLoadingCheck}

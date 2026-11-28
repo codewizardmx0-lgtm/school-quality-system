@@ -1,6 +1,7 @@
 import { exportMultiSheetExcel, formatExportFilename } from '../../../admin/utils/exportUtils';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useEvidences } from '../../hooks/useEvidences';
+import { useCompletionRequest } from '../../hooks/useCompletionRequest';
 import { evaluatorApi } from '../../api/evaluatorApi';
 import { EvidencePresentationSection } from './EvidencePresentationSection';
 import { EvidenceVaultStatsCards } from './EvidenceVaultStatsCards';
@@ -85,6 +86,16 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
     fetchVersionsArchive,
     pruneVersionFile,
   } = useEvidences();
+
+  const { isNeedsCompletionMode, completionData } = useCompletionRequest();
+  const hasAnyUploadEvidencePermission = Boolean(
+    completionData?.flaggedItems?.some(
+      (item) =>
+        item.status !== 'Resolved' &&
+        (item.allowedActions || []).includes('upload_replace_evidence')
+    )
+  );
+  const effectiveReadOnly = readOnly || (isNeedsCompletionMode && !hasAnyUploadEvidencePermission);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [linkFilter, setLinkFilter] = useState<'all' | 'linked' | 'unlinked'>('all');
@@ -325,7 +336,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
   }, [filteredEvidences, sortField, sortDirection]);
 
   const handleOpenUpload = (docId?: number) => {
-    if (readOnly) return;
+    if (effectiveReadOnly) return;
     setReplaceDocId(docId);
     setIsUploadModalOpen(true);
   };
@@ -340,7 +351,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
   };
 
   const handleDeleteUnlinked = async (evidence: EvidenceItem) => {
-    if (readOnly) return;
+    if (effectiveReadOnly) return;
     const confirmed = window.confirm(
       `هل أنت متأكد من حذف الشاهد غير المرتبط «${evidence.title}» نهائياً من مستودع المدرسة؟\nلا يمكن التراجع عن هذا الإجراء.`
     );
@@ -509,9 +520,33 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
         </button>
       </div>
 
+      {isNeedsCompletionMode && (
+        <div
+          style={{
+            padding: '12px 18px',
+            borderRadius: '10px',
+            backgroundColor: hasAnyUploadEvidencePermission ? '#EFF6FF' : '#FFFBEB',
+            border: hasAnyUploadEvidencePermission ? '1px solid #BFDBFE' : '1px solid #FCD34D',
+            color: hasAnyUploadEvidencePermission ? '#1E40AF' : '#92400E',
+            fontSize: '13px',
+            fontWeight: 700,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+          }}
+        >
+          <Lock size={16} />
+          <span>
+            {hasAnyUploadEvidencePermission
+              ? 'وضع طلب الاستكمال النشط: يُسمح برفع أو استبدال أو ربط الشواهد للمؤشرات المدرجة في طلب الاستكمال بصلاحية «رفع/استبدال الشواهد» فقط.'
+              : 'وضع طلب الاستكمال النشط: مستودع الشواهد مقفل للقراءة فقط لأن طلب الاستكمال الحالي لا يتضمن صلاحية رفع أو تعديل الشواهد.'}
+          </span>
+        </div>
+      )}
+
       {activeTab === 'inventory' ? (
         <EvidenceInventoryPage
-          readOnly={readOnly}
+          readOnly={effectiveReadOnly}
           onNavigate={onNavigate}
           onSuccessToast={(msg) => addToast('success', msg)}
           onErrorToast={(err) => addToast('error', err)}
@@ -525,7 +560,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
             await pruneVersionFile(versionId);
             addToast('success', 'تم شطب وتفريغ الملف الفيزيائي بنجاح مع إبقاء السجل في الأرشيف.');
           }}
-          readOnly={readOnly}
+          readOnly={effectiveReadOnly}
         />
       ) : (
         <>
@@ -1166,7 +1201,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
             تصدير Excel (.xlsx)
           </button>
 
-          {!readOnly ? (
+          {!effectiveReadOnly ? (
             <button
               onClick={() => handleOpenUpload()}
               style={{
@@ -1218,7 +1253,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
         sortField={sortField}
         sortDirection={sortDirection}
         onSort={handleSort}
-        readOnly={readOnly}
+        readOnly={effectiveReadOnly}
         onNavigate={onNavigate}
         onDownload={handleDownloadEvidence}
         onManageLinks={handleOpenLinkModal}

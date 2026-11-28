@@ -179,12 +179,27 @@ class EvaluationLockChecker
     }
 
     /**
-     * التحقق مما إذا كان بالإمكان رصد أو تعديل درجة مؤشر محدد.
-     *
-     * @return array{allowed: bool, message: string|null, errorKey?: string|null}
+     * أسماء الصلاحيات الرسمية للعرض في رسائل القفل الجزئي.
      */
-    public static function canModifyIndicator(Evaluation $evaluation, int $indicatorId): array
-    {
+    private const ACTION_LABELS = [
+        'upload_replace_evidence' => 'رفع / استبدال وثائق الشواهد',
+        'edit_justification'      => 'تعديل المبرر التوثيقي',
+        'review_score'            => 'مراجعة وتعديل درجة المؤشر',
+        'link_improvement_plan'   => 'ربط المؤشر بخطة التحسين',
+    ];
+
+    /**
+     * التحقق المركزي الموحد من صلاحية تعديل مؤشر أو شاهد أو خطة أثناء دورة التقييم وطلب الاستكمال.
+     *
+     * @return array{allowed: bool, message: string|null, errorKey?: string|null, item?: CompletionRequestItem|null}
+     */
+    private static function checkCompletionItemAccess(
+        Evaluation $evaluation,
+        ?int $indicatorId,
+        ?int $evidenceLinkId,
+        ?string $requiredAction,
+        string $lockTargetLabel
+    ): array {
         $general = self::checkEvaluationGeneralStatus($evaluation);
 
         if (!$general['allowed'] && !$general['isNeedsCompletion']) {
@@ -195,7 +210,6 @@ class EvaluationLockChecker
             ];
         }
 
-        // في حال انتهاء المهلة أثناء الاستكمال
         if ($general['isNeedsCompletion'] && $general['request'] && $general['request']->isExpired()) {
             return [
                 'allowed' => false,
@@ -204,7 +218,6 @@ class EvaluationLockChecker
             ];
         }
 
-        // إذا لم يكن في حالة NeedsCompletion فالتقييم مفتوح بالكامل
         if (!$general['isNeedsCompletion']) {
             return [
                 'allowed' => true,
@@ -213,30 +226,77 @@ class EvaluationLockChecker
             ];
         }
 
-        // في حالة NeedsCompletion: التحقق من وجود بند استكمال مفتوح لهذا المؤشر
         $request = $general['request'];
-        $hasOpenItem = false;
-
-        if ($request) {
-            $hasOpenItem = $request->items()
-                ->where('indicator_id', $indicatorId)
-                ->whereIn('status', ['pending', 'Pending'])
-                ->exists();
+        if (!$request) {
+            return [
+                'allowed' => false,
+                'message' => "ملف التقييم في مرحلة استكمال الملاحظات ولا يوجد طلب استكمال مفتوح يتيح تعديل {$lockTargetLabel} (BR-SCH-03).",
+                'errorKey' => 'evaluation',
+            ];
         }
 
-        if ($hasOpenItem) {
+        $query = $request->items()->whereIn('status', ['pending', 'Pending']);
+
+        if ($evidenceLinkId && $indicatorId) {
+            $query->where(function ($q) use ($indicatorId, $evidenceLinkId) {
+                $q->where('evidence_link_id', $evidenceLinkId)
+                  ->orWhere('indicator_id', $indicatorId);
+            });
+        } elseif ($evidenceLinkId) {
+            $query->where('evidence_link_id', $evidenceLinkId);
+        } elseif ($indicatorId) {
+            $query->where('indicator_id', $indicatorId);
+        }
+
+        $items = $query->get();
+
+        if ($items->isEmpty()) {
+            return [
+                'allowed' => false,
+                'message' => "ملف التقييم في مرحلة استكمال الملاحظات، ولا يُسمح بتعديل {$lockTargetLabel} لأنه غير مدرج ضمن بنود طلب الاستكمال المفتوحة (BR-SCH-03).",
+                'errorKey' => 'evaluation',
+            ];
+        }
+
+        if ($requiredAction !== null) {
+            $matchingItem = $items->first(function (CompletionRequestItem $item) use ($requiredAction) {
+                $actions = is_array($item->allowed_actions) ? $item->allowed_actions : [];
+                return in_array($requiredAction, $actions, true);
+            });
+
+            if (!$matchingItem) {
+                $actionLabel = self::ACTION_LABELS[$requiredAction] ?? $requiredAction;
+                return [
+                    'allowed' => false,
+                    'message' => "غير مصرح بتنفيذ ({$actionLabel})؛ لم يمنح المشرف الوزاري هذه الصلاحية ضمن بنود طلب الاستكمال (BR-MIN-02).",
+                    'errorKey' => 'allowed_actions',
+                ];
+            }
+
             return [
                 'allowed' => true,
                 'message' => null,
                 'errorKey' => null,
+                'item' => $matchingItem,
             ];
         }
 
         return [
-            'allowed' => false,
-            'message' => 'ملف التقييم في مرحلة استكمال الملاحظات، ولا يُسمح بتعديل هذا المؤشر لأنه ليس ضمن بنود طلب الاستكمال المفتوحة (BR-SCH-03).',
-            'errorKey' => 'evaluation',
+            'allowed' => true,
+            'message' => null,
+            'errorKey' => null,
+            'item' => $items->first(),
         ];
+    }
+
+    /**
+     * التحقق مما إذا كان بالإمكان رصد أو تعديل درجة/مبرر مؤشر محدد.
+     *
+     * @return array{allowed: bool, message: string|null, errorKey?: string|null}
+     */
+    public static function canModifyIndicator(Evaluation $evaluation, int $indicatorId, ?string $requiredAction = null): array
+    {
+        return self::checkCompletionItemAccess($evaluation, $indicatorId, null, $requiredAction, 'هذا المؤشر');
     }
 
     /**
@@ -244,67 +304,23 @@ class EvaluationLockChecker
      *
      * @return array{allowed: bool, message: string|null, errorKey?: string|null}
      */
-    public static function canModifyEvidenceLink(Evaluation $evaluation, int $indicatorId, ?int $evidenceLinkId = null): array
+    public static function canModifyEvidenceLink(
+        Evaluation $evaluation,
+        int $indicatorId,
+        ?int $evidenceLinkId = null,
+        ?string $requiredAction = 'upload_replace_evidence'
+    ): array {
+        return self::checkCompletionItemAccess($evaluation, $indicatorId, $evidenceLinkId, $requiredAction, 'شواهد هذا المؤشر');
+    }
+
+    /**
+     * التحقق مما إذا كان بالإمكان تعديل خطة التحسين أو إجراءاتها أثناء دورة التقييم وطلب الاستكمال.
+     *
+     * @return array{allowed: bool, message: string|null, errorKey?: string|null}
+     */
+    public static function canModifyImprovementPlan(Evaluation $evaluation, ?int $indicatorId = null): array
     {
-        $general = self::checkEvaluationGeneralStatus($evaluation);
-
-        if (!$general['allowed'] && !$general['isNeedsCompletion']) {
-            return [
-                'allowed' => false,
-                'message' => $general['reason'],
-                'errorKey' => $general['errorKey'] ?? 'evaluation',
-            ];
-        }
-
-        // في حال انتهاء المهلة أثناء الاستكمال
-        if ($general['isNeedsCompletion'] && $general['request'] && $general['request']->isExpired()) {
-            return [
-                'allowed' => false,
-                'message' => 'انتهت مهلة استكمال الملاحظات المحددة من المشرف الوزاري دون تمديد، والتقييم مقفل حالياً (422).',
-                'errorKey' => 'deadline',
-            ];
-        }
-
-        if (!$general['isNeedsCompletion']) {
-            return [
-                'allowed' => true,
-                'message' => null,
-                'errorKey' => null,
-            ];
-        }
-
-        $request = $general['request'];
-        $hasOpenItem = false;
-
-        if ($request) {
-            $query = $request->items()
-                ->whereIn('status', ['pending', 'Pending']);
-
-            if ($evidenceLinkId) {
-                $query->where(function ($q) use ($indicatorId, $evidenceLinkId) {
-                    $q->where('evidence_link_id', $evidenceLinkId)
-                      ->orWhere('indicator_id', $indicatorId);
-                });
-            } else {
-                $query->where('indicator_id', $indicatorId);
-            }
-
-            $hasOpenItem = $query->exists();
-        }
-
-        if ($hasOpenItem) {
-            return [
-                'allowed' => true,
-                'message' => null,
-                'errorKey' => null,
-            ];
-        }
-
-        return [
-            'allowed' => false,
-            'message' => 'ملف التقييم في مرحلة استكمال الملاحظات، ولا يُسمح بتعديل شواهد هذا المؤشر لأنه ليس ضمن بنود طلب الاستكمال المفتوحة (BR-SCH-03).',
-            'errorKey' => 'evaluation',
-        ];
+        return self::checkCompletionItemAccess($evaluation, $indicatorId, null, 'link_improvement_plan', 'خطة التحسين');
     }
 }
 

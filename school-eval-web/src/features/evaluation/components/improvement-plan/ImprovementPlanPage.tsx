@@ -109,7 +109,21 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
   }, [plansList, selectedPlanType]);
 
   // التحقق من حالة الخطة وقفل التعديل
-  const isPlanReadOnly = readOnly || isPrincipal || planData?.status === 'Archived' || planData?.status === 'Submitted';
+  const isNeedsCompletionActive = completionRequest?.status === 'Open';
+  const hasLinkPlanPerm = Boolean(
+    completionRequest?.flaggedItems?.some(
+      (item) =>
+        item.status !== 'Resolved' &&
+        (item.allowedActions || []).includes('link_improvement_plan')
+    )
+  );
+  const isLockedByCompletionPermissions = isNeedsCompletionActive && !hasLinkPlanPerm;
+  const isPlanReadOnly =
+    readOnly ||
+    isPrincipal ||
+    isLockedByCompletionPermissions ||
+    planData?.status === 'Archived' ||
+    planData?.status === 'Submitted';
   const isCurrentVersionActive = planData?.status === 'Active' || planData?.status === 'Draft';
   const newerVersion = React.useMemo(() => {
     return tabPlansList.find((p) => (p.versionNumber || 1) > (planData?.versionNumber || 1)) || null;
@@ -418,7 +432,29 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
       
       {/* Supervisor Completion Request / Plan Version Status Banner */}
       {completionRequest && (
-        isCurrentVersionActive ? (
+        isLockedByCompletionPermissions ? (
+          <div
+            style={{
+              padding: '16px 20px',
+              borderRadius: '12px',
+              backgroundColor: '#FFFBEB',
+              border: '1.5px solid #FCD34D',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+            }}
+          >
+            <Lock size={22} color="#D97706" />
+            <div>
+              <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: 800, color: '#92400E' }}>
+                خطة التحسين مقفلة أثناء طلب الاستكمال (للقراءة فقط)
+              </h4>
+              <p style={{ margin: '3px 0 0 0', fontSize: '12.5px', color: '#B45309' }}>
+                طلب الاستكمال النشط من المشرف الوزاري ({completionRequest.supervisorName}) لا يتضمن صلاحية ربط أو تعديل خطة التحسين (`link_improvement_plan`).
+              </p>
+            </div>
+          </div>
+        ) : isCurrentVersionActive ? (
           <div
             style={{
               padding: '16px 20px',

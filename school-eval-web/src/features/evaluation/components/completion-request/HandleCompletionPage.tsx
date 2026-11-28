@@ -505,7 +505,11 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
             const file = uploadedFiles[item.itemId];
             const actions = (item.allowedActions && item.allowedActions.length > 0)
               ? item.allowedActions
-              : ['modify_scores', 'upload_evidences'];
+              : ['upload_replace_evidence'];
+            const canReviewScore = actions.includes('review_score');
+            const canEditJustification = actions.includes('edit_justification');
+            const canUploadEvidence = actions.includes('upload_replace_evidence');
+            const canLinkPlan = actions.includes('link_improvement_plan');
 
             return (
               <div
@@ -551,22 +555,28 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
                     {/* Allowed Actions Badges (IR-04 & FR-SUP-07) */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '2px' }}>
                       <span style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>الإجراءات المصرح بها:</span>
-                      {actions.includes('modify_scores') && (
+                      {canReviewScore && (
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '10.5px', fontWeight: 700, padding: '2px 7px', borderRadius: '4px', backgroundColor: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE' }}>
                           <Edit3 size={11} />
-                          <span>تعديل التقدير</span>
+                          <span>مراجعة وتصويب الدرجة</span>
                         </span>
                       )}
-                      {actions.includes('upload_evidences') && (
+                      {canEditJustification && (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '10.5px', fontWeight: 700, padding: '2px 7px', borderRadius: '4px', backgroundColor: '#FEF3C7', color: '#B45309', border: '1px solid #FDE68A' }}>
+                          <Edit3 size={11} />
+                          <span>تعديل المبرر التوثيقي</span>
+                        </span>
+                      )}
+                      {canUploadEvidence && (
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '10.5px', fontWeight: 700, padding: '2px 7px', borderRadius: '4px', backgroundColor: '#ECFDF5', color: '#047857', border: '1px solid #A7F3D0' }}>
                           <UploadCloud size={11} />
-                          <span>رفع الشواهد</span>
+                          <span>رفع / استبدال وثائق الشواهد</span>
                         </span>
                       )}
-                      {actions.includes('edit_plan') && (
+                      {canLinkPlan && (
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '10.5px', fontWeight: 700, padding: '2px 7px', borderRadius: '4px', backgroundColor: '#F3E8FF', color: '#6B21A8', border: '1px solid #D8B4FE' }}>
                           <Target size={11} />
-                          <span>تعديل الخطة</span>
+                          <span>ربط بخطة التحسين</span>
                         </span>
                       )}
                     </div>
@@ -587,7 +597,7 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
                       {isResolved ? '✓ تم الاستيفاء والمعالجة' : 'قيد المعالجة'}
                     </span>
 
-                    {actions.includes('modify_scores') && (
+                    {(canReviewScore || canEditJustification) && (
                       <button
                         onClick={() => onNavigate('rubric-assessment', item.indicatorId)}
                         style={{
@@ -604,14 +614,14 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
                           cursor: 'pointer',
                           transition: 'background-color 0.15s ease',
                         }}
-                        title="الانتقال المباشر لتقييم المؤشر وتعديل المستوى"
+                        title="الانتقال المباشر لتقييم المؤشر وتعديل المستوى أو المبرر"
                       >
                         <Edit3 size={13} />
-                        <span>تعديل التقدير</span>
+                        <span>{canReviewScore ? 'تعديل التقدير والمبرر' : 'تعديل المبرر التوثيقي'}</span>
                       </button>
                     )}
 
-                    {actions.includes('upload_evidences') && (
+                    {canUploadEvidence && (
                       <button
                         onClick={() => onNavigate('evidences')}
                         style={{
@@ -635,7 +645,7 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
                       </button>
                     )}
 
-                    {actions.includes('edit_plan') && (
+                    {canLinkPlan && (
                       <button
                         onClick={() => onNavigate('improvement-plan')}
                         style={{
@@ -703,34 +713,40 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
 
                     {/* Targeted File Uploader */}
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
-                      <div>
-                        <input
-                          type="file"
-                          id={`file-${item.itemId}`}
-                          onChange={(e) => handleFileSelect(item.itemId, e)}
-                          accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx"
-                          style={{ display: 'none' }}
-                        />
-                        <label
-                          htmlFor={`file-${item.itemId}`}
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '6px',
-                            padding: '7px 14px',
-                            borderRadius: '6px',
-                            backgroundColor: '#F1F5F9',
-                            border: '1px solid #CBD5E1',
-                            color: '#334155',
-                            fontSize: '12px',
-                            fontWeight: 600,
-                            cursor: 'pointer',
-                          }}
-                        >
-                          <UploadCloud size={15} />
-                          <span>{file ? file.name : 'إرفاق شاهد مكمل للمؤشر (PDF / صورة / مستند)'}</span>
-                        </label>
-                      </div>
+                      {canUploadEvidence ? (
+                        <div>
+                          <input
+                            type="file"
+                            id={`file-${item.itemId}`}
+                            onChange={(e) => handleFileSelect(item.itemId, e)}
+                            accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx"
+                            style={{ display: 'none' }}
+                          />
+                          <label
+                            htmlFor={`file-${item.itemId}`}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                              padding: '7px 14px',
+                              borderRadius: '6px',
+                              backgroundColor: '#F1F5F9',
+                              border: '1px solid #CBD5E1',
+                              color: '#334155',
+                              fontSize: '12px',
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <UploadCloud size={15} />
+                            <span>{file ? file.name : 'إرفاق شاهد مكمل للمؤشر (PDF / صورة / مستند)'}</span>
+                          </label>
+                        </div>
+                      ) : (
+                        <span style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 600 }}>
+                          (رفع الشواهد غير مطلوب لهذا البند وفق صلاحيات المشرف)
+                        </span>
+                      )}
 
                       <button
                         onClick={() => handleResolveClick(item)}
