@@ -60,6 +60,7 @@ class User extends Authenticatable
         'email',
         'user_type',
         'status',
+        'preferred_theme',
     ];
 
     /**

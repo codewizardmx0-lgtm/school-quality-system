@@ -266,24 +266,59 @@ class AuthController extends Controller
         }
 
         $validated = $request->validate([
-            'fullName' => 'required|string|min:3|max:150',
-            'email'    => 'nullable|email|max:150',
+            'fullName'       => 'required|string|min:3|max:150',
+            'email'          => 'nullable|email|max:150',
+            'preferredTheme' => 'nullable|string|in:emerald,royal,amber-brown',
         ], [
-            'fullName.required' => 'الاسم الكامل مطلوب.',
-            'fullName.min'      => 'يجب ألا يقل الاسم عن 3 أحرف.',
-            'fullName.max'      => 'يجب ألا يزيد الاسم عن 150 حرفاً.',
-            'email.email'       => 'صيغة البريد الإلكتروني غير صالحة.',
+            'fullName.required'  => 'الاسم الكامل مطلوب.',
+            'fullName.min'       => 'يجب ألا يقل الاسم عن 3 أحرف.',
+            'fullName.max'       => 'يجب ألا يزيد الاسم عن 150 حرفاً.',
+            'email.email'        => 'صيغة البريد الإلكتروني غير صالحة.',
+            'preferredTheme.in'  => 'قيمة المظهر المختار غير صالحة.',
         ]);
 
         $user->full_name = $validated['fullName'];
         if (array_key_exists('email', $validated) && !empty($validated['email'])) {
             $user->email = $validated['email'];
         }
+        if (array_key_exists('preferredTheme', $validated)) {
+            $user->preferred_theme = $validated['preferredTheme'];
+        }
         $user->save();
 
         return ApiResponse::success(
             data: (new UserResource($user))->resolve($request),
             message: 'تم تحديث البيانات الشخصية بنجاح.'
+        );
+    }
+
+    /**
+     * تحديث تفضيل المظهر اللوني (Theme) للمستخدم المصادق.
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function updateTheme(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (!$user) {
+            return ApiResponse::unauthorized();
+        }
+
+        $validated = $request->validate([
+            'preferredTheme' => 'nullable|string|in:emerald,royal,amber-brown',
+        ], [
+            'preferredTheme.string' => 'صيغة المظهر غير صالحة.',
+            'preferredTheme.in'     => 'المظهر المختار غير مدعوم. القيم المسموحة: emerald, royal, amber-brown.',
+        ]);
+
+        $user->preferred_theme = $validated['preferredTheme'] ?? null;
+        $user->save();
+
+        return ApiResponse::success(
+            data: (new UserResource($user))->resolve($request),
+            message: 'تم حفظ تفضيل المظهر بنجاح.'
         );
     }
 }
