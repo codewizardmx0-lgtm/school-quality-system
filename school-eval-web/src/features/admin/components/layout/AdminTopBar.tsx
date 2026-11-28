@@ -15,6 +15,7 @@ import { useAuth } from '../../../auth/AuthContext';
 import { ConfirmationDialog } from '../common/ConfirmationDialog';
 import { ProfileModal } from '../../../auth/ProfileModal';
 import { UniversalNotificationsDrawer } from '../../../../components/notifications/UniversalNotificationsDrawer';
+import { ThemeSwitcher } from '../../../../components/ui/ThemeSwitcher';
 import { get } from '../../../../api/apiClient';
 import type { AdminScreen } from '../../types/admin.types';
 import { SYSTEM_SHORT_NAME } from '../../../../constants/systemConstants';
@@ -198,6 +199,9 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
 
         {/* User Profile & Actions Area */}
         <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '6px' : '10px', flexShrink: 0 }}>
+          {/* Unified 3-Theme Switcher */}
+          <ThemeSwitcher compact={isMobile} />
+
           {/* Notifications Bell (ADM-TOP-01) */}
           <button
             type="button"
@@ -206,7 +210,7 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
               position: 'relative',
               width: '38px',
               height: '38px',
-              borderRadius: '9px',
+              borderRadius: '10px',
               backgroundColor: '#F8FAFC',
               border: '1px solid #E2E8F0',
               display: 'flex',
@@ -218,12 +222,14 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
             }}
             title={unreadCount > 0 ? `لديك ${unreadCount} إشعار جديد` : 'مركز التنبيهات والإشعارات'}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#EFF6FF';
-              e.currentTarget.style.color = '#2563EB';
+              e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
+              e.currentTarget.style.color = 'var(--brand-primary)';
+              e.currentTarget.style.borderColor = 'var(--brand-border)';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.backgroundColor = '#F8FAFC';
               e.currentTarget.style.color = '#64748B';
+              e.currentTarget.style.borderColor = '#E2E8F0';
             }}
           >
             <Bell size={18} />
@@ -278,7 +284,7 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
                   width: '32px',
                   height: '32px',
                   borderRadius: '8px',
-                  backgroundColor: '#4F46E5',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   display: 'flex',
                   alignItems: 'center',
@@ -286,7 +292,7 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
                   fontWeight: 700,
                   fontSize: '12px',
                   flexShrink: 0,
-                  boxShadow: '0 2px 6px rgba(79, 70, 229, 0.25)',
+                  boxShadow: 'var(--brand-glow)',
                 }}
               >
                 {userInitials}
@@ -345,9 +351,9 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
                   left: 0,
                   width: '210px',
                   backgroundColor: '#FFFFFF',
-                  borderRadius: '12px',
-                  boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05)',
-                  border: '1px solid #E2E8F0',
+                  borderRadius: 'var(--radius-dropdown)',
+                  boxShadow: 'var(--shadow-dropdown)',
+                  border: '1px solid rgba(15, 23, 42, 0.06)',
                   padding: '6px',
                   zIndex: 50,
                   direction: 'rtl',

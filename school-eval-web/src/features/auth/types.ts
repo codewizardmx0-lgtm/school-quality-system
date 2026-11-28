@@ -28,6 +28,8 @@ export interface MinistryBrief {
   ministryName: string;
 }
 
+export type BrandThemeId = 'emerald' | 'royal' | 'amber-brown';
+
 export interface User {
   userId: number;
   schoolId: number | null;
@@ -38,6 +40,7 @@ export interface User {
   userType: 'school' | 'ministry' | 'system';
   governorate?: string | null;
   status: 'Active' | 'Disabled' | string;
+  preferredTheme?: BrandThemeId | null;
   school: SchoolBrief | null;
   ministry: MinistryBrief | null;
   roles: UserRole[];

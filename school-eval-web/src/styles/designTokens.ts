@@ -6,19 +6,19 @@
 
 export const designTokens = {
   colors: {
-    // Primary Brand - الزمردي التعليمي المعتمد
+    // Primary Brand (linked to unified CSS theme tokens)
     primary: {
-      50: '#ECFDF5',
-      100: '#D1FAE5',
-      200: '#A7F3D0',
-      300: '#6EE7B7',
-      400: '#34D399',
-      500: '#10B981',
-      600: '#059669', // Primary Button & Active state
-      700: '#047857', // Primary Hover
-      800: '#065F46', // Primary Dark text
-      900: '#064E3B',
-      950: '#022C22',
+      50: 'var(--brand-soft)',
+      100: 'var(--brand-soft-hover)',
+      200: 'var(--brand-border)',
+      300: 'var(--brand-on-dark)',
+      400: 'var(--brand-on-dark)',
+      500: 'var(--brand-primary)',
+      600: 'var(--brand-primary)', // Primary Button & Active state
+      700: 'var(--brand-primary-hover)', // Primary Hover
+      800: 'var(--brand-text)',
+      900: 'var(--brand-text)',
+      950: 'var(--brand-primary-hover)',
     },
 
     // Neutral & Surfaces - الدرجات المحايدة
@@ -125,25 +125,25 @@ export const designTokens = {
     },
   },
 
-  // Button Presets
+  // Button Presets (Soft UI)
   buttons: {
     primary: {
-      backgroundColor: '#059669',
-      color: '#FFFFFF',
+      backgroundColor: 'var(--brand-primary)',
+      color: 'var(--brand-text-on-primary)',
       border: 'none',
-      borderRadius: '8px',
+      borderRadius: '10px',
       padding: '10px 18px',
       fontSize: '13px',
       fontWeight: 700,
       cursor: 'pointer',
-      boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)',
+      boxShadow: 'var(--brand-glow)',
       transition: 'all 0.15s ease-in-out',
     },
     secondary: {
       backgroundColor: '#F8FAFC',
       color: '#334155',
       border: '1px solid #CBD5E1',
-      borderRadius: '8px',
+      borderRadius: '10px',
       padding: '9px 16px',
       fontSize: '12.5px',
       fontWeight: 600,
@@ -151,10 +151,10 @@ export const designTokens = {
       transition: 'all 0.15s ease-in-out',
     },
     dangerSoft: {
-      backgroundColor: '#FEF2F2',
-      color: '#DC2626',
-      border: '1px solid #FECACA',
-      borderRadius: '8px',
+      backgroundColor: 'var(--sem-danger-bg)',
+      color: 'var(--sem-danger-icon)',
+      border: '1px solid var(--sem-danger-border)',
+      borderRadius: '10px',
       padding: '8px 14px',
       fontSize: '12px',
       fontWeight: 700,
@@ -187,9 +187,9 @@ export const designTokens = {
 
   // Shadows
   shadows: {
-    card: '0 1px 3px rgba(0, 0, 0, 0.04)',
-    elevated: '0 4px 14px rgba(0, 0, 0, 0.08)',
-    primaryGlow: '0 4px 14px rgba(5, 150, 105, 0.25)',
+    card: 'var(--shadow-card)',
+    elevated: 'var(--shadow-dropdown)',
+    primaryGlow: 'var(--brand-glow)',
   },
 } as const;
 

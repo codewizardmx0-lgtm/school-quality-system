@@ -106,6 +106,6 @@
 ## 6. خطة التنفيذ المرحلية وحالة التتبع
 
 - [x] **المرحلة 1 (الباك إند `school-eval-api`):** إضافة عمود `preferred_theme` (تهجير على `school_eval` و `school_eval_test`)، تحديث `User`/`UserResource`/`AuthController`، إضافة `PATCH /api/v1/auth/theme` ودعم `preferredTheme` في `PUT /api/v1/auth/profile`، كتابة اختبارات `UserThemePreferenceTest.php`، وتشغيل كامل حزمة PHPUnit (520 اختباراً / 14498 تحققاً — نجاح كامل).
-- [ ] **المرحلة 2 (النواة ونظام الثيمات في `school-eval-web`):** إعداد `index.css` و`ThemeContext` و`ThemeSwitcher`، ربط `theme.ts` و`designTokens.ts` و`standards.css`، ودمج المحول في الأشرطة العلوية والجانبية الثمانية.
+- [x] **المرحلة 2 (النواة ونظام الثيمات في `school-eval-web`):** إعداد `index.css` (`data-brand-theme` و `--sem-*` و `--surface-*` و `--radius-*` و `--shadow-*` و `<select>` / `:focus-visible` / `::selection` / Scrollbar)، إنشاء `ThemeContext` و`ThemeSwitcher`، ربط `theme.ts` و`designTokens.ts` و`standards.css`، ودمج المحول في الأشرطة العلوية والجانبية الثمانية (نجاح `tsc --noEmit` و `vite build` و `vitest` بـ 16/16 اختباراً).
 - [ ] **المرحلة 3 (تصفية الألوان المضمنة والـ Soft UI):** استبدال الألوان الثابتة غير الدلالية بمتغيرات `--brand-*` و`--sem-*` عبر الصفحات والمكونات، وتوحيد `<select>` والنوافذ والبطاقات.
 - [ ] **المرحلة 4 (التحقق والاختبار الشامل):** التحقق عبر `tsc --noEmit` و`npm run build` و`vitest` و`phpunit` ومعاينة المتصفح عبر الأدوار المختلفة.

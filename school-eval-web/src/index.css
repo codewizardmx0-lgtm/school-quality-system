@@ -1,64 +1,236 @@
-/* reset and global styles using theme tokens */
-@import './features/standards/styles/standards.css';
-
+/* Reset & Base Typography */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+/* =========================================================================
+   1. Unified 3-Theme Tokens & Soft UI Elevation Variables
+   ========================================================================= */
+:root,
+[data-brand-theme="emerald"] {
+  --brand-primary: #0F5C4D;
+  --brand-primary-hover: #0B473B;
+  --brand-soft: #EDF7F5;
+  --brand-soft-hover: #DCF0EC;
+  --brand-border: #BBDCD5;
+  --brand-ring: rgba(15, 92, 77, 0.22);
+  --brand-text: #0D5244;
+  --brand-text-on-primary: #FFFFFF;
+  --brand-on-dark: #34D399;
+  --brand-on-dark-bg: rgba(16, 185, 129, 0.16);
+  --brand-on-dark-border: rgba(52, 211, 153, 0.35);
+  --brand-gradient: linear-gradient(135deg, #0F5C4D 0%, #157F6B 100%);
+  --brand-glow: 0 4px 16px rgba(15, 92, 77, 0.24);
+}
+
+[data-brand-theme="royal"] {
+  --brand-primary: #163A6B;
+  --brand-primary-hover: #102B52;
+  --brand-soft: #EEF4FB;
+  --brand-soft-hover: #DFEBFA;
+  --brand-border: #BDD1EC;
+  --brand-ring: rgba(22, 58, 107, 0.22);
+  --brand-text: #143563;
+  --brand-text-on-primary: #FFFFFF;
+  --brand-on-dark: #60A5FA;
+  --brand-on-dark-bg: rgba(59, 130, 246, 0.18);
+  --brand-on-dark-border: rgba(96, 165, 250, 0.35);
+  --brand-gradient: linear-gradient(135deg, #163A6B 0%, #1E4E8C 100%);
+  --brand-glow: 0 4px 16px rgba(22, 58, 107, 0.24);
+}
+
+[data-brand-theme="amber-brown"] {
+  --brand-primary: #6B4423;
+  --brand-primary-hover: #543419;
+  --brand-soft: #F8F3EE;
+  --brand-soft-hover: #EFE4D9;
+  --brand-border: #E0CEBC;
+  --brand-ring: rgba(107, 68, 35, 0.22);
+  --brand-text: #5E3B1E;
+  --brand-text-on-primary: #FFFFFF;
+  --brand-on-dark: #F59E0B;
+  --brand-on-dark-bg: rgba(245, 158, 11, 0.14);
+  --brand-on-dark-border: rgba(245, 158, 11, 0.35);
+  --brand-gradient: linear-gradient(135deg, #6B4423 0%, #8A5A32 100%);
+  --brand-glow: 0 4px 16px rgba(107, 68, 35, 0.24);
+}
+
+:root {
+  /* Semantic Colors (Theme-Independent) */
+  --sem-success-text: #166534;
+  --sem-success-bg: #F0FDF4;
+  --sem-success-border: #BBF7D0;
+  --sem-success-icon: #16A34A;
+
+  --sem-warning-text: #9A3412;
+  --sem-warning-bg: #FFFBEB;
+  --sem-warning-border: #FDE68A;
+  --sem-warning-icon: #D97706;
+
+  --sem-danger-text: #991B1B;
+  --sem-danger-bg: #FEF2F2;
+  --sem-danger-border: #FECACA;
+  --sem-danger-icon: #DC2626;
+
+  --sem-info-text: #1E40AF;
+  --sem-info-bg: #F0F7FF;
+  --sem-info-border: #BFDBFE;
+  --sem-info-icon: #2563EB;
+
+  /* Soft UI & Elevation Surface Tokens */
+  --surface-page: #F6F8FA;
+  --surface-card: #FFFFFF;
+  --surface-elevated: #FFFFFF;
+  --surface-subtle: #F8FAFC;
+  --surface-border: rgba(15, 23, 42, 0.08);
+  --surface-border-strong: #CBD5E1;
+
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-dropdown: 14px;
+  --radius-modal: 20px;
+
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-card-hover: 0 8px 20px rgba(15, 23, 42, 0.07);
+  --shadow-dropdown: 0 12px 30px rgba(15, 23, 42, 0.12);
+  --shadow-modal: 0 22px 48px rgba(15, 23, 42, 0.18);
+}
+
 html, body {
-  height: 100%;
-  width: 100%;
-  max-width: 100%;
-  overflow-x: hidden;
-  direction: rtl;
-  text-align: right;
   font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif;
-  background-color: #F8FAFC;
+  background-color: var(--surface-page);
   color: #0F172A;
+  direction: rtl;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-#root {
-  min-height: 100vh;
-  width: 100%;
-  max-width: 100%;
   overflow-x: hidden;
-  display: flex;
-  flex-direction: column;
+  max-width: 100%;
+  accent-color: var(--brand-primary);
 }
 
-/* Custom scrollbar utility: hide scrollbar visually while keeping smooth mouse/touch scrolling */
+/* Text Selection */
+::selection {
+  background-color: var(--brand-soft-hover);
+  color: var(--brand-text);
+}
+
+/* Focus & Interactive Native Controls */
+input, select, textarea {
+  accent-color: var(--brand-primary);
+}
+
+select,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+textarea {
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+select:focus,
+select:focus-visible,
+input:not([type="checkbox"]):not([type="radio"]):focus,
+input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+textarea:focus,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--brand-primary) !important;
+  box-shadow: 0 0 0 3px var(--brand-ring) !important;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+/* Sleek Unified Scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(100, 116, 139, 0.32);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--brand-primary);
+}
+
+/* Soft UI Utility Classes */
+.ui-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.ui-card-interactive:hover {
+  box-shadow: var(--shadow-card-hover);
+  border-color: var(--brand-border);
+}
+
+.ui-dropdown {
+  background-color: var(--surface-elevated);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: var(--radius-dropdown);
+  box-shadow: var(--shadow-dropdown);
+}
+
+.ui-modal-backdrop {
+  background-color: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.ui-modal {
+  background-color: var(--surface-elevated);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: var(--radius-modal);
+  box-shadow: var(--shadow-modal);
+}
+
+/* Smooth Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.25s ease-out forwards;
+}
+
+/* Hide scrollbar smoothly while maintaining scrollable UX */
 .hide-scrollbar {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
-}
-.hide-scrollbar::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-/* Responsive table helper */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Mobile Responsive Helpers */
 .table-responsive-container {
   width: 100%;
-  max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
 
-button {
-  font-family: inherit;
-  cursor: pointer;
-  border: none;
-  background: none;
-}
-
-input, select, textarea {
-  font-family: inherit;
-}
-
-/* Dark Mode support */
+/* =========================================================================
+   Dark Mode Support (data-theme="dark") — kept independent from data-brand-theme
+   ========================================================================= */
 [data-theme="dark"] body,
 html[data-theme="dark"],
 html[data-theme="dark"] body {
@@ -66,36 +238,9 @@ html[data-theme="dark"] body {
   color: #F1F5F9;
 }
 
-[data-theme="dark"] #root {
-  background-color: #0F172A;
-  color: #F1F5F9;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-/* Standards Suite Robust Layout Fallbacks */
-.standards-portal-root {
-  display: flex !important;
-  flex-direction: row !important;
-  min-height: 100vh !important;
-  width: 100% !important;
-  background-color: #F8FAFC !important;
-  direction: rtl !important;
-}
-
-.standards-portal-root aside {
-  flex-shrink: 0 !important;
-}
-
-/* Keyframes for smooth animations */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+[data-theme="dark"] .dashboard-card,
+[data-theme="dark"] .kpi-card {
+  background-color: #1E293B !important;
+  border-color: #334155 !important;
+  color: #F8FAFC !important;
 }

@@ -1,6 +1,7 @@
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './features/auth/AuthContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import { AppContent } from './AppContent';
 
 const queryClient = new QueryClient({
@@ -16,7 +17,9 @@ export const App: React.FC = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <AppContent />
+        <ThemeProvider>
+          <AppContent />
+        </ThemeProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

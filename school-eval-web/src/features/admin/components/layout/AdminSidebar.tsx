@@ -100,14 +100,14 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               width: '36px',
               height: '36px',
               borderRadius: '10px',
-              background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+              background: 'var(--brand-gradient)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               color: '#FFFFFF',
               fontWeight: 800,
               fontSize: '1.15rem',
-              boxShadow: '0 4px 12px rgba(16, 185, 129, 0.3)',
+              boxShadow: 'var(--brand-glow)',
               flexShrink: 0,
             }}
           >
@@ -204,9 +204,9 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                 justifyContent: isCollapsed && !isMobile ? 'center' : 'flex-start',
                 padding: isCollapsed && !isMobile ? '12px' : '12px 14px',
                 borderRadius: '10px',
-                border: 'none',
-                backgroundColor: isActive ? '#1E293B' : 'transparent',
-                color: isActive ? '#34D399' : '#94A3B8',
+                border: isActive ? '1px solid var(--brand-on-dark-border)' : '1px solid transparent',
+                backgroundColor: isActive ? 'var(--brand-on-dark-bg)' : 'transparent',
+                color: isActive ? 'var(--brand-on-dark)' : '#94A3B8',
                 cursor: 'pointer',
                 fontFamily: theme.typography.fontFamily.sans,
                 fontSize: theme.typography.fontSizes.sm,
@@ -225,7 +225,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                     bottom: '8px',
                     width: '3px',
                     borderRadius: '2px',
-                    backgroundColor: '#10B981',
+                    backgroundColor: 'var(--brand-on-dark)',
                   }}
                 />
               )}

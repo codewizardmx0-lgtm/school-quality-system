@@ -27,6 +27,7 @@ import { ProfileModal } from '../../../auth/ProfileModal';
 import { ChangePasswordModal } from '../../../auth/ChangePasswordModal';
 import { ConfirmationDialog } from '../../../admin/components/common/ConfirmationDialog';
 import { UniversalNotificationsDrawer } from '../../../../components/notifications/UniversalNotificationsDrawer';
+import { ThemeSwitcher } from '../../../../components/ui/ThemeSwitcher';
 import { get } from '../../../../api/apiClient';
 
 interface SupervisionTopBarProps {
@@ -171,7 +172,7 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
               background: 'none',
               transition: 'color 0.15s ease',
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = '#2563EB')}
+            onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--brand-primary)')}
             onMouseLeave={(e) => (e.currentTarget.style.color = '#64748B')}
           >
             منصة ارتقاء
@@ -192,7 +193,7 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
               background: 'none',
               transition: 'color 0.15s ease',
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = '#2563EB')}
+            onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--brand-primary)')}
             onMouseLeave={(e) => (e.currentTarget.style.color = '#64748B')}
           >
             بوابة الإشراف الوزاري
@@ -225,16 +226,19 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
               gap: '6px',
               padding: '6px 12px',
               borderRadius: '999px',
-              backgroundColor: '#EFF6FF',
-              border: '1px solid #BFDBFE',
-              color: '#1E40AF',
+              backgroundColor: 'var(--brand-soft)',
+              border: '1px solid var(--brand-border)',
+              color: 'var(--brand-text)',
               fontSize: '12px',
               fontWeight: 700,
             }}
           >
-            <MapPin size={14} color="#2563EB" />
+            <MapPin size={14} color="var(--brand-primary)" />
             <span>نطاق: {scopeText}</span>
           </div>
+
+          {/* Unified 3-Theme Switcher */}
+          <ThemeSwitcher compact={isMobile} />
 
           {/* جرس الإشعارات مع عداد التنبيهات غير المقروءة */}
           <button
@@ -256,12 +260,14 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
             }}
             title={unreadCount > 0 ? `لديك ${unreadCount} إشعار جديد` : 'مركز التنبيهات الإشرافية'}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#EFF6FF';
-              e.currentTarget.style.color = '#2563EB';
+              e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
+              e.currentTarget.style.color = 'var(--brand-primary)';
+              e.currentTarget.style.borderColor = 'var(--brand-border)';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.backgroundColor = '#F8FAFC';
               e.currentTarget.style.color = '#64748B';
+              e.currentTarget.style.borderColor = '#E2E8F0';
             }}
           >
             <Bell size={18} />
@@ -319,7 +325,7 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
                   width: '34px',
                   height: '34px',
                   borderRadius: '8px',
-                  backgroundColor: '#2563EB',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   display: 'flex',
                   alignItems: 'center',
@@ -327,7 +333,7 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
                   fontSize: '13px',
                   fontWeight: 800,
                   flexShrink: 0,
-                  boxShadow: '0 2px 6px rgba(37, 99, 235, 0.25)',
+                  boxShadow: 'var(--brand-glow)',
                 }}
               >
                 {initials}

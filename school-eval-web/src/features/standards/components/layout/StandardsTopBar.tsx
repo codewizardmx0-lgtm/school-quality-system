@@ -26,6 +26,7 @@ import { ProfileModal } from '../../../auth/ProfileModal';
 import { ChangePasswordModal } from '../../../auth/ChangePasswordModal';
 import { ConfirmationDialog } from '../../../admin/components/common/ConfirmationDialog';
 import { UniversalNotificationsDrawer } from '../../../../components/notifications/UniversalNotificationsDrawer';
+import { ThemeSwitcher } from '../../../../components/ui/ThemeSwitcher';
 import { get } from '../../../../api/apiClient';
 
 interface StandardsTopBarProps {
@@ -164,11 +165,11 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
           <ChevronLeft size={14} color="#94A3B8" />
           <span style={{ color: '#64748B', fontWeight: 500 }}>إدارة المعايير والمؤشرات</span>
           <ChevronLeft size={14} color="#94A3B8" />
-          <span style={{ fontWeight: 700, color: '#D97706' }}>{screenTitles[activeScreen]}</span>
+          <span style={{ fontWeight: 700, color: 'var(--brand-text)' }}>{screenTitles[activeScreen]}</span>
         </div>
 
         {/* 2. Right Side: Official Version Pill & User Capsule */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           {/* Active Official Version Pill */}
           <div
             style={{
@@ -199,6 +200,9 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
             <span>إصدار رسمي مُقرّ ونافذ ({activeVersionNo})</span>
           </div>
 
+          {/* Unified 3-Theme Switcher */}
+          <ThemeSwitcher compact={isMobile} />
+
           {/* Notification Bell Button */}
           <button
             type="button"
@@ -219,12 +223,14 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
             }}
             title={unreadCount > 0 ? `لديك ${unreadCount} إشعار غير مقروء` : 'مركز التنبيهات'}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#EFF6FF';
-              e.currentTarget.style.color = '#2563EB';
+              e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
+              e.currentTarget.style.color = 'var(--brand-primary)';
+              e.currentTarget.style.borderColor = 'var(--brand-border)';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.backgroundColor = '#F8FAFC';
               e.currentTarget.style.color = '#64748B';
+              e.currentTarget.style.borderColor = '#E2E8F0';
             }}
           >
             <Bell size={18} />
@@ -278,7 +284,7 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
                   width: '34px',
                   height: '34px',
                   borderRadius: '50%',
-                  background: 'linear-gradient(135deg, #D97706, #92400E)',
+                  background: 'var(--brand-gradient)',
                   color: '#FFFFFF',
                   display: 'flex',
                   alignItems: 'center',

@@ -120,8 +120,18 @@ export const usersApi = {
   async updateProfile(dto: {
     fullName: string;
     email?: string;
+    preferredTheme?: 'emerald' | 'royal' | 'amber-brown' | null;
   }): Promise<ApiResponse<User>> {
     return await put<User>('/auth/profile', dto);
+  },
+
+  /**
+   * Update current user preferred brand theme
+   */
+  async updateTheme(
+    preferredTheme: 'emerald' | 'royal' | 'amber-brown' | null
+  ): Promise<ApiResponse<User>> {
+    return await patch<User>('/auth/theme', { preferredTheme });
   },
 
   /**

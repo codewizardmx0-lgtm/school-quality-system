@@ -128,12 +128,12 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
               width: '40px',
               height: '40px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #2563EB, #1D4ED8)',
+              background: 'var(--brand-gradient)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
-              boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)',
+              boxShadow: 'var(--brand-glow)',
             }}
           >
             <Building2 size={20} color="#FFFFFF" />
@@ -157,7 +157,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
               <div
                 style={{
                   fontSize: '11px',
-                  color: '#93C5FD',
+                  color: 'var(--brand-on-dark)',
                   fontWeight: 600,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
@@ -265,13 +265,12 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
                 borderRadius: '8px',
                 fontSize: '13px',
                 fontWeight: isActive ? 700 : 500,
-                color: isActive ? '#FFFFFF' : '#94A3B8',
-                backgroundColor: isActive ? '#2563EB' : 'transparent',
+                color: isActive ? 'var(--brand-on-dark)' : '#94A3B8',
+                backgroundColor: isActive ? 'var(--brand-on-dark-bg)' : 'transparent',
                 cursor: 'pointer',
-                border: 'none',
+                border: isActive ? '1px solid var(--brand-on-dark-border)' : '1px solid transparent',
                 whiteSpace: 'nowrap',
                 transition: 'all 0.15s ease',
-                boxShadow: isActive ? '0 4px 12px rgba(37, 99, 235, 0.35)' : 'none',
               }}
               onMouseEnter={(e) => {
                 if (!isActive) {
@@ -287,7 +286,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                <Icon size={18} color={isActive ? '#FFFFFF' : '#94A3B8'} />
+                <Icon size={18} color={isActive ? 'var(--brand-on-dark)' : '#94A3B8'} />
                 {!isCollapsed && (
                   <span
                     style={{
@@ -336,12 +335,12 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
                 border: '1px solid #1E293B',
                 borderRadius: '6px',
                 fontSize: '11px',
-                color: '#93C5FD',
+                color: 'var(--brand-on-dark)',
                 overflow: 'hidden',
               }}
               title={`المدرسة النشطة حالياً: ${selectedSchoolName}`}
             >
-              <Building2 size={13} style={{ flexShrink: 0, color: '#38BDF8' }} />
+              <Building2 size={13} style={{ flexShrink: 0, color: 'var(--brand-on-dark)' }} />
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 700 }}>
                 {selectedSchoolName}
               </span>
@@ -376,13 +375,12 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
                 borderRadius: '8px',
                 fontSize: '13px',
                 fontWeight: isActive ? 700 : 500,
-                color: isActive ? '#FFFFFF' : '#94A3B8',
-                backgroundColor: isActive ? '#2563EB' : 'transparent',
+                color: isActive ? 'var(--brand-on-dark)' : '#94A3B8',
+                backgroundColor: isActive ? 'var(--brand-on-dark-bg)' : 'transparent',
                 cursor: 'pointer',
-                border: 'none',
+                border: isActive ? '1px solid var(--brand-on-dark-border)' : '1px solid transparent',
                 whiteSpace: 'nowrap',
                 transition: 'all 0.15s ease',
-                boxShadow: isActive ? '0 4px 12px rgba(37, 99, 235, 0.35)' : 'none',
               }}
               onMouseEnter={(e) => {
                 if (!isActive) {
@@ -398,7 +396,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                <Icon size={18} color={isActive ? '#FFFFFF' : '#94A3B8'} />
+                <Icon size={18} color={isActive ? 'var(--brand-on-dark)' : '#94A3B8'} />
                 {!isCollapsed && (
                   <span
                     style={{

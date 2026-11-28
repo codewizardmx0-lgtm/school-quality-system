@@ -222,11 +222,11 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                 width: '38px',
                 height: '38px',
                 borderRadius: '10px',
-                background: 'linear-gradient(135deg, #059669 0%, #10B981 100%)',
+                background: 'var(--brand-gradient)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 4px 14px rgba(16, 185, 129, 0.35)',
+                boxShadow: 'var(--brand-glow)',
                 flexShrink: 0,
               }}
             >
@@ -238,7 +238,7 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                 <div style={{ fontSize: '15px', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.3px', whiteSpace: 'nowrap' }}>
                   {SYSTEM_SHORT_NAME}
                 </div>
-                <div style={{ fontSize: '11px', color: isPrincipal ? '#F59E0B' : '#10B981', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                <div style={{ fontSize: '11px', color: 'var(--brand-on-dark)', fontWeight: 700, whiteSpace: 'nowrap' }}>
                   {isPrincipal ? 'بوابة مدير المدرسة' : 'بوابة التقييم والتحسين'}
                 </div>
               </div>
@@ -368,9 +368,9 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                       width: '100%',
                       padding: isCollapsed && !isMobile ? '10px 0' : '9px 12px',
                       borderRadius: '10px',
-                      backgroundColor: isActive ? 'rgba(5, 150, 105, 0.18)' : 'transparent',
-                      color: isActive ? '#34D399' : '#94A3B8',
-                      border: isActive ? '1px solid rgba(16, 185, 129, 0.35)' : '1px solid transparent',
+                      backgroundColor: isActive ? 'var(--brand-on-dark-bg)' : 'transparent',
+                      color: isActive ? 'var(--brand-on-dark)' : '#94A3B8',
+                      border: isActive ? '1px solid var(--brand-on-dark-border)' : '1px solid transparent',
                       cursor: 'pointer',
                       transition: 'all 0.18s ease',
                       textAlign: 'right',

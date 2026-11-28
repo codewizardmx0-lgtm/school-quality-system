@@ -18,6 +18,7 @@ import { evaluatorApi } from '../../api/evaluatorApi';
 import { useAuth } from '../../../auth/AuthContext';
 import { ConfirmationDialog } from '../../../admin/components/common/ConfirmationDialog';
 import { UniversalNotificationsDrawer } from '../../../../components/notifications/UniversalNotificationsDrawer';
+import { ThemeSwitcher } from '../../../../components/ui/ThemeSwitcher';
 
 interface EvaluatorTopBarProps {
   activeScreen: EvaluatorScreen;
@@ -338,6 +339,9 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
             </div>
           )}
 
+          {/* Unified 3-Theme Switcher */}
+          <ThemeSwitcher compact={isMobile} />
+
           {/* Notifications Bell */}
           <button
             type="button"
@@ -346,7 +350,7 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
               position: 'relative',
               width: '38px',
               height: '38px',
-              borderRadius: '9px',
+              borderRadius: '10px',
               backgroundColor: '#F8FAFC',
               border: '1px solid #E2E8F0',
               display: 'flex',
@@ -358,12 +362,14 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
             }}
             title="مركز التنبيهات والإشعارات"
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#EFF6FF';
-              e.currentTarget.style.color = '#2563EB';
+              e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
+              e.currentTarget.style.color = 'var(--brand-primary)';
+              e.currentTarget.style.borderColor = 'var(--brand-border)';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.backgroundColor = '#F8FAFC';
               e.currentTarget.style.color = '#64748B';
+              e.currentTarget.style.borderColor = '#E2E8F0';
             }}
           >
             <Bell size={18} />
@@ -417,7 +423,7 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
                   width: '32px',
                   height: '32px',
                   borderRadius: '8px',
-                  backgroundColor: isPrincipal ? '#0284C7' : '#059669',
+                  backgroundColor: 'var(--brand-primary)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',

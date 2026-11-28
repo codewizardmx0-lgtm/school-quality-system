@@ -7,19 +7,19 @@
 
 export const theme = {
   colors: {
-    // الألوان الرئيسية والعلامة التجارية (Brand & Primary)
+    // الألوان الرئيسية والعلامة التجارية (Brand & Primary — مرتبطة بمتغيرات الثيم الموحد)
     primary: {
-      50: '#ECFDF5',
-      100: '#D1FAE5',
-      200: '#A7F3D0',
-      300: '#6EE7B7',
-      400: '#34D399',
-      500: '#10B981', // اللون الزمردي الرئيسي (Emerald / Primary Green)
-      600: '#059669', // اللون الزمردي الداكن (الأزرار والتفاعلات)
-      700: '#047857',
-      800: '#065F46',
-      900: '#064E3B',
-      950: '#022C22',
+      50: 'var(--brand-soft)',
+      100: 'var(--brand-soft-hover)',
+      200: 'var(--brand-border)',
+      300: 'var(--brand-on-dark)',
+      400: 'var(--brand-on-dark)',
+      500: 'var(--brand-primary)',
+      600: 'var(--brand-primary)',
+      700: 'var(--brand-primary-hover)',
+      800: 'var(--brand-text)',
+      900: 'var(--brand-text)',
+      950: 'var(--brand-primary-hover)',
     },
 
     // اللوح الأيمن الداكن (Dark Hero/Branding Canvas)
@@ -60,27 +60,27 @@ export const theme = {
     // الألوان الدلالية والحالات (Status & Semantic)
     status: {
       success: {
-        text: '#15803D',
-        bg: '#F0FDF4',
-        border: '#BBF7D0',
+        text: 'var(--sem-success-text)',
+        bg: 'var(--sem-success-bg)',
+        border: 'var(--sem-success-border)',
         badgeBg: '#DCFCE7',
       },
       warning: {
-        text: '#B45309',
-        bg: '#FFFBEB',
-        border: '#FDE68A',
+        text: 'var(--sem-warning-text)',
+        bg: 'var(--sem-warning-bg)',
+        border: 'var(--sem-warning-border)',
         badgeBg: '#FEF3C7',
       },
       danger: {
-        text: '#B91C1C',
-        bg: '#FEF2F2',
-        border: '#FECACA',
+        text: 'var(--sem-danger-text)',
+        bg: 'var(--sem-danger-bg)',
+        border: 'var(--sem-danger-border)',
         badgeBg: '#FEE2E2',
       },
       info: {
-        text: '#1D4ED8',
-        bg: '#EFF6FF',
-        border: '#BFDBFE',
+        text: 'var(--sem-info-text)',
+        bg: 'var(--sem-info-bg)',
+        border: 'var(--sem-info-border)',
         badgeBg: '#DBEAFE',
       },
     },
@@ -88,8 +88,8 @@ export const theme = {
     // التدريجات اللونية (Gradients)
     gradients: {
       // تدريج الزر الرئيسي وشريط العلامة التجارية
-      primaryButton: 'linear-gradient(90deg, #059669 0%, #10B981 50%, #34D399 100%)',
-      primaryHover: 'linear-gradient(90deg, #047857 0%, #059669 50%, #10B981 100%)',
+      primaryButton: 'var(--brand-gradient)',
+      primaryHover: 'var(--brand-primary-hover)',
       
       // تدريج خلفية البانر الأيمن في شاشة الدخول
       darkBanner: 'linear-gradient(135deg, #041813 0%, #09231D 45%, #0F2E27 85%, #0A1C24 100%)',
@@ -165,8 +165,8 @@ export const theme = {
     md: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
     lg: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
     xl: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-    emeraldGlow: '0 4px 20px rgba(16, 185, 129, 0.25)',
-    emeraldGlowSubtle: '0 0 15px rgba(16, 185, 129, 0.15)',
+    emeraldGlow: 'var(--brand-glow)',
+    emeraldGlowSubtle: '0 0 15px var(--brand-ring)',
     inner: 'inset 0 2px 4px 0 rgba(0, 0, 0, 0.06)',
   },
 
