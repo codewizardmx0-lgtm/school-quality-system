@@ -132,7 +132,7 @@ class EvaluatorApiController extends Controller
                 'label' => 'الاعتماد النهائي وإصدار التقرير',
                 'status' => 'pending',
                 'date' => 'النتيجة الرسمية',
-                'description' => 'اعتماد تقرير الجودة والاعتماد الأكاديمي الشامل وخطة التحسين.',
+                'description' => 'توثيق تقرير الجودة الشامل وخطة التحسين وإغلاق المراجعة الإشرافية.',
             ],
         ];
 
@@ -242,11 +242,18 @@ class EvaluatorApiController extends Controller
             ->orderBy('request_id', 'desc')
             ->first();
 
-        $submission = EvaluationSubmission::where('report_id', function ($query) use ($evaluation) {
-            $query->select('report_id')->from('reports')->where('evaluation_id', $evaluation->evaluation_id)->limit(1);
-        })->orderBy('submission_id', 'desc')->first();
+        $submission = EvaluationSubmission::query()
+            ->whereHas('report', function ($query) use ($evaluation) {
+                $query->where('evaluation_id', $evaluation->evaluation_id);
+            })
+            ->orderBy('submission_id', 'desc')
+            ->first();
 
-        $submissionStatus = $submission ? $submission->status : 'Draft';
+        $submissionStatus = $submission
+            ? $submission->status
+            : (in_array($evaluation->status, ['NeedsCompletion', 'Submitted', 'UnderReview', 'Completed'], true)
+                ? $evaluation->status
+                : 'Draft');
 
         return ApiResponse::success([
             'schoolInfo' => [

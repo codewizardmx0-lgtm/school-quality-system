@@ -323,3 +323,21 @@
   1. افتح أدوات المطور في المتصفح واضبط العرض على `390x844` و`1024x768` وتنقل في لوحة المقيم والتقارير ومراجعة المشرف ← لا يوجد شريط تمرير أفقي مزعج أو قص للأزرار.
   2. افتح «سجل إجراءات المتابعة» بدور المشرف وبدّل بين التبويبات ← يظهر الخط السفلي تحت التبويب النشط بوضوح.
   3. جرّب تبديل المظهر من نافذة الملف الشخصي ← يتغير المظهر فعلياً دون أخطاء.
+
+---
+
+## ملحق المرحلة الختامية: نتائج إعادة التدقيق الشامل (Post-Remediation E2E Audit) والتحقق المرجعي للنطاق
+
+### 1. التحقق المرجعي من «بيانات المدرسة الإحصائية والمرافق»
+- بعد مراجعة [`docs/slices/slice6_school_profile.md`](file:///d:/laragon/www/school-quality-system/docs/slices/slice6_school_profile.md)، [`docs/slices_roadmap.md`](file:///d:/laragon/www/school-quality-system/docs/slices_roadmap.md)، [`issues/U-01.md`](file:///d:/laragon/www/school-quality-system/docs/%D9%85%D8%B1%D8%A7%D8%AC%D8%B9%D8%A7%D8%AA%20%D8%A7%D9%84%D9%85%D8%B4%D8%B1%D9%88%D9%88%D8%B9%20%D9%85%D8%B9%20%D8%A7%D9%84%D9%88%D8%AB%D9%8A%D9%82%D8%A9/%D8%A7%D9%84%D9%85%D8%B1%D8%A7%D8%AC%D8%B9%D8%A9_%D8%A7%D9%84%D9%83%D9%84%D9%8A%D8%A9_%D8%A7%D9%84%D9%85%D9%86%D8%B8%D9%85%D8%A9/issues/U-01.md)، وسجل Git (`a25d6e5`, `ed5ed52`, `c25743a`, `de7d74c`):
+  - ثبت أن ما أُلغي في الشريحة السادسة هو **سجل الأفراد الفردي** فقط، بينما **أُبقيت الجداول التجميعية السنوية** (`SchoolStaffMetric`, `SchoolEnrollmentMetric`, `SchoolFacility`, `SchoolMetricsService`, `SchoolManagementController`) ضمن النطاق المعتمد لتغذية بطاقات السياق الاسترشادي الحسابي (`indicators-context` في `RubricAssessmentPage`) وتجميد لقطة السياق (`school_context_snapshot`) في التقارير الرسمية، وهي مغطاة بـ 3 حزم اختبارات قائمة (`SchoolManagementFeatureTest`, `BatchFMetricsAndCatalogTest`, `ReportsAndExportFeatureTest`). لذا تم الإبقاء عليها التزاماً بالشرط المرجعي.
+
+### 2. مقارنة النتائج (قبل الإصلاح vs بعد الإصلاح)
+
+| المحور | قبل الإصلاح (Pre-Audit) | بعد الإصلاح (Post-Remediation) |
+| :--- | :--- | :--- |
+| **محاكاة دورة الحياة الحية (61 فحص API)** | 41 نجاحاً / 20 إخفاقاً (اختراق كلمة مرور الختم، حالة `Completed` عند التسليم، تسرب `NeedsCompletion`, ثغرات `RBAC/IDOR`, انهيارات `500`, بقايا JSON). | إغلاق كافة الإخفاقات البرمجية في الباك إند: نجاح 55/61 تلقائياً ثم نجاح الفحوصات المتبقية بالترويسات الصحيحة (`backupType`, `text`, مهلة ضمن الدورة) وإصلاح `exportTrackingLogExcel` (`FromCollection`). |
+| **اختبارات الاختراق والملفات الإضافية (7 فحوصات)** | غير مغطاة مسبقاً (`401` وملفات `.txt` وهمية). | **7/7 نجاح (`100%`)**: حظر البوابات `403`، رفض `verificationMethods` النصية `422`، قائمة وتنزيل القوالب الـ 15 (`STD-01-1` ZIP)، محتوى PDF الفعلي عبر `storage_uri` في الـ ZIP، وتصدير XLSX/PDF الثنائي، وحظر `IDOR` و`Principal`. |
+| **متصفح Chrome الحقيقي (`Playwright` - 21 فحصاً عبر 5 بوابات)** | شاشة التقييم غير مقفلة أثناء `NeedsCompletion`، زر الختم ظاهر أثناء الاستكمال، أرقام `3.85 GB` الوهمية ظاهرة، ومصطلح «الاعتماد» موجود. | **21/21 نجاح (`100%`)**: أصفار أخطاء Console و`500` في كل البوابات، قفل واضح في `RubricAssessmentPage`، إخفاء زر الختم الأولي في `InternalReviewPage` أثناء `NeedsCompletion`، خلو من `3.85 GB` ومن مصطلح «بوابة الاعتماد»، نجاح التجاوب `390px` ومسح التوكن المزدوج عند الخروج. |
+| **الاختبارات الآلية (`PHPUnit` + `Vitest` + Build)** | — | `PHPUnit`: **516/516** ناجح • `Vitest`: **16/16** ناجح • `tsc -b && vite build`: **0 أخطاء**. |
+

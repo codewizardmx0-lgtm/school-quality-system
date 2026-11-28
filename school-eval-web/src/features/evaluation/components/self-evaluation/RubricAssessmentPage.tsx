@@ -426,7 +426,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
   };
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
+    <div data-testid="rubric-assessment-root" data-needs-completion={isNeedsCompletionMode ? 'true' : 'false'} style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
       <style>{`
         @media (max-width: 1024px) {
           .rubric-split-layout {

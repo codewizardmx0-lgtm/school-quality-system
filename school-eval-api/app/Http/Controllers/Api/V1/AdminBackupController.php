@@ -41,11 +41,7 @@ class AdminBackupController extends Controller
             'backupType' => 'required|string|in:full,db_only,incremental',
         ]);
 
-        $defaultBackups = [
-            ['backupId' => 1, 'fileName' => 'backup_full_2026-11-02_0200.enc', 'backupType' => 'full', 'sizeBytes' => 4133949440, 'status' => 'completed', 'sha256Hash' => 'a1b2c3d4e5f6789012345678901234567890abcd', 'createdAt' => '2026-11-02T02:00:00Z', 'completedAt' => '2026-11-02T02:18:30Z'],
-        ];
-
-        $backups = Cache::get('admin_backups', $defaultBackups);
+        $backups = Cache::get('admin_backups', []);
 
         $now = now();
         $dateStr = $now->format('Y-m-d');

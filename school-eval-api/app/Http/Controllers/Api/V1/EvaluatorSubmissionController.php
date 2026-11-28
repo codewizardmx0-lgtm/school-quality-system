@@ -281,7 +281,7 @@ class EvaluatorSubmissionController extends Controller
             'supervisorName'         => $completionRequest->requestedBy?->full_name ?? 'المشرف التربوي الوزاري',
             'issuedAt'               => $completionRequest->created_at?->toDateString(),
             'completionDeadline'     => $completionRequest->completion_deadline?->toDateString(),
-            'remainingDays'          => $completionRequest->completion_deadline ? max(0, now()->diffInDays($completionRequest->completion_deadline, false)) : 0,
+            'remainingDays'          => $completionRequest->completion_deadline ? max(0, (int) ceil(now()->floatDiffInDays($completionRequest->completion_deadline, false))) : 0,
             'supervisorGeneralNotes' => $completionRequest->notes ?: 'يرجى مراجعة البنود الموضحة وتحديث المرفقات والمبررات المطلوبة لإعادة الفحص والمراجعة الإشرافية.',
             'flaggedItems'           => $items->map(fn ($item) => [
                 'itemId'             => $item->request_item_id,

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { evaluatorApi } from '../../api/evaluatorApi';
 import { useFinalSubmission } from '../../hooks/useFinalSubmission';
+import { useCompletionRequest } from '../../hooks/useCompletionRequest';
 import { DraftReportPreview } from './DraftReportPreview';
 import { FinalSubmissionLockModal } from './FinalSubmissionLockModal';
 import { StandardsProgressBar } from '../dashboard/StandardsProgressBar';
@@ -111,7 +112,10 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
   const readiness = preflightData?.readinessPercentage ?? 0;
   const [isExporting, setIsExporting] = useState(false);
 
-  const submissionStatus = dashboardData?.schoolInfo?.status || preflightData?.digitalSealInfo?.submissionStatus || (isLocked ? 'Submitted' : 'Draft');
+  const { isNeedsCompletionMode, isLoading: isLoadingCompletion } = useCompletionRequest();
+  const submissionStatus = isNeedsCompletionMode
+    ? 'NeedsCompletion'
+    : (dashboardData?.schoolInfo?.status || preflightData?.digitalSealInfo?.submissionStatus || (isLocked ? 'Submitted' : 'Draft'));
   const activeTrackingCode = preflightData?.digitalSealInfo?.trackingCode || preflightData?.digitalSealInfo?.systemCode || dashboardData?.schoolInfo?.trackingCode || (isLocked ? 'ARQ-LOCKED' : 'بانتظار الإقرار والختم');
   const activeDigitalHash = preflightData?.digitalSealInfo?.digitalHash || dashboardData?.schoolInfo?.digitalHash || (isLocked ? 'بصمة مشفرة مسجلة' : 'تُولَّد البصمة المشفرة (SHA-256) فور تأكيد الختم النهائي');
 
@@ -517,7 +521,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
               {isLoadingCheck ? 'نسبة الجاهزية: جارٍ الفحص...' : `نسبة الجاهزية: ${readiness}%`}
             </div>
 
-            {!isLocked && !isPrincipal && submissionStatus !== 'Submitted' && submissionStatus !== 'NeedsCompletion' && (
+            {!isLocked && !isPrincipal && !isLoadingCompletion && submissionStatus !== 'Submitted' && submissionStatus !== 'NeedsCompletion' && (
               <button
                 onClick={() => setIsLockModalOpen(true)}
                 disabled={!canSubmit || isSubmitting || isLoadingCheck}

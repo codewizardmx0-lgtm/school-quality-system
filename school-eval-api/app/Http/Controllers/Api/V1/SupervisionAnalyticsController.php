@@ -944,8 +944,8 @@ HTML;
         ]);
 
         $export = new class($rows) implements \Maatwebsite\Excel\Concerns\FromCollection, \Maatwebsite\Excel\Concerns\WithHeadings {
-            public function __construct(private $rows) {}
-            public function collection() { return $this->rows; }
+            public function __construct(private \Illuminate\Support\Collection $rows) {}
+            public function collection(): \Illuminate\Support\Collection { return $this->rows; }
             public function headings(): array { return ['#', 'التاريخ', 'النوع', 'المشرف', 'النص / الإجراء']; }
         };
 
