@@ -571,9 +571,16 @@ class CompletionRequestController extends Controller
             return ApiResponse::forbidden('غير مصرح لك بإغلاق طلب الاستكمال. هذه العملية مخصصة للمشرف الوزاري فقط.');
         }
 
-        $completionRequest = CompletionRequest::with(['submission.report.evaluation'])->find($id);
+        $completionRequest = CompletionRequest::with(['submission.report.evaluation.school'])->find($id);
         if (!$completionRequest) {
             return ApiResponse::notFound('طلب الاستكمال المطلوب غير موجود.');
+        }
+
+        $evalSchool = $completionRequest->submission?->report?->evaluation?->school;
+        if ($user->hasRole('ministry_supervisor') && !empty($user->governorate)) {
+            if (!$evalSchool || $evalSchool->governorate !== $user->governorate) {
+                return ApiResponse::forbidden('غير مصرح: المدرسة تقع خارج النطاق الجغرافي المسند إليك (' . $user->governorate . ').');
+            }
         }
 
         if ($completionRequest->status === 'Resolved') {

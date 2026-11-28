@@ -22,7 +22,7 @@ trait ResolvesEvaluatorContext
         $schoolId = $user ? $user->school_id : null;
 
         if (!$schoolId) {
-            $schoolId = School::first()?->school_id ?? 1;
+            abort(403, 'هذا المسار مخصص لحسابات المدارس المرتبطة بمدرسة محددة فقط.');
         }
 
         $requestedEvalId = $request->query('evaluationId') ?? $request->header('X-Evaluation-Id');

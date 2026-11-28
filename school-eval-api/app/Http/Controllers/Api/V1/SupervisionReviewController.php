@@ -116,19 +116,6 @@ class SupervisionReviewController extends Controller
         }
 
         if (!$evaluation) {
-            $candidateSchool = School::find($id);
-            if ($candidateSchool) {
-                $evaluation = Evaluation::with([
-                    'school',
-                    'cycle.standardVersion',
-                    'reports.submissions.completionRequests.items',
-                ])->where('school_id', $candidateSchool->school_id)->latest('evaluation_id')->first();
-
-                $submission = $evaluation?->reports?->flatMap->submissions?->sortByDesc('attempt_no')->first();
-            }
-        }
-
-        if (!$evaluation) {
             return ApiResponse::notFound('ملف التقييم أو مخرج المراجعة المطلوب غير موجود.');
         }
 

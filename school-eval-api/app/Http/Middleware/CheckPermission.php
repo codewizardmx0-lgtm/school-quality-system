@@ -33,7 +33,7 @@ class CheckPermission
         }
 
         // التحقق من حالة تفعيل حساب المستخدم (status = Active)
-        if ($user->status !== 'Active') {
+        if (strtolower((string) $user->status) !== 'active') {
             return ApiResponse::unauthorized('الحساب معطل.');
         }
 

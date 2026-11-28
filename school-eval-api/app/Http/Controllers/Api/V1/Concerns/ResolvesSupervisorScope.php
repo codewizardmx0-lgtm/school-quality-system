@@ -37,7 +37,7 @@ trait ResolvesSupervisorScope
     {
         if ($user && $user->hasRole('ministry_supervisor') && !empty($user->governorate)) {
             $schoolGov = $school?->governorate;
-            if ($schoolGov && $schoolGov !== $user->governorate) {
+            if (!$schoolGov || $schoolGov !== $user->governorate) {
                 return ApiResponse::forbidden(
                     'غير مصرح: المدرسة تقع خارج النطاق الجغرافي المسند إليك (' . $user->governorate . ').'
                 );

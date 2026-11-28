@@ -52,8 +52,9 @@ class StandardVersionController extends Controller
 
         $data = [
             'versionId'   => $version->version_id,
-            'versionName' => $version->version_name,
-            'issueYear'   => $version->issue_year,
+            'versionNo'   => $version->version_no,
+            'versionName' => $version->version_no,
+            'issueDate'   => $version->issue_date,
             'status'      => $version->status,
             'createdAt'   => $version->created_at?->toIso8601ZuluString(),
             'standards'   => $version->standards->map(function ($std) use ($version) {

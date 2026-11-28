@@ -48,7 +48,7 @@ Route::prefix('v1')->group(function () {
 });
 
 // مسارات متوافقة كبدائل بدون بادئة v1 (/api/schools/...)
-Route::middleware(['auth:sanctum', 'session.timeout'])->group(function () {
+Route::middleware(['auth:sanctum', 'session.timeout', 'check.maintenance'])->group(function () {
     Route::prefix('schools/{school}')->group(function () {
         Route::get('/dashboard', [ReportsAnalyticsController::class, 'dashboard'])->name('api.schools.dashboard');
         Route::get('/improvement-plans/summary', [ReportsAnalyticsController::class, 'improvementPlansSummary'])->name('api.schools.improvement-plans.summary');

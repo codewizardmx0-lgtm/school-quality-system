@@ -433,12 +433,8 @@ class EvaluatorSubmissionController extends Controller
      */
     protected function authorizeExport($user): bool
     {
-        return !$user
-            || $user->hasPermission('evaluations.view')
-            || $user->hasPermission('reports.view')
-            || $user->hasRole('admin')
-            || $user->hasRole('school_evaluator')
-            || $user->hasRole('school_principal');
+        return $user !== null
+            && ($user->hasPermission('reports.view') || $user->hasPermission('evaluations.view'));
     }
 
     /**
@@ -748,9 +744,12 @@ class EvaluatorSubmissionController extends Controller
         }
 
         $user = $request->user();
-        $isPrincipal = $user->hasRole('SchoolPrincipal') || $user->hasRole('Principal') || $user->hasRole('school_principal') || $user->hasPermission('evaluations.approve');
-        if (!$isPrincipal && $user->user_type !== 'school' && !$user->hasRole('admin')) {
+        if (!$user || (!$user->hasPermission('reviews.write') && !$user->hasRole('school_principal'))) {
             return ApiResponse::forbidden('تدوين وتعديل ملاحظات المراجعة الداخلية محصورة بمدير المدرسة.');
+        }
+
+        if (in_array($evaluation->status, ['Submitted', 'UnderReview', 'Completed'], true)) {
+            return ApiResponse::error('لا يمكن تعديل ملاحظات المراجعة الداخلية بعد إقفال التقييم أو تسليمه (BR-SCH-03).', 422);
         }
 
         $validator = Validator::make($request->all(), [

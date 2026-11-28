@@ -632,14 +632,17 @@ class EvaluatorApiController extends Controller
             'indicatorId' => 'required|integer',
             'score' => 'required|integer|min:0|max:3',
             'scoreDescriptorId' => 'nullable|integer',
-            'justification' => 'nullable|string|max:1000',
-            'verificationMethods' => 'nullable|array',
-            'completionStatus' => 'nullable|in:Pending,Completed',
+            'justification'         => 'nullable|string|max:1000',
+            'verificationMethods'   => 'nullable|array',
+            'verificationMethods.*' => 'integer|exists:verification_tools,tool_id',
+            'completionStatus'      => 'nullable|in:Pending,Completed',
         ], [
-            'score.min' => 'قيمة التقدير يجب أن تكون بين 0 و 3.',
-            'score.max' => 'قيمة التقدير يجب أن تكون بين 0 و 3.',
-            'indicatorId.required' => 'المؤشر مطلوب.',
-            'justification.max' => 'المبررات والشواهد يجب ألا تتجاوز 1000 حرف.',
+            'score.min'                     => 'قيمة التقدير يجب أن تكون بين 0 و 3.',
+            'score.max'                     => 'قيمة التقدير يجب أن تكون بين 0 و 3.',
+            'indicatorId.required'          => 'المؤشر مطلوب.',
+            'justification.max'             => 'المبررات والشواهد يجب ألا تتجاوز 1000 حرف.',
+            'verificationMethods.*.integer' => 'معرف أداة التحقق يجب أن يكون رقماً صحيحاً.',
+            'verificationMethods.*.exists'  => 'أداة التحقق المحددة غير موجودة.',
         ]);
 
         if ($validator->fails()) {

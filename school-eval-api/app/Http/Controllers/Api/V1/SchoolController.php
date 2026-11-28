@@ -95,6 +95,9 @@ class SchoolController extends Controller
         // عزل النطاق لمستخدمي المدارس: حصر القائمة في مدرسة المستخدم فقط
         if ($user->user_type === 'school') {
             $query->where('school_id', $user->school_id);
+        } elseif ($user->hasRole('ministry_supervisor') && !empty($user->governorate)) {
+            // النطاق الجغرافي للمشرف الإقليمي
+            $query->where('governorate', $user->governorate);
         }
 
         // إمكانية التصفية بحسب الحالة أو المحافظة
@@ -137,6 +140,11 @@ class SchoolController extends Controller
         // عزل المدارس: إذا كان المستخدم يتبع مدرسة وطلب مدرسة أخرى، أرجع 404 لمنع كشف وجود المورد (القرار 9)
         if ($user->user_type === 'school' && (int) $user->school_id !== (int) $school->school_id) {
             return ApiResponse::notFound('المدرسة المطلوبة غير موجودة.');
+        }
+
+        // النطاق الجغرافي للمشرف الإقليمي
+        if ($user->hasRole('ministry_supervisor') && !empty($user->governorate) && $school->governorate !== $user->governorate) {
+            return ApiResponse::forbidden('غير مصرح: المدرسة تقع خارج النطاق الجغرافي المسند إليك (' . $user->governorate . ').');
         }
 
         // فحص السياسة المعتمدة

@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\Role;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 /**
  * طلب التحقق لإنشاء حساب مستخدم جديد (UI-ADM-05).
@@ -17,10 +19,10 @@ class StoreUserRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'username'   => ['required', 'string', 'max:50', 'unique:users,username'],
-            'password'   => ['required', 'string', 'min:8'],
-            'fullName'   => ['required', 'string', 'max:150'],
-            'email'      => ['required', 'email', 'max:150', 'unique:users,email'],
+            'username'      => ['required', 'string', 'max:50', 'alpha_dash', 'unique:users,username'],
+            'password'      => ['required', 'string', 'min:8'],
+            'fullName'      => ['required', 'string', 'max:150'],
+            'email'         => ['required', 'email', 'max:150', 'unique:users,email'],
             'userType'      => ['required', 'string', 'in:school,ministry,system'],
             'governorate'   => ['nullable', 'string', 'max:100'],
             'directorateId' => ['nullable', 'exists:directorates,directorate_id'],
@@ -31,10 +33,48 @@ class StoreUserRequest extends FormRequest
         ];
     }
 
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator) {
+            $userType = $this->input('userType');
+            $schoolId = $this->input('schoolId');
+            $ministryId = $this->input('ministryId');
+            $roleId = $this->input('roleId');
+
+            if (!empty($schoolId) && !empty($ministryId)) {
+                $validator->errors()->add('schoolId', 'لا يمكن ربط المستخدم بمدرسة ووزارة في الوقت نفسه (قيد XOR).');
+            }
+
+            if ($userType === 'school' && !empty($ministryId)) {
+                $validator->errors()->add('ministryId', 'الحساب المدرسي لا يمكن ربطه بجهة وزارية.');
+            }
+            if ($userType === 'ministry' && !empty($schoolId)) {
+                $validator->errors()->add('schoolId', 'الحساب الوزاري لا يمكن ربطه بمدرسة.');
+            }
+            if ($userType === 'system' && (!empty($schoolId) || !empty($ministryId))) {
+                $validator->errors()->add('userType', 'حساب مدير النظام لا يجب ربطه بمدرسة أو وزارة.');
+            }
+
+            if ($roleId && $userType) {
+                $role = Role::find($roleId);
+                $allowedRoles = match ($userType) {
+                    'school'   => ['school_evaluator', 'school_principal'],
+                    'ministry' => ['ministry_supervisor', 'ministry_standards_manager'],
+                    'system'   => ['admin'],
+                    default    => [],
+                };
+                if ($role && !in_array($role->role_name, $allowedRoles, true)) {
+                    $validator->errors()->add('roleId', 'الدور الوظيفي المختار لا يتوافق مع نوع الحساب (' . $userType . ').');
+                }
+            }
+        });
+    }
+
     public function messages(): array
     {
         return [
             'username.required'        => 'اسم المستخدم مطلوب.',
+            'username.alpha_dash'      => 'اسم المستخدم يجب أن يحتوي على أحرف وأرقام وشرطات فقط.',
             'username.unique'          => 'اسم المستخدم مسجل مسبقاً في النظام.',
             'password.required'        => 'كلمة المرور مطلوبة.',
             'password.min'             => 'كلمة المرور يجب ألا تقل عن 8 أحرف.',

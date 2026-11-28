@@ -121,14 +121,21 @@ class EvaluatorImprovementController extends Controller
             return ApiResponse::validationError($validator->errors()->toArray());
         }
 
-        $rec = AiRecommendation::find($id);
-        if ($rec) {
-            $rec->status = $request->input('status');
-            if ($request->filled('humanModifications')) {
-                $rec->human_modifications = $request->input('humanModifications');
-            }
-            $rec->save();
+        $user = $request->user();
+        $rec = AiRecommendation::with('analysis.evaluation')->find($id);
+        if (!$rec) {
+            return ApiResponse::notFound('التوصية المطلوبة غير موجودة.');
         }
+
+        if ($user && $user->user_type === 'school' && (int) ($rec->analysis?->evaluation?->school_id ?? 0) !== (int) $user->school_id) {
+            return ApiResponse::notFound('التوصية المطلوبة غير موجودة.');
+        }
+
+        $rec->status = $request->input('status');
+        if ($request->filled('humanModifications')) {
+            $rec->human_modifications = $request->input('humanModifications');
+        }
+        $rec->save();
 
         return ApiResponse::success([
             'id'                 => $id,
@@ -1003,12 +1010,13 @@ class EvaluatorImprovementController extends Controller
             return ApiResponse::notFound('الإجراء المطلوب غير موجود.');
         }
 
+        $user = $request->user();
         $plan = ImprovementPlan::find($action->plan_id);
-        if ($plan) {
-            return app(ImprovementPlanController::class)->attachActionEvidence($request, $plan->plan_id, $id);
+        if (!$plan || ($user && $user->user_type === 'school' && (int) $plan->school_id !== (int) $user->school_id)) {
+            return ApiResponse::notFound('الإجراء المطلوب غير موجود.');
         }
 
-        return ApiResponse::notFound('الخطة غير موجودة.');
+        return app(ImprovementPlanController::class)->attachActionEvidence($request, $plan->plan_id, $id);
     }
 
     /**

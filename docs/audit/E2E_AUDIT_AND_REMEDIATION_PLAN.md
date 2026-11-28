@@ -182,7 +182,7 @@
 
 ### الحزمة 2: إحكام الأمان، العزل المؤسسي (`RBAC/IDOR`)، وأخطاء `HTTP 500`
 
-#### - [ ] `B2-01`: إزالة السقوط التلقائي في `ResolvesEvaluatorContext` وفرض صلاحيات البوابات الخمس
+#### - [x] `B2-01`: إزالة السقوط التلقائي في `ResolvesEvaluatorContext` وفرض صلاحيات البوابات الخمس
 - **الملفات التي ستتغير:**
   - [`school-eval-api/app/Http/Controllers/Api/V1/Concerns/ResolvesEvaluatorContext.php`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Http/Controllers/Api/V1/Concerns/ResolvesEvaluatorContext.php#L22-L80) — منع إرجاع المدرسة رقم `1` إذا كان `$user->school_id === null` (إرجاع `403` لغير مستخدمي المدرسة إلا في سياق استعلام محدد ومصرح به).
   - [`EvaluatorApiController.php`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Http/Controllers/Api/V1/EvaluatorApiController.php), [`EvaluatorEvidenceController.php`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Http/Controllers/Api/V1/EvaluatorEvidenceController.php), [`EvaluatorImprovementController.php`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Http/Controllers/Api/V1/EvaluatorImprovementController.php), [`EvaluatorSubmissionController.php`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Http/Controllers/Api/V1/EvaluatorSubmissionController.php) — إضافة فحوص الصلاحيات (`evaluations.view`, `evaluations.edit`, `evidence.manage`, `plans.manage`, `plans.view`, `ai.use`, `reviews.write`, `reports.view`) وإزالة السماح لـ `admin` من `authorizeExport` و`saveInternalReviewNote`، وحصر `saveInternalReviewNote` على `school_principal` (`reviews.write`) قبل القفل.
@@ -197,7 +197,7 @@
   3. سجّل الدخول كـ `supervisor_ministry`، واستدعِ `PUT /api/v1/standard-versions/1/score-levels` ← يجب استلام `403`.
   4. سجّل الدخول كـ `principal_belqees`، وتأكد من رفض `PATCH /api/v1/evidences/documents/{id}` و`POST /api/v1/evaluator/improvement-plans` بـ `403`.
 
-#### - [ ] `B2-02`: إغلاق ثغرات IDOR عبر المدارس وتشديد النطاق الجغرافي للمشرف الإقليمي
+#### - [x] `B2-02`: إغلاق ثغرات IDOR عبر المدارس وتشديد النطاق الجغرافي للمشرف الإقليمي
 - **الملفات التي ستتغير:**
   - [`EvaluatorImprovementController.php`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Http/Controllers/Api/V1/EvaluatorImprovementController.php#L112-L137) و[`L890-L968`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Http/Controllers/Api/V1/EvaluatorImprovementController.php#L890-L968) — التحقق من أن `ImprovementAction` و`AiRecommendation` يتبعان `$user->school_id` (وإرجاع `404` لمدرسة أخرى).
   - [`EvaluatorSubmissionController.php`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Http/Controllers/Api/V1/EvaluatorSubmissionController.php#L296-L320) — التحقق من ملكية المدرسة في `resolveCompletionRequestItem`.
@@ -209,7 +209,7 @@
   2. سجّل الدخول بحساب مقيّم `بلقيس` (`quality_belqees`) وأرسل `PUT /api/v1/improvement-actions/{actionId}` ← يجب أن يرجع الخادم `404` دون تعديل الإجراء.
   3. بمشرف إقليمي محدد المحافظة، افتح قائمة المدارس وسجل التدقيق ← يجب ظهور مدارس محافظته فقط.
 
-#### - [ ] `B2-03`: تشديد قيد `XOR` وتطابق الدور مع نوع الحساب في إدارة المستخدمين
+#### - [x] `B2-03`: تشديد قيد `XOR` وتطابق الدور مع نوع الحساب في إدارة المستخدمين
 - **الملفات التي ستتغير:**
   - [`school-eval-api/app/Http/Requests/Admin/StoreUserRequest.php`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Http/Requests/Admin/StoreUserRequest.php#L17-L32) و[`UpdateUserRequest.php`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Http/Requests/Admin/UpdateUserRequest.php#L17-L34) و[`UserController.php`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Http/Controllers/Api/V1/UserController.php#L197) — إضافة قاعدة تحقق صريحة تمنع وجود `schoolId` و`ministryId` معاً (`XOR`)، وتطابق `roleId` مع `userType` (`school` ← `school_evaluator`/`school_principal` فقط، `ministry` ← `ministry_supervisor`/`ministry_standards_manager` فقط، `system` ← `admin` فقط)، وتوحيد `alpha_dash` على `username` ورسائل التحقق العربية في `AdminDirectorateController.php`.
 - **كيف كان الخلل (Before):** سمح `POST /api/v1/users` بإنشاء مستخدم `userType=school` يحمل دور `admin` (`HTTP 201`) وتجاهل إرسال `schoolId + ministryId` معاً دون رفض.
@@ -219,7 +219,8 @@
   2. حاول إرسال طلب بـ `userType: school` مع `roleId: 1 (admin)` أو مع `schoolId` و`ministryId` معاً.
   3. **النتيجة المتوقعة:** يُرفض الطلب برمز `422` ورسالة عربية توضح عدم توافق الدور أو قيد الجهة الواحدة (`XOR`).
 
-#### - [ ] `B2-04`: إصلاح انهيارات `HTTP 500` وحوكمة المعايير والمديريات
+#### - [x] `B2-04`: إصلاح انهيارات `HTTP 500` وحوكمة المعايير والمديريات
+- **حالة التنفيذ والتحقق (الحزمة 2 مكتملة):** تم تنفيذ كافة تعديلات الأمان والعزل و`RBAC/IDOR` و`XOR` وإصلاحات `HTTP 500` وحوكمة المعايير والمديريات في الباك إند، وتم التحقق عبر `PHPUnit` (516/516 اختبار ناجح، 14,470 تحققاً) و`Vitest` (16/16 اختبار ناجح) وبناء الإنتاج `tsc -b && vite build` (0 أخطاء).
 - **الملفات التي ستتغير:**
   - [`school-eval-api/app/Services/StandardManagementService.php`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Services/StandardManagementService.php#L920-L967) — تحديث سجلات `ScoreLevel` الموجودة بدلاً من حذفها بـ `delete()` لتجنب كسر `indicator_score_descriptors` (`HTTP 500`)؛ وتصحيح [`activateVersion`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Services/StandardManagementService.php#L455-L505) للتحقق من شروط الإقفال ومجموع الأوزان `100%`، وتصحيح [`updateWeights`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Services/StandardManagementService.php#L272-L413) لحساب مجموع كافة المعايير الفرعية في قاعدة البيانات.
   - [`school-eval-api/app/Http/Controllers/Api/V1/StandardManagementController.php`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Http/Controllers/Api/V1/StandardManagementController.php#L673) و[`StandardVersionController.php`](file:///d:/laragon/www/school-quality-system/school-eval-api/app/Http/Controllers/Api/V1/StandardVersionController.php#L55) — التحقق من تبعية المعيار للإصدار وتصحيح قراءة `version_no`/`issue_date`.

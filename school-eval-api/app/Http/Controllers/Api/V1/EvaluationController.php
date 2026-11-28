@@ -1109,11 +1109,8 @@ class EvaluationController extends Controller
             return ApiResponse::notFound('ملف التقييم المطلوب غير موجود.');
         }
 
-        // 3. فحص الصلاحيات العامة (بما في ذلك المشرف الوزاري)
-        $hasAccess = $user->hasRole('admin')
-            || $user->user_type === 'admin'
-            || $user->user_type === 'system'
-            || $user->hasPermission('reports.view')
+        // 3. فحص الصلاحيات العامة (بما في ذلك المشرف الوزاري - مع حظر مدير النظام وفق BR-GEN-06)
+        $hasAccess = $user->hasPermission('reports.view')
             || $user->hasPermission('evaluations.view')
             || $user->hasRole('ministry_supervisor')
             || $user->hasPermission('supervision.review');

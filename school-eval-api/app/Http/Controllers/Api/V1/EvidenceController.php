@@ -664,6 +664,13 @@ class EvidenceController extends Controller
             return ApiResponse::notFound('نسخة المستند المطلوبة غير موجودة.');
         }
 
+        if ($user->hasRole('ministry_supervisor') && !empty($user->governorate)) {
+            $docSchool = \App\Models\School::find($version->school_id);
+            if (!$docSchool || $docSchool->governorate !== $user->governorate) {
+                return ApiResponse::forbidden('غير مصرح: المستند يقع خارج النطاق الجغرافي المسند إليك (' . $user->governorate . ').');
+            }
+        }
+
         if (empty($version->storage_uri) || $version->file_size === 0 || str_contains($version->notes ?? '', 'تم شطب الملف الفيزيائي')) {
             return ApiResponse::validationError([
                 'version' => ['تم شطب هذا الملف الفيزيائي مسبقاً لتوفير المساحة التخزينية. سجل النسخة محفوظ في الأرشيف للأغراض التوثيقية فقط.']

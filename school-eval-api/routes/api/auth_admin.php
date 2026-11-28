@@ -26,8 +26,10 @@ Route::prefix('auth')->group(function () {
         ->name('api.v1.auth.change-password');
 });
 
-// سجل التدقيق للعمليات الحساسة (Audit Logs)
-Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('api.v1.audit-logs.index');
+// سجل التدقيق للعمليات الحساسة (Audit Logs - متاح لمدير النظام والمشرف الوزاري ضمن نطاقه)
+Route::get('/audit-logs', [AuditLogController::class, 'index'])
+    ->middleware('role:admin,ministry_supervisor')
+    ->name('api.v1.audit-logs.index');
 
 // المدارس مع العزل المؤسسي والتحقق من الصلاحيات (Schools)
 Route::prefix('schools')->group(function () {
@@ -57,7 +59,7 @@ Route::prefix('schools')->group(function () {
 });
 
 // إدارة المستخدمين والحسابات لمسؤول النظام (Users Management)
-Route::prefix('users')->group(function () {
+Route::prefix('users')->middleware('permission:users.manage')->group(function () {
     Route::get('/meta', [UserController::class, 'meta'])->name('api.v1.users.meta');
     Route::get('/', [UserController::class, 'index'])->name('api.v1.users.index');
     Route::post('/', [UserController::class, 'store'])->name('api.v1.users.store');
@@ -69,7 +71,7 @@ Route::prefix('users')->group(function () {
 });
 
 // الأدوار والمديريات وسجلات الأمان والنسخ الاحتياطي وإعدادات النظام لمسؤول النظام (React Admin)
-Route::get('/roles', [AdminController::class, 'roles'])->name('api.v1.roles.index');
+Route::get('/roles', [AdminController::class, 'roles'])->middleware('role:admin')->name('api.v1.roles.index');
 
 // المحافظات والمديريات
 Route::get('/governorates', [GovernorateController::class, 'index'])->name('api.v1.governorates.index');
@@ -77,33 +79,37 @@ Route::get('/governorates/{id}', [GovernorateController::class, 'show'])->name('
 
 Route::prefix('directorates')->group(function () {
     Route::get('/', [AdminDirectorateController::class, 'directorates'])->name('api.v1.directorates.index');
-    Route::post('/', [AdminDirectorateController::class, 'storeDirectorate'])->name('api.v1.directorates.store');
-    Route::put('/{id}', [AdminDirectorateController::class, 'updateDirectorate'])->name('api.v1.directorates.update');
-    Route::delete('/{id}', [AdminDirectorateController::class, 'destroyDirectorate'])->name('api.v1.directorates.destroy');
+    Route::middleware('role:admin')->group(function () {
+        Route::post('/', [AdminDirectorateController::class, 'storeDirectorate'])->name('api.v1.directorates.store');
+        Route::put('/{id}', [AdminDirectorateController::class, 'updateDirectorate'])->name('api.v1.directorates.update');
+        Route::delete('/{id}', [AdminDirectorateController::class, 'destroyDirectorate'])->name('api.v1.directorates.destroy');
+    });
 });
 
-Route::get('/admin/audit-logs', [AdminSecurityController::class, 'auditLogs'])->name('api.v1.admin.audit-logs.index');
+Route::middleware('role:admin')->group(function () {
+    Route::get('/admin/audit-logs', [AdminSecurityController::class, 'auditLogs'])->name('api.v1.admin.audit-logs.index');
 
-Route::prefix('security')->group(function () {
-    Route::get('/blocked-ips', [AdminSecurityController::class, 'blockedIps'])->name('api.v1.security.blocked-ips');
-    Route::post('/unblock-ip', [AdminSecurityController::class, 'unblockIp'])->name('api.v1.security.unblock-ip');
-});
+    Route::prefix('security')->group(function () {
+        Route::get('/blocked-ips', [AdminSecurityController::class, 'blockedIps'])->name('api.v1.security.blocked-ips');
+        Route::post('/unblock-ip', [AdminSecurityController::class, 'unblockIp'])->name('api.v1.security.unblock-ip');
+    });
 
-Route::prefix('backups')->group(function () {
-    Route::get('/', [AdminBackupController::class, 'backups'])->name('api.v1.backups.index');
-    Route::post('/', [AdminBackupController::class, 'triggerBackup'])->name('api.v1.backups.trigger');
-    Route::post('/{id}/verify', [AdminBackupController::class, 'verifyBackup'])->name('api.v1.backups.verify');
-    Route::get('/{id}/download', [AdminBackupController::class, 'downloadBackup'])->name('api.v1.backups.download');
-});
+    Route::prefix('backups')->group(function () {
+        Route::get('/', [AdminBackupController::class, 'backups'])->name('api.v1.backups.index');
+        Route::post('/', [AdminBackupController::class, 'triggerBackup'])->name('api.v1.backups.trigger');
+        Route::post('/{id}/verify', [AdminBackupController::class, 'verifyBackup'])->name('api.v1.backups.verify');
+        Route::get('/{id}/download', [AdminBackupController::class, 'downloadBackup'])->name('api.v1.backups.download');
+    });
 
-Route::prefix('system-settings')->group(function () {
-    Route::get('/', [AdminSystemSettingsController::class, 'systemSettings'])->name('api.v1.system-settings.index');
-    Route::put('/', [AdminSystemSettingsController::class, 'updateSystemSettings'])->name('api.v1.system-settings.update');
-    Route::post('/maintenance', [AdminSystemSettingsController::class, 'toggleMaintenance'])->name('api.v1.system-settings.maintenance');
-    Route::post('/test-email', [AdminSystemSettingsController::class, 'sendTestEmail'])->name('api.v1.system-settings.test-email');
-});
+    Route::prefix('system-settings')->group(function () {
+        Route::get('/', [AdminSystemSettingsController::class, 'systemSettings'])->name('api.v1.system-settings.index');
+        Route::put('/', [AdminSystemSettingsController::class, 'updateSystemSettings'])->name('api.v1.system-settings.update');
+        Route::post('/maintenance', [AdminSystemSettingsController::class, 'toggleMaintenance'])->name('api.v1.system-settings.maintenance');
+        Route::post('/test-email', [AdminSystemSettingsController::class, 'sendTestEmail'])->name('api.v1.system-settings.test-email');
+    });
 
-Route::prefix('admin')->group(function () {
-    Route::get('/dashboard-stats', [AdminController::class, 'dashboardStats'])->name('api.v1.admin.dashboard-stats');
-    Route::get('/export-report-pdf', [AdminController::class, 'exportReportPdf'])->name('api.v1.admin.export-report-pdf');
+    Route::prefix('admin')->group(function () {
+        Route::get('/dashboard-stats', [AdminController::class, 'dashboardStats'])->name('api.v1.admin.dashboard-stats');
+        Route::get('/export-report-pdf', [AdminController::class, 'exportReportPdf'])->name('api.v1.admin.export-report-pdf');
+    });
 });
