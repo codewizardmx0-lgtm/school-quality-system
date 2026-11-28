@@ -114,7 +114,7 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
             padding: '18px 20px',
             backgroundColor: '#FFFFFF',
             borderRadius: '12px',
-            border: activeFilter === 'all' ? '2px solid #2563EB' : '1px solid #E2E8F0',
+            border: activeFilter === 'all' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
             boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
             cursor: 'pointer',
             transition: 'all 0.15s ease',
@@ -129,11 +129,11 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
                 width: '36px',
                 height: '36px',
                 borderRadius: '8px',
-                backgroundColor: '#EFF6FF',
+                backgroundColor: 'var(--brand-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#2563EB',
+                color: 'var(--brand-primary)',
               }}
             >
               <FileText size={18} />
@@ -293,9 +293,9 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
               borderRadius: '8px',
               fontSize: '12px',
               fontWeight: 700,
-              border: activeFilter === 'all' ? '1px solid #2563EB' : '1px solid #E2E8F0',
-              backgroundColor: activeFilter === 'all' ? '#EFF6FF' : '#FFFFFF',
-              color: activeFilter === 'all' ? '#2563EB' : '#64748B',
+              border: activeFilter === 'all' ? '1px solid var(--brand-primary)' : '1px solid #E2E8F0',
+              backgroundColor: activeFilter === 'all' ? 'var(--brand-soft)' : '#FFFFFF',
+              color: activeFilter === 'all' ? 'var(--brand-primary)' : '#64748B',
               cursor: 'pointer',
             }}
           >
@@ -414,7 +414,7 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
               fontSize: '12px',
               fontWeight: 800,
               cursor: 'pointer',
-              boxShadow: '0 2px 6px rgba(217, 119, 6, 0.25)',
+              boxShadow: 'var(--brand-glow)',
             }}
           >
             <Plus size={16} />
@@ -490,9 +490,9 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
                 alignItems: 'center',
                 gap: '6px',
                 padding: '8px 18px',
-                backgroundColor: '#EFF6FF',
-                color: '#2563EB',
-                border: '1px solid #BFDBFE',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
+                border: '1px solid var(--brand-border)',
                 borderRadius: '8px',
                 fontSize: '12px',
                 fontWeight: 700,
@@ -582,9 +582,9 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
                           fontWeight: 700,
                           padding: '3px 8px',
                           borderRadius: '6px',
-                          backgroundColor: '#EFF6FF',
-                          color: '#2563EB',
-                          border: '1px solid #DBEAFE',
+                          backgroundColor: 'var(--brand-soft)',
+                          color: 'var(--brand-primary)',
+                          border: '1px solid var(--brand-soft-hover)',
                           cursor: 'pointer',
                         }}
                       >

@@ -15,7 +15,6 @@ import { useAuth } from '../../../auth/AuthContext';
 import { ConfirmationDialog } from '../common/ConfirmationDialog';
 import { ProfileModal } from '../../../auth/ProfileModal';
 import { UniversalNotificationsDrawer } from '../../../../components/notifications/UniversalNotificationsDrawer';
-import { ThemeSwitcher } from '../../../../components/ui/ThemeSwitcher';
 import { get } from '../../../../api/apiClient';
 import type { AdminScreen } from '../../types/admin.types';
 import { SYSTEM_SHORT_NAME } from '../../../../constants/systemConstants';
@@ -199,9 +198,6 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
 
         {/* User Profile & Actions Area */}
         <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '6px' : '10px', flexShrink: 0 }}>
-          {/* Unified 3-Theme Switcher */}
-          <ThemeSwitcher compact={isMobile} />
-
           {/* Notifications Bell (ADM-TOP-01) */}
           <button
             type="button"
@@ -384,7 +380,7 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
                   onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                 >
-                  <UserIcon size={15} color="#4F46E5" />
+                  <UserIcon size={15} color="var(--brand-primary)" />
                   <span>ملفي الشخصي</span>
                 </button>
 

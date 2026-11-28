@@ -144,7 +144,7 @@ export const BackupAndSettings: React.FC<BackupAndSettingsProps> = ({ onNavigate
               border: 'none',
 
 
-              background: 'linear-gradient(90deg, #059669, #10B981)',
+              background: 'var(--brand-gradient)',
 
 
               color: '#fff',
@@ -159,7 +159,7 @@ export const BackupAndSettings: React.FC<BackupAndSettingsProps> = ({ onNavigate
               cursor: 'pointer',
 
 
-              boxShadow: '0 4px 12px rgba(16, 185, 129, 0.3)',
+              boxShadow: 'var(--brand-glow)',
 
 
               fontFamily: theme.typography.fontFamily.sans,
@@ -265,8 +265,8 @@ export const BackupAndSettings: React.FC<BackupAndSettingsProps> = ({ onNavigate
           value={`${safeBackups.length} نسخة`}
           subtitle={`الحجم الإجمالي: ${safeBackups.reduce((acc, b) => acc + (Number(b.sizeBytes) || 0), 0) > 0 ? (safeBackups.reduce((acc, b) => acc + (Number(b.sizeBytes) || 0), 0) / (1024 * 1024)).toFixed(2) + ' MB' : '0 MB'}`}
           icon={<HardDrive size={24} />}
-          iconBgColor="#EFF6FF"
-          iconColor="#2563EB"
+          iconBgColor="var(--brand-soft)"
+          iconColor="var(--brand-primary)"
         />
         <StatCard
           title="التخزين السحابي للنسخ"
@@ -281,8 +281,8 @@ export const BackupAndSettings: React.FC<BackupAndSettingsProps> = ({ onNavigate
           value={settings?.aiEngine?.isEnabled ? 'مفعل وجاهز' : 'غير مفعل حالياً'}
           subtitle="إعدادات التكامل المؤسسي"
           icon={<Bot size={24} />}
-          iconBgColor="#EDE9FE"
-          iconColor="#7C3AED"
+          iconBgColor="var(--brand-soft)"
+          iconColor="var(--brand-primary)"
         />
       </div>
 

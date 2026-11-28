@@ -39,7 +39,7 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
         gap: '14px',
         opacity: isIgnored ? 0.6 : 1,
         transition: 'all 0.2s',
-        boxShadow: isAccepted ? '0 4px 12px rgba(5, 150, 105, 0.08)' : '0 1px 3px rgba(0,0,0,0.03)',
+        boxShadow: isAccepted ? 'var(--brand-glow)' : '0 1px 3px rgba(0,0,0,0.03)',
       }}
     >
       <div>
@@ -51,9 +51,9 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
               fontWeight: 700,
               padding: '2px 8px',
               borderRadius: '6px',
-              backgroundColor: initiative.priority === 'High' ? '#FEF2F2' : '#EFF6FF',
-              color: initiative.priority === 'High' ? '#EF4444' : '#2563EB',
-              border: `1px solid ${initiative.priority === 'High' ? '#FECACA' : '#BFDBFE'}`,
+              backgroundColor: initiative.priority === 'High' ? '#FEF2F2' : 'var(--brand-soft)',
+              color: initiative.priority === 'High' ? '#EF4444' : 'var(--brand-primary)',
+              border: `1px solid ${initiative.priority === 'High' ? '#FECACA' : 'var(--brand-border)'}`,
             }}
           >
             أولوية {initiative.priority === 'High' ? 'عالية' : 'متوسطة'}
@@ -69,7 +69,7 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
                 initiative.status === 'Accepted'
                   ? '#ECFDF5'
                   : initiative.status === 'Modified'
-                  ? '#EFF6FF'
+                  ? 'var(--brand-soft)'
                   : initiative.status === 'Ignored'
                   ? '#F1F5F9'
                   : '#FFFBEB',
@@ -77,7 +77,7 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
                 initiative.status === 'Accepted'
                   ? '#059669'
                   : initiative.status === 'Modified'
-                  ? '#2563EB'
+                  ? 'var(--brand-primary)'
                   : initiative.status === 'Ignored'
                   ? '#64748B'
                   : '#D97706',
@@ -119,7 +119,7 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
               </button>
               <button
                 onClick={handleSaveModification}
-                style={{ padding: '4px 12px', borderRadius: '6px', backgroundColor: '#059669', color: '#FFF', border: 'none', cursor: 'pointer', fontSize: '11px', fontWeight: 700 }}
+                style={{ padding: '4px 12px', borderRadius: '6px', backgroundColor: 'var(--brand-primary)', color: '#FFF', border: 'none', cursor: 'pointer', fontSize: '11px', fontWeight: 700 }}
               >
                 حفظ التعديل
               </button>
@@ -204,13 +204,13 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
               gap: '6px',
               padding: '7px 14px',
               borderRadius: '7px',
-              backgroundColor: '#059669',
+              backgroundColor: 'var(--brand-primary)',
               color: '#FFFFFF',
               fontSize: '12px',
               fontWeight: 700,
               border: 'none',
               cursor: 'pointer',
-              boxShadow: '0 2px 6px rgba(5, 150, 105, 0.2)',
+              boxShadow: 'var(--brand-glow)',
             }}
             title="تبني المبادرة وتخصيصها كإجراء تنفيذي معتمد بالخطة"
           >

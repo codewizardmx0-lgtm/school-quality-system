@@ -182,7 +182,7 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.6)',
+        backgroundColor: 'rgba(15, 23, 42, 0.55)',
         backdropFilter: 'blur(5px)',
         zIndex: 9999,
         display: 'flex',
@@ -230,8 +230,8 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
                 width: '40px',
                 height: '40px',
                 borderRadius: '10px',
-                backgroundColor: '#EEF2FF',
-                color: '#4F46E5',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -314,7 +314,7 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
                 transition: 'border-color 0.2s, background-color 0.2s',
               }}
               onFocus={(e) => {
-                e.currentTarget.style.borderColor = '#4F46E5';
+                e.currentTarget.style.borderColor = 'var(--brand-primary)';
                 e.currentTarget.style.backgroundColor = '#FFFFFF';
               }}
               onBlur={(e) => {
@@ -360,9 +360,9 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
                 style={{
                   padding: '5px 12px',
                   borderRadius: '20px',
-                  border: statusFilter === 'all' ? '1.5px solid #4F46E5' : '1px solid #E2E8F0',
-                  backgroundColor: statusFilter === 'all' ? '#EEF2FF' : '#F8FAFC',
-                  color: statusFilter === 'all' ? '#4338CA' : '#64748B',
+                  border: statusFilter === 'all' ? '1.5px solid var(--brand-primary)' : '1px solid #E2E8F0',
+                  backgroundColor: statusFilter === 'all' ? 'var(--brand-soft)' : '#F8FAFC',
+                  color: statusFilter === 'all' ? 'var(--brand-primary-hover)' : '#64748B',
                   fontSize: '12px',
                   fontWeight: 700,
                   cursor: 'pointer',
@@ -443,7 +443,7 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#4F46E5',
+                  color: 'var(--brand-primary)',
                   fontSize: '11.5px',
                   fontWeight: 700,
                   cursor: 'pointer',
@@ -516,7 +516,7 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
                   style={{
                     backgroundColor: '#FFFFFF',
                     borderRadius: '12px',
-                    border: isStdActive ? '1.5px solid #6366F1' : '1px solid #E2E8F0',
+                    border: isStdActive ? '1.5px solid var(--brand-primary)' : '1px solid #E2E8F0',
                     boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
                     overflow: 'hidden',
                     marginBottom: '14px',
@@ -547,7 +547,7 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
                           fontWeight: 800,
                           padding: '3px 8px',
                           borderRadius: '6px',
-                          backgroundColor: isStdActive ? '#EDE9FE' : '#F1F5F9',
+                          backgroundColor: isStdActive ? 'var(--brand-soft)' : '#F1F5F9',
                           color: isStdActive ? '#5B21B6' : '#475569',
                           letterSpacing: '0.5px',
                         }}
@@ -605,7 +605,7 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
                               borderBottom: '1px dashed #E2E8F0',
                             }}
                           >
-                            <span style={{ color: '#4F46E5', fontWeight: 800 }}>{sub.code}:</span>
+                            <span style={{ color: 'var(--brand-primary)', fontWeight: 800 }}>{sub.code}:</span>
                             <span>{sub.title}</span>
                             <span style={{ fontSize: '11px', color: '#94A3B8' }}>
                               ({sub.indicators.length} مؤشر)
@@ -639,12 +639,12 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
                                     padding: '10px 12px',
                                     borderRadius: '10px',
                                     border: isCurrent
-                                      ? '2px solid #4F46E5'
+                                      ? '2px solid var(--brand-primary)'
                                       : isScored
                                       ? '1px solid #BBF7D0'
                                       : '1px solid #E2E8F0',
                                     backgroundColor: isCurrent
-                                      ? '#EEF2FF'
+                                      ? 'var(--brand-soft)'
                                       : isScored
                                       ? '#F0FDF4'
                                       : '#FFFFFF',
@@ -658,7 +658,7 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
                                   }}
                                   onMouseEnter={(e) => {
                                     if (!isCurrent) {
-                                      e.currentTarget.style.borderColor = '#6366F1';
+                                      e.currentTarget.style.borderColor = 'var(--brand-primary)';
                                       e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0,0,0,0.07)';
                                     }
                                   }}
@@ -682,7 +682,7 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
                                       style={{
                                         fontSize: '11.5px',
                                         fontWeight: 800,
-                                        color: isCurrent ? '#4338CA' : isScored ? '#15803D' : '#0F172A',
+                                        color: isCurrent ? 'var(--brand-primary-hover)' : isScored ? '#15803D' : '#0F172A',
                                       }}
                                     >
                                       {ind.code}
@@ -783,7 +783,7 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Sparkles size={14} color="#6366F1" />
+            <Sparkles size={14} color="var(--brand-primary)" />
             <span>
               إجمالي المؤشرات المتاحة في القائمة:{' '}
               <strong style={{ color: '#0F172A' }}>

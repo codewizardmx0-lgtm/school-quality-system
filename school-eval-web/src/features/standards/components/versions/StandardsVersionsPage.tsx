@@ -258,12 +258,12 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
             borderRadius: '9999px',
             fontSize: '11px',
             fontWeight: 700,
-            backgroundColor: '#EFF6FF',
-            color: '#1D4ED8',
-            border: '1px solid #BFDBFE',
+            backgroundColor: 'var(--brand-soft)',
+            color: 'var(--brand-primary-hover)',
+            border: '1px solid var(--brand-border)',
           }}
         >
-          <ShieldCheck size={12} color="#2563EB" />
+          <ShieldCheck size={12} color="var(--brand-primary)" />
           مُقرّ ومجدول للدورة القادمة
         </span>
       );
@@ -379,9 +379,9 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
               fontSize: '13px',
               fontWeight: 700,
               color: '#FFFFFF',
-              background: 'linear-gradient(135deg, #D97706, #B45309)',
+              background: 'var(--brand-gradient)',
               borderRadius: '12px',
-              boxShadow: '0 4px 14px rgba(217, 119, 6, 0.25)',
+              boxShadow: 'var(--brand-glow)',
               cursor: 'pointer',
               border: 'none',
               transition: 'all 0.15s ease',
@@ -467,7 +467,7 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
 
         {/* Card 3: Drafts under review */}
         <div className="std-kpi-card">
-          <div className="std-kpi-card-stripe" style={{ backgroundColor: '#3B82F6' }} />
+          <div className="std-kpi-card-stripe" style={{ backgroundColor: 'var(--brand-primary)' }} />
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
             <div>
               <span style={{ fontSize: '11px', fontWeight: 700, color: '#64748B', display: 'block', marginBottom: '4px' }}>
@@ -476,8 +476,8 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
               <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
                 {draftVersionsCount > 0 ? `${draftVersionsCount} مسودة نشطة` : 'مسودة واحدة (دورة 2027)'}
               </h3>
-              <p style={{ fontSize: '12px', color: '#2563EB', fontWeight: 600, marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}>
-                <Clock size={14} color="#3B82F6" />
+              <p style={{ fontSize: '12px', color: 'var(--brand-primary)', fontWeight: 600, marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}>
+                <Clock size={14} color="var(--brand-primary)" />
                 <span>غير مفعلة للمدارس حتى إقرار القفل النهائي</span>
               </p>
             </div>
@@ -486,8 +486,8 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
                 width: '44px',
                 height: '44px',
                 borderRadius: '12px',
-                backgroundColor: '#EFF6FF',
-                color: '#2563EB',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -601,7 +601,7 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
                     border: isSelected ? '1px solid #B45309' : '1px solid #CBD5E1',
                     backgroundColor: isSelected ? '#D97706' : '#FFFFFF',
                     color: isSelected ? '#FFFFFF' : '#475569',
-                    boxShadow: isSelected ? '0 2px 6px rgba(217, 119, 6, 0.25)' : 'none',
+                    boxShadow: isSelected ? 'var(--brand-glow)' : 'none',
                     transition: 'all 0.15s ease',
                   }}
                 >
@@ -1104,8 +1104,8 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
-            backdropFilter: 'blur(4px)',
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
+            backdropFilter: 'blur(6px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

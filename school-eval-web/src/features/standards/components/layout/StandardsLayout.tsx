@@ -160,7 +160,7 @@ export const StandardsLayout: React.FC<StandardsLayoutProps> = ({
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
             backdropFilter: 'blur(3px)',
             WebkitBackdropFilter: 'blur(3px)',
             zIndex: 9998,

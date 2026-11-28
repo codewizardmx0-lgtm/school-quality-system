@@ -7,7 +7,7 @@
  * - الشريط العلوي ثابت تماماً (Fixed TopBar 68px)
  * - شريط سياق المدرسة الموحد الثابت (Fixed School Context Bar) للشاشات (4، 5، 6، 8)
  * - التمرير حصري لمنطقة المحتوى الداخلية
- * - ثيم الأزرق الملكي (#2563EB / #1D4ED8)
+ * - ثيم الأزرق الملكي (var(--brand-primary) / var(--brand-primary-hover))
  */
 
 import React, { Suspense, lazy, useState, useEffect } from 'react';
@@ -286,7 +286,7 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
             backdropFilter: 'blur(3px)',
             WebkitBackdropFilter: 'blur(3px)',
             zIndex: 9998,

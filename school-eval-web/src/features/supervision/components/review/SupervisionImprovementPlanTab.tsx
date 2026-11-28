@@ -173,9 +173,9 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                   borderRadius: '8px 8px 0 0',
                   fontSize: '13px',
                   fontWeight: 700,
-                  color: isSelected ? '#2563EB' : '#475569',
-                  backgroundColor: isSelected ? '#EFF6FF' : '#F8FAFC',
-                  borderBottom: isSelected ? '2px solid #2563EB' : 'none',
+                  color: isSelected ? 'var(--brand-primary)' : '#475569',
+                  backgroundColor: isSelected ? 'var(--brand-soft)' : '#F8FAFC',
+                  borderBottom: isSelected ? '2px solid var(--brand-primary)' : 'none',
                   borderTop: 'none',
                   borderLeft: 'none',
                   borderRight: 'none',
@@ -190,8 +190,8 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                     fontSize: '11px',
                     padding: '2px 6px',
                     borderRadius: '10px',
-                    backgroundColor: isSelected ? '#DBEAFE' : '#E2E8F0',
-                    color: isSelected ? '#1D4ED8' : '#64748B',
+                    backgroundColor: isSelected ? 'var(--brand-soft-hover)' : '#E2E8F0',
+                    color: isSelected ? 'var(--brand-primary-hover)' : '#64748B',
                   }}
                 >
                   {p.stats.averageProgress}%
@@ -275,9 +275,9 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
               </div>
             </div>
 
-            <div style={{ padding: '16px', borderRadius: '10px', backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
-              <div style={{ fontSize: '11px', fontWeight: 600, color: '#1E40AF' }}>نسبة شمول خطط التحسين للفجوات</div>
-              <div style={{ fontSize: '22px', fontWeight: 800, color: '#2563EB', marginTop: '2px' }}>
+            <div style={{ padding: '16px', borderRadius: '10px', backgroundColor: 'var(--brand-soft)', border: '1px solid var(--brand-border)', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
+              <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--brand-text)' }}>نسبة شمول خطط التحسين للفجوات</div>
+              <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--brand-primary)', marginTop: '2px' }}>
                 {matrixStats.coveragePct}%
               </div>
             </div>
@@ -304,9 +304,9 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                   borderRadius: '6px',
                   fontSize: '12px',
                   fontWeight: 600,
-                  backgroundColor: matrixFilter === 'all' ? '#EFF6FF' : '#FFFFFF',
-                  color: matrixFilter === 'all' ? '#1D4ED8' : '#64748B',
-                  border: matrixFilter === 'all' ? '1px solid #2563EB' : '1px solid #CBD5E1',
+                  backgroundColor: matrixFilter === 'all' ? 'var(--brand-soft)' : '#FFFFFF',
+                  color: matrixFilter === 'all' ? 'var(--brand-primary-hover)' : '#64748B',
+                  border: matrixFilter === 'all' ? '1px solid var(--brand-primary)' : '1px solid #CBD5E1',
                   cursor: 'pointer',
                 }}
               >
@@ -426,9 +426,9 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                             fontSize: '11px',
                             fontWeight: 700,
                             backgroundColor:
-                              item.schoolScore === 2 ? '#DBEAFE' : item.schoolScore === 1 ? '#FEF3C7' : '#FEE2E2',
+                              item.schoolScore === 2 ? 'var(--brand-soft-hover)' : item.schoolScore === 1 ? '#FEF3C7' : '#FEE2E2',
                             color:
-                              item.schoolScore === 2 ? '#1D4ED8' : item.schoolScore === 1 ? '#B45309' : '#B91C1C',
+                              item.schoolScore === 2 ? 'var(--brand-primary-hover)' : item.schoolScore === 1 ? '#B45309' : '#B91C1C',
                           }}
                         >
                           {item.scoreLevelName}
@@ -483,7 +483,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                                   gap: '6px',
                                 }}
                               >
-                                <span style={{ fontWeight: 700, color: '#2563EB' }}>
+                                <span style={{ fontWeight: 700, color: 'var(--brand-primary)' }}>
                                   [{cp.planTitle}]:
                                 </span>
                                 <span>{cp.areaTitle}</span>
@@ -510,7 +510,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                             borderRadius: '6px',
                             backgroundColor: item.isCovered ? '#F1F5F9' : '#FEF2F2',
                             border: `1px solid ${item.isCovered ? '#CBD5E1' : '#FCA5A5'}`,
-                            color: item.isCovered ? '#2563EB' : '#DC2626',
+                            color: item.isCovered ? 'var(--brand-primary)' : '#DC2626',
                             fontSize: '11.5px',
                             fontWeight: 700,
                             cursor: 'pointer',
@@ -568,8 +568,8 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                         borderRadius: '6px',
                         fontSize: '12px',
                         fontWeight: 700,
-                        backgroundColor: '#EFF6FF',
-                        color: '#2563EB',
+                        backgroundColor: 'var(--brand-soft)',
+                        color: 'var(--brand-primary)',
                       }}
                     >
                       {currentPlan.planTypeLabel}
@@ -632,7 +632,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                         width: `${stats.averageProgress}%`,
                         height: '100%',
                         backgroundColor:
-                          stats.averageProgress >= 70 ? '#10B981' : stats.averageProgress >= 40 ? '#2563EB' : '#F59E0B',
+                          stats.averageProgress >= 70 ? '#10B981' : stats.averageProgress >= 40 ? 'var(--brand-primary)' : '#F59E0B',
                       }}
                     />
                   </div>
@@ -668,10 +668,10 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                   </div>
                 </div>
 
-                <div style={{ padding: '12px 16px', borderRadius: '8px', backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE' }}>
-                  <div style={{ fontSize: '11px', color: '#1E40AF', fontWeight: 600 }}>الإجراءات قيد التنفيذ</div>
-                  <div style={{ fontSize: '20px', fontWeight: 800, color: '#2563EB', marginTop: '2px' }}>
-                    {stats.inProgressActions} <span style={{ fontSize: '11px', fontWeight: 500, color: '#1E40AF' }}>إجراءً</span>
+                <div style={{ padding: '12px 16px', borderRadius: '8px', backgroundColor: 'var(--brand-soft)', border: '1px solid var(--brand-border)' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--brand-text)', fontWeight: 600 }}>الإجراءات قيد التنفيذ</div>
+                  <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--brand-primary)', marginTop: '2px' }}>
+                    {stats.inProgressActions} <span style={{ fontSize: '11px', fontWeight: 500, color: 'var(--brand-text)' }}>إجراءً</span>
                   </div>
                 </div>
               </div>
@@ -682,7 +682,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div>
                   <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 800, color: '#1E293B', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Target size={18} color="#2563EB" />
+                    <Target size={18} color="var(--brand-primary)" />
                     مجالات التحسين المستهدفة وتحليل الفجوة المعيارية ({areas.length})
                   </h3>
                   <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: '#64748B' }}>
@@ -791,7 +791,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                         </div>
                         <div>
                           <div style={{ fontSize: '10px', color: '#64748B', fontWeight: 600 }}>الفجوة المعيارية</div>
-                          <div style={{ fontSize: '15px', fontWeight: 800, color: '#2563EB', marginTop: '2px' }}>
+                          <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--brand-primary)', marginTop: '2px' }}>
                             +{area.gap}
                           </div>
                         </div>
@@ -806,12 +806,12 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                       <div
                         style={{
                           fontSize: '11px',
-                          color: '#1E40AF',
+                          color: 'var(--brand-text)',
                           fontWeight: 700,
-                          backgroundColor: '#EFF6FF',
+                          backgroundColor: 'var(--brand-soft)',
                           padding: '6px 10px',
                           borderRadius: '6px',
-                          border: '1px solid #BFDBFE',
+                          border: '1px solid var(--brand-border)',
                         }}
                       >
                         الإجراءات التنفيذية لمعالجة هذا المجال (عدد {area.actionsCount} إجراء)
@@ -826,7 +826,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 800, color: '#1E293B', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <TrendingUp size={18} color="#2563EB" />
+                  <TrendingUp size={18} color="var(--brand-primary)" />
                   جدول الإجراءات التنفيذية وشواهد الإنجاز الميداني ({actions.length})
                 </h3>
 
@@ -939,7 +939,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                                   style={{
                                     width: `${act.completionPercentage}%`,
                                     height: '100%',
-                                    backgroundColor: act.completionPercentage === 100 ? '#10B981' : '#2563EB',
+                                    backgroundColor: act.completionPercentage === 100 ? '#10B981' : 'var(--brand-primary)',
                                   }}
                                 />
                               </div>
@@ -1022,13 +1022,13 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                                   act.status === 'completed' || act.status === 'Done'
                                     ? '#DCFCE7'
                                     : act.status === 'in_progress' || act.status === 'InProgress'
-                                    ? '#EFF6FF'
+                                    ? 'var(--brand-soft)'
                                     : '#F1F5F9',
                                 color:
                                   act.status === 'completed' || act.status === 'Done'
                                     ? '#15803D'
                                     : act.status === 'in_progress' || act.status === 'InProgress'
-                                    ? '#2563EB'
+                                    ? 'var(--brand-primary)'
                                     : '#64748B',
                               }}
                             >

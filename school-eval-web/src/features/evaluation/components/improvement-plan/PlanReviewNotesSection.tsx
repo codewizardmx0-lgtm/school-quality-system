@@ -44,8 +44,8 @@ export const PlanReviewNotesSection: React.FC<PlanReviewNotesSectionProps> = ({
               width: '36px',
               height: '36px',
               borderRadius: '8px',
-              backgroundColor: '#EFF6FF',
-              color: '#2563EB',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -99,7 +99,7 @@ export const PlanReviewNotesSection: React.FC<PlanReviewNotesSectionProps> = ({
               style={{
                 backgroundColor: '#F8FAFC',
                 border: '1px solid #E2E8F0',
-                borderRight: '3px solid #2563EB',
+                borderRight: '3px solid var(--brand-primary)',
                 borderRadius: '10px',
                 padding: '12px 16px',
                 display: 'flex',
@@ -114,9 +114,9 @@ export const PlanReviewNotesSection: React.FC<PlanReviewNotesSectionProps> = ({
                     style={{
                       padding: '1px 8px',
                       borderRadius: '4px',
-                      backgroundColor: note.reviewerRole === 'school_principal' ? '#FEF3C7' : '#DBEAFE',
-                      color: note.reviewerRole === 'school_principal' ? '#92400E' : '#1E40AF',
-                      border: `1px solid ${note.reviewerRole === 'school_principal' ? '#FCD34D' : '#BFDBFE'}`,
+                      backgroundColor: note.reviewerRole === 'school_principal' ? '#FEF3C7' : 'var(--brand-soft-hover)',
+                      color: note.reviewerRole === 'school_principal' ? '#92400E' : 'var(--brand-text)',
+                      border: `1px solid ${note.reviewerRole === 'school_principal' ? '#FCD34D' : 'var(--brand-border)'}`,
                       fontSize: '11px',
                       fontWeight: 700,
                     }}
@@ -168,7 +168,7 @@ export const PlanReviewNotesSection: React.FC<PlanReviewNotesSectionProps> = ({
             style={{
               padding: '9px 18px',
               borderRadius: '8px',
-              backgroundColor: isPrincipal ? '#D97706' : '#2563EB',
+              backgroundColor: isPrincipal ? '#D97706' : 'var(--brand-primary)',
               color: '#FFFFFF',
               border: 'none',
               fontSize: '13px',

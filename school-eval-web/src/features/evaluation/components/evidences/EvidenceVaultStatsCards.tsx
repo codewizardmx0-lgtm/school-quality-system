@@ -165,8 +165,8 @@ export const EvidenceVaultStatsCards: React.FC<EvidenceVaultStatsCardsProps> = (
               width: '36px',
               height: '36px',
               borderRadius: '8px',
-              backgroundColor: '#EFF6FF',
-              color: '#2563EB',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -182,7 +182,7 @@ export const EvidenceVaultStatsCards: React.FC<EvidenceVaultStatsCardsProps> = (
           </span>
         </div>
         <div style={{ height: '6px', backgroundColor: '#F1F5F9', borderRadius: '4px', overflow: 'hidden', marginTop: '8px' }}>
-          <div style={{ height: '100%', width: `${stats.storagePercentage}%`, backgroundColor: '#2563EB', borderRadius: '4px' }} />
+          <div style={{ height: '100%', width: `${stats.storagePercentage}%`, backgroundColor: 'var(--brand-primary)', borderRadius: '4px' }} />
         </div>
       </div>
     </div>

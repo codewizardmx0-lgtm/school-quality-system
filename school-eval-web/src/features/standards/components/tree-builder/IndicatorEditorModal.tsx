@@ -568,7 +568,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
                   { level: 3, label: 'متميز (3)', color: 'emerald', border: 'border-emerald-200', bg: 'bg-emerald-50/50' },
-                  { level: 2, label: 'متحقق (2)', color: 'blue', border: 'border-blue-200', bg: 'bg-blue-50/50' },
+                  { level: 2, label: 'متحقق (2)', color: 'blue', border: 'border-[var(--brand-border)]', bg: 'bg-[var(--brand-soft)]/50' },
                   { level: 1, label: 'متحقق جزئياً (1)', color: 'amber', border: 'border-amber-200', bg: 'bg-amber-50/50' },
                   { level: 0, label: 'غير متحقق (0)', color: 'rose', border: 'border-rose-200', bg: 'bg-rose-50/50' },
                 ].map((item) => {

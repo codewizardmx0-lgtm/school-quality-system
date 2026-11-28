@@ -71,9 +71,9 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
 
   const statusTabs = [
     { key: 'all', label: 'كافة المدارس', count: statusCounts.all },
-    { key: 'Submitted', label: 'مرفوع جديد', count: statusCounts.Submitted, color: '#2563EB' },
+    { key: 'Submitted', label: 'مرفوع جديد', count: statusCounts.Submitted, color: 'var(--brand-primary)' },
     { key: 'NeedsCompletion', label: 'يحتاج استكمال', count: statusCounts.NeedsCompletion, color: '#D97706' },
-    { key: 'UnderReview', label: 'قيد التدقيق', count: statusCounts.UnderReview, color: '#7C3AED' },
+    { key: 'UnderReview', label: 'قيد التدقيق', count: statusCounts.UnderReview, color: 'var(--brand-primary)' },
     { key: 'Completed', label: 'مكتمل', count: statusCounts.Completed, color: '#059669' },
     { key: 'Delayed', label: 'متأخرة عن التسليم (80%)', count: statusCounts.Delayed, color: '#DC2626' },
     { key: 'Draft', label: 'مسودة', count: statusCounts.Draft, color: '#64748B' },
@@ -98,8 +98,8 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
               style={{
                 fontSize: '11px',
                 fontWeight: 700,
-                color: '#2563EB',
-                backgroundColor: '#EFF6FF',
+                color: 'var(--brand-primary)',
+                backgroundColor: 'var(--brand-soft)',
                 padding: '2px 8px',
                 borderRadius: '999px',
               }}
@@ -208,22 +208,22 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
               alignItems: 'center',
               gap: '8px',
               padding: '9px 18px',
-              backgroundColor: !isCentralSupervisor && scope?.hasActiveCycle ? '#94A3B8' : '#2563EB',
+              backgroundColor: !isCentralSupervisor && scope?.hasActiveCycle ? '#94A3B8' : 'var(--brand-primary)',
               color: '#FFFFFF',
               borderRadius: '8px',
               fontSize: '13px',
               fontWeight: 700,
               cursor: !isCentralSupervisor && scope?.hasActiveCycle ? 'not-allowed' : 'pointer',
               border: 'none',
-              boxShadow: !isCentralSupervisor && scope?.hasActiveCycle ? 'none' : '0 4px 12px rgba(37, 99, 235, 0.3)',
+              boxShadow: !isCentralSupervisor && scope?.hasActiveCycle ? 'none' : 'var(--brand-glow)',
               opacity: !isCentralSupervisor && scope?.hasActiveCycle ? 0.7 : 1,
               transition: 'background-color 0.15s ease',
             }}
             onMouseEnter={(e) => {
-              if (!scope?.hasActiveCycle) e.currentTarget.style.backgroundColor = '#1D4ED8';
+              if (!scope?.hasActiveCycle) e.currentTarget.style.backgroundColor = 'var(--brand-primary-hover)';
             }}
             onMouseLeave={(e) => {
-              if (!scope?.hasActiveCycle) e.currentTarget.style.backgroundColor = '#2563EB';
+              if (!scope?.hasActiveCycle) e.currentTarget.style.backgroundColor = 'var(--brand-primary)';
             }}
           >
             <Plus size={16} />
@@ -254,12 +254,12 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
               width: '42px',
               height: '42px',
               borderRadius: '10px',
-              backgroundColor: '#EFF6FF',
-              border: '1px solid #BFDBFE',
+              backgroundColor: 'var(--brand-soft)',
+              border: '1px solid var(--brand-border)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#2563EB',
+              color: 'var(--brand-primary)',
               flexShrink: 0,
             }}
           >
@@ -291,7 +291,7 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
                 <strong>الفترة:</strong> {scope?.startDate || 'غير محدد'} إلى {scope?.endDate || 'غير محدد'}
               </span>
               <span>•</span>
-              <span style={{ color: (scope?.daysRemaining ?? 30) <= 7 ? '#DC2626' : '#2563EB', fontWeight: 700 }}>
+              <span style={{ color: (scope?.daysRemaining ?? 30) <= 7 ? '#DC2626' : 'var(--brand-primary)', fontWeight: 700 }}>
                 متبقي {scope?.daysRemaining ?? 0} يوماً على إغلاق الدورة
               </span>
               <span>•</span>
@@ -345,24 +345,24 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
           alignItems: 'flex-start',
           gap: '12px',
           padding: '14px 18px',
-          backgroundColor: '#EFF6FF',
-          border: '1px solid #BFDBFE',
+          backgroundColor: 'var(--brand-soft)',
+          border: '1px solid var(--brand-border)',
           borderRadius: '10px',
           marginBottom: '20px',
         }}
       >
-        <ShieldAlert size={20} color="#2563EB" style={{ marginTop: '2px', flexShrink: 0 }} />
+        <ShieldAlert size={20} color="var(--brand-primary)" style={{ marginTop: '2px', flexShrink: 0 }} />
         <div style={{ flex: 1 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 800, color: '#1E40AF' }}>
+            <span style={{ fontSize: '13px', fontWeight: 800, color: 'var(--brand-text)' }}>
               محددات الصلاحيات الإشرافية الميدانية (قاعدة عمل {governanceCallout?.ruleCode ?? 'BR-MIN-03'})
             </span>
             <span
               style={{
                 fontSize: '10px',
                 fontWeight: 700,
-                color: '#2563EB',
-                backgroundColor: '#DBEAFE',
+                color: 'var(--brand-primary)',
+                backgroundColor: 'var(--brand-soft-hover)',
                 padding: '1px 6px',
                 borderRadius: '4px',
               }}
@@ -496,8 +496,8 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
                 transition: 'all 0.15s ease',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#EFF6FF';
-                e.currentTarget.style.color = '#2563EB';
+                e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
+                e.currentTarget.style.color = 'var(--brand-primary)';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.backgroundColor = '#F8FAFC';
@@ -541,10 +541,10 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
                     fontSize: '12px',
                     fontWeight: isSelected ? 800 : 600,
                     cursor: 'pointer',
-                    border: isSelected ? '1px solid #1D4ED8' : '1px solid #E2E8F0',
-                    backgroundColor: isSelected ? '#2563EB' : '#FFFFFF',
+                    border: isSelected ? '1px solid var(--brand-primary-hover)' : '1px solid #E2E8F0',
+                    backgroundColor: isSelected ? 'var(--brand-primary)' : '#FFFFFF',
                     color: isSelected ? '#FFFFFF' : '#334155',
-                    boxShadow: isSelected ? '0 2px 6px rgba(37, 99, 235, 0.25)' : 'none',
+                    boxShadow: isSelected ? 'var(--brand-glow)' : 'none',
                     transition: 'all 0.15s ease',
                   }}
                 >
@@ -567,7 +567,7 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
           </div>
 
           <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>
-            المدارس المعروضة: <span style={{ color: '#2563EB', fontWeight: 800 }}>{schools.length}</span> من أصل{' '}
+            المدارس المعروضة: <span style={{ color: 'var(--brand-primary)', fontWeight: 800 }}>{schools.length}</span> من أصل{' '}
             <span style={{ color: '#0F172A', fontWeight: 800 }}>{totalCount}</span>
           </div>
         </div>
@@ -577,8 +577,8 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
           <div
             style={{
               padding: '10px 20px',
-              backgroundColor: '#EFF6FF',
-              borderTop: '1px solid #DBEAFE',
+              backgroundColor: 'var(--brand-soft)',
+              borderTop: '1px solid var(--brand-soft-hover)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -587,7 +587,7 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '12px', color: '#1E40AF', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ fontSize: '12px', color: 'var(--brand-text)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <Filter size={13} />
                 الفلاتر المطبقة:
               </span>
@@ -600,18 +600,18 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
                     gap: '4px',
                     padding: '3px 8px',
                     backgroundColor: '#FFFFFF',
-                    border: '1px solid #BFDBFE',
+                    border: '1px solid var(--brand-border)',
                     borderRadius: '6px',
                     fontSize: '11px',
                     fontWeight: 600,
-                    color: '#1D4ED8',
+                    color: 'var(--brand-primary-hover)',
                   }}
                 >
                   بحث: "{searchTerm.trim()}"
                   <button
                     type="button"
                     onClick={() => setSearchTerm('')}
-                    style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0, color: '#1D4ED8' }}
+                    style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0, color: 'var(--brand-primary-hover)' }}
                   >
                     <X size={12} />
                   </button>
@@ -626,18 +626,18 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
                     gap: '4px',
                     padding: '3px 8px',
                     backgroundColor: '#FFFFFF',
-                    border: '1px solid #BFDBFE',
+                    border: '1px solid var(--brand-border)',
                     borderRadius: '6px',
                     fontSize: '11px',
                     fontWeight: 600,
-                    color: '#1D4ED8',
+                    color: 'var(--brand-primary-hover)',
                   }}
                 >
                   الحالة: {statusTabs.find((t) => t.key === statusFilter)?.label || statusFilter}
                   <button
                     type="button"
                     onClick={() => setStatusFilter('all')}
-                    style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0, color: '#1D4ED8' }}
+                    style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0, color: 'var(--brand-primary-hover)' }}
                   >
                     <X size={12} />
                   </button>
@@ -652,18 +652,18 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
                     gap: '4px',
                     padding: '3px 8px',
                     backgroundColor: '#FFFFFF',
-                    border: '1px solid #BFDBFE',
+                    border: '1px solid var(--brand-border)',
                     borderRadius: '6px',
                     fontSize: '11px',
                     fontWeight: 600,
-                    color: '#1D4ED8',
+                    color: 'var(--brand-primary-hover)',
                   }}
                 >
                   المرحلة: {stageFilter}
                   <button
                     type="button"
                     onClick={() => setStageFilter('all')}
-                    style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0, color: '#1D4ED8' }}
+                    style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0, color: 'var(--brand-primary-hover)' }}
                   >
                     <X size={12} />
                   </button>
@@ -782,9 +782,9 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
               alignItems: 'center',
               gap: '6px',
               padding: '8px 16px',
-              backgroundColor: '#EFF6FF',
-              color: '#1D4ED8',
-              border: '1px solid #BFDBFE',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary-hover)',
+              border: '1px solid var(--brand-border)',
               borderRadius: '6px',
               fontSize: '12px',
               fontWeight: 700,

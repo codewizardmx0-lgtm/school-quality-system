@@ -433,7 +433,7 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
             {/* KPI 1: Standards Diff */}
             <div className="std-kpi-card">
-              <div className="std-kpi-card-stripe" style={{ backgroundColor: '#059669' }} />
+              <div className="std-kpi-card-stripe" style={{ backgroundColor: 'var(--brand-primary)' }} />
               <div>
                 <span style={{ fontSize: '11px', fontWeight: 700, color: '#64748B', display: 'block', marginBottom: '4px' }}>
                   المعايير الرئيسية
@@ -483,7 +483,7 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
 
             {/* KPI 3: Weights Balance Comparison */}
             <div className="std-kpi-card">
-              <div className="std-kpi-card-stripe" style={{ backgroundColor: '#2563EB' }} />
+              <div className="std-kpi-card-stripe" style={{ backgroundColor: 'var(--brand-primary)' }} />
               <div>
                 <span style={{ fontSize: '11px', fontWeight: 700, color: '#64748B', display: 'block', marginBottom: '4px' }}>
                   مجموع الأوزان الموزعة
@@ -491,7 +491,7 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
                 <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
                   {rs?.totalWeight ?? 100}%
                 </h3>
-                <div style={{ fontSize: '12px', marginTop: '6px', fontWeight: 600, color: '#2563EB' }}>
+                <div style={{ fontSize: '12px', marginTop: '6px', fontWeight: 600, color: 'var(--brand-primary)' }}>
                   <span>الأساس: {rs?.baselineTotalWeight ?? 100}% • {rs?.isWeightBalanced ? 'متزن 100.0% ✓' : 'غير متزن ⚠'}</span>
                 </div>
               </div>
@@ -499,7 +499,7 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
 
             {/* KPI 4: Digital Integrity Hash */}
             <div className="std-kpi-card">
-              <div className="std-kpi-card-stripe" style={{ backgroundColor: '#7C3AED' }} />
+              <div className="std-kpi-card-stripe" style={{ backgroundColor: 'var(--brand-primary)' }} />
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span style={{ fontSize: '11px', fontWeight: 700, color: '#64748B' }}>
@@ -696,7 +696,7 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
                                   ? '#FEF3C7'
                                   : std.status === 'added'
                                   ? '#ECFDF5'
-                                  : '#EFF6FF',
+                                  : 'var(--brand-soft)',
                               color:
                                 std.status === 'same'
                                   ? '#475569'
@@ -704,7 +704,7 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
                                   ? '#B45309'
                                   : std.status === 'added'
                                   ? '#047857'
-                                  : '#1D4ED8',
+                                  : 'var(--brand-primary-hover)',
                             }}
                           >
                             {std.status === 'same'
@@ -800,7 +800,7 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
                       const isExpanded = !!expandedIndicators[ind.code];
                       const rubricLevels = [
                         { val: 3, label: 'متميز (3)', color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-                        { val: 2, label: 'متحقق (2)', color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE' },
+                        { val: 2, label: 'متحقق (2)', color: 'var(--brand-primary)', bg: 'var(--brand-soft)', border: 'var(--brand-border)' },
                         { val: 1, label: 'متحقق جزئياً (1)', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
                         { val: 0, label: 'غير متحقق (0)', color: '#DC2626', bg: '#FEF2F2', border: '#FECACA' },
                       ];
@@ -926,9 +926,9 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
                                   style={{
                                     fontSize: '10px',
                                     fontWeight: 700,
-                                    color: evidenceMatch ? '#1D4ED8' : '#7C3AED',
-                                    backgroundColor: evidenceMatch ? '#EFF6FF' : '#F5F3FF',
-                                    border: `1px solid ${evidenceMatch ? '#BFDBFE' : '#DDD6FE'}`,
+                                    color: evidenceMatch ? 'var(--brand-primary-hover)' : 'var(--brand-primary)',
+                                    backgroundColor: evidenceMatch ? 'var(--brand-soft)' : '#F5F3FF',
+                                    border: `1px solid ${evidenceMatch ? 'var(--brand-border)' : 'var(--brand-border)'}`,
                                     padding: '1px 6px',
                                     borderRadius: '6px',
                                     display: 'inline-flex',
@@ -962,7 +962,7 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
                                       ? '#ECFDF5'
                                       : ind.status === 'removed'
                                       ? '#FEF2F2'
-                                      : '#EFF6FF',
+                                      : 'var(--brand-soft)',
                                   color:
                                     ind.status === 'same'
                                       ? '#475569'
@@ -972,7 +972,7 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
                                       ? '#047857'
                                       : ind.status === 'removed'
                                       ? '#DC2626'
-                                      : '#1D4ED8',
+                                      : 'var(--brand-primary-hover)',
                                 }}
                               >
                                 {ind.status === 'same'
@@ -1131,7 +1131,7 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
                                   <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '14px 18px' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
                                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                        <FileCheck2 size={15} color="#2563EB" />
+                                        <FileCheck2 size={15} color="var(--brand-primary)" />
                                         <strong style={{ fontSize: '12px', color: '#0F172A' }}>
                                           متطلبات الشواهد والوثائق (Evidence): كيف كانت في القديم vs كيف أصبحت في الجديد
                                         </strong>
@@ -1149,12 +1149,12 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
 
                                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
                                       {/* New Evidence */}
-                                      <div style={{ backgroundColor: '#EFF6FF', padding: '12px 14px', borderRadius: '10px', border: '1px solid #BFDBFE' }}>
+                                      <div style={{ backgroundColor: 'var(--brand-soft)', padding: '12px 14px', borderRadius: '10px', border: '1px solid var(--brand-border)' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                                          <span style={{ fontSize: '11px', fontWeight: 800, color: '#1E40AF' }}>
+                                          <span style={{ fontSize: '11px', fontWeight: 800, color: 'var(--brand-text)' }}>
                                             شواهد الإصدار الجديد ({targetVerName})
                                           </span>
-                                          <span style={{ fontSize: '10px', fontWeight: 700, color: '#1D4ED8', backgroundColor: '#DBEAFE', padding: '1px 6px', borderRadius: '4px' }}>
+                                          <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--brand-primary-hover)', backgroundColor: 'var(--brand-soft-hover)', padding: '1px 6px', borderRadius: '4px' }}>
                                             {newEvidence.length} متطلبات
                                           </span>
                                         </div>
@@ -1168,7 +1168,7 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
                                                   fontWeight: 600,
                                                   color: '#1E3A8A',
                                                   backgroundColor: '#FFFFFF',
-                                                  border: '1px solid #93C5FD',
+                                                  border: '1px solid var(--brand-border)',
                                                   padding: '3px 10px',
                                                   borderRadius: '8px',
                                                 }}

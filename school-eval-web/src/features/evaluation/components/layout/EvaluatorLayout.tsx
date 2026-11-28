@@ -324,21 +324,21 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
           {isArchiveMode && (
             <div
               style={{
-                backgroundColor: '#EFF6FF',
-                borderBottom: '1px solid #BFDBFE',
+                backgroundColor: 'var(--brand-soft)',
+                borderBottom: '1px solid var(--brand-border)',
                 padding: '10px 24px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 flexWrap: 'wrap',
                 gap: '12px',
-                color: '#1E40AF',
+                color: 'var(--brand-text)',
                 fontSize: '13px',
                 fontWeight: 700,
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <History size={18} color="#2563EB" />
+                <History size={18} color="var(--brand-primary)" />
                 <span>
                   وضع استعراض الأرشيف التاريخي: أنت تعرض دورة تقييم سابقة في وضع القراءة فقط (يُحظر التعديل أو الحذف).
                 </span>
@@ -347,7 +347,7 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
                 type="button"
                 onClick={() => handleSelectArchiveEvaluation(null)}
                 style={{
-                  backgroundColor: '#2563EB',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   border: 'none',
                   borderRadius: '6px',
@@ -484,7 +484,7 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
                   fontWeight: 700,
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
-                  boxShadow: '0 2px 8px rgba(217, 119, 6, 0.25)',
+                  boxShadow: 'var(--brand-glow)',
                 }}
                 title="الانتقال المباشر لمركز التدقيق والمراجعة الشاملة لمدير المدرسة"
               >

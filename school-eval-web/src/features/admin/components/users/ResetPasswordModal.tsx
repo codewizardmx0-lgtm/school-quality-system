@@ -62,8 +62,8 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: 'rgba(15,23,42,0.6)',
-        backdropFilter: 'blur(4px)',
+        backgroundColor: 'rgba(15, 23, 42, 0.55)',
+        backdropFilter: 'blur(6px)',
       }}
       onClick={(e) => {
         if (e.target === e.currentTarget) handleClose();
@@ -154,7 +154,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
                   padding: '11px',
                   borderRadius: theme.radii.lg,
                   border: 'none',
-                  background: 'linear-gradient(90deg, #D97706, #F59E0B)',
+                  background: 'var(--brand-gradient)',
                   color: '#fff',
                   fontSize: theme.typography.fontSizes.sm,
                   fontWeight: 600,

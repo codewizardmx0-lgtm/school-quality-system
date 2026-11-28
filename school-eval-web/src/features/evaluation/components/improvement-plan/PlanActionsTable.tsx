@@ -175,7 +175,7 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                         style={{
                           padding: '8px 18px',
                           borderRadius: '8px',
-                          backgroundColor: '#059669',
+                          backgroundColor: 'var(--brand-primary)',
                           color: '#FFFFFF',
                           border: 'none',
                           fontSize: '12.5px',
@@ -252,19 +252,19 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                                 gap: '4px',
                                 padding: '2px 7px',
                                 borderRadius: '5px',
-                                border: '1px solid #BFDBFE',
-                                backgroundColor: '#EFF6FF',
-                                color: '#1D4ED8',
+                                border: '1px solid var(--brand-border)',
+                                backgroundColor: 'var(--brand-soft)',
+                                color: 'var(--brand-primary-hover)',
                                 fontSize: '11px',
                                 fontWeight: 700,
                                 cursor: 'pointer',
                                 transition: 'all 0.15s ease',
                               }}
                               onMouseEnter={(e) => {
-                                e.currentTarget.style.backgroundColor = '#DBEAFE';
+                                e.currentTarget.style.backgroundColor = 'var(--brand-soft-hover)';
                               }}
                               onMouseLeave={(e) => {
-                                e.currentTarget.style.backgroundColor = '#EFF6FF';
+                                e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
                               }}
                             >
                               <ExternalLink size={11} />
@@ -276,11 +276,11 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                               fontFamily: 'monospace',
                               fontWeight: 800,
                               fontSize: '11px',
-                              backgroundColor: '#EFF6FF',
-                              color: '#1D4ED8',
+                              backgroundColor: 'var(--brand-soft)',
+                              color: 'var(--brand-primary-hover)',
                               padding: '1px 6px',
                               borderRadius: '4px',
-                              border: '1px solid #BFDBFE',
+                              border: '1px solid var(--brand-border)',
                             }}
                           >
                             {action.indicatorCode}
@@ -481,7 +481,7 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                           style={{
                             height: '100%',
                             width: `${action.completionPercentage}%`,
-                            backgroundColor: action.status === 'Done' ? '#059669' : '#2563EB',
+                            backgroundColor: action.status === 'Done' ? '#059669' : 'var(--brand-primary)',
                             borderRadius: '4px',
                           }}
                         />
@@ -507,19 +507,19 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                           action.status === 'Done'
                             ? '#ECFDF5'
                             : action.status === 'InProgress'
-                            ? '#EFF6FF'
+                            ? 'var(--brand-soft)'
                             : '#FFFBEB',
                         color:
                           action.status === 'Done'
                             ? '#059669'
                             : action.status === 'InProgress'
-                            ? '#2563EB'
+                            ? 'var(--brand-primary)'
                             : '#D97706',
                         border:
                           action.status === 'Done'
                             ? '1px solid #A7F3D0'
                             : action.status === 'InProgress'
-                            ? '1px solid #BFDBFE'
+                            ? '1px solid var(--brand-border)'
                             : '1px solid #FDE68A',
                       }}
                     >

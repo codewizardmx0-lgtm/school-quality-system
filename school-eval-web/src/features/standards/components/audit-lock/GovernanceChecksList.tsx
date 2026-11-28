@@ -200,7 +200,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
               ? 'bg-slate-700 text-white'
               : isScheduledState
               ? 'bg-emerald-600 text-white'
-              : 'bg-blue-600 text-white'
+              : 'bg-[var(--brand-primary)] text-white'
           }`}>
             <ShieldCheck className="w-4 h-4" />
             <span>
@@ -229,7 +229,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
 
           <div className="p-3 bg-white/80 rounded-xl border border-emerald-200 space-y-1">
             <span className="text-slate-500 font-semibold flex items-center gap-1">
-              <UserCheck size={13} className="text-blue-600" />
+              <UserCheck size={13} className="text-[var(--brand-primary)]" />
               <span>المسؤول المُقِرّ:</span>
             </span>
             <div className="font-bold text-slate-900 text-sm">
@@ -483,7 +483,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
             right: 0,
             bottom: 0,
             backgroundColor: 'rgba(15, 23, 42, 0.65)',
-            backdropFilter: 'blur(4px)',
+            backdropFilter: 'blur(6px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -604,7 +604,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
                   borderRadius: '8px',
                   fontSize: '13px',
                   fontWeight: 700,
-                  backgroundColor: '#059669',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   border: 'none',
                   cursor: isLocking || !supervisorPassword.trim() ? 'not-allowed' : 'pointer',

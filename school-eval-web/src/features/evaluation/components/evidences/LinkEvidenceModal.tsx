@@ -267,8 +267,8 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.6)',
-        backdropFilter: 'blur(4px)',
+        backgroundColor: 'rgba(15, 23, 42, 0.55)',
+        backdropFilter: 'blur(6px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -310,11 +310,11 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
                 width: '36px',
                 height: '36px',
                 borderRadius: '8px',
-                backgroundColor: '#e0e7ff',
+                backgroundColor: 'var(--brand-soft-hover)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#4338ca',
+                color: 'var(--brand-primary-hover)',
               }}
             >
               <Link2 size={20} />
@@ -370,8 +370,8 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
                         fontSize: '11px',
                         padding: '1px 6px',
                         borderRadius: '4px',
-                        backgroundColor: '#E0E7FF',
-                        color: '#4338CA',
+                        backgroundColor: 'var(--brand-soft-hover)',
+                        color: 'var(--brand-primary-hover)',
                         fontWeight: 700,
                       }}
                     >
@@ -405,9 +405,9 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
               fontSize: '13px',
               fontWeight: 600,
               cursor: 'pointer',
-              border: mode === 'single' ? '2px solid #3b82f6' : '1px solid #e2e8f0',
-              backgroundColor: mode === 'single' ? '#eff6ff' : '#ffffff',
-              color: mode === 'single' ? '#1d4ed8' : '#64748b',
+              border: mode === 'single' ? '2px solid var(--brand-primary)' : '1px solid #e2e8f0',
+              backgroundColor: mode === 'single' ? 'var(--brand-soft)' : '#ffffff',
+              color: mode === 'single' ? 'var(--brand-primary-hover)' : '#64748b',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -428,9 +428,9 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
               fontSize: '13px',
               fontWeight: 600,
               cursor: 'pointer',
-              border: mode === 'multi' ? '2px solid #8b5cf6' : '1px solid #e2e8f0',
+              border: mode === 'multi' ? '2px solid var(--brand-primary)' : '1px solid #e2e8f0',
               backgroundColor: mode === 'multi' ? '#f5f3ff' : '#ffffff',
-              color: mode === 'multi' ? '#6d28d9' : '#64748b',
+              color: mode === 'multi' ? 'var(--brand-text)' : '#64748b',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -521,11 +521,11 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
                           backgroundColor: disabled
                             ? '#f8fafc'
                             : selectedSingleIndicatorId === ind.indicatorId
-                            ? '#eff6ff'
+                            ? 'var(--brand-soft)'
                             : '#ffffff',
                           border:
                             selectedSingleIndicatorId === ind.indicatorId && !disabled
-                              ? '1px solid #3b82f6'
+                              ? '1px solid var(--brand-primary)'
                               : '1px solid transparent',
                           display: 'flex',
                           alignItems: 'center',
@@ -534,7 +534,7 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
                       >
                         <div>
                           <div style={{ fontWeight: 600, fontSize: '12.5px', color: '#1e293b', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                            <span style={{ color: '#2563eb' }}>{ind.code}</span>
+                            <span style={{ color: 'var(--brand-primary)' }}>{ind.code}</span>
                             <span>{ind.title}</span>
                             {disabled && (
                               <span style={{ fontSize: '10px', padding: '1px 6px', borderRadius: '4px', backgroundColor: '#e2e8f0', color: '#475569', fontWeight: 700 }}>
@@ -544,7 +544,7 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
                           </div>
                           <div style={{ fontSize: '11px', color: '#64748b' }}>{ind.standardName}</div>
                         </div>
-                        {selectedSingleIndicatorId === ind.indicatorId && !disabled && <Check size={16} color="#2563eb" />}
+                        {selectedSingleIndicatorId === ind.indicatorId && !disabled && <Check size={16} color="var(--brand-primary)" />}
                       </div>
                     );
                   })}
@@ -641,7 +641,7 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
                     <button
                       type="button"
                       onClick={handleSelectAllFiltered}
-                      style={{ fontSize: '11px', color: '#2563eb', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600 }}
+                      style={{ fontSize: '11px', color: 'var(--brand-primary)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600 }}
                     >
                       تحديد الكل
                     </button>
@@ -699,18 +699,18 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
                           cursor: 'pointer',
                           marginBottom: '4px',
                           backgroundColor: isChecked ? '#f5f3ff' : '#ffffff',
-                          border: isChecked ? '1px solid #8b5cf6' : '1px solid transparent',
+                          border: isChecked ? '1px solid var(--brand-primary)' : '1px solid transparent',
                         }}
                       >
                         <input
                           type="checkbox"
                           checked={isChecked}
                           onChange={() => handleToggleMultiIndicator(ind.indicatorId)}
-                          style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#7c3aed' }}
+                          style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: 'var(--brand-primary)' }}
                         />
                         <div style={{ flex: 1 }}>
                           <div style={{ fontWeight: 600, fontSize: '12.5px', color: '#1e293b', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                            <span style={{ color: '#7c3aed' }}>{ind.code}</span>
+                            <span style={{ color: 'var(--brand-primary)' }}>{ind.code}</span>
                             <span>{ind.title}</span>
                             {isPrior && (
                               <span style={{ fontSize: '10.5px', padding: '1px 6px', borderRadius: '4px', backgroundColor: '#ECFDF5', color: '#047857', border: '1px solid #A7F3D0', fontWeight: 700 }}>
@@ -765,7 +765,7 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
                                   style={{ accentColor: '#D97706' }}
                                 />
                                 <span>
-                                  <strong style={{ color: '#7c3aed', marginLeft: '4px' }}>[{ind.code}]</strong>
+                                  <strong style={{ color: 'var(--brand-primary)', marginLeft: '4px' }}>[{ind.code}]</strong>
                                   {req.title}
                                 </span>
                                 {req.isCovered && (
@@ -874,7 +874,7 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
                 padding: '8px 20px',
                 borderRadius: '8px',
                 border: 'none',
-                backgroundColor: mode === 'unlink' ? '#ef4444' : mode === 'multi' ? '#7c3aed' : '#2563eb',
+                backgroundColor: mode === 'unlink' ? '#ef4444' : mode === 'multi' ? 'var(--brand-primary)' : 'var(--brand-primary)',
                 color: '#ffffff',
                 fontSize: '13px',
                 fontWeight: 700,

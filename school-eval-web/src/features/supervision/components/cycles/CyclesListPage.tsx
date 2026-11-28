@@ -447,7 +447,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
               style={{
                 padding: '9px 14px',
                 borderRadius: '8px',
-                backgroundColor: canLaunchNewCycle ? '#2563EB' : '#94A3B8',
+                backgroundColor: canLaunchNewCycle ? 'var(--brand-primary)' : '#94A3B8',
                 color: '#FFFFFF',
                 border: 'none',
                 fontSize: '13px',
@@ -509,9 +509,9 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
             fontWeight: 800,
             cursor: 'pointer',
             border: 'none',
-            borderBottom: activeTab === 'list' ? '3px solid #2563EB' : '3px solid transparent',
+            borderBottom: activeTab === 'list' ? '3px solid var(--brand-primary)' : '3px solid transparent',
             backgroundColor: 'transparent',
-            color: activeTab === 'list' ? '#2563EB' : '#64748B',
+            color: activeTab === 'list' ? 'var(--brand-primary)' : '#64748B',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
@@ -525,8 +525,8 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
             style={{
               fontSize: '11px',
               fontWeight: 700,
-              backgroundColor: activeTab === 'list' ? '#EFF6FF' : '#F1F5F9',
-              color: activeTab === 'list' ? '#1D4ED8' : '#64748B',
+              backgroundColor: activeTab === 'list' ? 'var(--brand-soft)' : '#F1F5F9',
+              color: activeTab === 'list' ? 'var(--brand-primary-hover)' : '#64748B',
               padding: '2px 7px',
               borderRadius: '999px',
             }}
@@ -547,9 +547,9 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
             fontWeight: 800,
             cursor: 'pointer',
             border: 'none',
-            borderBottom: activeTab === 'form' ? '3px solid #2563EB' : '3px solid transparent',
+            borderBottom: activeTab === 'form' ? '3px solid var(--brand-primary)' : '3px solid transparent',
             backgroundColor: 'transparent',
-            color: activeTab === 'form' ? '#2563EB' : '#64748B',
+            color: activeTab === 'form' ? 'var(--brand-primary)' : '#64748B',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
@@ -595,7 +595,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
               style={{
                 backgroundColor: '#FFFFFF',
                 borderRadius: '12px',
-                border: activeCycle ? '1px solid #BFDBFE' : '1px solid #E2E8F0',
+                border: activeCycle ? '1px solid var(--brand-border)' : '1px solid #E2E8F0',
                 padding: '20px',
                 boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
                 position: 'relative',
@@ -613,8 +613,8 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                     fontWeight: 700,
                     padding: '2px 8px',
                     borderRadius: '999px',
-                    backgroundColor: activeCycle ? '#EFF6FF' : '#F1F5F9',
-                    color: activeCycle ? '#1D4ED8' : '#64748B',
+                    backgroundColor: activeCycle ? 'var(--brand-soft)' : '#F1F5F9',
+                    color: activeCycle ? 'var(--brand-primary-hover)' : '#64748B',
                   }}
                 >
                   <Clock size={12} />
@@ -757,9 +757,9 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                       fontSize: '12px',
                       fontWeight: 700,
                       cursor: 'pointer',
-                      border: isSelected ? '1px solid #2563EB' : '1px solid #E2E8F0',
-                      backgroundColor: isSelected ? '#EFF6FF' : '#FFFFFF',
-                      color: isSelected ? '#1D4ED8' : '#64748B',
+                      border: isSelected ? '1px solid var(--brand-primary)' : '1px solid #E2E8F0',
+                      backgroundColor: isSelected ? 'var(--brand-soft)' : '#FFFFFF',
+                      color: isSelected ? 'var(--brand-primary-hover)' : '#64748B',
                       transition: 'all 0.15s ease',
                     }}
                   >
@@ -873,7 +873,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
           >
             {isLoading ? (
               <div style={{ padding: '60px 20px', textAlign: 'center', color: '#64748B' }}>
-                <Loader2 size={32} className="animate-spin" style={{ margin: '0 auto 12px', color: '#2563EB' }} />
+                <Loader2 size={32} className="animate-spin" style={{ margin: '0 auto 12px', color: 'var(--brand-primary)' }} />
                 <p style={{ fontSize: '14px', margin: 0 }}>جاري استرجاع سجل الدورات التقييمية...</p>
               </div>
             ) : error ? (
@@ -994,8 +994,8 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                 display: 'inline-block',
                                 fontSize: '12px',
                                 fontWeight: 700,
-                                color: cycle.scopeGovernorate ? '#1D4ED8' : '#0F172A',
-                                backgroundColor: cycle.scopeGovernorate ? '#EFF6FF' : '#F1F5F9',
+                                color: cycle.scopeGovernorate ? 'var(--brand-primary-hover)' : '#0F172A',
+                                backgroundColor: cycle.scopeGovernorate ? 'var(--brand-soft)' : '#F1F5F9',
                                 padding: '3px 8px',
                                 borderRadius: '6px',
                               }}
@@ -1023,7 +1023,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                 cursor: 'pointer',
                               }}
                             >
-                              <Building2 size={14} color="#2563EB" />
+                              <Building2 size={14} color="var(--brand-primary)" />
                               <span>{cycle.participationsCount ?? 0} مدرسة</span>
                             </button>
                           </td>
@@ -1071,9 +1071,9 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                   borderRadius: '6px',
                                   fontSize: '11.5px',
                                   fontWeight: 700,
-                                  color: '#1D4ED8',
-                                  backgroundColor: '#EFF6FF',
-                                  border: '1px solid #BFDBFE',
+                                  color: 'var(--brand-primary-hover)',
+                                  backgroundColor: 'var(--brand-soft)',
+                                  border: '1px solid var(--brand-border)',
                                   cursor: 'pointer',
                                 }}
                               >

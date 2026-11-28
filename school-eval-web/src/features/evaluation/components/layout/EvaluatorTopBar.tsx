@@ -18,7 +18,6 @@ import { evaluatorApi } from '../../api/evaluatorApi';
 import { useAuth } from '../../../auth/AuthContext';
 import { ConfirmationDialog } from '../../../admin/components/common/ConfirmationDialog';
 import { UniversalNotificationsDrawer } from '../../../../components/notifications/UniversalNotificationsDrawer';
-import { ThemeSwitcher } from '../../../../components/ui/ThemeSwitcher';
 
 interface EvaluatorTopBarProps {
   activeScreen: EvaluatorScreen;
@@ -283,14 +282,14 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
               style={{
                 alignItems: 'center',
                 gap: '6px',
-                backgroundColor: selectedArchiveEvalId ? '#EFF6FF' : '#F0FDF4',
-                border: `1px solid ${selectedArchiveEvalId ? '#93C5FD' : '#BBF7D0'}`,
+                backgroundColor: selectedArchiveEvalId ? 'var(--brand-soft)' : '#F0FDF4',
+                border: `1px solid ${selectedArchiveEvalId ? 'var(--brand-border)' : '#BBF7D0'}`,
                 borderRadius: '8px',
                 padding: '4px 8px',
               }}
               title="استعراض أرشيف دورات التقييم السابقة للمدرسة (للقراءة فقط)"
             >
-              <Calendar size={14} color={selectedArchiveEvalId ? '#2563EB' : '#16A34A'} />
+              <Calendar size={14} color={selectedArchiveEvalId ? 'var(--brand-primary)' : '#16A34A'} />
               <select
                 value={selectedArchiveEvalId ? String(selectedArchiveEvalId) : ''}
                 onChange={(e) => {
@@ -302,7 +301,7 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
                   background: 'transparent',
                   fontSize: '12px',
                   fontWeight: 700,
-                  color: selectedArchiveEvalId ? '#1E40AF' : '#166534',
+                  color: selectedArchiveEvalId ? 'var(--brand-text)' : '#166534',
                   outline: 'none',
                   cursor: 'pointer',
                   paddingLeft: '4px',
@@ -338,9 +337,6 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
               <span>الدورة التقييمية: {schoolInfo?.evaluationCycle?.academicYear || schoolInfo?.academicYear || '2025/2026'}</span>
             </div>
           )}
-
-          {/* Unified 3-Theme Switcher */}
-          <ThemeSwitcher compact={isMobile} />
 
           {/* Notifications Bell */}
           <button
@@ -432,7 +428,7 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
                   fontSize: '12px',
                   boxShadow: isPrincipal
                     ? '0 2px 6px rgba(2, 132, 199, 0.25)'
-                    : '0 2px 6px rgba(5, 150, 105, 0.25)',
+                    : 'var(--brand-glow)',
                   flexShrink: 0,
                 }}
               >

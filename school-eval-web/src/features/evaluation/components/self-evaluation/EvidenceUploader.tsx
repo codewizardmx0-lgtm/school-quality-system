@@ -235,9 +235,9 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
                       fontWeight: 800,
                       padding: '2px 8px',
                       borderRadius: '4px',
-                      backgroundColor: req.isCovered ? '#ECFDF5' : req.required ? '#FEF2F2' : '#EFF6FF',
-                      color: req.isCovered ? '#059669' : req.required ? '#DC2626' : '#2563EB',
-                      border: `1px solid ${req.isCovered ? '#A7F3D0' : req.required ? '#FECACA' : '#BFDBFE'}`,
+                      backgroundColor: req.isCovered ? '#ECFDF5' : req.required ? '#FEF2F2' : 'var(--brand-soft)',
+                      color: req.isCovered ? '#059669' : req.required ? '#DC2626' : 'var(--brand-primary)',
+                      border: `1px solid ${req.isCovered ? '#A7F3D0' : req.required ? '#FECACA' : 'var(--brand-border)'}`,
                       whiteSpace: 'nowrap',
                       marginTop: '2px',
                     }}
@@ -367,13 +367,13 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
                   gap: '5px',
                   padding: '6px 14px',
                   borderRadius: '6px',
-                  backgroundColor: '#059669',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   border: 'none',
                   fontSize: '11.5px',
                   fontWeight: 700,
                   cursor: 'pointer',
-                  boxShadow: '0 1px 3px rgba(5, 150, 105, 0.25)',
+                  boxShadow: 'var(--brand-glow)',
                   transition: 'background-color 0.15s',
                 }}
               >
@@ -529,7 +529,7 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
                 <span>{uploadProgress}%</span>
               </div>
               <div style={{ height: '6px', backgroundColor: '#E2E8F0', borderRadius: '4px', overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: `${uploadProgress}%`, backgroundColor: '#059669', transition: 'width 0.2s' }} />
+                <div style={{ height: '100%', width: `${uploadProgress}%`, backgroundColor: 'var(--brand-primary)', transition: 'width 0.2s' }} />
               </div>
             </div>
           )}
@@ -588,8 +588,8 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
                       width: '32px',
                       height: '32px',
                       borderRadius: '6px',
-                      backgroundColor: '#EFF6FF',
-                      color: '#2563EB',
+                      backgroundColor: 'var(--brand-soft)',
+                      color: 'var(--brand-primary)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -642,11 +642,11 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
                           gap: '4px',
                           padding: '5px 10px',
                           borderRadius: '6px',
-                          backgroundColor: '#EFF6FF',
-                          color: '#1D4ED8',
+                          backgroundColor: 'var(--brand-soft)',
+                          color: 'var(--brand-primary-hover)',
                           fontSize: '11.5px',
                           fontWeight: 700,
-                          border: '1px solid #BFDBFE',
+                          border: '1px solid var(--brand-border)',
                           cursor: 'pointer',
                         }}
                         title="إدارة علاقات الشاهد (ربط بمؤشرات أخرى، نقل لمؤشر آخر، أو فك الارتباط)"
@@ -1013,13 +1013,13 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
                     gap: '6px',
                     padding: '7px 16px',
                     borderRadius: '8px',
-                    backgroundColor: '#059669',
+                    backgroundColor: 'var(--brand-primary)',
                     color: '#FFFFFF',
                     border: 'none',
                     fontSize: '12px',
                     fontWeight: 700,
                     cursor: 'pointer',
-                    boxShadow: '0 1px 3px rgba(5, 150, 105, 0.3)',
+                    boxShadow: 'var(--brand-glow)',
                   }}
                 >
                   <Download size={14} />

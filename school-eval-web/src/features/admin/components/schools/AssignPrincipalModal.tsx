@@ -135,7 +135,7 @@ export const AssignPrincipalModal: React.FC<AssignPrincipalModalProps> = ({
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: 'rgba(15, 23, 42, 0.65)',
-        backdropFilter: 'blur(4px)',
+        backdropFilter: 'blur(6px)',
         padding: '16px',
         direction: 'rtl',
       }}
@@ -316,7 +316,7 @@ export const AssignPrincipalModal: React.FC<AssignPrincipalModalProps> = ({
                 padding: '9px 22px',
                 borderRadius: theme.radii.lg,
                 border: 'none',
-                background: 'linear-gradient(90deg, #059669, #10B981)',
+                background: 'var(--brand-gradient)',
                 color: '#fff',
                 fontSize: theme.typography.fontSizes.sm,
                 fontWeight: 600,

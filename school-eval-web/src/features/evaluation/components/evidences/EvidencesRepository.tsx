@@ -486,9 +486,9 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
             fontSize: '13.5px',
             fontWeight: 700,
             cursor: 'pointer',
-            border: activeTab === 'inventory' ? '2px solid #2563EB' : '1px solid #E2E8F0',
-            backgroundColor: activeTab === 'inventory' ? '#EFF6FF' : '#FFFFFF',
-            color: activeTab === 'inventory' ? '#1E40AF' : '#64748B',
+            border: activeTab === 'inventory' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
+            backgroundColor: activeTab === 'inventory' ? 'var(--brand-soft)' : '#FFFFFF',
+            color: activeTab === 'inventory' ? 'var(--brand-text)' : '#64748B',
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
@@ -525,9 +525,9 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
           style={{
             padding: '12px 18px',
             borderRadius: '10px',
-            backgroundColor: hasAnyUploadEvidencePermission ? '#EFF6FF' : '#FFFBEB',
-            border: hasAnyUploadEvidencePermission ? '1px solid #BFDBFE' : '1px solid #FCD34D',
-            color: hasAnyUploadEvidencePermission ? '#1E40AF' : '#92400E',
+            backgroundColor: hasAnyUploadEvidencePermission ? 'var(--brand-soft)' : '#FFFBEB',
+            border: hasAnyUploadEvidencePermission ? '1px solid var(--brand-border)' : '1px solid #FCD34D',
+            color: hasAnyUploadEvidencePermission ? 'var(--brand-text)' : '#92400E',
             fontSize: '13px',
             fontWeight: 700,
             display: 'flex',
@@ -727,9 +727,9 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
                 style={{
                   padding: '7px 12px',
                   borderRadius: '8px',
-                  border: `1px solid ${selectedFormats.length > 0 ? '#2563EB' : '#CBD5E1'}`,
-                  backgroundColor: selectedFormats.length > 0 ? '#EFF6FF' : '#FFFFFF',
-                  color: selectedFormats.length > 0 ? '#1E40AF' : '#334155',
+                  border: `1px solid ${selectedFormats.length > 0 ? 'var(--brand-primary)' : '#CBD5E1'}`,
+                  backgroundColor: selectedFormats.length > 0 ? 'var(--brand-soft)' : '#FFFFFF',
+                  color: selectedFormats.length > 0 ? 'var(--brand-text)' : '#334155',
                   fontSize: '12.5px',
                   fontWeight: selectedFormats.length > 0 ? 700 : 500,
                   cursor: 'pointer',
@@ -786,7 +786,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
                           padding: '6px 8px',
                           borderRadius: '6px',
                           cursor: 'pointer',
-                          backgroundColor: isChecked ? '#EFF6FF' : 'transparent',
+                          backgroundColor: isChecked ? 'var(--brand-soft)' : 'transparent',
                           fontSize: '11.5px',
                           color: '#334155',
                         }}
@@ -816,9 +816,9 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
                 style={{
                   padding: '7px 12px',
                   borderRadius: '8px',
-                  border: `1px solid ${selectedDocumentTypes.length > 0 ? '#7C3AED' : '#CBD5E1'}`,
+                  border: `1px solid ${selectedDocumentTypes.length > 0 ? 'var(--brand-primary)' : '#CBD5E1'}`,
                   backgroundColor: selectedDocumentTypes.length > 0 ? '#F5F3FF' : '#FFFFFF',
-                  color: selectedDocumentTypes.length > 0 ? '#6D28D9' : '#334155',
+                  color: selectedDocumentTypes.length > 0 ? 'var(--brand-text)' : '#334155',
                   fontSize: '12.5px',
                   fontWeight: selectedDocumentTypes.length > 0 ? 700 : 500,
                   cursor: 'pointer',
@@ -1066,13 +1066,13 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
                 </span>
               ))}
               {selectedFormats.map((fmt) => (
-                <span key={fmt} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '6px', backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', fontSize: '11px', color: '#1E40AF', fontWeight: 700 }}>
+                <span key={fmt} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '6px', backgroundColor: 'var(--brand-soft)', border: '1px solid var(--brand-border)', fontSize: '11px', color: 'var(--brand-text)', fontWeight: 700 }}>
                   {FORMAT_OPTIONS.find((f) => f.key === fmt)?.label || fmt}
                   <X size={11} style={{ cursor: 'pointer' }} onClick={() => setSelectedFormats((prev) => prev.filter((k) => k !== fmt))} />
                 </span>
               ))}
               {selectedDocumentTypes.map((type) => (
-                <span key={type} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '6px', backgroundColor: '#F5F3FF', border: '1px solid #DDD6FE', fontSize: '11px', color: '#6D28D9', fontWeight: 700 }}>
+                <span key={type} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '6px', backgroundColor: '#F5F3FF', border: '1px solid var(--brand-border)', fontSize: '11px', color: 'var(--brand-text)', fontWeight: 700 }}>
                   {DOC_TYPE_OPTIONS.find((t) => t.key === type)?.label || type}
                   <X size={11} style={{ cursor: 'pointer' }} onClick={() => setSelectedDocumentTypes((prev) => prev.filter((t) => t !== type))} />
                 </span>
@@ -1210,13 +1210,13 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
                 gap: '6px',
                 padding: '8px 16px',
                 borderRadius: '8px',
-                backgroundColor: '#059669',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#FFFFFF',
                 fontSize: '13px',
                 fontWeight: 700,
                 border: 'none',
                 cursor: 'pointer',
-                boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)',
+                boxShadow: 'var(--brand-glow)',
               }}
             >
               <UploadCloud size={16} />

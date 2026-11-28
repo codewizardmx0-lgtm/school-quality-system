@@ -129,7 +129,7 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
     const level = item.score ?? 0;
     const config: Record<number, { bg: string; text: string; border: string; label: string }> = {
       3: { bg: '#ECFDF5', text: '#059669', border: '#A7F3D0', label: 'المستوى 3: متحقق' },
-      2: { bg: '#EFF6FF', text: '#2563EB', border: '#BFDBFE', label: 'المستوى 2: متحقق بدرجة متوسطة' },
+      2: { bg: 'var(--brand-soft)', text: 'var(--brand-primary)', border: 'var(--brand-border)', label: 'المستوى 2: متحقق بدرجة متوسطة' },
       1: { bg: '#FFFBEB', text: '#D97706', border: '#FDE68A', label: 'المستوى 1: متحقق بدرجة ضعيفة' },
       0: { bg: '#FEF2F2', text: '#DC2626', border: '#FECACA', label: 'المستوى 0: غير متوفر' },
     };
@@ -178,7 +178,7 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
             gap: '4px',
           }}
         >
-          <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#059669' }} />
+          <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--brand-primary)' }} />
           مستوفٍ ({count} شاهد{mandatory > 0 ? ` • غطى ${covered}/${mandatory}` : ''})
         </span>
       );
@@ -358,9 +358,9 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
                 gap: '5px',
                 padding: '2px 8px',
                 borderRadius: '6px',
-                backgroundColor: '#EFF6FF',
-                border: '1px solid #BFDBFE',
-                color: '#1E40AF',
+                backgroundColor: 'var(--brand-soft)',
+                border: '1px solid var(--brand-border)',
+                color: 'var(--brand-text)',
                 fontSize: '11px',
                 fontWeight: 600,
               }}
@@ -553,7 +553,7 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
                         gap: '6px',
                         padding: '6px 14px',
                         borderRadius: '6px',
-                        backgroundColor: '#059669',
+                        backgroundColor: 'var(--brand-primary)',
                         color: '#FFFFFF',
                         fontSize: '12px',
                         fontWeight: 700,

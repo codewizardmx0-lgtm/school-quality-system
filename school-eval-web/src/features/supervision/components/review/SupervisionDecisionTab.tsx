@@ -79,7 +79,7 @@ export const SupervisionDecisionTab: React.FC<SupervisionDecisionTabProps> = ({
             gap: '8px',
           }}
         >
-          <ShieldCheck size={18} color="#2563EB" />
+          <ShieldCheck size={18} color="var(--brand-primary)" />
           نتائج الفحص والتحقق الآلي لمخرج التقييم
         </h3>
 
@@ -228,8 +228,8 @@ export const SupervisionDecisionTab: React.FC<SupervisionDecisionTabProps> = ({
                 width: '36px',
                 height: '36px',
                 borderRadius: '8px',
-                backgroundColor: '#EFF6FF',
-                color: '#2563EB',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -376,7 +376,7 @@ export const SupervisionDecisionTab: React.FC<SupervisionDecisionTabProps> = ({
                         {def.note}
                       </td>
 
-                      <td style={{ padding: '14px 16px', fontSize: '12px', color: '#2563EB', maxWidth: '280px' }}>
+                      <td style={{ padding: '14px 16px', fontSize: '12px', color: 'var(--brand-primary)', maxWidth: '280px' }}>
                         {def.directives || 'استيفاء الوثائق والشواهد اللازمة وفق أداة التحقق المقررة.'}
                       </td>
                     </tr>
@@ -421,7 +421,7 @@ export const SupervisionDecisionTab: React.FC<SupervisionDecisionTabProps> = ({
             gap: '8px',
           }}
         >
-          <Lock size={18} color="#2563EB" />
+          <Lock size={18} color="var(--brand-primary)" />
           القرار الإشرافي وإغلاق المراجعة
         </h3>
 
@@ -595,7 +595,7 @@ export const SupervisionDecisionTab: React.FC<SupervisionDecisionTabProps> = ({
                 borderRadius: '12px',
                 backgroundColor: '#FFFFFF',
                 border: '1px solid #86EFAC',
-                boxShadow: '0 2px 8px rgba(16, 185, 129, 0.08)',
+                boxShadow: 'var(--brand-glow)',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',

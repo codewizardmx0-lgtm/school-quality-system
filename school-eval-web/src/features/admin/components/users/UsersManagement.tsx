@@ -208,12 +208,12 @@ export const UsersManagement: React.FC<UsersManagementProps> = ({ onNavigate, ad
               padding: '10px 20px',
               borderRadius: theme.radii.lg,
               border: 'none',
-              background: 'linear-gradient(90deg, #4F46E5, #6366F1)',
+              background: 'var(--brand-gradient)',
               color: '#fff',
               fontSize: theme.typography.fontSizes.sm,
               fontWeight: 600,
               cursor: 'pointer',
-              boxShadow: '0 4px 12px rgba(79, 70, 229, 0.3)',
+              boxShadow: 'var(--brand-glow)',
               fontFamily: theme.typography.fontFamily.sans,
             }}
           >
@@ -237,8 +237,8 @@ export const UsersManagement: React.FC<UsersManagementProps> = ({ onNavigate, ad
           value={loading ? '...' : `${totalUsers} مستخدماً`}
           subtitle={loading ? '...' : `${activeUsers} حساباً نشطاً`}
           icon={<Users size={24} />}
-          iconBgColor="#EFF6FF"
-          iconColor="#2563EB"
+          iconBgColor="var(--brand-soft)"
+          iconColor="var(--brand-primary)"
         />
         <StatCard
           title="مقيّمو ومسؤولو الجودة بالمدرسة"
@@ -526,13 +526,13 @@ export const UsersManagement: React.FC<UsersManagementProps> = ({ onNavigate, ad
                             borderRadius: '50%',
                             backgroundColor:
                               user.userType === 'school'
-                                ? '#EDE9FE'
+                                ? 'var(--brand-soft)'
                                 : user.userType === 'ministry'
                                 ? '#CFFAFE'
                                 : '#FEF3C7',
                             color:
                               user.userType === 'school'
-                                ? '#6D28D9'
+                                ? 'var(--brand-text)'
                                 : user.userType === 'ministry'
                                 ? '#0E7490'
                                 : '#B45309',
@@ -588,7 +588,7 @@ export const UsersManagement: React.FC<UsersManagementProps> = ({ onNavigate, ad
                         </div>
                       ) : user.userType === 'ministry' ? (
                         <div>
-                          <div style={{ fontSize: theme.typography.fontSizes.sm, color: '#4338CA', fontWeight: 600 }}>
+                          <div style={{ fontSize: theme.typography.fontSizes.sm, color: 'var(--brand-primary-hover)', fontWeight: 600 }}>
                             إشراف مركزي عام
                           </div>
                           <div style={{ fontSize: theme.typography.fontSizes.xs, color: theme.colors.neutral[400] }}>
@@ -707,14 +707,14 @@ export const UsersManagement: React.FC<UsersManagementProps> = ({ onNavigate, ad
           backgroundColor: '#F8FAFC',
           borderRadius: theme.radii.xl,
           border: '1px solid #E2E8F0',
-          borderRight: '4px solid #4F46E5',
+          borderRight: '4px solid var(--brand-primary)',
           marginBottom: '28px',
           display: 'flex',
           gap: '12px',
           alignItems: 'flex-start',
         }}
       >
-        <ShieldAlert size={20} color="#4F46E5" style={{ flexShrink: 0, marginTop: '2px' }} />
+        <ShieldAlert size={20} color="var(--brand-primary)" style={{ flexShrink: 0, marginTop: '2px' }} />
         <div>
           <div style={{ fontSize: theme.typography.fontSizes.sm, fontWeight: 700, color: '#1E293B', marginBottom: '4px' }}>
             مبدأ الفصل الصارم بين الصلاحيات (Separation of Duties)

@@ -73,14 +73,14 @@ export const AdminAuditStreamCard: React.FC<AdminAuditStreamCardProps> = ({
             borderRadius: '8px',
             backgroundColor: '#F8FAFC',
             border: '1px solid #CBD5E1',
-            color: '#4F46E5',
+            color: 'var(--brand-primary)',
             fontSize: '0.8rem',
             fontWeight: 700,
             cursor: 'pointer',
             transition: 'all 0.15s ease',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = '#EEF2FF';
+            e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
             e.currentTarget.style.borderColor = '#A5B4FC';
           }}
           onMouseLeave={(e) => {
@@ -124,8 +124,8 @@ export const AdminAuditStreamCard: React.FC<AdminAuditStreamCardProps> = ({
                     width: '40px',
                     height: '40px',
                     borderRadius: '50%',
-                    backgroundColor: '#EEF2FF',
-                    color: '#4F46E5',
+                    backgroundColor: 'var(--brand-soft)',
+                    color: 'var(--brand-primary)',
                     fontWeight: 800,
                     fontSize: '0.85rem',
                     display: 'flex',

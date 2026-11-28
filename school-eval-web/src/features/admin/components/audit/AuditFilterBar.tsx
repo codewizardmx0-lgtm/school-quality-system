@@ -192,7 +192,7 @@ export const AuditFilterBar: React.FC<AuditFilterBarProps> = ({
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
-            backgroundColor: selectedActions.length > 0 ? '#EEF2FF' : '#FFFFFF',
+            backgroundColor: selectedActions.length > 0 ? 'var(--brand-soft)' : '#FFFFFF',
             borderColor: selectedActions.length > 0 ? '#818CF8' : theme.colors.neutral[200],
             color: selectedActions.length > 0 ? '#3730A3' : theme.colors.neutral[800],
             fontWeight: selectedActions.length > 0 ? 700 : 500,
@@ -213,7 +213,7 @@ export const AuditFilterBar: React.FC<AuditFilterBarProps> = ({
                 width: '16px',
                 height: '16px',
                 borderRadius: '50%',
-                backgroundColor: '#C7D2FE',
+                backgroundColor: 'var(--brand-border)',
                 color: '#3730A3',
                 fontSize: '10px',
                 cursor: 'pointer',
@@ -223,7 +223,7 @@ export const AuditFilterBar: React.FC<AuditFilterBarProps> = ({
               <X size={10} />
             </span>
           )}
-          <ChevronDown size={14} color={selectedActions.length > 0 ? '#4F46E5' : theme.colors.neutral[400]} />
+          <ChevronDown size={14} color={selectedActions.length > 0 ? 'var(--brand-primary)' : theme.colors.neutral[400]} />
         </button>
 
         {/* Dropdown Floating Panel */}
@@ -286,7 +286,7 @@ export const AuditFilterBar: React.FC<AuditFilterBarProps> = ({
                       background: 'none',
                       border: 'none',
                       fontSize: '11px',
-                      color: '#4F46E5',
+                      color: 'var(--brand-primary)',
                       fontWeight: 700,
                       cursor: 'pointer',
                       padding: '2px 4px',
@@ -346,7 +346,7 @@ export const AuditFilterBar: React.FC<AuditFilterBarProps> = ({
                         padding: '7px 10px',
                         borderRadius: '6px',
                         cursor: 'pointer',
-                        backgroundColor: isChecked ? '#EEF2FF' : 'transparent',
+                        backgroundColor: isChecked ? 'var(--brand-soft)' : 'transparent',
                         transition: 'background-color 0.1s ease',
                       }}
                       onMouseEnter={(e) => {
@@ -362,8 +362,8 @@ export const AuditFilterBar: React.FC<AuditFilterBarProps> = ({
                             width: '16px',
                             height: '16px',
                             borderRadius: '4px',
-                            border: isChecked ? '1.5px solid #4F46E5' : '1.5px solid #CBD5E1',
-                            backgroundColor: isChecked ? '#4F46E5' : '#FFFFFF',
+                            border: isChecked ? '1.5px solid var(--brand-primary)' : '1.5px solid #CBD5E1',
+                            backgroundColor: isChecked ? 'var(--brand-primary)' : '#FFFFFF',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -386,7 +386,7 @@ export const AuditFilterBar: React.FC<AuditFilterBarProps> = ({
                       <span
                         style={{
                           fontSize: '10px',
-                          color: isChecked ? '#6366F1' : '#94A3B8',
+                          color: isChecked ? 'var(--brand-primary)' : '#94A3B8',
                           direction: 'ltr',
                           fontFamily: 'monospace',
                         }}

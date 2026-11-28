@@ -68,7 +68,7 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
           style={{
             padding: '10px 20px',
             borderRadius: '8px',
-            backgroundColor: '#059669',
+            backgroundColor: 'var(--brand-primary)',
             color: '#FFFFFF',
             fontWeight: 700,
             fontSize: '13px',
@@ -170,7 +170,7 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
       id: 'level-2',
       label: 'المستوى 2: متحقق بدرجة متوسطة',
       value: l2,
-      color: '#3B82F6',
+      color: 'var(--brand-primary)',
       description: 'أداءات متحققة بصورة متوسطة الفاعلية مع وجود مجال للتحسين وخطط للتطوير',
     },
     {
@@ -211,7 +211,7 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
       {/* 1. School Banner & Evaluator Identity */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #064E3B 0%, #065F46 45%, #047857 100%)',
+          background: 'var(--brand-gradient)',
           borderRadius: '16px',
           padding: '24px 30px',
           color: '#FFFFFF',
@@ -429,7 +429,7 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
               fontSize: '13px',
               border: 'none',
               cursor: 'pointer',
-              boxShadow: '0 2px 6px rgba(217, 119, 6, 0.25)',
+              boxShadow: 'var(--brand-glow)',
             }}
           >
             فتح طلب الاستكمال
@@ -451,7 +451,7 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 800, color: '#1E293B' }}>
-            <Info size={18} color="#2563EB" />
+            <Info size={18} color="var(--brand-primary)" />
             <span>المذكرات والتوجيهات الإشرافية الميدانية الموجهة للمدرسة ({dashboardData.supervisorNotes.length})</span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '10px' }}>
@@ -556,7 +556,7 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
               style={{
                 height: '100%',
                 width: `${kpis.completionPercentage}%`,
-                backgroundColor: '#059669',
+                backgroundColor: 'var(--brand-primary)',
                 borderRadius: '4px',
               }}
             />
@@ -593,8 +593,8 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
                 width: '38px',
                 height: '38px',
                 borderRadius: '10px',
-                backgroundColor: '#EFF6FF',
-                color: '#2563EB',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -853,15 +853,15 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
             </div>
 
             {/* Level 2 */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '10px', backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '10px', backgroundColor: 'var(--brand-soft)', border: '1px solid var(--brand-border)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#3B82F6' }} />
+                <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: 'var(--brand-primary)' }} />
                 <div>
-                  <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#1E40AF' }}>المستوى 2: متحقق بدرجة متوسطة</div>
-                  <div style={{ fontSize: '11px', color: '#1D4ED8' }}>أداءات متحققة بصورة متوسطة الفاعلية مع وجود مجال للتحسين وخطط للتطوير</div>
+                  <div style={{ fontSize: '12.5px', fontWeight: 800, color: 'var(--brand-text)' }}>المستوى 2: متحقق بدرجة متوسطة</div>
+                  <div style={{ fontSize: '11px', color: 'var(--brand-primary-hover)' }}>أداءات متحققة بصورة متوسطة الفاعلية مع وجود مجال للتحسين وخطط للتطوير</div>
                 </div>
               </div>
-              <span style={{ fontSize: '14px', fontWeight: 900, color: '#1E40AF' }}>{l2}</span>
+              <span style={{ fontSize: '14px', fontWeight: 900, color: 'var(--brand-text)' }}>{l2}</span>
             </div>
 
             {/* Level 1 */}

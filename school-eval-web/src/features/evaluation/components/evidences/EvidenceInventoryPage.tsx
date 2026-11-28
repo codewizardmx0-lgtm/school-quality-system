@@ -139,7 +139,7 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
   if (isLoading || !data) {
     return (
       <div style={{ padding: '24px', textAlign: 'center', direction: 'rtl' }}>
-        <RefreshCw size={28} className="animate-spin" style={{ color: '#3b82f6', margin: '30px auto 12px auto' }} />
+        <RefreshCw size={28} className="animate-spin" style={{ color: 'var(--brand-primary)', margin: '30px auto 12px auto' }} />
         <div style={{ color: '#64748b', fontSize: '14px', fontWeight: 600 }}>جارِ تحميل سجل جرد الشواهد والوثائق...</div>
       </div>
     );
@@ -164,7 +164,7 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
             borderRadius: '12px',
             padding: '16px',
             border: '1px solid #e2e8f0',
-            borderRight: '4px solid #3b82f6',
+            borderRight: '4px solid var(--brand-primary)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
           }}
         >
@@ -230,14 +230,14 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
             borderRadius: '12px',
             padding: '16px',
             border: '1px solid #e2e8f0',
-            borderRight: '4px solid #8b5cf6',
+            borderRight: '4px solid var(--brand-primary)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
           }}
         >
           <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600, marginBottom: '6px' }}>
             إجمالي الشواهد والوثائق المودعة
           </div>
-          <div style={{ fontSize: '26px', fontWeight: 800, color: '#7c3aed' }}>
+          <div style={{ fontSize: '26px', fontWeight: 800, color: 'var(--brand-primary)' }}>
             {summary.totalEvidencesUploaded}
           </div>
           <div style={{ fontSize: '11px', color: '#64748b', marginTop: '4px' }}>
@@ -271,9 +271,9 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
               fontSize: '12.5px',
               fontWeight: 600,
               cursor: 'pointer',
-              border: filterType === 'all' ? '1px solid #3b82f6' : '1px solid #e2e8f0',
-              backgroundColor: filterType === 'all' ? '#eff6ff' : '#ffffff',
-              color: filterType === 'all' ? '#1d4ed8' : '#64748b',
+              border: filterType === 'all' ? '1px solid var(--brand-primary)' : '1px solid #e2e8f0',
+              backgroundColor: filterType === 'all' ? 'var(--brand-soft)' : '#ffffff',
+              color: filterType === 'all' ? 'var(--brand-primary-hover)' : '#64748b',
             }}
           >
             كافة المؤشرات ({summary.totalIndicators})
@@ -415,9 +415,9 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
                 gap: '5px',
                 padding: '3px 8px',
                 borderRadius: '6px',
-                backgroundColor: '#EFF6FF',
-                border: '1px solid #BFDBFE',
-                color: '#1E40AF',
+                backgroundColor: 'var(--brand-soft)',
+                border: '1px solid var(--brand-border)',
+                color: 'var(--brand-text)',
                 fontSize: '11.5px',
                 fontWeight: 600,
               }}
@@ -558,8 +558,8 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
                     style={{
                       padding: '3px 8px',
                       borderRadius: '6px',
-                      backgroundColor: '#e0e7ff',
-                      color: '#4338ca',
+                      backgroundColor: 'var(--brand-soft-hover)',
+                      color: 'var(--brand-primary-hover)',
                       fontSize: '11.5px',
                       fontWeight: 700,
                     }}
@@ -652,7 +652,7 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
                             backgroundColor: ind.isSufficient ? '#ffffff' : '#fffdfa',
                           }}
                         >
-                          <td style={{ padding: '12px 8px', fontWeight: 700, color: '#2563eb' }}>
+                          <td style={{ padding: '12px 8px', fontWeight: 700, color: 'var(--brand-primary)' }}>
                             {ind.indicatorCode}
                           </td>
                           <td style={{ padding: '12px 8px' }}>
@@ -673,9 +673,9 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
                                   marginTop: '5px',
                                   padding: '2px 8px',
                                   borderRadius: '6px',
-                                  backgroundColor: '#EFF6FF',
-                                  color: '#1D4ED8',
-                                  border: '1px solid #BFDBFE',
+                                  backgroundColor: 'var(--brand-soft)',
+                                  color: 'var(--brand-primary-hover)',
+                                  border: '1px solid var(--brand-border)',
                                   fontSize: '11px',
                                   fontWeight: 700,
                                   cursor: 'pointer',
@@ -683,10 +683,10 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
                                   transition: 'all 0.2s',
                                 }}
                                 onMouseEnter={(e) => {
-                                  e.currentTarget.style.backgroundColor = '#DBEAFE';
+                                  e.currentTarget.style.backgroundColor = 'var(--brand-soft-hover)';
                                 }}
                                 onMouseLeave={(e) => {
-                                  e.currentTarget.style.backgroundColor = '#EFF6FF';
+                                  e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
                                 }}
                                 title="الانتقال إلى خطة التحسين"
                               >
@@ -739,9 +739,9 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
                                   gap: '4px',
                                   padding: '3px 8px',
                                   borderRadius: '5px',
-                                  backgroundColor: '#EFF6FF',
-                                  border: '1px solid #BFDBFE',
-                                  color: '#1D4ED8',
+                                  backgroundColor: 'var(--brand-soft)',
+                                  border: '1px solid var(--brand-border)',
+                                  color: 'var(--brand-primary-hover)',
                                   fontSize: '11px',
                                   fontWeight: 700,
                                   cursor: 'pointer',
@@ -889,9 +889,9 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
                                         style={{
                                           padding: '2px 5px',
                                           borderRadius: '4px',
-                                          backgroundColor: '#eff6ff',
-                                          border: '1px solid #bfdbfe',
-                                          color: '#1d4ed8',
+                                          backgroundColor: 'var(--brand-soft)',
+                                          border: '1px solid var(--brand-border)',
+                                          color: 'var(--brand-primary-hover)',
                                           fontSize: '10.5px',
                                           cursor: 'pointer',
                                           display: 'inline-flex',

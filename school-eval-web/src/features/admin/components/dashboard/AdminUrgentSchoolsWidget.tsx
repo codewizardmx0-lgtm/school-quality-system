@@ -184,7 +184,7 @@ export const AdminUrgentSchoolsWidget: React.FC<AdminUrgentSchoolsWidgetProps> =
                           بدون مدير
                         </span>
                       ) : (
-                        <span style={{ color: '#2563EB', backgroundColor: '#EFF6FF', padding: '1px 6px', borderRadius: '4px', fontWeight: 700 }}>
+                        <span style={{ color: 'var(--brand-primary)', backgroundColor: 'var(--brand-soft)', padding: '1px 6px', borderRadius: '4px', fontWeight: 700 }}>
                           بدون مقيّم
                         </span>
                       )}
@@ -202,7 +202,7 @@ export const AdminUrgentSchoolsWidget: React.FC<AdminUrgentSchoolsWidgetProps> =
                         gap: '4px',
                         padding: '6px 10px',
                         borderRadius: '8px',
-                        backgroundColor: '#059669',
+                        backgroundColor: 'var(--brand-primary)',
                         border: 'none',
                         color: '#fff',
                         fontSize: '0.75rem',
@@ -226,7 +226,7 @@ export const AdminUrgentSchoolsWidget: React.FC<AdminUrgentSchoolsWidgetProps> =
                         gap: '4px',
                         padding: '6px 10px',
                         borderRadius: '8px',
-                        backgroundColor: '#4F46E5',
+                        backgroundColor: 'var(--brand-primary)',
                         border: 'none',
                         color: '#fff',
                         fontSize: '0.75rem',
@@ -234,8 +234,8 @@ export const AdminUrgentSchoolsWidget: React.FC<AdminUrgentSchoolsWidgetProps> =
                         cursor: 'pointer',
                         transition: 'background-color 0.15s',
                       }}
-                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#4338CA')}
-                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#4F46E5')}
+                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--brand-primary-hover)')}
+                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--brand-primary)')}
                     >
                       <UserCheck size={13} />
                       <span>إسناد مقيّم</span>
@@ -260,14 +260,14 @@ export const AdminUrgentSchoolsWidget: React.FC<AdminUrgentSchoolsWidgetProps> =
           borderRadius: '10px',
           backgroundColor: '#fff',
           border: '1px solid #CBD5E1',
-          color: '#4F46E5',
+          color: 'var(--brand-primary)',
           fontSize: '0.85rem',
           fontWeight: 700,
           cursor: 'pointer',
           transition: 'all 0.15s',
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.backgroundColor = '#EEF2FF';
+          e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
           e.currentTarget.style.borderColor = '#A5B4FC';
         }}
         onMouseLeave={(e) => {

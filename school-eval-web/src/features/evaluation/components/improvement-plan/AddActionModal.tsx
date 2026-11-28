@@ -161,7 +161,7 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
         position: 'fixed',
         inset: 0,
         backgroundColor: 'rgba(15, 23, 42, 0.65)',
-        backdropFilter: 'blur(4px)',
+        backdropFilter: 'blur(6px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -357,19 +357,19 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                           selectedArea.status === 'completed'
                             ? '#ECFDF5'
                             : selectedArea.status === 'in_progress'
-                            ? '#EFF6FF'
+                            ? 'var(--brand-soft)'
                             : '#FEF3C7',
                         color:
                           selectedArea.status === 'completed'
                             ? '#059669'
                             : selectedArea.status === 'in_progress'
-                            ? '#2563EB'
+                            ? 'var(--brand-primary)'
                             : '#D97706',
                         border:
                           selectedArea.status === 'completed'
                             ? '1px solid #A7F3D0'
                             : selectedArea.status === 'in_progress'
-                            ? '1px solid #BFDBFE'
+                            ? '1px solid var(--brand-border)'
                             : '1px solid #FDE68A',
                         fontWeight: 700,
                         flexShrink: 0,
@@ -388,11 +388,11 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                         fontSize: '11px',
                         padding: '2px 7px',
                         borderRadius: '6px',
-                        backgroundColor: '#EFF6FF',
-                        color: '#1D4ED8',
+                        backgroundColor: 'var(--brand-soft)',
+                        color: 'var(--brand-primary-hover)',
                         fontWeight: 700,
                         flexShrink: 0,
-                        border: '1px solid #BFDBFE',
+                        border: '1px solid var(--brand-border)',
                       }}
                     >
                       🏷️ مضاف في: {selectedArea.existingLinks.map(l => l.planTitle).join(' | ')}
@@ -403,11 +403,11 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                         fontSize: '11px',
                         padding: '2px 7px',
                         borderRadius: '6px',
-                        backgroundColor: '#EFF6FF',
-                        color: '#1D4ED8',
+                        backgroundColor: 'var(--brand-soft)',
+                        color: 'var(--brand-primary-hover)',
                         fontWeight: 700,
                         flexShrink: 0,
-                        border: '1px solid #BFDBFE',
+                        border: '1px solid var(--brand-border)',
                       }}
                     >
                       🏷️ في: {selectedArea.alreadyAdoptedPlanTitle}
@@ -535,9 +535,9 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                         style={{
                           padding: '3px 7px',
                           borderRadius: '5px',
-                          border: currentScoreFilter === sc ? '1px solid #2563EB' : '1px solid #CBD5E1',
-                          backgroundColor: currentScoreFilter === sc ? '#EFF6FF' : '#FFFFFF',
-                          color: currentScoreFilter === sc ? '#1E40AF' : '#64748B',
+                          border: currentScoreFilter === sc ? '1px solid var(--brand-primary)' : '1px solid #CBD5E1',
+                          backgroundColor: currentScoreFilter === sc ? 'var(--brand-soft)' : '#FFFFFF',
+                          color: currentScoreFilter === sc ? 'var(--brand-text)' : '#64748B',
                           fontSize: '10.5px',
                           fontWeight: 700,
                           cursor: 'pointer',
@@ -654,18 +654,18 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                                           gap: '4px',
                                           padding: '2px 7px',
                                           borderRadius: '5px',
-                                          backgroundColor: '#EFF6FF',
-                                          color: '#1D4ED8',
-                                          border: '1px solid #BFDBFE',
+                                          backgroundColor: 'var(--brand-soft)',
+                                          color: 'var(--brand-primary-hover)',
+                                          border: '1px solid var(--brand-border)',
                                           fontSize: '11px',
                                           fontWeight: 700,
                                           width: 'fit-content',
                                         }}
                                       >
                                         <span>🏷️ مضاف بالفعل في:</span>
-                                        <strong style={{ color: '#1E40AF' }}>{link.planTitle}</strong>
+                                        <strong style={{ color: 'var(--brand-text)' }}>{link.planTitle}</strong>
                                         {link.person && link.person !== 'قيد التعيين' && (
-                                          <span style={{ color: '#4338CA', marginRight: '4px' }}>
+                                          <span style={{ color: 'var(--brand-primary-hover)', marginRight: '4px' }}>
                                             مع <strong>{link.person}</strong>
                                           </span>
                                         )}
@@ -684,18 +684,18 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                                     gap: '4px',
                                     padding: '2px 7px',
                                     borderRadius: '5px',
-                                    backgroundColor: '#EFF6FF',
-                                    color: '#1D4ED8',
-                                    border: '1px solid #BFDBFE',
+                                    backgroundColor: 'var(--brand-soft)',
+                                    color: 'var(--brand-primary-hover)',
+                                    border: '1px solid var(--brand-border)',
                                     fontSize: '11px',
                                     fontWeight: 700,
                                     width: 'fit-content',
                                   }}
                                 >
                                   <span>🏷️ مضاف بالفعل في:</span>
-                                  <strong style={{ color: '#1E40AF' }}>{area.alreadyAdoptedPlanTitle}</strong>
+                                  <strong style={{ color: 'var(--brand-text)' }}>{area.alreadyAdoptedPlanTitle}</strong>
                                   {area.alreadyAdoptedPerson && area.alreadyAdoptedPerson !== 'قيد التعيين' && (
-                                    <span style={{ color: '#4338CA', marginRight: '4px' }}>
+                                    <span style={{ color: 'var(--brand-primary-hover)', marginRight: '4px' }}>
                                       مع <strong>{area.alreadyAdoptedPerson}</strong>
                                     </span>
                                   )}
@@ -782,9 +782,9 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                   marginTop: '8px',
                   padding: '8px 12px',
                   borderRadius: '8px',
-                  backgroundColor: '#EFF6FF',
-                  border: '1px solid #BFDBFE',
-                  color: '#1E40AF',
+                  backgroundColor: 'var(--brand-soft)',
+                  border: '1px solid var(--brand-border)',
+                  color: 'var(--brand-text)',
                   fontSize: '11.5px',
                   display: 'flex',
                   alignItems: 'center',
@@ -980,13 +980,13 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                 gap: '6px',
                 padding: '9px 22px',
                 borderRadius: '8px',
-                backgroundColor: '#059669',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#FFFFFF',
                 fontSize: '13px',
                 fontWeight: 700,
                 border: 'none',
                 cursor: 'pointer',
-                boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)',
+                boxShadow: 'var(--brand-glow)',
               }}
             >
               <Check size={16} />

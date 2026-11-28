@@ -197,7 +197,7 @@ export const UnifiedStandardsAssessmentPage: React.FC<UnifiedStandardsAssessment
               fontWeight: 800,
               cursor: 'pointer',
               whiteSpace: 'nowrap',
-              boxShadow: '0 1px 3px rgba(5,150,105,0.15)',
+              boxShadow: 'var(--brand-glow)',
               transition: 'all 0.15s ease',
             }}
             onMouseEnter={(e) => {

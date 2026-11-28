@@ -71,7 +71,7 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
             borderRadius: '18px',
             border: '2px solid #059669',
             padding: '36px 30px',
-            boxShadow: '0 12px 36px rgba(5, 150, 105, 0.12)',
+            boxShadow: 'var(--brand-glow)',
             textAlign: 'center',
             display: 'flex',
             flexDirection: 'column',
@@ -224,13 +224,13 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
               style={{
                 padding: '11px 24px',
                 borderRadius: '8px',
-                backgroundColor: '#059669',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#FFFFFF',
                 fontWeight: 700,
                 fontSize: '13.5px',
                 border: 'none',
                 cursor: 'pointer',
-                boxShadow: '0 4px 12px rgba(5, 150, 105, 0.25)',
+                boxShadow: 'var(--brand-glow)',
               }}
             >
               العودة للوحة التحكم الرئيسية
@@ -269,7 +269,7 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
           style={{
             padding: '10px 20px',
             borderRadius: '8px',
-            backgroundColor: '#059669',
+            backgroundColor: 'var(--brand-primary)',
             color: '#FFFFFF',
             fontWeight: 700,
             fontSize: '13px',
@@ -334,7 +334,7 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
       {/* 1. Header & Partial Unlock Countdown Notice */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #78350F 0%, #92400E 50%, #B45309 100%)',
+          background: 'var(--brand-gradient)',
           borderRadius: '16px',
           padding: '24px 30px',
           color: '#FFFFFF',
@@ -556,7 +556,7 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '2px' }}>
                       <span style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>الإجراءات المصرح بها:</span>
                       {canReviewScore && (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '10.5px', fontWeight: 700, padding: '2px 7px', borderRadius: '4px', backgroundColor: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE' }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '10.5px', fontWeight: 700, padding: '2px 7px', borderRadius: '4px', backgroundColor: 'var(--brand-soft)', color: 'var(--brand-primary-hover)', border: '1px solid var(--brand-border)' }}>
                           <Edit3 size={11} />
                           <span>مراجعة وتصويب الدرجة</span>
                         </span>
@@ -606,11 +606,11 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
                           gap: '5px',
                           padding: '6px 12px',
                           borderRadius: '6px',
-                          backgroundColor: '#EFF6FF',
-                          color: '#1D4ED8',
+                          backgroundColor: 'var(--brand-soft)',
+                          color: 'var(--brand-primary-hover)',
                           fontSize: '12px',
                           fontWeight: 700,
-                          border: '1px solid #BFDBFE',
+                          border: '1px solid var(--brand-border)',
                           cursor: 'pointer',
                           transition: 'background-color 0.15s ease',
                         }}
@@ -757,7 +757,7 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
                           gap: '6px',
                           padding: '8px 18px',
                           borderRadius: '6px',
-                          backgroundColor: '#059669',
+                          backgroundColor: 'var(--brand-primary)',
                           color: '#FFFFFF',
                           fontSize: '12.5px',
                           fontWeight: 700,
@@ -873,7 +873,7 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
               fontWeight: 800,
               border: 'none',
               cursor: allResolved && !isResubmitting ? 'pointer' : 'not-allowed',
-              boxShadow: allResolved ? '0 4px 12px rgba(5, 150, 105, 0.25)' : 'none',
+              boxShadow: allResolved ? 'var(--brand-glow)' : 'none',
               transition: 'all 0.2s ease',
             }}
           >

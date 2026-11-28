@@ -173,7 +173,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
         position: 'fixed',
         inset: 0,
         backgroundColor: 'rgba(15, 23, 42, 0.65)',
-        backdropFilter: 'blur(4px)',
+        backdropFilter: 'blur(6px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -265,17 +265,17 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
             <div
               style={{
                 padding: '10px 14px',
-                backgroundColor: '#eff6ff',
+                backgroundColor: 'var(--brand-soft)',
                 borderRadius: '8px',
-                border: '1px solid #bfdbfe',
+                border: '1px solid var(--brand-border)',
                 fontSize: '12.5px',
-                color: '#1e40af',
+                color: 'var(--brand-text)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
               }}
             >
-              <AlertTriangle size={16} color="#2563eb" style={{ flexShrink: 0 }} />
+              <AlertTriangle size={16} color="var(--brand-primary)" style={{ flexShrink: 0 }} />
               <span>
                 المؤشر: <strong>{suggestion.indicatorCode}</strong> — الدرجة الحالية: <strong>{suggestion.score}</strong> | الفجوة: <strong>{suggestion.gap}</strong> درجات
               </span>
@@ -286,17 +286,17 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
             <div
               style={{
                 padding: '10px 14px',
-                backgroundColor: '#eff6ff',
+                backgroundColor: 'var(--brand-soft)',
                 borderRadius: '8px',
-                border: '1px solid #bfdbfe',
+                border: '1px solid var(--brand-border)',
                 fontSize: '12.5px',
-                color: '#1e40af',
+                color: 'var(--brand-text)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
               }}
             >
-              <AlertTriangle size={16} color="#2563eb" style={{ flexShrink: 0 }} />
+              <AlertTriangle size={16} color="var(--brand-primary)" style={{ flexShrink: 0 }} />
               <span>
                 مبادرة التحليل الذكي للتقييم: <strong>{initiative.title}</strong>
               </span>
@@ -366,7 +366,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
           {/* Field 2: Action Title */}
           <div>
             <label style={{ fontSize: '13px', fontWeight: 700, color: '#334155', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-              <FileText size={15} style={{ color: '#2563EB' }} />
+              <FileText size={15} style={{ color: 'var(--brand-primary)' }} />
               عنوان إجراء التحسين التنفيذي <span style={{ color: '#DC2626' }}>*</span>
             </label>
             <input
@@ -597,13 +597,13 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
                 gap: '6px',
                 padding: '8px 20px',
                 borderRadius: '8px',
-                backgroundColor: '#059669',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#ffffff',
                 fontSize: '13px',
                 fontWeight: 700,
                 border: 'none',
                 cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)',
+                boxShadow: 'var(--brand-glow)',
               }}
             >
               <Check size={16} />

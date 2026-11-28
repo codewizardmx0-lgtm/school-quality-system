@@ -80,7 +80,7 @@ export const CompetencyAndStagesTab: React.FC<CompetencyAndStagesTabProps> = ({
                 style={{
                   width: `${distribution.advancedPercentage}%`,
                   height: '100%',
-                  backgroundColor: '#059669',
+                  backgroundColor: 'var(--brand-primary)',
                   borderRadius: '999px',
                 }}
               />
@@ -97,8 +97,8 @@ export const CompetencyAndStagesTab: React.FC<CompetencyAndStagesTabProps> = ({
             style={{
               backgroundColor: '#FFFFFF',
               borderRadius: '12px',
-              border: '1px solid #BFDBFE',
-              borderTop: '4px solid #2563EB',
+              border: '1px solid var(--brand-border)',
+              borderTop: '4px solid var(--brand-primary)',
               padding: '20px',
               boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
             }}
@@ -110,8 +110,8 @@ export const CompetencyAndStagesTab: React.FC<CompetencyAndStagesTabProps> = ({
                     width: '32px',
                     height: '32px',
                     borderRadius: '8px',
-                    backgroundColor: '#EFF6FF',
-                    color: '#2563EB',
+                    backgroundColor: 'var(--brand-soft)',
+                    color: 'var(--brand-primary)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -124,7 +124,7 @@ export const CompetencyAndStagesTab: React.FC<CompetencyAndStagesTabProps> = ({
                   <div style={{ fontSize: '11px', color: '#64748B' }}>نسبة تحقق 60% - 79.9% (1.80 - 2.39)</div>
                 </div>
               </div>
-              <span style={{ fontSize: '24px', fontWeight: 900, color: '#2563EB' }}>
+              <span style={{ fontSize: '24px', fontWeight: 900, color: 'var(--brand-primary)' }}>
                 {distribution.proficientPercentage}%
               </span>
             </div>
@@ -133,7 +133,7 @@ export const CompetencyAndStagesTab: React.FC<CompetencyAndStagesTabProps> = ({
                 style={{
                   width: `${distribution.proficientPercentage}%`,
                   height: '100%',
-                  backgroundColor: '#2563EB',
+                  backgroundColor: 'var(--brand-primary)',
                   borderRadius: '999px',
                 }}
               />
@@ -259,7 +259,7 @@ export const CompetencyAndStagesTab: React.FC<CompetencyAndStagesTabProps> = ({
                         {item.averageScore.toFixed(2)}
                       </td>
                       <td style={{ padding: '12px 16px', textAlign: 'center', fontWeight: 700 }}>
-                        <span style={{ color: isAdvanced ? '#059669' : isProficient ? '#2563EB' : '#DC2626' }}>
+                        <span style={{ color: isAdvanced ? '#059669' : isProficient ? 'var(--brand-primary)' : '#DC2626' }}>
                           {pct}%
                         </span>
                       </td>
@@ -271,9 +271,9 @@ export const CompetencyAndStagesTab: React.FC<CompetencyAndStagesTabProps> = ({
                             borderRadius: '4px',
                             fontSize: '11.5px',
                             fontWeight: 700,
-                            backgroundColor: isAdvanced ? '#ECFDF5' : isProficient ? '#EFF6FF' : '#FFF1F2',
-                            color: isAdvanced ? '#059669' : isProficient ? '#2563EB' : '#DC2626',
-                            border: `1px solid ${isAdvanced ? '#A7F3D0' : isProficient ? '#BFDBFE' : '#FECDD3'}`,
+                            backgroundColor: isAdvanced ? '#ECFDF5' : isProficient ? 'var(--brand-soft)' : '#FFF1F2',
+                            color: isAdvanced ? '#059669' : isProficient ? 'var(--brand-primary)' : '#DC2626',
+                            border: `1px solid ${isAdvanced ? '#A7F3D0' : isProficient ? 'var(--brand-border)' : '#FECDD3'}`,
                           }}
                         >
                           {isAdvanced ? 'متميز' : isProficient ? 'متوسط ومستقر' : 'بحاجة لدعم'}

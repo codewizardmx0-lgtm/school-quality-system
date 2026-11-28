@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from './AuthContext';
 import { usersApi } from '../admin/api/usersApi';
+import { ThemeSwitcher } from '../../components/ui/ThemeSwitcher';
 
 interface ProfileModalProps {
   isOpen: boolean;
@@ -208,7 +209,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         position: 'fixed',
         inset: 0,
         backgroundColor: 'rgba(15, 23, 42, 0.55)',
-        backdropFilter: 'blur(4px)',
+        backdropFilter: 'blur(6px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -251,7 +252,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 width: '42px',
                 height: '42px',
                 borderRadius: '10px',
-                backgroundColor: '#059669',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#FFFFFF',
                 display: 'flex',
                 alignItems: 'center',
@@ -635,10 +636,21 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
           {activeTab === 'preferences' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              {/* Theme Mode */}
+              {/* Brand Theme Selector */}
               <div>
                 <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 800, color: '#334155', marginBottom: '8px' }}>
-                  مظهر الواجهة (الثيم)
+                  الهوية اللونية للمنصة (الثيم)
+                </label>
+                <ThemeSwitcher variant="cards" />
+                <div style={{ fontSize: '11px', color: '#64748B', marginTop: '6px' }}>
+                  يُطبّق التغيير فوراً ويُحفظ تلقائياً في حسابك عبر جميع الجلسات.
+                </div>
+              </div>
+
+              {/* Theme Mode (Light / Dark) */}
+              <div>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 800, color: '#334155', marginBottom: '8px' }}>
+                  وضع السطوع (فاتح / داكن)
                 </label>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                   <button
@@ -647,18 +659,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     style={{
                       padding: '12px',
                       borderRadius: '10px',
-                      border: `2px solid ${themeMode === 'light' ? '#059669' : '#E2E8F0'}`,
-                      backgroundColor: themeMode === 'light' ? '#F0FDF4' : '#FFFFFF',
+                      border: `2px solid ${themeMode === 'light' ? 'var(--brand-primary)' : '#E2E8F0'}`,
+                      backgroundColor: themeMode === 'light' ? 'var(--brand-soft)' : '#FFFFFF',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '8px',
                       cursor: 'pointer',
                       fontWeight: 800,
-                      color: themeMode === 'light' ? '#065F46' : '#64748B',
+                      color: themeMode === 'light' ? 'var(--brand-text)' : '#64748B',
                     }}
                   >
-                    <Sun size={18} color={themeMode === 'light' ? '#059669' : '#64748B'} />
+                    <Sun size={18} color={themeMode === 'light' ? 'var(--brand-primary)' : '#64748B'} />
                     الوضع الفاتح
                   </button>
 
@@ -668,18 +680,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     style={{
                       padding: '12px',
                       borderRadius: '10px',
-                      border: `2px solid ${themeMode === 'dark' ? '#059669' : '#E2E8F0'}`,
-                      backgroundColor: themeMode === 'dark' ? '#F0FDF4' : '#FFFFFF',
+                      border: `2px solid ${themeMode === 'dark' ? 'var(--brand-primary)' : '#E2E8F0'}`,
+                      backgroundColor: themeMode === 'dark' ? 'var(--brand-soft)' : '#FFFFFF',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '8px',
                       cursor: 'pointer',
                       fontWeight: 800,
-                      color: themeMode === 'dark' ? '#065F46' : '#64748B',
+                      color: themeMode === 'dark' ? 'var(--brand-text)' : '#64748B',
                     }}
                   >
-                    <Moon size={18} color={themeMode === 'dark' ? '#059669' : '#64748B'} />
+                    <Moon size={18} color={themeMode === 'dark' ? 'var(--brand-primary)' : '#64748B'} />
                     الوضع الداكن
                   </button>
                 </div>
@@ -696,13 +708,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     onClick={() => handleToggleFontSize('normal')}
                     style={{
                       padding: '10px',
-                      borderRadius: '8px',
-                      border: `1.5px solid ${fontSize === 'normal' ? '#059669' : '#CBD5E1'}`,
-                      backgroundColor: fontSize === 'normal' ? '#ECFDF5' : '#FFFFFF',
+                      borderRadius: '10px',
+                      border: `1.5px solid ${fontSize === 'normal' ? 'var(--brand-primary)' : '#CBD5E1'}`,
+                      backgroundColor: fontSize === 'normal' ? 'var(--brand-soft)' : '#FFFFFF',
                       cursor: 'pointer',
                       fontSize: '13px',
                       fontWeight: 700,
-                      color: fontSize === 'normal' ? '#059669' : '#334155',
+                      color: fontSize === 'normal' ? 'var(--brand-text)' : '#334155',
                     }}
                   >
                     قياسي (100%)
@@ -712,13 +724,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     onClick={() => handleToggleFontSize('large')}
                     style={{
                       padding: '10px',
-                      borderRadius: '8px',
-                      border: `1.5px solid ${fontSize === 'large' ? '#059669' : '#CBD5E1'}`,
-                      backgroundColor: fontSize === 'large' ? '#ECFDF5' : '#FFFFFF',
+                      borderRadius: '10px',
+                      border: `1.5px solid ${fontSize === 'large' ? 'var(--brand-primary)' : '#CBD5E1'}`,
+                      backgroundColor: fontSize === 'large' ? 'var(--brand-soft)' : '#FFFFFF',
                       cursor: 'pointer',
                       fontSize: '14.5px',
                       fontWeight: 800,
-                      color: fontSize === 'large' ? '#059669' : '#334155',
+                      color: fontSize === 'large' ? 'var(--brand-text)' : '#334155',
                     }}
                   >
                     مكبر (115%)
@@ -739,7 +751,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  {audioAlerts ? <Volume2 size={20} color="#059669" /> : <VolumeX size={20} color="#94A3B8" />}
+                  {audioAlerts ? <Volume2 size={20} color="var(--brand-primary)" /> : <VolumeX size={20} color="#94A3B8" />}
                   <div>
                     <div style={{ fontSize: '13px', fontWeight: 800, color: '#1E293B' }}>التنبيهات الصوتية</div>
                     <div style={{ fontSize: '11px', color: '#64748B' }}>تشغيل أصوات خفيفة عند اكتمال الرصد والتنبيهات</div>
@@ -805,7 +817,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 gap: '6px',
                 padding: '9px 22px',
                 borderRadius: '8px',
-                backgroundColor: '#059669',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#FFFFFF',
                 fontSize: '13px',
                 fontWeight: 800,

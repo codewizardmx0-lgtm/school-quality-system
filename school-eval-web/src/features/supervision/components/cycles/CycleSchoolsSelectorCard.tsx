@@ -57,8 +57,8 @@ export const CycleSchoolsSelectorCard: React.FC<CycleSchoolsSelectorCardProps> =
             gap: '10px',
             padding: '12px 14px',
             borderRadius: '8px',
-            border: enrollAllSchools ? '2px solid #2563EB' : '1px solid #CBD5E1',
-            backgroundColor: enrollAllSchools ? '#EFF6FF' : '#FFFFFF',
+            border: enrollAllSchools ? '2px solid var(--brand-primary)' : '1px solid #CBD5E1',
+            backgroundColor: enrollAllSchools ? 'var(--brand-soft)' : '#FFFFFF',
             cursor: mode === 'edit' ? 'default' : 'pointer',
             transition: 'all 0.15s ease',
           }}
@@ -69,10 +69,10 @@ export const CycleSchoolsSelectorCard: React.FC<CycleSchoolsSelectorCardProps> =
             checked={enrollAllSchools}
             disabled={mode === 'edit'}
             onChange={() => onEnrollAllChange(true)}
-            style={{ marginTop: '2px', accentColor: '#2563EB' }}
+            style={{ marginTop: '2px', accentColor: 'var(--brand-primary)' }}
           />
           <div>
-            <span style={{ fontSize: '13px', fontWeight: 800, color: enrollAllSchools ? '#1E40AF' : '#0F172A' }}>
+            <span style={{ fontSize: '13px', fontWeight: 800, color: enrollAllSchools ? 'var(--brand-text)' : '#0F172A' }}>
               كافة المدارس الفعّالة ضمن النطاق الجغرافي المختار
             </span>
             <p style={{ fontSize: '12px', color: '#64748B', margin: '3px 0 0 0' }}>
@@ -88,8 +88,8 @@ export const CycleSchoolsSelectorCard: React.FC<CycleSchoolsSelectorCardProps> =
             gap: '10px',
             padding: '12px 14px',
             borderRadius: '8px',
-            border: !enrollAllSchools ? '2px solid #2563EB' : '1px solid #CBD5E1',
-            backgroundColor: !enrollAllSchools ? '#EFF6FF' : '#FFFFFF',
+            border: !enrollAllSchools ? '2px solid var(--brand-primary)' : '1px solid #CBD5E1',
+            backgroundColor: !enrollAllSchools ? 'var(--brand-soft)' : '#FFFFFF',
             cursor: mode === 'edit' ? 'default' : 'pointer',
             transition: 'all 0.15s ease',
           }}
@@ -100,10 +100,10 @@ export const CycleSchoolsSelectorCard: React.FC<CycleSchoolsSelectorCardProps> =
             checked={!enrollAllSchools}
             disabled={mode === 'edit'}
             onChange={() => onEnrollAllChange(false)}
-            style={{ marginTop: '2px', accentColor: '#2563EB' }}
+            style={{ marginTop: '2px', accentColor: 'var(--brand-primary)' }}
           />
           <div>
-            <span style={{ fontSize: '13px', fontWeight: 800, color: !enrollAllSchools ? '#1E40AF' : '#0F172A' }}>
+            <span style={{ fontSize: '13px', fontWeight: 800, color: !enrollAllSchools ? 'var(--brand-text)' : '#0F172A' }}>
               تحديد يدوي لمدارس معينة
             </span>
             <p style={{ fontSize: '12px', color: '#64748B', margin: '3px 0 0 0' }}>
@@ -179,7 +179,7 @@ export const CycleSchoolsSelectorCard: React.FC<CycleSchoolsSelectorCardProps> =
                   backgroundColor: '#FFFFFF',
                   fontSize: '11.5px',
                   fontWeight: 700,
-                  color: '#2563EB',
+                  color: 'var(--brand-primary)',
                   cursor: 'pointer',
                 }}
               >
@@ -209,8 +209,8 @@ export const CycleSchoolsSelectorCard: React.FC<CycleSchoolsSelectorCardProps> =
                 style={{
                   fontSize: '11.5px',
                   fontWeight: 700,
-                  color: selectedSchoolIds.length > 0 ? '#1E40AF' : '#94A3B8',
-                  backgroundColor: selectedSchoolIds.length > 0 ? '#EFF6FF' : '#F1F5F9',
+                  color: selectedSchoolIds.length > 0 ? 'var(--brand-text)' : '#94A3B8',
+                  backgroundColor: selectedSchoolIds.length > 0 ? 'var(--brand-soft)' : '#F1F5F9',
                   padding: '4px 8px',
                   borderRadius: '6px',
                 }}
@@ -222,7 +222,7 @@ export const CycleSchoolsSelectorCard: React.FC<CycleSchoolsSelectorCardProps> =
 
           {isLoadingSchools ? (
             <div style={{ padding: '24px', textAlign: 'center', color: '#64748B', fontSize: '12px' }}>
-              <Loader2 size={18} className="animate-spin" style={{ margin: '0 auto 6px', color: '#2563EB' }} />
+              <Loader2 size={18} className="animate-spin" style={{ margin: '0 auto 6px', color: 'var(--brand-primary)' }} />
               جاري تحميل قائمة المدارس الفعّالة...
             </div>
           ) : filteredAvailableSchools.length === 0 ? (
@@ -252,8 +252,8 @@ export const CycleSchoolsSelectorCard: React.FC<CycleSchoolsSelectorCardProps> =
                       gap: '10px',
                       padding: '8px 12px',
                       borderRadius: '6px',
-                      border: isChecked ? '1px solid #2563EB' : '1px solid #E2E8F0',
-                      backgroundColor: isChecked ? '#EFF6FF' : '#FFFFFF',
+                      border: isChecked ? '1px solid var(--brand-primary)' : '1px solid #E2E8F0',
+                      backgroundColor: isChecked ? 'var(--brand-soft)' : '#FFFFFF',
                       cursor: 'pointer',
                       fontSize: '12.5px',
                       transition: 'all 0.1s ease',
@@ -267,7 +267,7 @@ export const CycleSchoolsSelectorCard: React.FC<CycleSchoolsSelectorCardProps> =
                           prev.includes(sId) ? prev.filter((id) => id !== sId) : [...prev, sId]
                         );
                       }}
-                      style={{ accentColor: '#2563EB' }}
+                      style={{ accentColor: 'var(--brand-primary)' }}
                     />
                     <span style={{ fontWeight: 700, color: '#0F172A' }}>
                       {school.schoolName || school.school_name}

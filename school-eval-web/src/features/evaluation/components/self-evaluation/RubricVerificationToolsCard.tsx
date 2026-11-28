@@ -42,7 +42,7 @@ export const RubricVerificationToolsCard: React.FC<RubricVerificationToolsCardPr
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
         <div>
           <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', margin: '0 0 4px 0', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <FileCheck2 size={18} color="#2563EB" />
+            <FileCheck2 size={18} color="var(--brand-primary)" />
             أساليب وأدوات التحقق الميدانية المعتمدة للمؤشر (FR-SCH-03 / FR-SCH-13)
           </h3>
           <p style={{ fontSize: '12px', color: '#64748B', margin: 0 }}>
@@ -56,9 +56,9 @@ export const RubricVerificationToolsCard: React.FC<RubricVerificationToolsCardPr
               fontWeight: 700,
               padding: '3px 10px',
               borderRadius: '8px',
-              backgroundColor: '#EFF6FF',
-              color: '#1D4ED8',
-              border: '1px solid #BFDBFE',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary-hover)',
+              border: '1px solid var(--brand-border)',
             }}
           >
             {selectedVerificationMethods.length} من {officialMethods.length} مطبقة
@@ -86,11 +86,11 @@ export const RubricVerificationToolsCard: React.FC<RubricVerificationToolsCardPr
                   gap: '8px',
                   padding: '14px 16px',
                   borderRadius: '10px',
-                  border: isChecked ? '2px solid #2563EB' : '1px solid #E2E8F0',
-                  backgroundColor: isChecked ? '#EFF6FF' : '#F8FAFC',
+                  border: isChecked ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
+                  backgroundColor: isChecked ? 'var(--brand-soft)' : '#F8FAFC',
                   cursor: isLocked || isPrincipal ? 'default' : 'pointer',
                   transition: 'all 0.15s ease',
-                  boxShadow: isChecked ? '0 2px 6px rgba(37, 99, 235, 0.1)' : 'none',
+                  boxShadow: isChecked ? 'var(--brand-glow)' : 'none',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
@@ -100,7 +100,7 @@ export const RubricVerificationToolsCard: React.FC<RubricVerificationToolsCardPr
                       checked={isChecked}
                       onChange={() => onToggleVerificationMethod(method.id)}
                       disabled={isLocked || isPrincipal}
-                      style={{ width: '16px', height: '16px', accentColor: '#2563EB', cursor: isLocked || isPrincipal ? 'default' : 'pointer' }}
+                      style={{ width: '16px', height: '16px', accentColor: 'var(--brand-primary)', cursor: isLocked || isPrincipal ? 'default' : 'pointer' }}
                       onClick={(e) => e.stopPropagation()}
                     />
                     <span style={{ fontSize: '13.5px', fontWeight: 800, color: isChecked ? '#1E3A8A' : '#1E293B' }}>
@@ -129,9 +129,9 @@ export const RubricVerificationToolsCard: React.FC<RubricVerificationToolsCardPr
                           fontWeight: 700,
                           padding: '2px 7px',
                           borderRadius: '4px',
-                          backgroundColor: '#EEF2FF',
-                          color: '#4F46E5',
-                          border: '1px solid #C7D2FE',
+                          backgroundColor: 'var(--brand-soft)',
+                          color: 'var(--brand-primary)',
+                          border: '1px solid var(--brand-border)',
                         }}
                       >
                         {method.toolType}

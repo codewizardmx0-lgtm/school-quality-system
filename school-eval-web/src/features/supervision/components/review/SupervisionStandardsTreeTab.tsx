@@ -88,7 +88,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
             const el = document.getElementById(`indicator-${targetIndicatorId}`);
             if (el) {
               el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              el.style.outline = '2px solid #2563EB';
+              el.style.outline = '2px solid var(--brand-primary)';
               el.style.boxShadow = '0 0 12px rgba(37, 99, 235, 0.35)';
               setTimeout(() => {
                 el.style.outline = 'none';
@@ -307,9 +307,9 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                 borderRadius: '6px',
                 fontSize: '12px',
                 fontWeight: 600,
-                border: filterMode === 'all' ? '1px solid #2563EB' : '1px solid #E2E8F0',
-                backgroundColor: filterMode === 'all' ? '#EFF6FF' : '#FFFFFF',
-                color: filterMode === 'all' ? '#1D4ED8' : '#64748B',
+                border: filterMode === 'all' ? '1px solid var(--brand-primary)' : '1px solid #E2E8F0',
+                backgroundColor: filterMode === 'all' ? 'var(--brand-soft)' : '#FFFFFF',
+                color: filterMode === 'all' ? 'var(--brand-primary-hover)' : '#64748B',
                 cursor: 'pointer',
               }}
             >
@@ -470,8 +470,8 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                         width: '32px',
                         height: '32px',
                         borderRadius: '8px',
-                        backgroundColor: '#EFF6FF',
-                        color: '#2563EB',
+                        backgroundColor: 'var(--brand-soft)',
+                        color: 'var(--brand-primary)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -532,8 +532,8 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                           borderRadius: '6px',
                           fontSize: '11px',
                           fontWeight: 700,
-                          backgroundColor: '#DBEAFE',
-                          color: '#1D4ED8',
+                          backgroundColor: 'var(--brand-soft-hover)',
+                          color: 'var(--brand-primary-hover)',
                         }}
                       >
                         متوسط (2): {stats.level2Count}
@@ -631,8 +631,8 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                 style={{
                                   fontSize: '11px',
                                   fontWeight: 800,
-                                  color: '#2563EB',
-                                  backgroundColor: '#EFF6FF',
+                                  color: 'var(--brand-primary)',
+                                  backgroundColor: 'var(--brand-soft)',
                                   padding: '2px 6px',
                                   borderRadius: '4px',
                                 }}
@@ -699,7 +699,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                 // تحديد لون شارة المستوى المرصود
                                 const scoreColorMap = {
                                   3: { bg: '#DCFCE7', text: '#15803D', border: '#86EFAC' },
-                                  2: { bg: '#DBEAFE', text: '#1D4ED8', border: '#93C5FD' },
+                                  2: { bg: 'var(--brand-soft-hover)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)' },
                                   1: { bg: '#FEF3C7', text: '#B45309', border: '#FCD34D' },
                                   0: { bg: '#FEE2E2', text: '#B91C1C', border: '#FCA5A5' },
                                 };
@@ -781,19 +781,19 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                               ind.mandatoryRequirementsCount > 0 && ind.coveredRequirementsCount >= ind.mandatoryRequirementsCount && ind.evidenceCount > 0
                                                 ? '#ECFDF5'
                                                 : ind.evidenceCount > 0
-                                                ? '#EFF6FF'
+                                                ? 'var(--brand-soft)'
                                                 : '#FFFBEB',
                                             color:
                                               ind.mandatoryRequirementsCount > 0 && ind.coveredRequirementsCount >= ind.mandatoryRequirementsCount && ind.evidenceCount > 0
                                                 ? '#059669'
                                                 : ind.evidenceCount > 0
-                                                ? '#1D4ED8'
+                                                ? 'var(--brand-primary-hover)'
                                                 : '#B45309',
                                             border: `1px solid ${
                                               ind.mandatoryRequirementsCount > 0 && ind.coveredRequirementsCount >= ind.mandatoryRequirementsCount && ind.evidenceCount > 0
                                                 ? '#A7F3D0'
                                                 : ind.evidenceCount > 0
-                                                ? '#BFDBFE'
+                                                ? 'var(--brand-border)'
                                                 : '#FDE68A'
                                             }`,
                                             display: 'inline-flex',
@@ -858,8 +858,8 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                   style={{
                                                     padding: '12px',
                                                     borderRadius: '8px',
-                                                    border: isSelected ? '2px solid #2563EB' : '1px solid #E2E8F0',
-                                                    backgroundColor: isSelected ? '#EFF6FF' : '#FFFFFF',
+                                                    border: isSelected ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
+                                                    backgroundColor: isSelected ? 'var(--brand-soft)' : '#FFFFFF',
                                                     display: 'flex',
                                                     flexDirection: 'column',
                                                     gap: '6px',
@@ -876,7 +876,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                       style={{
                                                         fontSize: '11px',
                                                         fontWeight: 800,
-                                                        color: isSelected ? '#1D4ED8' : '#475569',
+                                                        color: isSelected ? 'var(--brand-primary-hover)' : '#475569',
                                                       }}
                                                     >
                                                       {desc.title}
@@ -886,7 +886,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                         style={{
                                                           fontSize: '10px',
                                                           fontWeight: 800,
-                                                          backgroundColor: '#2563EB',
+                                                          backgroundColor: 'var(--brand-primary)',
                                                           color: '#FFFFFF',
                                                           padding: '2px 6px',
                                                           borderRadius: '10px',
@@ -946,7 +946,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                 gap: '6px',
                                               }}
                                             >
-                                              <FileText size={13} color="#2563EB" />
+                                              <FileText size={13} color="var(--brand-primary)" />
                                               تبرير مقيّم المدرسة للدرجة المرصودة:
                                             </div>
                                             <p
@@ -1151,7 +1151,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                     fontWeight: 600,
                                                   }}
                                                 >
-                                                  <FileText size={15} color="#2563EB" />
+                                                  <FileText size={15} color="var(--brand-primary)" />
                                                   <span>{ev.fileName}</span>
                                                   <span style={{ fontSize: '10px', color: '#64748B' }}>
                                                     ({ev.fileSizeFormatted})
@@ -1166,7 +1166,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                         border: 'none',
                                                         padding: '4px',
                                                         cursor: 'pointer',
-                                                        color: '#2563EB',
+                                                        color: 'var(--brand-primary)',
                                                         display: 'flex',
                                                         alignItems: 'center',
                                                       }}

@@ -102,9 +102,9 @@ export const SchoolsStatusMatrixTable: React.FC<SchoolsStatusMatrixTableProps> =
       return <ArrowUpDown size={13} style={{ opacity: 0.35, flexShrink: 0 }} />;
     }
     return sortDirection === 'asc' ? (
-      <ArrowUp size={13} style={{ color: '#2563EB', flexShrink: 0 }} />
+      <ArrowUp size={13} style={{ color: 'var(--brand-primary)', flexShrink: 0 }} />
     ) : (
-      <ArrowDown size={13} style={{ color: '#2563EB', flexShrink: 0 }} />
+      <ArrowDown size={13} style={{ color: 'var(--brand-primary)', flexShrink: 0 }} />
     );
   };
 
@@ -205,15 +205,15 @@ export const SchoolsStatusMatrixTable: React.FC<SchoolsStatusMatrixTableProps> =
               gap: '6px',
               padding: '4px 10px',
               borderRadius: '999px',
-              backgroundColor: '#EFF6FF',
-              color: '#1D4ED8',
-              border: '1px solid #BFDBFE',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary-hover)',
+              border: '1px solid var(--brand-border)',
               fontSize: '12px',
               fontWeight: 700,
               whiteSpace: 'nowrap',
             }}
           >
-            <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#2563EB' }} />
+            <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--brand-primary)' }} />
             {statusArabic || 'مرفوع جديد'}
           </span>
         );
@@ -228,14 +228,14 @@ export const SchoolsStatusMatrixTable: React.FC<SchoolsStatusMatrixTableProps> =
               padding: '4px 10px',
               borderRadius: '999px',
               backgroundColor: '#F5F3FF',
-              color: '#6D28D9',
-              border: '1px solid #DDD6FE',
+              color: 'var(--brand-text)',
+              border: '1px solid var(--brand-border)',
               fontSize: '12px',
               fontWeight: 700,
               whiteSpace: 'nowrap',
             }}
           >
-            <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#7C3AED' }} />
+            <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--brand-primary)' }} />
             {statusArabic || 'قيد المراجعة'}
           </span>
         );
@@ -331,8 +331,8 @@ export const SchoolsStatusMatrixTable: React.FC<SchoolsStatusMatrixTableProps> =
                   cursor: 'pointer',
                   userSelect: 'none',
                   transition: 'background-color 0.15s ease',
-                  backgroundColor: sortKey === 'schoolName' ? '#EFF6FF' : undefined,
-                  color: sortKey === 'schoolName' ? '#1D4ED8' : undefined,
+                  backgroundColor: sortKey === 'schoolName' ? 'var(--brand-soft)' : undefined,
+                  color: sortKey === 'schoolName' ? 'var(--brand-primary-hover)' : undefined,
                 }}
                 title="انقر لفرز المدارس أبجدياً"
               >
@@ -351,8 +351,8 @@ export const SchoolsStatusMatrixTable: React.FC<SchoolsStatusMatrixTableProps> =
                   cursor: 'pointer',
                   userSelect: 'none',
                   transition: 'background-color 0.15s ease',
-                  backgroundColor: sortKey === 'selfEvaluationProgress' ? '#EFF6FF' : undefined,
-                  color: sortKey === 'selfEvaluationProgress' ? '#1D4ED8' : undefined,
+                  backgroundColor: sortKey === 'selfEvaluationProgress' ? 'var(--brand-soft)' : undefined,
+                  color: sortKey === 'selfEvaluationProgress' ? 'var(--brand-primary-hover)' : undefined,
                 }}
                 title="انقر للفرز بحسب نسبة إنجاز التقييم الذاتي"
               >
@@ -371,8 +371,8 @@ export const SchoolsStatusMatrixTable: React.FC<SchoolsStatusMatrixTableProps> =
                   cursor: 'pointer',
                   userSelect: 'none',
                   transition: 'background-color 0.15s ease',
-                  backgroundColor: sortKey === 'outputStatus' ? '#EFF6FF' : undefined,
-                  color: sortKey === 'outputStatus' ? '#1D4ED8' : undefined,
+                  backgroundColor: sortKey === 'outputStatus' ? 'var(--brand-soft)' : undefined,
+                  color: sortKey === 'outputStatus' ? 'var(--brand-primary-hover)' : undefined,
                 }}
                 title="انقر للفرز بحسب حالة المخرج الوزاري"
               >
@@ -391,8 +391,8 @@ export const SchoolsStatusMatrixTable: React.FC<SchoolsStatusMatrixTableProps> =
                   cursor: 'pointer',
                   userSelect: 'none',
                   transition: 'background-color 0.15s ease',
-                  backgroundColor: sortKey === 'completionRequestsCount' ? '#EFF6FF' : undefined,
-                  color: sortKey === 'completionRequestsCount' ? '#1D4ED8' : undefined,
+                  backgroundColor: sortKey === 'completionRequestsCount' ? 'var(--brand-soft)' : undefined,
+                  color: sortKey === 'completionRequestsCount' ? 'var(--brand-primary-hover)' : undefined,
                 }}
                 title="انقر للفرز بحسب طلبات الاستكمال"
               >
@@ -411,8 +411,8 @@ export const SchoolsStatusMatrixTable: React.FC<SchoolsStatusMatrixTableProps> =
                   cursor: 'pointer',
                   userSelect: 'none',
                   transition: 'background-color 0.15s ease',
-                  backgroundColor: sortKey === 'improvementPlanStatus' ? '#EFF6FF' : undefined,
-                  color: sortKey === 'improvementPlanStatus' ? '#1D4ED8' : undefined,
+                  backgroundColor: sortKey === 'improvementPlanStatus' ? 'var(--brand-soft)' : undefined,
+                  color: sortKey === 'improvementPlanStatus' ? 'var(--brand-primary-hover)' : undefined,
                 }}
                 title="انقر للفرز بحسب حالة خطة التحسين"
               >
@@ -458,8 +458,8 @@ export const SchoolsStatusMatrixTable: React.FC<SchoolsStatusMatrixTableProps> =
                           style={{
                             fontSize: '11px',
                             fontWeight: 600,
-                            color: '#2563EB',
-                            backgroundColor: '#EFF6FF',
+                            color: 'var(--brand-primary)',
+                            backgroundColor: 'var(--brand-soft)',
                             padding: '1px 6px',
                             borderRadius: '4px',
                           }}
@@ -528,7 +528,7 @@ export const SchoolsStatusMatrixTable: React.FC<SchoolsStatusMatrixTableProps> =
                         }}
                       >
                         <div>
-                          <strong style={{ color: '#2563EB' }}>الشواهد:</strong> {school.coveredRequirementsCount ?? 0} / {school.totalRequirementsCount ?? 278} متطلب
+                          <strong style={{ color: 'var(--brand-primary)' }}>الشواهد:</strong> {school.coveredRequirementsCount ?? 0} / {school.totalRequirementsCount ?? 278} متطلب
                         </div>
                         <div style={{ color: '#64748B', fontSize: '10px' }}>
                           ({school.documentsCount ?? 0} وثيقة • {school.evidenceCount ?? 0} مرفق)
@@ -622,18 +622,18 @@ export const SchoolsStatusMatrixTable: React.FC<SchoolsStatusMatrixTableProps> =
                             alignItems: 'center',
                             gap: '4px',
                             padding: '6px 10px',
-                            backgroundColor: '#2563EB',
+                            backgroundColor: 'var(--brand-primary)',
                             color: '#FFFFFF',
                             borderRadius: '6px',
                             fontSize: '12px',
                             fontWeight: 700,
                             cursor: 'pointer',
                             border: 'none',
-                            boxShadow: '0 2px 4px rgba(37, 99, 235, 0.2)',
+                            boxShadow: 'var(--brand-glow)',
                             transition: 'background-color 0.15s ease',
                           }}
-                          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#1D4ED8')}
-                          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#2563EB')}
+                          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--brand-primary-hover)')}
+                          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--brand-primary)')}
                         >
                           <FileCheck2 size={14} />
                           <span>مراجعة</span>
@@ -660,9 +660,9 @@ export const SchoolsStatusMatrixTable: React.FC<SchoolsStatusMatrixTableProps> =
                           transition: 'all 0.15s ease',
                         }}
                         onMouseEnter={(e) => {
-                          e.currentTarget.style.backgroundColor = '#EFF6FF';
-                          e.currentTarget.style.color = '#2563EB';
-                          e.currentTarget.style.borderColor = '#BFDBFE';
+                          e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
+                          e.currentTarget.style.color = 'var(--brand-primary)';
+                          e.currentTarget.style.borderColor = 'var(--brand-border)';
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.backgroundColor = '#F8FAFC';

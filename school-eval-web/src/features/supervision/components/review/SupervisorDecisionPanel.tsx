@@ -111,7 +111,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
             gap: '6px',
           }}
         >
-          <ShieldCheck size={16} color="#2563EB" />
+          <ShieldCheck size={16} color="var(--brand-primary)" />
           <span>نتائج الفحص الآلي للمنظومة</span>
         </h3>
 
@@ -339,8 +339,8 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
                   gap: '10px',
                   padding: '12px',
                   borderRadius: '8px',
-                  border: decisionMode === 'close' ? '2px solid #2563EB' : '1px solid #E2E8F0',
-                  backgroundColor: decisionMode === 'close' ? '#EFF6FF' : '#FFFFFF',
+                  border: decisionMode === 'close' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
+                  backgroundColor: decisionMode === 'close' ? 'var(--brand-soft)' : '#FFFFFF',
                   cursor: isNeedsCompletion ? 'not-allowed' : 'pointer',
                   opacity: isNeedsCompletion ? 0.6 : 1,
                 }}
@@ -351,13 +351,13 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
                   disabled={isNeedsCompletion}
                   checked={decisionMode === 'close'}
                   onChange={() => onSelectDecisionMode('close')}
-                  style={{ marginTop: '3px', accentColor: '#2563EB' }}
+                  style={{ marginTop: '3px', accentColor: 'var(--brand-primary)' }}
                 />
                 <div>
-                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#1E40AF' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-text)' }}>
                     تأكيد إغلاق المراجعة الإشرافية بنجاح (مكتمل)
                   </div>
-                  <div style={{ fontSize: '11px', color: '#1D4ED8', marginTop: '2px' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--brand-primary-hover)', marginTop: '2px' }}>
                     استيفاء المتطلبات ونقل حالة التقييم إلى مكتمل (Completed) وفق قاعدة العمل BR-MIN-03.
                   </div>
                 </div>
@@ -443,7 +443,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
                   fontWeight: 800,
                   cursor: 'pointer',
                   border: 'none',
-                  boxShadow: '0 4px 12px rgba(217, 119, 6, 0.3)',
+                  boxShadow: 'var(--brand-glow)',
                   transition: 'background-color 0.15s ease',
                 }}
                 onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#B45309')}
@@ -470,7 +470,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
                   gap: '8px',
                   padding: '11px 16px',
                   backgroundColor:
-                    isActionLoading || isNeedsCompletion ? '#93C5FD' : '#2563EB',
+                    isActionLoading || isNeedsCompletion ? 'var(--brand-border)' : 'var(--brand-primary)',
                   color: '#FFFFFF',
                   borderRadius: '8px',
                   fontSize: '13px',
@@ -478,16 +478,16 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
                   cursor:
                     isActionLoading || isNeedsCompletion ? 'not-allowed' : 'pointer',
                   border: 'none',
-                  boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)',
+                  boxShadow: 'var(--brand-glow)',
                   transition: 'background-color 0.15s ease',
                 }}
                 onMouseEnter={(e) => {
                   if (!isActionLoading && !isNeedsCompletion)
-                    e.currentTarget.style.backgroundColor = '#1D4ED8';
+                    e.currentTarget.style.backgroundColor = 'var(--brand-primary-hover)';
                 }}
                 onMouseLeave={(e) => {
                   if (!isActionLoading && !isNeedsCompletion)
-                    e.currentTarget.style.backgroundColor = '#2563EB';
+                    e.currentTarget.style.backgroundColor = 'var(--brand-primary)';
                 }}
               >
                 {isActionLoading ? (

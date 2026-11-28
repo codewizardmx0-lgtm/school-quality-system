@@ -202,8 +202,8 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
   const statusConfig = {
     Completed: { label: 'مكتمل المراجعة', bg: '#DCFCE7', text: '#15803D', border: '#86EFAC' },
     NeedsCompletion: { label: 'يحتاج استكمال', bg: '#FEF3C7', text: '#B45309', border: '#FCD34D' },
-    Submitted: { label: 'مرفوع جديد', bg: '#EFF6FF', text: '#1D4ED8', border: '#93C5FD' },
-    UnderReview: { label: 'قيد التدقيق الإشرافي', bg: '#F5F3FF', text: '#6D28D9', border: '#C4B5FD' },
+    Submitted: { label: 'مرفوع جديد', bg: 'var(--brand-soft)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)' },
+    UnderReview: { label: 'قيد التدقيق الإشرافي', bg: '#F5F3FF', text: 'var(--brand-text)', border: '#C4B5FD' },
     Draft: { label: 'مسودة', bg: '#F1F5F9', text: '#475569', border: '#CBD5E1' },
   }[status] || { label: status, bg: '#F1F5F9', text: '#475569', border: '#CBD5E1' };
 
@@ -227,7 +227,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
               background: 'none',
               border: 'none',
               padding: 0,
-              color: '#2563EB',
+              color: 'var(--brand-primary)',
               cursor: 'pointer',
               fontWeight: 600,
             }}
@@ -366,11 +366,11 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
                   width: '100%',
                   padding: '8px 12px',
                   borderRadius: '8px',
-                  border: '1.5px solid #2563EB',
+                  border: '1.5px solid var(--brand-primary)',
                   fontSize: '13px',
                   fontWeight: 700,
                   color: '#0F172A',
-                  backgroundColor: '#EFF6FF',
+                  backgroundColor: 'var(--brand-soft)',
                   cursor: 'pointer',
                   outline: 'none',
                 }}
@@ -389,8 +389,8 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
                   width: '44px',
                   height: '44px',
                   borderRadius: '10px',
-                  backgroundColor: '#EFF6FF',
-                  color: '#2563EB',
+                  backgroundColor: 'var(--brand-soft)',
+                  color: 'var(--brand-primary)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -438,9 +438,9 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
                 borderRadius: '8px',
                 fontSize: '12px',
                 fontWeight: 800,
-                backgroundColor: '#EFF6FF',
-                color: '#1D4ED8',
-                border: '1.5px solid #93C5FD',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary-hover)',
+                border: '1.5px solid var(--brand-border)',
               }}
             >
               <RefreshCw size={13} />
@@ -489,7 +489,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
             borderRadius: '9px',
             fontSize: '13px',
             fontWeight: 700,
-            color: activeTab === 'standards' ? '#1D4ED8' : '#475569',
+            color: activeTab === 'standards' ? 'var(--brand-primary-hover)' : '#475569',
             backgroundColor: activeTab === 'standards' ? '#FFFFFF' : 'transparent',
             boxShadow: activeTab === 'standards' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
             border: 'none',
@@ -497,15 +497,15 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
             transition: 'all 0.15s ease',
           }}
         >
-          <Layers size={16} color={activeTab === 'standards' ? '#2563EB' : '#64748B'} />
+          <Layers size={16} color={activeTab === 'standards' ? 'var(--brand-primary)' : '#64748B'} />
           <span>شجرة المعايير والتقييم الذاتي</span>
           <span
             style={{
               fontSize: '11px',
               padding: '2px 6px',
               borderRadius: '10px',
-              backgroundColor: activeTab === 'standards' ? '#DBEAFE' : '#E2E8F0',
-              color: activeTab === 'standards' ? '#1E40AF' : '#64748B',
+              backgroundColor: activeTab === 'standards' ? 'var(--brand-soft-hover)' : '#E2E8F0',
+              color: activeTab === 'standards' ? 'var(--brand-text)' : '#64748B',
               fontWeight: 700,
             }}
           >
@@ -526,7 +526,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
             borderRadius: '9px',
             fontSize: '13px',
             fontWeight: 700,
-            color: activeTab === 'vault' ? '#1D4ED8' : '#475569',
+            color: activeTab === 'vault' ? 'var(--brand-primary-hover)' : '#475569',
             backgroundColor: activeTab === 'vault' ? '#FFFFFF' : 'transparent',
             boxShadow: activeTab === 'vault' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
             border: 'none',
@@ -534,7 +534,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
             transition: 'all 0.15s ease',
           }}
         >
-          <FolderGit2 size={16} color={activeTab === 'vault' ? '#2563EB' : '#64748B'} />
+          <FolderGit2 size={16} color={activeTab === 'vault' ? 'var(--brand-primary)' : '#64748B'} />
           <span>مستودع وجرد الشواهد الميدانية</span>
           {reviewData.vault?.stats?.totalDocuments !== undefined && (
             <span
@@ -542,8 +542,8 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
                 fontSize: '11px',
                 padding: '2px 6px',
                 borderRadius: '10px',
-                backgroundColor: activeTab === 'vault' ? '#DBEAFE' : '#E2E8F0',
-                color: activeTab === 'vault' ? '#1E40AF' : '#64748B',
+                backgroundColor: activeTab === 'vault' ? 'var(--brand-soft-hover)' : '#E2E8F0',
+                color: activeTab === 'vault' ? 'var(--brand-text)' : '#64748B',
                 fontWeight: 700,
               }}
             >
@@ -565,7 +565,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
             borderRadius: '9px',
             fontSize: '13px',
             fontWeight: 700,
-            color: activeTab === 'plan' ? '#1D4ED8' : '#475569',
+            color: activeTab === 'plan' ? 'var(--brand-primary-hover)' : '#475569',
             backgroundColor: activeTab === 'plan' ? '#FFFFFF' : 'transparent',
             boxShadow: activeTab === 'plan' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
             border: 'none',
@@ -573,7 +573,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
             transition: 'all 0.15s ease',
           }}
         >
-          <TrendingUp size={16} color={activeTab === 'plan' ? '#2563EB' : '#64748B'} />
+          <TrendingUp size={16} color={activeTab === 'plan' ? 'var(--brand-primary)' : '#64748B'} />
           <span>خطة تحسين الأداء المدرسية</span>
           {(reviewData.planDetails?.stats?.totalActions ?? reviewData.improvementPlan?.actionsCount) !== undefined && (
             <span
@@ -581,8 +581,8 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
                 fontSize: '11px',
                 padding: '2px 6px',
                 borderRadius: '10px',
-                backgroundColor: activeTab === 'plan' ? '#DBEAFE' : '#E2E8F0',
-                color: activeTab === 'plan' ? '#1E40AF' : '#64748B',
+                backgroundColor: activeTab === 'plan' ? 'var(--brand-soft-hover)' : '#E2E8F0',
+                color: activeTab === 'plan' ? 'var(--brand-text)' : '#64748B',
                 fontWeight: 700,
               }}
             >
@@ -604,7 +604,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
             borderRadius: '9px',
             fontSize: '13px',
             fontWeight: 700,
-            color: activeTab === 'decision' ? '#1D4ED8' : '#475569',
+            color: activeTab === 'decision' ? 'var(--brand-primary-hover)' : '#475569',
             backgroundColor: activeTab === 'decision' ? '#FFFFFF' : 'transparent',
             boxShadow: activeTab === 'decision' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
             border: 'none',
@@ -612,7 +612,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
             transition: 'all 0.15s ease',
           }}
         >
-          <ShieldCheck size={16} color={activeTab === 'decision' ? '#2563EB' : '#64748B'} />
+          <ShieldCheck size={16} color={activeTab === 'decision' ? 'var(--brand-primary)' : '#64748B'} />
           <span>نتائج الفحص والقرار الإشرافي</span>
           {deficienciesCount > 0 && (
             <span

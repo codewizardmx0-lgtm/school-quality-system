@@ -177,15 +177,15 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                             fontWeight: 700,
                             backgroundColor:
                               p.planType === 'QualityImprovement'
-                                ? '#EFF6FF'
+                                ? 'var(--brand-soft)'
                                 : p.planType === 'StaffProfessionalDevelopment'
                                 ? '#F5F3FF'
                                 : '#F0FDF4',
                             color:
                               p.planType === 'QualityImprovement'
-                                ? '#1D4ED8'
+                                ? 'var(--brand-primary-hover)'
                                 : p.planType === 'StaffProfessionalDevelopment'
-                                ? '#6D28D9'
+                                ? 'var(--brand-text)'
                                 : '#15803D',
                           }}
                         >
@@ -223,7 +223,7 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                               p.status === 'Active'
                                 ? '#ECFDF5'
                                 : p.status === 'Submitted'
-                                ? '#EFF6FF'
+                                ? 'var(--brand-soft)'
                                 : p.status === 'Archived'
                                 ? '#F1F5F9'
                                 : '#FFFBEB',
@@ -231,7 +231,7 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                               p.status === 'Active'
                                 ? '#059669'
                                 : p.status === 'Submitted'
-                                ? '#2563EB'
+                                ? 'var(--brand-primary)'
                                 : p.status === 'Archived'
                                 ? '#64748B'
                                 : '#D97706',
@@ -247,7 +247,7 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                               style={{
                                 width: `${p.overallProgressPercentage}%`,
                                 height: '100%',
-                                backgroundColor: p.overallProgressPercentage === 100 ? '#059669' : '#2563EB',
+                                backgroundColor: p.overallProgressPercentage === 100 ? '#059669' : 'var(--brand-primary)',
                               }}
                             />
                           </div>
@@ -330,8 +330,8 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                 style={{
                   padding: '2px 7px',
                   borderRadius: '5px',
-                  backgroundColor: '#EFF6FF',
-                  color: '#1D4ED8',
+                  backgroundColor: 'var(--brand-soft)',
+                  color: 'var(--brand-primary-hover)',
                   fontSize: '11px',
                   fontWeight: 700,
                 }}
@@ -349,7 +349,7 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                   planData?.status === 'Active'
                     ? '#ECFDF5'
                     : planData?.status === 'Submitted'
-                    ? '#EFF6FF'
+                    ? 'var(--brand-soft)'
                     : planData?.status === 'Archived'
                     ? '#F1F5F9'
                     : '#FFFBEB',
@@ -357,7 +357,7 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                   planData?.status === 'Active'
                     ? '#059669'
                     : planData?.status === 'Submitted'
-                    ? '#2563EB'
+                    ? 'var(--brand-primary)'
                     : planData?.status === 'Archived'
                     ? '#64748B'
                     : '#D97706',
@@ -375,7 +375,7 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                   style={{
                     width: `${summary.totalActions > 0 ? Math.round((summary.doneActions / summary.totalActions) * 100) : 0}%`,
                     height: '100%',
-                    backgroundColor: '#059669',
+                    backgroundColor: 'var(--brand-primary)',
                   }}
                 />
               </div>
@@ -391,9 +391,9 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
               type="button"
               onClick={() => onToggleExpand(true)}
               style={{
-                color: '#2563EB',
-                backgroundColor: '#EFF6FF',
-                border: '1px solid #BFDBFE',
+                color: 'var(--brand-primary)',
+                backgroundColor: 'var(--brand-soft)',
+                border: '1px solid var(--brand-border)',
                 padding: '4px 10px',
                 borderRadius: '6px',
                 fontSize: '11.5px',

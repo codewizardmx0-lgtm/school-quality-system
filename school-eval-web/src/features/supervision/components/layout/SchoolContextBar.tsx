@@ -65,8 +65,8 @@ export const SchoolContextBar: React.FC<SchoolContextBarProps> = ({
   const statusConfig = {
     Completed: { label: 'مكتمل المراجعة', bg: '#DCFCE7', text: '#15803D', border: '#86EFAC', icon: CheckCircle2 },
     NeedsCompletion: { label: 'يحتاج استكمال', bg: '#FEF3C7', text: '#B45309', border: '#FCD34D', icon: Clock },
-    Submitted: { label: 'مرفوع جديد', bg: '#EFF6FF', text: '#1D4ED8', border: '#93C5FD', icon: RotateCcw },
-    UnderReview: { label: 'قيد التدقيق الإشرافي', bg: '#F5F3FF', text: '#6D28D9', border: '#C4B5FD', icon: Clock },
+    Submitted: { label: 'مرفوع جديد', bg: 'var(--brand-soft)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)', icon: RotateCcw },
+    UnderReview: { label: 'قيد التدقيق الإشرافي', bg: '#F5F3FF', text: 'var(--brand-text)', border: '#C4B5FD', icon: Clock },
     Draft: { label: 'مسودة', bg: '#F1F5F9', text: '#475569', border: '#CBD5E1', icon: AlertTriangle },
   }[activeSchool?.status || 'Submitted'] || {
     label: activeSchool?.statusArabic || activeSchool?.status || 'مرفوع',
@@ -98,7 +98,7 @@ export const SchoolContextBar: React.FC<SchoolContextBarProps> = ({
       {/* 1. القائمة المنسدلة لاختيار المدرسة ومعلومات الهوية */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', flex: 1, minWidth: '320px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Building2 size={18} color="#2563EB" />
+          <Building2 size={18} color="var(--brand-primary)" />
           <span style={{ fontSize: '11px', fontWeight: 800, color: '#64748B' }}>
             سياق المدرسة:
           </span>

@@ -37,9 +37,9 @@ interface EvidencePresentationSectionProps {
 }
 
 const DOC_TYPE_STYLES: Record<string, { label: string; bg: string; text: string; border: string }> = {
-  minutes: { label: 'محضر اجتماع', bg: '#EFF6FF', text: '#1D4ED8', border: '#BFDBFE' },
+  minutes: { label: 'محضر اجتماع', bg: 'var(--brand-soft)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)' },
   plan: { label: 'خطة عمل', bg: '#ECFDF5', text: '#047857', border: '#A7F3D0' },
-  record: { label: 'سجل رسمي', bg: '#F5F3FF', text: '#6D28D9', border: '#DDD6FE' },
+  record: { label: 'سجل رسمي', bg: '#F5F3FF', text: 'var(--brand-text)', border: 'var(--brand-border)' },
   report: { label: 'تقرير وإحصائية', bg: '#FFFBEB', text: '#B45309', border: '#FDE68A' },
   board: { label: 'لوحة إعلانات', bg: '#FDF2F8', text: '#BE185D', border: '#FBCFE8' },
   image: { label: 'صورة فوتوغرافية', bg: '#F0FDFA', text: '#0F766E', border: '#99F6E4' },
@@ -242,8 +242,8 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                             width: '32px',
                             height: '32px',
                             borderRadius: '6px',
-                            backgroundColor: '#EFF6FF',
-                            color: '#2563EB',
+                            backgroundColor: 'var(--brand-soft)',
+                            color: 'var(--brand-primary)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -295,9 +295,9 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                                     gap: '3px',
                                     padding: '2px 7px',
                                     borderRadius: '5px',
-                                    backgroundColor: '#EFF6FF',
-                                    border: '1px solid #BFDBFE',
-                                    color: '#1D4ED8',
+                                    backgroundColor: 'var(--brand-soft)',
+                                    border: '1px solid var(--brand-border)',
+                                    color: 'var(--brand-primary-hover)',
                                     fontSize: '11px',
                                     fontWeight: 800,
                                     whiteSpace: 'nowrap',
@@ -310,7 +310,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                                   <ExternalLink size={10} />
                                 </button>
                               ) : (
-                                <span style={{ fontSize: '11px', fontWeight: 800, color: '#2563EB', backgroundColor: '#EFF6FF', padding: '2px 6px', borderRadius: '4px', whiteSpace: 'nowrap' }}>
+                                <span style={{ fontSize: '11px', fontWeight: 800, color: 'var(--brand-primary)', backgroundColor: 'var(--brand-soft)', padding: '2px 6px', borderRadius: '4px', whiteSpace: 'nowrap' }}>
                                   {li.indicatorCode}
                                 </span>
                               )}
@@ -364,7 +364,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                             style={designTokens.buttons.iconAction}
                             title="إدارة علاقات الشاهد وربطه بالمؤشرات"
                           >
-                            <Link2 size={15} color="#2563EB" />
+                            <Link2 size={15} color="var(--brand-primary)" />
                           </button>
                         )}
 
@@ -393,7 +393,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                           style={designTokens.buttons.iconAction}
                           title="استعراض سجل الإصدارات التاريخية للشاهد"
                         >
-                          <History size={15} color="#4F46E5" />
+                          <History size={15} color="var(--brand-primary)" />
                         </button>
 
                         {!readOnly && (ev.isUnlinked || !ev.linkedIndicators || ev.linkedIndicators.length === 0) && (

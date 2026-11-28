@@ -148,11 +148,11 @@ export const StandardsTreeBuilderPage: React.FC<StandardsTreeBuilderPageProps> =
       {/* 1. Context Bar */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #D97706, #92400E)',
+          background: 'var(--brand-gradient)',
           color: '#FFFFFF',
           borderRadius: '16px',
           padding: '20px 24px',
-          boxShadow: '0 4px 14px rgba(217, 119, 6, 0.2)',
+          boxShadow: 'var(--brand-glow)',
           display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',

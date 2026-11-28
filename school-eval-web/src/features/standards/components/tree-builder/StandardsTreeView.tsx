@@ -424,7 +424,7 @@ export const StandardsTreeView: React.FC<StandardsTreeViewProps> = ({
                         fontWeight: 800,
                         fontSize: '14px',
                         flexShrink: 0,
-                        boxShadow: '0 2px 6px rgba(217, 119, 6, 0.25)',
+                        boxShadow: 'var(--brand-glow)',
                       }}
                     >
                       {idx + 1}
@@ -773,7 +773,7 @@ export const StandardsTreeView: React.FC<StandardsTreeViewProps> = ({
                                           borderRadius: '12px',
                                           border: isSelected ? '2px solid #D97706' : '1px solid #E2E8F0',
                                           backgroundColor: isSelected ? '#FFFBEB' : '#FFFFFF',
-                                          boxShadow: isSelected ? '0 4px 14px rgba(217, 119, 6, 0.16)' : '0 1px 2px rgba(0,0,0,0.02)',
+                                          boxShadow: isSelected ? 'var(--brand-glow)' : '0 1px 2px rgba(0,0,0,0.02)',
                                           cursor: 'pointer',
                                           transition: 'all 0.15s ease',
                                           display: 'flex',

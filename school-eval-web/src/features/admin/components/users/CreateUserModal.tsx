@@ -285,8 +285,8 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({ isOpen, onClos
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: 'rgba(15,23,42,0.6)',
-        backdropFilter: 'blur(4px)',
+        backgroundColor: 'rgba(15, 23, 42, 0.55)',
+        backdropFilter: 'blur(6px)',
       }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
@@ -442,7 +442,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({ isOpen, onClos
                       gap: '8px',
                     }}
                   >
-                    <Globe size={16} color="#4F46E5" />
+                    <Globe size={16} color="var(--brand-primary)" />
                     <span>النطاق محدد على مستوى النظام ككل — لا حاجة لاختيار أي مديرية.</span>
                   </div>
                 ) : (
@@ -453,7 +453,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({ isOpen, onClos
                       onChange={(val) => handleChange('directorateId', val && Number(val) > 0 ? Number(val) : null)}
                       placeholder={`اختر مديرية في ${form.governorate} أو اختر شامل للمحافظة...`}
                       error={errors.directorateId}
-                      icon={<MapPin size={16} color="#4F46E5" style={{ flexShrink: 0 }} />}
+                      icon={<MapPin size={16} color="var(--brand-primary)" style={{ flexShrink: 0 }} />}
                     />
                     {errors.directorateId && <p style={errorStyle}>{errors.directorateId}</p>}
                     <p style={{ fontSize: '11px', color: '#64748B', marginTop: '4px', margin: 0 }}>
@@ -469,7 +469,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({ isOpen, onClos
             <button type="button" onClick={onClose} style={{ padding: '9px 20px', borderRadius: theme.radii.lg, border: `1px solid ${theme.colors.neutral[200]}`, backgroundColor: theme.colors.neutral.white, color: theme.colors.neutral[700], fontSize: theme.typography.fontSizes.sm, cursor: 'pointer', fontFamily: theme.typography.fontFamily.sans }}>
               إلغاء
             </button>
-            <button type="submit" disabled={loading} style={{ padding: '9px 24px', borderRadius: theme.radii.lg, border: 'none', background: 'linear-gradient(90deg, #059669, #10B981)', color: '#fff', fontSize: theme.typography.fontSizes.sm, fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1, fontFamily: theme.typography.fontFamily.sans }}>
+            <button type="submit" disabled={loading} style={{ padding: '9px 24px', borderRadius: theme.radii.lg, border: 'none', background: 'var(--brand-gradient)', color: '#fff', fontSize: theme.typography.fontSizes.sm, fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1, fontFamily: theme.typography.fontFamily.sans }}>
               {loading ? 'جاري الإنشاء...' : 'إنشاء الحساب ✓'}
             </button>
           </div>

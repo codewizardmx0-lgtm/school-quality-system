@@ -141,7 +141,7 @@ export const IntegrationSettingsForm: React.FC<IntegrationSettingsFormProps> = (
       <div style={cardStyle}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{ width: '36px', height: '36px', borderRadius: '8px', backgroundColor: '#EDE9FE', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#7C3AED' }}>
+            <div style={{ width: '36px', height: '36px', borderRadius: '8px', backgroundColor: 'var(--brand-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--brand-primary)' }}>
               <Bot size={20} />
             </div>
             <div>
@@ -382,7 +382,7 @@ export const IntegrationSettingsForm: React.FC<IntegrationSettingsFormProps> = (
           padding: '12px 24px',
           borderRadius: theme.radii.lg,
           border: 'none',
-          background: 'linear-gradient(90deg, #059669, #10B981)',
+          background: 'var(--brand-gradient)',
           color: '#fff',
           fontSize: theme.typography.fontSizes.sm,
           fontWeight: 700,
@@ -392,7 +392,7 @@ export const IntegrationSettingsForm: React.FC<IntegrationSettingsFormProps> = (
           alignItems: 'center',
           justifyContent: 'center',
           gap: '8px',
-          boxShadow: '0 4px 12px rgba(16, 185, 129, 0.3)',
+          boxShadow: 'var(--brand-glow)',
           fontFamily: theme.typography.fontFamily.sans,
           marginTop: '8px',
         }}

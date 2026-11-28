@@ -517,7 +517,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
                 style={{
                   fontSize: '11px',
                   fontWeight: 600,
-                  color: '#93C5FD',
+                  color: 'var(--brand-border)',
                   whiteSpace: 'nowrap',
                 }}
               >
@@ -529,7 +529,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
                 fontSize: '10px',
                 fontWeight: 800,
                 color: '#FFFFFF',
-                backgroundColor: '#2563EB',
+                backgroundColor: 'var(--brand-primary)',
                 padding: '1px 6px',
                 borderRadius: '4px',
               }}
@@ -549,7 +549,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
               style={{
                 fontSize: '10px',
                 fontWeight: 800,
-                color: '#93C5FD',
+                color: 'var(--brand-border)',
                 backgroundColor: '#1E293B',
                 padding: '2px 5px',
                 borderRadius: '4px',

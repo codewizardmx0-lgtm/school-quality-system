@@ -71,8 +71,8 @@ export const DirectorateTopSection: React.FC<DirectorateTopSectionProps> = ({
               width: '36px',
               height: '36px',
               borderRadius: '10px',
-              backgroundColor: '#EEF2FF',
-              color: '#4F46E5',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -100,7 +100,7 @@ export const DirectorateTopSection: React.FC<DirectorateTopSectionProps> = ({
             padding: '7px 14px',
             borderRadius: theme.radii.lg,
             border: 'none',
-            backgroundColor: '#4F46E5',
+            backgroundColor: 'var(--brand-primary)',
             color: '#FFFFFF',
             fontSize: theme.typography.fontSizes.xs,
             fontWeight: 700,
@@ -108,8 +108,8 @@ export const DirectorateTopSection: React.FC<DirectorateTopSectionProps> = ({
             transition: 'background-color 0.15s ease',
             fontFamily: theme.typography.fontFamily.sans,
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#4338CA')}
-          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#4F46E5')}
+          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--brand-primary-hover)')}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--brand-primary)')}
         >
           <Plus size={15} />
           <span>إضافة مديرية جديدة</span>
@@ -228,9 +228,9 @@ export const DirectorateTopSection: React.FC<DirectorateTopSectionProps> = ({
                 style={{
                   padding: '6px 14px',
                   borderRadius: '9999px',
-                  border: `1px solid ${selectedDirectorateId === null ? '#4F46E5' : theme.colors.neutral[200]}`,
-                  backgroundColor: selectedDirectorateId === null ? '#EEF2FF' : '#FAFAFA',
-                  color: selectedDirectorateId === null ? '#4338CA' : theme.colors.neutral[700],
+                  border: `1px solid ${selectedDirectorateId === null ? 'var(--brand-primary)' : theme.colors.neutral[200]}`,
+                  backgroundColor: selectedDirectorateId === null ? 'var(--brand-soft)' : '#FAFAFA',
+                  color: selectedDirectorateId === null ? 'var(--brand-primary-hover)' : theme.colors.neutral[700],
                   fontSize: theme.typography.fontSizes.xs,
                   fontWeight: selectedDirectorateId === null ? 700 : 500,
                   cursor: 'pointer',
@@ -245,7 +245,7 @@ export const DirectorateTopSection: React.FC<DirectorateTopSectionProps> = ({
                   style={{
                     padding: '1px 6px',
                     borderRadius: '9999px',
-                    backgroundColor: selectedDirectorateId === null ? '#C7D2FE' : '#E2E8F0',
+                    backgroundColor: selectedDirectorateId === null ? 'var(--brand-border)' : '#E2E8F0',
                     color: selectedDirectorateId === null ? '#312E81' : '#475569',
                     fontSize: '0.7rem',
                     fontWeight: 700,
@@ -266,8 +266,8 @@ export const DirectorateTopSection: React.FC<DirectorateTopSectionProps> = ({
                       display: 'inline-flex',
                       alignItems: 'center',
                       borderRadius: '9999px',
-                      border: `1px solid ${isSelected ? '#4F46E5' : theme.colors.neutral[200]}`,
-                      backgroundColor: isSelected ? '#EEF2FF' : '#FFFFFF',
+                      border: `1px solid ${isSelected ? 'var(--brand-primary)' : theme.colors.neutral[200]}`,
+                      backgroundColor: isSelected ? 'var(--brand-soft)' : '#FFFFFF',
                       padding: '2px 4px 2px 10px',
                       gap: '6px',
                       transition: 'all 0.15s ease',
@@ -279,7 +279,7 @@ export const DirectorateTopSection: React.FC<DirectorateTopSectionProps> = ({
                         cursor: 'pointer',
                         fontSize: theme.typography.fontSizes.xs,
                         fontWeight: isSelected ? 700 : 500,
-                        color: isSelected ? '#4338CA' : theme.colors.neutral[800],
+                        color: isSelected ? 'var(--brand-primary-hover)' : theme.colors.neutral[800],
                       }}
                     >
                       {d.directorateName}
@@ -290,7 +290,7 @@ export const DirectorateTopSection: React.FC<DirectorateTopSectionProps> = ({
                       style={{
                         padding: '1px 6px',
                         borderRadius: '9999px',
-                        backgroundColor: isSelected ? '#C7D2FE' : '#F1F5F9',
+                        backgroundColor: isSelected ? 'var(--brand-border)' : '#F1F5F9',
                         color: isSelected ? '#312E81' : '#64748B',
                         fontSize: '0.7rem',
                         fontWeight: 700,
@@ -318,7 +318,7 @@ export const DirectorateTopSection: React.FC<DirectorateTopSectionProps> = ({
                           display: 'flex',
                           borderRadius: '50%',
                         }}
-                        onMouseEnter={(e) => (e.currentTarget.style.color = '#4F46E5')}
+                        onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--brand-primary)')}
                         onMouseLeave={(e) => (e.currentTarget.style.color = '#94A3B8')}
                       >
                         <Edit2 size={12} />

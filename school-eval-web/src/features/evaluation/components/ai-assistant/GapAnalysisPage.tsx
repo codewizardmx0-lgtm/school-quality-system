@@ -108,9 +108,9 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
             fontSize: '13.5px',
             fontWeight: 700,
             cursor: 'pointer',
-            border: activeView === 'ai' ? '2px solid #8b5cf6' : '1px solid #e2e8f0',
+            border: activeView === 'ai' ? '2px solid var(--brand-primary)' : '1px solid #e2e8f0',
             backgroundColor: activeView === 'ai' ? '#f5f3ff' : '#ffffff',
-            color: activeView === 'ai' ? '#6d28d9' : '#64748b',
+            color: activeView === 'ai' ? 'var(--brand-text)' : '#64748b',
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
@@ -129,9 +129,9 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
             fontSize: '13.5px',
             fontWeight: 700,
             cursor: 'pointer',
-            border: activeView === 'audit' ? '2px solid #4338CA' : '1px solid #e2e8f0',
-            backgroundColor: activeView === 'audit' ? '#EEF2FF' : '#ffffff',
-            color: activeView === 'audit' ? '#4338CA' : '#64748b',
+            border: activeView === 'audit' ? '2px solid var(--brand-primary-hover)' : '1px solid #e2e8f0',
+            backgroundColor: activeView === 'audit' ? 'var(--brand-soft)' : '#ffffff',
+            color: activeView === 'audit' ? 'var(--brand-primary-hover)' : '#64748b',
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
@@ -158,7 +158,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
           {/* 1. Header with AI Trigger */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #064E3B 0%, #065F46 45%, #047857 100%)',
+          background: 'var(--brand-gradient)',
           borderRadius: '16px',
           padding: '24px 30px',
           color: '#FFFFFF',
@@ -256,7 +256,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
             borderRadius: '14px',
             padding: '24px',
             border: '1px solid #A7F3D0',
-            boxShadow: '0 2px 8px rgba(5, 150, 105, 0.05)',
+            boxShadow: 'var(--brand-glow)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
@@ -399,7 +399,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
                   fontWeight: 700,
                   border: 'none',
                   cursor: 'pointer',
-                  backgroundColor: aiViewMode === 'table' ? '#8B5CF6' : '#FFFFFF',
+                  backgroundColor: aiViewMode === 'table' ? 'var(--brand-primary)' : '#FFFFFF',
                   color: aiViewMode === 'table' ? '#FFFFFF' : '#64748B',
                   transition: 'all 0.15s ease',
                 }}
@@ -419,7 +419,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
                   fontWeight: 700,
                   border: 'none',
                   cursor: 'pointer',
-                  backgroundColor: aiViewMode === 'cards' ? '#8B5CF6' : '#FFFFFF',
+                  backgroundColor: aiViewMode === 'cards' ? 'var(--brand-primary)' : '#FFFFFF',
                   color: aiViewMode === 'cards' ? '#FFFFFF' : '#64748B',
                   transition: 'all 0.15s ease',
                 }}
@@ -439,13 +439,13 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
                     gap: '6px',
                     padding: '8px 16px',
                     borderRadius: '8px',
-                    backgroundColor: '#059669',
+                    backgroundColor: 'var(--brand-primary)',
                     color: '#FFFFFF',
                     fontSize: '12.5px',
                     fontWeight: 800,
                     border: 'none',
                     cursor: 'pointer',
-                    boxShadow: '0 2px 8px rgba(5, 150, 105, 0.25)',
+                    boxShadow: 'var(--brand-glow)',
                   }}
                 >
                   <Target size={15} />
@@ -529,9 +529,9 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
                               borderRadius: '6px',
                               fontSize: '11px',
                               fontWeight: 800,
-                              backgroundColor: init.priority === 'High' ? '#FEE2E2' : '#EFF6FF',
-                              color: init.priority === 'High' ? '#DC2626' : '#2563EB',
-                              border: `1px solid ${init.priority === 'High' ? '#FECACA' : '#BFDBFE'}`,
+                              backgroundColor: init.priority === 'High' ? '#FEE2E2' : 'var(--brand-soft)',
+                              color: init.priority === 'High' ? '#DC2626' : 'var(--brand-primary)',
+                              border: `1px solid ${init.priority === 'High' ? '#FECACA' : 'var(--brand-border)'}`,
                             }}
                           >
                             {init.priority === 'High' ? 'عالية' : 'متوسطة'}
@@ -549,7 +549,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
                                 init.status === 'Accepted'
                                   ? '#ECFDF5'
                                   : init.status === 'Modified'
-                                  ? '#EFF6FF'
+                                  ? 'var(--brand-soft)'
                                   : init.status === 'Ignored'
                                   ? '#F1F5F9'
                                   : '#FFFBEB',
@@ -557,7 +557,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
                                 init.status === 'Accepted'
                                   ? '#059669'
                                   : init.status === 'Modified'
-                                  ? '#2563EB'
+                                  ? 'var(--brand-primary)'
                                   : init.status === 'Ignored'
                                   ? '#64748B'
                                   : '#D97706',

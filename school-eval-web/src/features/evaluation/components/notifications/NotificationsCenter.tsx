@@ -129,9 +129,9 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
       case 'improvement':
         return <Target size={18} color="#059669" />;
       case 'procedural':
-        return <ShieldAlert size={18} color="#2563EB" />;
+        return <ShieldAlert size={18} color="var(--brand-primary)" />;
       default:
-        return <Bell size={18} color="#6366F1" />;
+        return <Bell size={18} color="var(--brand-primary)" />;
     }
   };
 
@@ -374,9 +374,9 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
             gap: '6px',
             padding: '9px 16px',
             borderRadius: '10px',
-            backgroundColor: category === 'procedural' ? '#2563EB' : '#FFFFFF',
+            backgroundColor: category === 'procedural' ? 'var(--brand-primary)' : '#FFFFFF',
             color: category === 'procedural' ? '#FFFFFF' : '#334155',
-            border: `1px solid ${category === 'procedural' ? '#2563EB' : '#E2E8F0'}`,
+            border: `1px solid ${category === 'procedural' ? 'var(--brand-primary)' : '#E2E8F0'}`,
             fontSize: '12.5px',
             fontWeight: 700,
             cursor: 'pointer',
@@ -523,9 +523,9 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                 gap: '5px',
                 padding: '3px 8px',
                 borderRadius: '6px',
-                backgroundColor: '#EFF6FF',
-                border: '1px solid #BFDBFE',
-                color: '#1E40AF',
+                backgroundColor: 'var(--brand-soft)',
+                border: '1px solid var(--brand-border)',
+                color: 'var(--brand-text)',
                 fontSize: '11.5px',
                 fontWeight: 600,
               }}
@@ -543,9 +543,9 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                 gap: '5px',
                 padding: '3px 8px',
                 borderRadius: '6px',
-                backgroundColor: category === 'completion' ? '#FFFBEB' : category === 'improvement' ? '#ECFDF5' : '#EFF6FF',
-                border: `1px solid ${category === 'completion' ? '#FDE68A' : category === 'improvement' ? '#A7F3D0' : '#BFDBFE'}`,
-                color: category === 'completion' ? '#92400E' : category === 'improvement' ? '#065F46' : '#1E40AF',
+                backgroundColor: category === 'completion' ? '#FFFBEB' : category === 'improvement' ? '#ECFDF5' : 'var(--brand-soft)',
+                border: `1px solid ${category === 'completion' ? '#FDE68A' : category === 'improvement' ? '#A7F3D0' : 'var(--brand-border)'}`,
+                color: category === 'completion' ? '#92400E' : category === 'improvement' ? '#065F46' : 'var(--brand-text)',
                 fontSize: '11.5px',
                 fontWeight: 600,
               }}

@@ -379,7 +379,7 @@ export const StandardsWeightsRubricsPage: React.FC<StandardsWeightsRubricsPagePr
               backgroundColor: isBalanced && !isSaving ? '#059669' : '#94A3B8',
               color: '#FFFFFF',
               border: 'none',
-              boxShadow: isBalanced && !isSaving ? '0 4px 14px rgba(5, 150, 105, 0.35)' : 'none',
+              boxShadow: isBalanced && !isSaving ? 'var(--brand-glow)' : 'none',
               cursor: isBalanced && !isSaving ? 'pointer' : 'not-allowed',
               display: 'inline-flex',
               alignItems: 'center',

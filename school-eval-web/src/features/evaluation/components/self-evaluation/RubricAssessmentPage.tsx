@@ -211,9 +211,9 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
       level: 2,
       title: 'المستوى 2: متحقق بدرجة متوسطة',
       description: 'أداءات متحققة بصورة متوسطة الفاعلية مع وجود مجال للتحسين وخطط للتطوير.',
-      badgeColor: '#2563EB',
-      badgeBg: '#EFF6FF',
-      borderActive: '#2563EB',
+      badgeColor: 'var(--brand-primary)',
+      badgeBg: 'var(--brand-soft)',
+      borderActive: 'var(--brand-primary)',
     },
     {
       level: 3,
@@ -474,14 +474,14 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
       ) : isNeedsCompletionMode ? (
         <div
           style={{
-            backgroundColor: !itemPerms.isFlagged ? '#FEF2F2' : itemPerms.isResolved ? '#ECFDF5' : '#EFF6FF',
-            border: !itemPerms.isFlagged ? '1px solid #FECACA' : itemPerms.isResolved ? '1px solid #A7F3D0' : '1px solid #BFDBFE',
+            backgroundColor: !itemPerms.isFlagged ? '#FEF2F2' : itemPerms.isResolved ? '#ECFDF5' : 'var(--brand-soft)',
+            border: !itemPerms.isFlagged ? '1px solid #FECACA' : itemPerms.isResolved ? '1px solid #A7F3D0' : '1px solid var(--brand-border)',
             borderRadius: '10px',
             padding: '12px 18px',
             display: 'flex',
             alignItems: 'center',
             gap: '10px',
-            color: !itemPerms.isFlagged ? '#B91C1C' : itemPerms.isResolved ? '#065F46' : '#1E40AF',
+            color: !itemPerms.isFlagged ? '#B91C1C' : itemPerms.isResolved ? '#065F46' : 'var(--brand-text)',
             fontSize: '13px',
             fontWeight: 700,
           }}
@@ -565,7 +565,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '12px',
-            boxShadow: '0 2px 5px rgba(5, 150, 105, 0.08)',
+            boxShadow: 'var(--brand-glow)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -603,14 +603,14 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
               gap: '6px',
               padding: '8px 16px',
               borderRadius: '8px',
-              backgroundColor: '#059669',
+              backgroundColor: 'var(--brand-primary)',
               color: '#FFFFFF',
               border: 'none',
               fontSize: '12.5px',
               fontWeight: 800,
               cursor: 'pointer',
               whiteSpace: 'nowrap',
-              boxShadow: '0 2px 4px rgba(5,150,105,0.25)',
+              boxShadow: 'var(--brand-glow)',
               transition: 'all 0.15s ease',
             }}
             onMouseEnter={(e) => {
@@ -697,9 +697,9 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
             style={{
               padding: '0 16px',
               borderRadius: '12px',
-              border: '1.5px solid #4F46E5',
-              backgroundColor: '#EEF2FF',
-              color: '#4338CA',
+              border: '1.5px solid var(--brand-primary)',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary-hover)',
               fontSize: '12.5px',
               fontWeight: 800,
               cursor: !treeData ? 'default' : 'pointer',
@@ -797,8 +797,8 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
                     style={{
                       fontSize: '12px',
                       fontWeight: 600,
-                      color: '#2563EB',
-                      backgroundColor: '#EFF6FF',
+                      color: 'var(--brand-primary)',
+                      backgroundColor: 'var(--brand-soft)',
                       padding: '3px 10px',
                       borderRadius: '6px',
                       display: 'inline-flex',
@@ -1011,7 +1011,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
                       opacity: !canScore && !isSelected ? 0.65 : 1,
                       transition: 'all 0.18s ease',
                       position: 'relative',
-                      boxShadow: isSelected ? '0 4px 12px rgba(5, 150, 105, 0.12)' : 'none',
+                      boxShadow: isSelected ? 'var(--brand-glow)' : 'none',
                     }}
                     onMouseEnter={(e) => {
                       if (canScore && !isSelected) {
@@ -1128,7 +1128,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
               {/* المستهدف والفجوة */}
               <div style={{ backgroundColor: '#F8FAFC', borderRadius: '10px', padding: '10px 12px', border: '1px solid #E2E8F0' }}>
                 <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>المستهدف الوطني</div>
-                <div style={{ fontSize: '15px', fontWeight: 800, color: '#1D4ED8', marginTop: '2px' }}>
+                <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--brand-primary-hover)', marginTop: '2px' }}>
                   3★
                   {selectedScore !== null && (
                     <span style={{ fontSize: '11px', fontWeight: 700, marginRight: '4px', color: selectedScore >= 3 ? '#059669' : '#D97706' }}>
@@ -1161,9 +1161,9 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
             <div
               data-testid="indicator-metrics-context-card"
               style={{
-                backgroundColor: '#EFF6FF',
-                border: '1px solid #93C5FD',
-                borderRight: '4px solid #2563EB',
+                backgroundColor: 'var(--brand-soft)',
+                border: '1px solid var(--brand-border)',
+                borderRight: '4px solid var(--brand-primary)',
                 borderRadius: '14px',
                 padding: '18px 20px',
                 display: 'flex',
@@ -1173,7 +1173,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <BarChart3 size={17} color="#1D4ED8" />
+                  <BarChart3 size={17} color="var(--brand-primary-hover)" />
                   <span style={{ fontSize: '13.5px', fontWeight: 800, color: '#1E3A8A' }}>
                     السياق الاسترشادي الكمي
                   </span>
@@ -1188,7 +1188,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
                       indicatorMetricsContext.suggested_level === 3
                         ? '#D1FAE5'
                         : indicatorMetricsContext.suggested_level === 2
-                        ? '#DBEAFE'
+                        ? 'var(--brand-soft-hover)'
                         : indicatorMetricsContext.suggested_level === 1
                         ? '#FEF3C7'
                         : '#E2E8F0',
@@ -1196,7 +1196,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
                       indicatorMetricsContext.suggested_level === 3
                         ? '#065F46'
                         : indicatorMetricsContext.suggested_level === 2
-                        ? '#1E40AF'
+                        ? 'var(--brand-text)'
                         : indicatorMetricsContext.suggested_level === 1
                         ? '#92400E'
                         : '#475569',
@@ -1212,7 +1212,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
 
               <div style={{ fontSize: '11px', color: '#475569', marginTop: '2px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <Info size={12} color="#2563EB" />
+                  <Info size={12} color="var(--brand-primary)" />
                   <span>تقدير استرشادي لدعم القرار — الواصفات الرسمية هي الأساس.</span>
                 </div>
                 {indicatorsContextNotice && (
@@ -1264,7 +1264,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <MessageSquare size={17} color="#4338CA" />
+                <MessageSquare size={17} color="var(--brand-primary-hover)" />
                 <h4 style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
                   توجيهات وملاحظات المراجع:
                 </h4>
@@ -1299,8 +1299,8 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
                             fontWeight: 700,
                             padding: '1px 6px',
                             borderRadius: '4px',
-                            backgroundColor: n.authorRole === 'ministry_supervisor' ? '#E0F2FE' : '#EEF2FF',
-                            color: n.authorRole === 'ministry_supervisor' ? '#0369A1' : '#4338CA',
+                            backgroundColor: n.authorRole === 'ministry_supervisor' ? '#E0F2FE' : 'var(--brand-soft)',
+                            color: n.authorRole === 'ministry_supervisor' ? '#0369A1' : 'var(--brand-primary-hover)',
                           }}
                         >
                           {n.authorRole === 'ministry_supervisor'
@@ -1359,7 +1359,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
                     gap: '4px',
                     padding: '7px 12px',
                     borderRadius: '6px',
-                    backgroundColor: '#4338CA',
+                    backgroundColor: 'var(--brand-primary-hover)',
                     color: '#FFFFFF',
                     border: 'none',
                     fontSize: '12px',
@@ -1496,13 +1496,13 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
               gap: '6px',
               padding: '10px 22px',
               borderRadius: '8px',
-              backgroundColor: '#059669',
+              backgroundColor: 'var(--brand-primary)',
               color: '#FFFFFF',
               fontWeight: 800,
               fontSize: '13.5px',
               border: 'none',
               cursor: hasNext ? 'pointer' : 'not-allowed',
-              boxShadow: '0 2px 8px rgba(5, 150, 105, 0.25)',
+              boxShadow: 'var(--brand-glow)',
             }}
             title={isPrincipal || (!canScore && !canEditJustification) ? 'الانتقال المباشر للمؤشر التالي' : 'حفظ التقدير والانتقال المباشر للمؤشر التالي'}
           >

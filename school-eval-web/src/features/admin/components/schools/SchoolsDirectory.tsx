@@ -275,12 +275,12 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
               padding: '10px 20px',
               borderRadius: theme.radii.lg,
               border: 'none',
-              background: 'linear-gradient(90deg, #4F46E5, #6366F1)',
+              background: 'var(--brand-gradient)',
               color: '#fff',
               fontSize: theme.typography.fontSizes.sm,
               fontWeight: 600,
               cursor: 'pointer',
-              boxShadow: '0 4px 12px rgba(79, 70, 229, 0.3)',
+              boxShadow: 'var(--brand-glow)',
               fontFamily: theme.typography.fontFamily.sans,
             }}
           >
@@ -304,8 +304,8 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
           value={`${schools.length} مدرسة`}
           subtitle="المسجلة في قاعدة البيانات"
           icon={<SchoolIcon size={24} />}
-          iconBgColor="#EFF6FF"
-          iconColor="#2563EB"
+          iconBgColor="var(--brand-soft)"
+          iconColor="var(--brand-primary)"
         />
         <StatCard
           title="المدارس الحكومية"
@@ -328,8 +328,8 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
           value={`${directorates.length} مديريات`}
           subtitle="المتاحة بالنظام"
           icon={<MapPin size={24} />}
-          iconBgColor="#EDE9FE"
-          iconColor="#7C3AED"
+          iconBgColor="var(--brand-soft)"
+          iconColor="var(--brand-primary)"
         />
       </div>
 
@@ -685,11 +685,11 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
                               alignItems: 'center',
                               padding: '3px 8px',
                               borderRadius: '6px',
-                              backgroundColor: school.schoolType === 'private' ? '#FEF3C7' : '#EFF6FF',
-                              color: school.schoolType === 'private' ? '#92400E' : '#1D4ED8',
+                              backgroundColor: school.schoolType === 'private' ? '#FEF3C7' : 'var(--brand-soft)',
+                              color: school.schoolType === 'private' ? '#92400E' : 'var(--brand-primary-hover)',
                               fontSize: '0.75rem',
                               fontWeight: 700,
-                              border: `1px solid ${school.schoolType === 'private' ? '#FDE68A' : '#DBEAFE'}`,
+                              border: `1px solid ${school.schoolType === 'private' ? '#FDE68A' : 'var(--brand-soft-hover)'}`,
                             }}
                           >
                             {school.schoolType === 'private' ? 'مدرسة أهلية' : 'مدرسة حكومية'}
@@ -853,7 +853,7 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
                                 boxShadow: theme.shadows.sm,
                               }}
                             >
-                              <Edit size={13} color="#4F46E5" />
+                              <Edit size={13} color="var(--brand-primary)" />
                               تعديل
                             </button>
 
@@ -1046,7 +1046,7 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: 'rgba(15,23,42,0.65)',
-            backdropFilter: 'blur(4px)',
+            backdropFilter: 'blur(6px)',
           }}
           onClick={(e) => {
             if (e.target === e.currentTarget && !isDeletingDir) {

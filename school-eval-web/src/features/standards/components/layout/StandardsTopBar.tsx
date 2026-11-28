@@ -26,7 +26,6 @@ import { ProfileModal } from '../../../auth/ProfileModal';
 import { ChangePasswordModal } from '../../../auth/ChangePasswordModal';
 import { ConfirmationDialog } from '../../../admin/components/common/ConfirmationDialog';
 import { UniversalNotificationsDrawer } from '../../../../components/notifications/UniversalNotificationsDrawer';
-import { ThemeSwitcher } from '../../../../components/ui/ThemeSwitcher';
 import { get } from '../../../../api/apiClient';
 
 interface StandardsTopBarProps {
@@ -199,9 +198,6 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
             <ShieldCheck size={15} color="#059669" />
             <span>إصدار رسمي مُقرّ ونافذ ({activeVersionNo})</span>
           </div>
-
-          {/* Unified 3-Theme Switcher */}
-          <ThemeSwitcher compact={isMobile} />
 
           {/* Notification Bell Button */}
           <button

@@ -188,8 +188,8 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
               width: '42px',
               height: '42px',
               borderRadius: '10px',
-              backgroundColor: '#EFF6FF',
-              color: '#2563EB',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -263,7 +263,7 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
               height: '42px',
               borderRadius: '10px',
               backgroundColor: '#F5F3FF',
-              color: '#8B5CF6',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -340,9 +340,9 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
             borderRadius: '8px 8px 0 0',
             fontSize: '13px',
             fontWeight: 700,
-            color: subTab === 'vault' ? '#2563EB' : '#64748B',
-            backgroundColor: subTab === 'vault' ? '#EFF6FF' : 'transparent',
-            borderBottom: subTab === 'vault' ? '2px solid #2563EB' : 'none',
+            color: subTab === 'vault' ? 'var(--brand-primary)' : '#64748B',
+            backgroundColor: subTab === 'vault' ? 'var(--brand-soft)' : 'transparent',
+            borderBottom: subTab === 'vault' ? '2px solid var(--brand-primary)' : 'none',
             borderTop: 'none',
             borderLeft: 'none',
             borderRight: 'none',
@@ -365,9 +365,9 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
             borderRadius: '8px 8px 0 0',
             fontSize: '13px',
             fontWeight: 700,
-            color: subTab === 'inventory' ? '#2563EB' : '#64748B',
-            backgroundColor: subTab === 'inventory' ? '#EFF6FF' : 'transparent',
-            borderBottom: subTab === 'inventory' ? '2px solid #2563EB' : 'none',
+            color: subTab === 'inventory' ? 'var(--brand-primary)' : '#64748B',
+            backgroundColor: subTab === 'inventory' ? 'var(--brand-soft)' : 'transparent',
+            borderBottom: subTab === 'inventory' ? '2px solid var(--brand-primary)' : 'none',
             borderTop: 'none',
             borderLeft: 'none',
             borderRight: 'none',
@@ -544,8 +544,8 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                                 width: '32px',
                                 height: '32px',
                                 borderRadius: '6px',
-                                backgroundColor: '#EFF6FF',
-                                color: '#2563EB',
+                                backgroundColor: 'var(--brand-soft)',
+                                color: 'var(--brand-primary)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -602,8 +602,8 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                               borderRadius: '4px',
                               fontSize: '11px',
                               fontWeight: 700,
-                              backgroundColor: '#EFF6FF',
-                              color: '#2563EB',
+                              backgroundColor: 'var(--brand-soft)',
+                              color: 'var(--brand-primary)',
                             }}
                           >
                             v{doc.versionNumber || 1}.0
@@ -632,9 +632,9 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                                   fontWeight: 600,
                                   padding: '3px 8px',
                                   borderRadius: '6px',
-                                  backgroundColor: '#EFF6FF',
-                                  color: '#1D4ED8',
-                                  border: '1px solid #DBEAFE',
+                                  backgroundColor: 'var(--brand-soft)',
+                                  color: 'var(--brand-primary-hover)',
+                                  border: '1px solid var(--brand-soft-hover)',
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   gap: '4px',
@@ -685,9 +685,9 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                               style={{
                                 padding: '6px',
                                 borderRadius: '6px',
-                                backgroundColor: '#EFF6FF',
-                                border: '1px solid #BFDBFE',
-                                color: '#2563EB',
+                                backgroundColor: 'var(--brand-soft)',
+                                border: '1px solid var(--brand-border)',
+                                color: 'var(--brand-primary)',
                                 cursor: 'pointer',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -740,9 +740,9 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
               </div>
             </div>
 
-            <div style={{ padding: '16px', borderRadius: '10px', backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
-              <div style={{ fontSize: '11px', fontWeight: 600, color: '#1E40AF' }}>نسبة الكفاية الإجمالية للشواهد</div>
-              <div style={{ fontSize: '22px', fontWeight: 800, color: '#2563EB', marginTop: '2px' }}>
+            <div style={{ padding: '16px', borderRadius: '10px', backgroundColor: 'var(--brand-soft)', border: '1px solid var(--brand-border)', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
+              <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--brand-text)' }}>نسبة الكفاية الإجمالية للشواهد</div>
+              <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--brand-primary)', marginTop: '2px' }}>
                 {inventoryKpis.overallCoveragePct}%
               </div>
             </div>
@@ -821,8 +821,8 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                       style={{
                         padding: '2px 8px',
                         borderRadius: '6px',
-                        backgroundColor: '#EFF6FF',
-                        color: '#2563EB',
+                        backgroundColor: 'var(--brand-soft)',
+                        color: 'var(--brand-primary)',
                         fontWeight: 800,
                         fontSize: '12px',
                       }}
@@ -959,7 +959,7 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                                           fontSize: '11px',
                                           background: 'none',
                                           border: 'none',
-                                          color: '#2563EB',
+                                          color: 'var(--brand-primary)',
                                           cursor: 'pointer',
                                           display: 'inline-flex',
                                           alignItems: 'center',

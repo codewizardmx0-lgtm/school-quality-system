@@ -49,8 +49,8 @@ export const ExportAuditConfirmModal: React.FC<ExportAuditConfirmModalProps> = (
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.6)',
-        backdropFilter: 'blur(4px)',
+        backgroundColor: 'rgba(15, 23, 42, 0.55)',
+        backdropFilter: 'blur(6px)',
         zIndex: 9999,
         display: 'flex',
         alignItems: 'center',
@@ -138,13 +138,13 @@ export const ExportAuditConfirmModal: React.FC<ExportAuditConfirmModalProps> = (
             style={{
               padding: '12px 14px',
               borderRadius: '10px',
-              backgroundColor: '#EFF6FF',
-              border: '1px solid #BFDBFE',
+              backgroundColor: 'var(--brand-soft)',
+              border: '1px solid var(--brand-border)',
               display: 'flex',
               alignItems: 'flex-start',
               gap: '10px',
               fontSize: '12.5px',
-              color: '#1E40AF',
+              color: 'var(--brand-text)',
               lineHeight: 1.5,
             }}
           >
@@ -183,11 +183,11 @@ export const ExportAuditConfirmModal: React.FC<ExportAuditConfirmModalProps> = (
                         style={{
                           fontSize: '11px',
                           fontWeight: 700,
-                          backgroundColor: '#EEF2FF',
-                          color: '#4338CA',
+                          backgroundColor: 'var(--brand-soft)',
+                          color: 'var(--brand-primary-hover)',
                           padding: '2px 8px',
                           borderRadius: '6px',
-                          border: '1px solid #C7D2FE',
+                          border: '1px solid var(--brand-border)',
                         }}
                       >
                         {lbl}

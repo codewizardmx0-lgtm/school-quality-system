@@ -88,7 +88,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
     setSearchTerm('');
   };
 
-  const defaultIcon = <SchoolIcon size={16} color={selectedOption ? '#4F46E5' : theme.colors.neutral[400]} style={{ flexShrink: 0 }} />;
+  const defaultIcon = <SchoolIcon size={16} color={selectedOption ? 'var(--brand-primary)' : theme.colors.neutral[400]} style={{ flexShrink: 0 }} />;
 
   return (
     <div ref={containerRef} style={{ position: 'relative', width: '100%', fontFamily: theme.typography.fontFamily.sans }}>
@@ -102,7 +102,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
           minHeight: '44px',
           padding: '8px 12px',
           borderRadius: theme.radii.lg,
-          border: `1px solid ${error ? '#EF4444' : isOpen ? '#4F46E5' : theme.colors.neutral[200]}`,
+          border: `1px solid ${error ? '#EF4444' : isOpen ? 'var(--brand-primary)' : theme.colors.neutral[200]}`,
           backgroundColor: disabled ? theme.colors.neutral[100] : theme.colors.neutral.white,
           display: 'flex',
           alignItems: 'center',
@@ -134,8 +134,8 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                   style={{
                     padding: '2px 6px',
                     borderRadius: '4px',
-                    backgroundColor: '#EEF2FF',
-                    color: '#4338CA',
+                    backgroundColor: 'var(--brand-soft)',
+                    color: 'var(--brand-primary-hover)',
                     fontSize: '0.7rem',
                     fontWeight: 700,
                     fontFamily: theme.typography.fontFamily.mono,
@@ -284,8 +284,8 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                     style={{
                       padding: '8px 12px',
                       borderRadius: theme.radii.md,
-                      backgroundColor: isSelected ? '#EEF2FF' : isOptDisabled ? '#F8FAFC' : 'transparent',
-                      color: isOptDisabled ? '#94A3B8' : isSelected ? '#4338CA' : theme.colors.neutral[800],
+                      backgroundColor: isSelected ? 'var(--brand-soft)' : isOptDisabled ? '#F8FAFC' : 'transparent',
+                      color: isOptDisabled ? '#94A3B8' : isSelected ? 'var(--brand-primary-hover)' : theme.colors.neutral[800],
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
@@ -318,7 +318,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                           style={{
                             padding: '1px 6px',
                             borderRadius: '4px',
-                            backgroundColor: isSelected ? '#C7D2FE' : '#F1F5F9',
+                            backgroundColor: isSelected ? 'var(--brand-border)' : '#F1F5F9',
                             color: isSelected ? '#3730A3' : '#64748B',
                             fontSize: '0.68rem',
                             fontWeight: 700,
@@ -337,7 +337,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                           {opt.sublabel}
                         </span>
                       )}
-                      {isSelected && <Check size={14} color="#4F46E5" />}
+                      {isSelected && <Check size={14} color="var(--brand-primary)" />}
                     </div>
                   </div>
                 );

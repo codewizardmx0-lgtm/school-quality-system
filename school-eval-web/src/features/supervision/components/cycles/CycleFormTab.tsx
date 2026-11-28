@@ -473,11 +473,11 @@ export const CycleFormTab: React.FC<CycleFormTabProps> = ({
               width: '40px',
               height: '40px',
               borderRadius: '10px',
-              backgroundColor: '#EFF6FF',
+              backgroundColor: 'var(--brand-soft)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#2563EB',
+              color: 'var(--brand-primary)',
             }}
           >
             {mode === 'edit' ? <Edit3 size={20} /> : mode === 'clone' ? <Copy size={20} /> : <PlusCircle size={20} />}
@@ -519,9 +519,9 @@ export const CycleFormTab: React.FC<CycleFormTabProps> = ({
               fontSize: '12px',
               fontWeight: 700,
               cursor: canLaunchNewCycle ? 'pointer' : 'not-allowed',
-              border: mode === 'new' ? '1px solid #2563EB' : '1px solid #E2E8F0',
-              backgroundColor: mode === 'new' ? '#EFF6FF' : '#FFFFFF',
-              color: mode === 'new' ? '#1D4ED8' : '#64748B',
+              border: mode === 'new' ? '1px solid var(--brand-primary)' : '1px solid #E2E8F0',
+              backgroundColor: mode === 'new' ? 'var(--brand-soft)' : '#FFFFFF',
+              color: mode === 'new' ? 'var(--brand-primary-hover)' : '#64748B',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
@@ -541,9 +541,9 @@ export const CycleFormTab: React.FC<CycleFormTabProps> = ({
               fontSize: '12px',
               fontWeight: 700,
               cursor: 'pointer',
-              border: mode === 'clone' ? '1px solid #2563EB' : '1px solid #E2E8F0',
-              backgroundColor: mode === 'clone' ? '#EFF6FF' : '#FFFFFF',
-              color: mode === 'clone' ? '#1D4ED8' : '#64748B',
+              border: mode === 'clone' ? '1px solid var(--brand-primary)' : '1px solid #E2E8F0',
+              backgroundColor: mode === 'clone' ? 'var(--brand-soft)' : '#FFFFFF',
+              color: mode === 'clone' ? 'var(--brand-primary-hover)' : '#64748B',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
@@ -563,9 +563,9 @@ export const CycleFormTab: React.FC<CycleFormTabProps> = ({
               fontSize: '12px',
               fontWeight: 700,
               cursor: !activeCycle && cycles.length === 0 ? 'not-allowed' : 'pointer',
-              border: mode === 'edit' ? '1px solid #2563EB' : '1px solid #E2E8F0',
-              backgroundColor: mode === 'edit' ? '#EFF6FF' : '#FFFFFF',
-              color: mode === 'edit' ? '#1D4ED8' : '#64748B',
+              border: mode === 'edit' ? '1px solid var(--brand-primary)' : '1px solid #E2E8F0',
+              backgroundColor: mode === 'edit' ? 'var(--brand-soft)' : '#FFFFFF',
+              color: mode === 'edit' ? 'var(--brand-primary-hover)' : '#64748B',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
@@ -635,14 +635,14 @@ export const CycleFormTab: React.FC<CycleFormTabProps> = ({
                 alignItems: 'center',
                 gap: '12px',
                 padding: '14px 18px',
-                backgroundColor: '#EFF6FF',
-                border: '1px solid #BFDBFE',
+                backgroundColor: 'var(--brand-soft)',
+                border: '1px solid var(--brand-border)',
                 borderRadius: '10px',
-                color: '#1E40AF',
+                color: 'var(--brand-text)',
                 fontSize: '13px',
               }}
             >
-              <CheckCircle2 size={20} color="#2563EB" style={{ flexShrink: 0 }} />
+              <CheckCircle2 size={20} color="var(--brand-primary)" style={{ flexShrink: 0 }} />
               <div>
                 <strong>تعدد الدورات النشطة جغرافياً:</strong> توجد حالياً ({activeCycles.length}) دورات نشطة لمحافظات محددة (
                 {occupiedGovernorates.join('، ')}). يسمح النظام بإطلاق دورات تقييم متزامنة للمحافظات المتبقية غير المشمولة،
@@ -668,7 +668,7 @@ export const CycleFormTab: React.FC<CycleFormTabProps> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Sparkles size={18} color="#2563EB" />
+            <Sparkles size={18} color="var(--brand-primary)" />
             <label style={{ fontSize: '13px', fontWeight: 800, color: '#1E293B' }}>
               اختر الدورة المراد الاستنساخ منها:
             </label>
@@ -1128,12 +1128,12 @@ export const CycleFormTab: React.FC<CycleFormTabProps> = ({
                           gap: '10px',
                           padding: '9px 12px',
                           borderRadius: '8px',
-                          border: isChecked ? '1px solid #BFDBFE' : '1px solid #E2E8F0',
-                          backgroundColor: isChecked ? '#EFF6FF' : '#F8FAFC',
+                          border: isChecked ? '1px solid var(--brand-border)' : '1px solid #E2E8F0',
+                          backgroundColor: isChecked ? 'var(--brand-soft)' : '#F8FAFC',
                           cursor: mode === 'edit' ? 'default' : 'pointer',
                           fontSize: '13px',
                           fontWeight: 600,
-                          color: isChecked ? '#1E40AF' : '#475569',
+                          color: isChecked ? 'var(--brand-text)' : '#475569',
                         }}
                       >
                         <input
@@ -1141,7 +1141,7 @@ export const CycleFormTab: React.FC<CycleFormTabProps> = ({
                           disabled={mode === 'edit'}
                           checked={isChecked}
                           onChange={() => toggleStage(stage)}
-                          style={{ width: '16px', height: '16px', accentColor: '#2563EB' }}
+                          style={{ width: '16px', height: '16px', accentColor: 'var(--brand-primary)' }}
                         />
                         <span>{stage}</span>
                       </label>
@@ -1186,7 +1186,7 @@ export const CycleFormTab: React.FC<CycleFormTabProps> = ({
                     {estimatedSchoolsCount} مدرسة مشاركة
                   </span>
                 </div>
-                <Building size={26} color="#2563EB" />
+                <Building size={26} color="var(--brand-primary)" />
               </div>
             </div>
 
@@ -1265,7 +1265,7 @@ export const CycleFormTab: React.FC<CycleFormTabProps> = ({
                   ? '#94A3B8'
                   : mode === 'edit'
                   ? '#0D9488'
-                  : '#2563EB',
+                  : 'var(--brand-primary)',
               border: 'none',
               cursor:
                 isSubmitting || !isCentralSupervisor || isScopeConflict
@@ -1274,7 +1274,7 @@ export const CycleFormTab: React.FC<CycleFormTabProps> = ({
               boxShadow:
                 isSubmitting || !isCentralSupervisor || isScopeConflict
                   ? 'none'
-                  : '0 2px 8px rgba(37, 99, 235, 0.25)',
+                  : 'var(--brand-glow)',
             }}
           >
             {isSubmitting && <Loader2 size={16} className="animate-spin" />}

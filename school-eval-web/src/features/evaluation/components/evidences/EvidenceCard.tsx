@@ -26,9 +26,9 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
   readOnly = false,
 }) => {
   const docTypeLabels: Record<string, { label: string; bg: string; text: string; border: string }> = {
-    minutes: { label: 'محضر اجتماع', bg: '#EFF6FF', text: '#1D4ED8', border: '#BFDBFE' },
+    minutes: { label: 'محضر اجتماع', bg: 'var(--brand-soft)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)' },
     plan: { label: 'خطة عمل', bg: '#ECFDF5', text: '#047857', border: '#A7F3D0' },
-    record: { label: 'سجل رسمي', bg: '#F5F3FF', text: '#6D28D9', border: '#DDD6FE' },
+    record: { label: 'سجل رسمي', bg: '#F5F3FF', text: 'var(--brand-text)', border: 'var(--brand-border)' },
     report: { label: 'تقرير وإحصائية', bg: '#FFFBEB', text: '#B45309', border: '#FDE68A' },
     board: { label: 'لوحة إعلانات', bg: '#FDF2F8', text: '#BE185D', border: '#FBCFE8' },
     image: { label: 'صورة فوتوغرافية', bg: '#F0FDFA', text: '#0F766E', border: '#99F6E4' },
@@ -112,8 +112,8 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
               width: '36px',
               height: '36px',
               borderRadius: '8px',
-              backgroundColor: '#EFF6FF',
-              color: '#2563EB',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -214,9 +214,9 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                           gap: '3px',
                           padding: '1px 6px',
                           borderRadius: '4px',
-                          backgroundColor: '#EFF6FF',
-                          border: '1px solid #BFDBFE',
-                          color: '#1D4ED8',
+                          backgroundColor: 'var(--brand-soft)',
+                          border: '1px solid var(--brand-border)',
+                          color: 'var(--brand-primary-hover)',
                           fontSize: '11px',
                           fontWeight: 800,
                           cursor: 'pointer',
@@ -229,7 +229,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                         <ExternalLink size={9} />
                       </button>
                     ) : (
-                      <span style={{ fontWeight: 800, color: '#2563EB', backgroundColor: '#EFF6FF', padding: '1px 6px', borderRadius: '4px', flexShrink: 0 }}>
+                      <span style={{ fontWeight: 800, color: 'var(--brand-primary)', backgroundColor: 'var(--brand-soft)', padding: '1px 6px', borderRadius: '4px', flexShrink: 0 }}>
                         {li.indicatorCode}
                       </span>
                     )}
@@ -293,9 +293,9 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                 width: '30px',
                 height: '30px',
                 borderRadius: '6px',
-                backgroundColor: '#EFF6FF',
-                border: '1px solid #BFDBFE',
-                color: '#1D4ED8',
+                backgroundColor: 'var(--brand-soft)',
+                border: '1px solid var(--brand-border)',
+                color: 'var(--brand-primary-hover)',
                 cursor: 'pointer',
               }}
               title="إدارة علاقات الشاهد وربطه بالمؤشرات"
@@ -361,7 +361,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                 borderRadius: '6px',
                 backgroundColor: '#F8FAFC',
                 border: '1px solid #CBD5E1',
-                color: '#4F46E5',
+                color: 'var(--brand-primary)',
                 cursor: 'pointer',
               }}
               title="استعراض سجل الإصدارات التاريخية للشاهد"

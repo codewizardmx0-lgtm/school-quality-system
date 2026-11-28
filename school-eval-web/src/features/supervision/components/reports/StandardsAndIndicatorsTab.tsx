@@ -123,7 +123,7 @@ export const StandardsAndIndicatorsTab: React.FC<StandardsAndIndicatorsTabProps>
             {[
               { id: 'all', label: 'كافة المؤشرات' },
               { id: 'advanced', label: 'متميز (≥ 80%)', color: '#047857', bg: '#ECFDF5', border: '#A7F3D0' },
-              { id: 'proficient', label: 'متوسط (60-79%)', color: '#1D4ED8', bg: '#EFF6FF', border: '#BFDBFE' },
+              { id: 'proficient', label: 'متوسط (60-79%)', color: 'var(--brand-primary-hover)', bg: 'var(--brand-soft)', border: 'var(--brand-border)' },
               { id: 'needs_support', label: 'بحاجة لدعم (< 60%)', color: '#BE123C', bg: '#FFF1F2', border: '#FECDD3' },
             ].map((pill) => {
               const isActive = selectedBenchmark === pill.id;
@@ -302,19 +302,19 @@ export const StandardsAndIndicatorsTab: React.FC<StandardsAndIndicatorsTabProps>
                         std.percentageAttainment >= 80
                           ? '#ECFDF5'
                           : std.percentageAttainment >= 60
-                          ? '#EFF6FF'
+                          ? 'var(--brand-soft)'
                           : '#FFF1F2',
                       color:
                         std.percentageAttainment >= 80
                           ? '#047857'
                           : std.percentageAttainment >= 60
-                          ? '#1D4ED8'
+                          ? 'var(--brand-primary-hover)'
                           : '#BE123C',
                       border: `1px solid ${
                         std.percentageAttainment >= 80
                           ? '#A7F3D0'
                           : std.percentageAttainment >= 60
-                          ? '#BFDBFE'
+                          ? 'var(--brand-border)'
                           : '#FECDD3'
                       }`,
                     }}
@@ -373,7 +373,7 @@ export const StandardsAndIndicatorsTab: React.FC<StandardsAndIndicatorsTabProps>
                                 <td style={{ padding: '9px 14px', textAlign: 'center', fontWeight: 700 }}>
                                   <span
                                     style={{
-                                      color: isAdvanced ? '#047857' : isProficient ? '#1D4ED8' : '#BE123C',
+                                      color: isAdvanced ? '#047857' : isProficient ? 'var(--brand-primary-hover)' : '#BE123C',
                                     }}
                                   >
                                     {ind.percentageAttainment.toFixed(1)}%
@@ -387,9 +387,9 @@ export const StandardsAndIndicatorsTab: React.FC<StandardsAndIndicatorsTabProps>
                                       borderRadius: '4px',
                                       fontSize: '11px',
                                       fontWeight: 700,
-                                      backgroundColor: isAdvanced ? '#ECFDF5' : isProficient ? '#EFF6FF' : '#FFF1F2',
-                                      color: isAdvanced ? '#047857' : isProficient ? '#1D4ED8' : '#BE123C',
-                                      border: `1px solid ${isAdvanced ? '#A7F3D0' : isProficient ? '#BFDBFE' : '#FECDD3'}`,
+                                      backgroundColor: isAdvanced ? '#ECFDF5' : isProficient ? 'var(--brand-soft)' : '#FFF1F2',
+                                      color: isAdvanced ? '#047857' : isProficient ? 'var(--brand-primary-hover)' : '#BE123C',
+                                      border: `1px solid ${isAdvanced ? '#A7F3D0' : isProficient ? 'var(--brand-border)' : '#FECDD3'}`,
                                     }}
                                   >
                                     {ind.benchmarkLevel}

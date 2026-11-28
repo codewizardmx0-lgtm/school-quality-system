@@ -124,17 +124,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
                   width: '54px',
                   height: '54px',
                   borderRadius: '14px',
-                  background: 'linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)',
-                  border: '1.5px solid #10B981',
+                  background: 'var(--brand-soft)',
+                  border: '1.5px solid var(--brand-border)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: '0 4px 12px rgba(16, 185, 129, 0.15)',
+                  boxShadow: 'var(--shadow-card)',
                   flexShrink: 0,
                 }}
               >
                 {/* موضع اللوجو الرسمي لمنصة ارتقاء */}
-                <Building2 size={32} color="#059669" />
+                <Building2 size={32} color="var(--brand-primary)" />
               </div>
               <div>
                 <h1
@@ -152,7 +152,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
                 <div
                   style={{
                     fontSize: '12.5px',
-                    color: '#059669',
+                    color: 'var(--brand-text)',
                     fontWeight: 700,
                     marginTop: '2px',
                   }}

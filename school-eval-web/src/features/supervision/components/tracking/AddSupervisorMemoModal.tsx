@@ -178,8 +178,8 @@ export const AddSupervisorMemoModal: React.FC<AddSupervisorMemoModalProps> = ({
                 width: '38px',
                 height: '38px',
                 borderRadius: '10px',
-                backgroundColor: memoType === 'مذكرة تصحيحية / تعقيبية' ? '#FEF2F2' : '#EFF6FF',
-                color: memoType === 'مذكرة تصحيحية / تعقيبية' ? '#DC2626' : '#2563EB',
+                backgroundColor: memoType === 'مذكرة تصحيحية / تعقيبية' ? '#FEF2F2' : 'var(--brand-soft)',
+                color: memoType === 'مذكرة تصحيحية / تعقيبية' ? '#DC2626' : 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -333,17 +333,17 @@ export const AddSupervisorMemoModal: React.FC<AddSupervisorMemoModalProps> = ({
                       border: isSelected
                         ? isCorrective
                           ? '2px solid #DC2626'
-                          : '2px solid #2563EB'
+                          : '2px solid var(--brand-primary)'
                         : '1px solid #CBD5E1',
                       backgroundColor: isSelected
                         ? isCorrective
                           ? '#FEF2F2'
-                          : '#EFF6FF'
+                          : 'var(--brand-soft)'
                         : '#FFFFFF',
                       color: isSelected
                         ? isCorrective
                           ? '#B91C1C'
-                          : '#1D4ED8'
+                          : 'var(--brand-primary-hover)'
                         : '#475569',
                       cursor: 'pointer',
                       transition: 'all 0.15s ease',
@@ -412,7 +412,7 @@ export const AddSupervisorMemoModal: React.FC<AddSupervisorMemoModalProps> = ({
                 gap: '6px',
               }}
             >
-              <Layers size={14} color="#2563EB" />
+              <Layers size={14} color="var(--brand-primary)" />
               <span>ربط المذكرة بسياق إشرافي محدد (اختياري - يعزز دقة التوثيق):</span>
             </div>
 
@@ -590,7 +590,7 @@ export const AddSupervisorMemoModal: React.FC<AddSupervisorMemoModalProps> = ({
                 type="checkbox"
                 checked={isVisibleToSchool}
                 onChange={(e) => setIsVisibleToSchool(e.target.checked)}
-                style={{ width: '17px', height: '17px', accentColor: '#2563EB' }}
+                style={{ width: '17px', height: '17px', accentColor: 'var(--brand-primary)' }}
               />
               <span>إظهار المذكرة في سجل المدرسة (اطلاع إدارة المدرسة وفريق الجودة)</span>
             </label>
@@ -651,13 +651,13 @@ export const AddSupervisorMemoModal: React.FC<AddSupervisorMemoModalProps> = ({
                 fontWeight: 700,
                 color: '#FFFFFF',
                 backgroundColor: isSubmitting
-                  ? '#93C5FD'
+                  ? 'var(--brand-border)'
                   : memoType === 'مذكرة تصحيحية / تعقيبية'
                   ? '#DC2626'
-                  : '#2563EB',
+                  : 'var(--brand-primary)',
                 border: 'none',
                 cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                boxShadow: '0 4px 12px rgba(37, 99, 235, 0.25)',
+                boxShadow: 'var(--brand-glow)',
                 transition: 'all 0.15s ease',
               }}
             >

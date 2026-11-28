@@ -39,12 +39,12 @@ export const DiffTimelineView: React.FC<DiffTimelineViewProps> = ({ diffData }) 
       case 'added':
         return <PlusCircle className="w-4 h-4 text-emerald-600" />;
       case 'reweighted':
-        return <Scale className="w-4 h-4 text-blue-600" />;
+        return <Scale className="w-4 h-4 text-[var(--brand-primary)]" />;
       case 'tool':
         return <ShieldCheck className="w-4 h-4 text-amber-600" />;
       case 'modified':
       default:
-        return <Edit className="w-4 h-4 text-purple-600" />;
+        return <Edit className="w-4 h-4 text-[var(--brand-primary)]" />;
     }
   };
 
@@ -97,11 +97,11 @@ export const DiffTimelineView: React.FC<DiffTimelineViewProps> = ({ diffData }) 
 
       {/* Foundational Version Notice if No Baseline */}
       {diffData?.hasBaseline === false && (
-        <div className="p-4 rounded-xl bg-blue-50/80 border border-blue-200 text-blue-900 text-xs flex items-center gap-3">
-          <FileText className="w-5 h-5 text-blue-600 shrink-0" />
+        <div className="p-4 rounded-xl bg-[var(--brand-soft)]/80 border border-[var(--brand-border)] text-blue-900 text-xs flex items-center gap-3">
+          <FileText className="w-5 h-5 text-[var(--brand-primary)] shrink-0" />
           <div>
             <div className="font-extrabold text-sm">وثيقة خط الأساس التأسيسية المعتمدة</div>
-            <div className="text-blue-700 mt-0.5 leading-relaxed">
+            <div className="text-[var(--brand-text)] mt-0.5 leading-relaxed">
               هذا هو الإصدار المعياري الوطني المرجعي الأول. لا توجد وثيقة سابقة للمقارنة معها، وتُعد شجرة هذا الإصدار خط الأساس الحاكم الذي ستُقاس عليه كافة التعديلات في الإصدارات المستقبلية.
             </div>
           </div>
@@ -132,7 +132,7 @@ export const DiffTimelineView: React.FC<DiffTimelineViewProps> = ({ diffData }) 
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-col justify-between">
             <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
               <span className="font-semibold flex items-center gap-1.5">
-                <FolderTree size={14} className="text-blue-600" />
+                <FolderTree size={14} className="text-[var(--brand-primary)]" />
                 <span>المعايير الفرعية</span>
               </span>
               {renderDiffBadge(realStats.subStandardsDiff)}
@@ -166,7 +166,7 @@ export const DiffTimelineView: React.FC<DiffTimelineViewProps> = ({ diffData }) 
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-col justify-between">
             <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
               <span className="font-semibold flex items-center gap-1.5">
-                <Scale size={14} className="text-purple-600" />
+                <Scale size={14} className="text-[var(--brand-primary)]" />
                 <span>اتزان الأوزان</span>
               </span>
               {realStats.isBalanced ? (

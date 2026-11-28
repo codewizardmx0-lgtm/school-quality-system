@@ -28,9 +28,9 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
   if (!isOpen) return null;
 
   const confirmColors = {
-    danger:  { bg: '#EF4444', hover: '#DC2626', text: '#fff' },
-    warning: { bg: '#F59E0B', hover: '#D97706', text: '#fff' },
-    info:    { bg: '#4F46E5', hover: '#4338CA', text: '#fff' },
+    danger:  { bg: 'var(--sem-danger-icon)', hover: 'var(--sem-danger-text)', text: '#fff' },
+    warning: { bg: 'var(--sem-warning-icon)', hover: 'var(--sem-warning-text)', text: '#fff' },
+    info:    { bg: 'var(--brand-primary)', hover: 'var(--brand-primary-hover)', text: '#fff' },
   };
   const cc = confirmColors[variant];
 
@@ -43,19 +43,20 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: 'rgba(15, 23, 42, 0.6)',
-        backdropFilter: 'blur(4px)',
+        backgroundColor: 'rgba(15, 23, 42, 0.55)',
+        backdropFilter: 'blur(6px)',
       }}
       onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}
     >
       <div
         style={{
-          backgroundColor: theme.colors.neutral.white,
-          borderRadius: theme.radii.xl,
+          backgroundColor: 'var(--surface-elevated)',
+          borderRadius: 'var(--radius-modal)',
+          border: '1px solid rgba(15, 23, 42, 0.06)',
           padding: '32px',
           maxWidth: '420px',
           width: '90%',
-          boxShadow: theme.shadows.xl,
+          boxShadow: 'var(--shadow-modal)',
           animation: 'fadeIn 0.2s ease',
           direction: 'rtl',
           fontFamily: theme.typography.fontFamily.sans,
@@ -68,7 +69,7 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
               width: '44px',
               height: '44px',
               borderRadius: '50%',
-              backgroundColor: variant === 'danger' ? '#FEE2E2' : variant === 'warning' ? '#FEF3C7' : '#EDE9FE',
+              backgroundColor: variant === 'danger' ? 'var(--sem-danger-bg)' : variant === 'warning' ? 'var(--sem-warning-bg)' : 'var(--brand-soft)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -77,7 +78,7 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
           >
             <AlertTriangle
               size={22}
-              color={variant === 'danger' ? '#B91C1C' : variant === 'warning' ? '#B45309' : '#6D28D9'}
+              color={variant === 'danger' ? 'var(--sem-danger-text)' : variant === 'warning' ? 'var(--sem-warning-text)' : 'var(--brand-primary)'}
             />
           </div>
           <h3 style={{ fontSize: theme.typography.fontSizes.lg, fontWeight: theme.typography.fontWeights.bold, color: theme.colors.neutral[900] }}>

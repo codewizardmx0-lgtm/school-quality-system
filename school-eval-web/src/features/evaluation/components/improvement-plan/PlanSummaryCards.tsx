@@ -55,7 +55,7 @@ export const PlanSummaryCards: React.FC<PlanSummaryCardsProps> = ({
           backgroundColor: '#FFFFFF',
           borderRadius: '12px',
           padding: '18px',
-          border: filterStatus === 'InProgress' ? '2px solid #2563EB' : '1px solid #E2E8F0',
+          border: filterStatus === 'InProgress' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
           cursor: 'pointer',
           boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
         }}
@@ -64,9 +64,9 @@ export const PlanSummaryCards: React.FC<PlanSummaryCardsProps> = ({
           <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#64748B' }}>
             قيد التنفيذ والمتابعة
           </span>
-          <Clock size={18} color="#2563EB" />
+          <Clock size={18} color="var(--brand-primary)" />
         </div>
-        <div style={{ fontSize: '28px', fontWeight: 900, color: '#2563EB', marginTop: '6px' }}>
+        <div style={{ fontSize: '28px', fontWeight: 900, color: 'var(--brand-primary)', marginTop: '6px' }}>
           {summary.inProgressActions}{' '}
           <span style={{ fontSize: '13px', fontWeight: 600, color: '#64748B' }}>إجراءات</span>
         </div>

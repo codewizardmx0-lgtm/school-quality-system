@@ -192,7 +192,7 @@ export const FinalSubmissionLockModal: React.FC<FinalSubmissionLockModalProps> =
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
               <span style={{ color: '#64748B' }}>رمز التتبع الوطني الرسمي:</span>
-              <span style={{ fontWeight: 800, color: '#1E40AF', fontFamily: 'monospace' }}>{displayTrackingCode}</span>
+              <span style={{ fontWeight: 800, color: 'var(--brand-text)', fontFamily: 'monospace' }}>{displayTrackingCode}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
               <span style={{ color: '#64748B' }}>البصمة الرقمية للبيانات:</span>

@@ -325,8 +325,8 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: 'rgba(15,23,42,0.6)',
-        backdropFilter: 'blur(4px)',
+        backgroundColor: 'rgba(15, 23, 42, 0.55)',
+        backdropFilter: 'blur(6px)',
       }}
       onClick={(e) => {
         if (e.target === e.currentTarget) handleCancel();
@@ -530,7 +530,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
                       gap: '8px',
                     }}
                   >
-                    <Globe size={16} color="#4F46E5" />
+                    <Globe size={16} color="var(--brand-primary)" />
                     <span>النطاق محدد على مستوى النظام ككل — لا حاجة لاختيار أي مديرية.</span>
                   </div>
                 ) : (
@@ -541,7 +541,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
                       onChange={(val) => handleChange('directorateId', val && Number(val) > 0 ? Number(val) : null)}
                       placeholder={`اختر مديرية في ${form.governorate} أو اختر شامل للمحافظة...`}
                       error={errors.directorateId}
-                      icon={<MapPin size={16} color="#4F46E5" style={{ flexShrink: 0 }} />}
+                      icon={<MapPin size={16} color="var(--brand-primary)" style={{ flexShrink: 0 }} />}
                     />
                     {errors.directorateId && <p style={errorStyle}>{errors.directorateId}</p>}
                     <p style={{ fontSize: '11px', color: '#64748B', marginTop: '4px', margin: 0 }}>
@@ -598,7 +598,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
                 padding: '9px 24px',
                 borderRadius: theme.radii.lg,
                 border: 'none',
-                background: 'linear-gradient(90deg, #2563EB, #3B82F6)',
+                background: 'var(--brand-gradient)',
                 color: '#fff',
                 fontSize: theme.typography.fontSizes.sm,
                 fontWeight: 600,

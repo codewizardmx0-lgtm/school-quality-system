@@ -194,8 +194,8 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
-            backdropFilter: 'blur(4px)',
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
+            backdropFilter: 'blur(6px)',
             zIndex: 9998,
             transition: 'opacity 0.3s ease',
           }}

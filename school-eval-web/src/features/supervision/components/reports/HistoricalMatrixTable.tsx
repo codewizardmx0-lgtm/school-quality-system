@@ -106,9 +106,9 @@ export const HistoricalMatrixTable: React.FC<HistoricalMatrixTableProps> = ({
       return <ArrowUpDown size={13} style={{ opacity: 0.35, flexShrink: 0 }} />;
     }
     return sortDirection === 'asc' ? (
-      <ArrowUp size={13} style={{ color: '#2563EB', flexShrink: 0 }} />
+      <ArrowUp size={13} style={{ color: 'var(--brand-primary)', flexShrink: 0 }} />
     ) : (
-      <ArrowDown size={13} style={{ color: '#2563EB', flexShrink: 0 }} />
+      <ArrowDown size={13} style={{ color: 'var(--brand-primary)', flexShrink: 0 }} />
     );
   };
 
@@ -301,9 +301,9 @@ export const HistoricalMatrixTable: React.FC<HistoricalMatrixTableProps> = ({
               gap: '3px',
               padding: '2px 7px',
               borderRadius: '999px',
-              backgroundColor: '#EFF6FF',
-              color: '#1D4ED8',
-              border: '1px solid #BFDBFE',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary-hover)',
+              border: '1px solid var(--brand-border)',
               fontSize: '11px',
               fontWeight: 700,
             }}
@@ -460,16 +460,16 @@ export const HistoricalMatrixTable: React.FC<HistoricalMatrixTableProps> = ({
                 borderRadius: '999px',
                 fontSize: '12px',
                 fontWeight: indicatorFilter === 'new' ? 800 : 600,
-                backgroundColor: indicatorFilter === 'new' ? '#EFF6FF' : '#FFFFFF',
-                color: indicatorFilter === 'new' ? '#1D4ED8' : '#475569',
-                border: '1px solid ' + (indicatorFilter === 'new' ? '#BFDBFE' : '#CBD5E1'),
+                backgroundColor: indicatorFilter === 'new' ? 'var(--brand-soft)' : '#FFFFFF',
+                color: indicatorFilter === 'new' ? 'var(--brand-primary-hover)' : '#475569',
+                border: '1px solid ' + (indicatorFilter === 'new' ? 'var(--brand-border)' : '#CBD5E1'),
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '4px',
               }}
             >
-              <Sparkles size={12} color="#2563EB" />
+              <Sparkles size={12} color="var(--brand-primary)" />
               <span>مستحدثة ({indicatorsCounts.new})</span>
             </button>
           )}
@@ -554,8 +554,8 @@ export const HistoricalMatrixTable: React.FC<HistoricalMatrixTableProps> = ({
                   width: '44%',
                   cursor: 'pointer',
                   userSelect: 'none',
-                  backgroundColor: sortKey === 'name' ? '#EFF6FF' : undefined,
-                  color: sortKey === 'name' ? '#1D4ED8' : undefined,
+                  backgroundColor: sortKey === 'name' ? 'var(--brand-soft)' : undefined,
+                  color: sortKey === 'name' ? 'var(--brand-primary-hover)' : undefined,
                 }}
                 title="انقر لفرز المعايير أبجدياً"
               >
@@ -573,8 +573,8 @@ export const HistoricalMatrixTable: React.FC<HistoricalMatrixTableProps> = ({
                   width: '18%',
                   cursor: 'pointer',
                   userSelect: 'none',
-                  backgroundColor: sortKey === 'previousScore' ? '#EFF6FF' : undefined,
-                  color: sortKey === 'previousScore' ? '#1D4ED8' : undefined,
+                  backgroundColor: sortKey === 'previousScore' ? 'var(--brand-soft)' : undefined,
+                  color: sortKey === 'previousScore' ? 'var(--brand-primary-hover)' : undefined,
                 }}
                 title="انقر للفرز بحسب نتيجة الدورة السابقة"
               >
@@ -592,8 +592,8 @@ export const HistoricalMatrixTable: React.FC<HistoricalMatrixTableProps> = ({
                   width: '18%',
                   cursor: 'pointer',
                   userSelect: 'none',
-                  backgroundColor: sortKey === 'currentScore' ? '#EFF6FF' : undefined,
-                  color: sortKey === 'currentScore' ? '#1D4ED8' : undefined,
+                  backgroundColor: sortKey === 'currentScore' ? 'var(--brand-soft)' : undefined,
+                  color: sortKey === 'currentScore' ? 'var(--brand-primary-hover)' : undefined,
                 }}
                 title="انقر للفرز بحسب نتيجة الدورة الحالية"
               >
@@ -612,8 +612,8 @@ export const HistoricalMatrixTable: React.FC<HistoricalMatrixTableProps> = ({
                   textAlign: 'center',
                   cursor: 'pointer',
                   userSelect: 'none',
-                  backgroundColor: sortKey === 'delta' ? '#EFF6FF' : undefined,
-                  color: sortKey === 'delta' ? '#1D4ED8' : undefined,
+                  backgroundColor: sortKey === 'delta' ? 'var(--brand-soft)' : undefined,
+                  color: sortKey === 'delta' ? 'var(--brand-primary-hover)' : undefined,
                 }}
                 title="انقر للفرز بحسب قيمة الفارق (Delta)"
               >
@@ -653,7 +653,7 @@ export const HistoricalMatrixTable: React.FC<HistoricalMatrixTableProps> = ({
                             width: '24px',
                             height: '24px',
                             borderRadius: '4px',
-                            backgroundColor: isExpanded ? '#2563EB' : '#E2E8F0',
+                            backgroundColor: isExpanded ? 'var(--brand-primary)' : '#E2E8F0',
                             color: isExpanded ? '#FFFFFF' : '#475569',
                             border: 'none',
                             cursor: 'pointer',
@@ -668,8 +668,8 @@ export const HistoricalMatrixTable: React.FC<HistoricalMatrixTableProps> = ({
                           style={{
                             fontSize: '11px',
                             fontWeight: 700,
-                            color: '#2563EB',
-                            backgroundColor: '#EFF6FF',
+                            color: 'var(--brand-primary)',
+                            backgroundColor: 'var(--brand-soft)',
                             padding: '2px 8px',
                             borderRadius: '4px',
                             fontFamily: 'monospace',
@@ -784,8 +784,8 @@ export const HistoricalMatrixTable: React.FC<HistoricalMatrixTableProps> = ({
           <tfoot>
             <tr
               style={{
-                backgroundColor: '#EFF6FF',
-                borderTop: '2px solid #BFDBFE',
+                backgroundColor: 'var(--brand-soft)',
+                borderTop: '2px solid var(--brand-border)',
                 fontWeight: 800,
                 color: '#1E3A8A',
               }}
@@ -796,7 +796,7 @@ export const HistoricalMatrixTable: React.FC<HistoricalMatrixTableProps> = ({
               <td style={{ padding: '16px 16px', fontSize: '14px', color: '#475569' }}>
                 {displayPrevTotal.toFixed(2)} / 3.0
               </td>
-              <td style={{ padding: '16px 16px', fontSize: '15px', color: '#1E40AF' }}>
+              <td style={{ padding: '16px 16px', fontSize: '15px', color: 'var(--brand-text)' }}>
                 {currentTotal.toFixed(2)} / 3.0
               </td>
               <td style={{ padding: '16px 18px', textAlign: 'center' }}>

@@ -84,8 +84,8 @@ export const TriggerBackupModal: React.FC<TriggerBackupModalProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: 'rgba(15,23,42,0.6)',
-        backdropFilter: 'blur(4px)',
+        backgroundColor: 'rgba(15, 23, 42, 0.55)',
+        backdropFilter: 'blur(6px)',
       }}
       onClick={(e) => {
         if (e.target === e.currentTarget && (!isRunning || progress === 100)) handleClose();
@@ -226,7 +226,7 @@ export const TriggerBackupModal: React.FC<TriggerBackupModalProps> = ({
                     padding: '9px 24px',
                     borderRadius: theme.radii.lg,
                     border: 'none',
-                    background: 'linear-gradient(90deg, #059669, #10B981)',
+                    background: 'var(--brand-gradient)',
                     color: '#fff',
                     fontSize: theme.typography.fontSizes.sm,
                     fontWeight: 600,

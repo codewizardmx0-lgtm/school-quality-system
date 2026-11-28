@@ -479,7 +479,7 @@ export const IndicatorEditorPanel: React.FC<IndicatorEditorPanelProps> = ({
                               style={{
                                 padding: '4px 10px',
                                 borderRadius: '6px',
-                                backgroundColor: '#059669',
+                                backgroundColor: 'var(--brand-primary)',
                                 color: '#FFFFFF',
                                 border: 'none',
                                 fontSize: '11px',

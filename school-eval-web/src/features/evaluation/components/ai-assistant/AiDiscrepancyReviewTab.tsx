@@ -56,7 +56,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
       {/* 1. Header Banner */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #1E1B4B 0%, #312E81 50%, #4338CA 100%)',
+          background: 'linear-gradient(135deg, #1E1B4B 0%, #312E81 50%, var(--brand-primary-hover) 100%)',
           borderRadius: '16px',
           padding: '24px 30px',
           color: '#FFFFFF',
@@ -87,7 +87,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
             <h2 style={{ fontSize: '19px', fontWeight: 800, margin: 0 }}>
               محرك التدقيق المنطقي الحتمي للمفارقات (Deterministic Logic Auditor)
             </h2>
-            <p style={{ fontSize: '13px', color: '#C7D2FE', margin: '4px 0 0 0' }}>
+            <p style={{ fontSize: '13px', color: 'var(--brand-border)', margin: '4px 0 0 0' }}>
               كشف استباقي فوري لـ 5 حالات تناقض بين التقديرات والشواهد ومتطلبات الاعتماد قبل الإغلاق النهائي
             </p>
           </div>
@@ -138,7 +138,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
             <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#64748B' }}>
               إجمالي المفارقات المرصودة
             </span>
-            <Layers size={18} color="#6366F1" />
+            <Layers size={18} color="var(--brand-primary)" />
           </div>
           <div style={{ fontSize: '26px', fontWeight: 900, color: '#0F172A', marginTop: '8px' }}>
             {summary?.totalDiscrepancies ?? 0}
@@ -179,7 +179,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
             borderRadius: '12px',
             padding: '18px 20px',
             border: '1px solid #FED7AA',
-            boxShadow: '0 1px 3px rgba(217,119,6,0.05)',
+            boxShadow: 'var(--brand-glow)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -202,20 +202,20 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
             backgroundColor: '#FFFFFF',
             borderRadius: '12px',
             padding: '18px 20px',
-            border: '1px solid #E0E7FF',
-            boxShadow: '0 1px 3px rgba(79,70,229,0.05)',
+            border: '1px solid var(--brand-soft-hover)',
+            boxShadow: 'var(--brand-glow)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#3730A3' }}>
               تنبيهات تكرار الشواهد
             </span>
-            <FileCheck2 size={18} color="#4F46E5" />
+            <FileCheck2 size={18} color="var(--brand-primary)" />
           </div>
-          <div style={{ fontSize: '26px', fontWeight: 900, color: '#4F46E5', marginTop: '8px' }}>
+          <div style={{ fontSize: '26px', fontWeight: 900, color: 'var(--brand-primary)', marginTop: '8px' }}>
             {summary?.warningCount ?? 0}
           </div>
-          <div style={{ fontSize: '11.5px', color: '#4338CA', marginTop: '3px', fontWeight: 600 }}>
+          <div style={{ fontSize: '11.5px', color: 'var(--brand-primary-hover)', marginTop: '3px', fontWeight: 600 }}>
             وثيقة مكررة في 10+ مؤشرات
           </div>
         </div>
@@ -294,7 +294,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
 
         {cases.map((c) => {
           const isSelected = selectedCaseId === c.caseId;
-          const badgeBg = c.severity === 'critical' ? '#FEE2E2' : c.severity === 'medium' ? '#FEF3C7' : '#E0E7FF';
+          const badgeBg = c.severity === 'critical' ? '#FEE2E2' : c.severity === 'medium' ? '#FEF3C7' : 'var(--brand-soft-hover)';
           const badgeColor = c.severity === 'critical' ? '#991B1B' : c.severity === 'medium' ? '#92400E' : '#3730A3';
 
           return (
@@ -373,8 +373,8 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
           {filteredCases.map((c: DiscrepancyCase) => {
             const isCrit = c.severity === 'critical';
             const isMed = c.severity === 'medium';
-            const headerBorder = isCrit ? '#FECACA' : isMed ? '#FED7AA' : '#E0E7FF';
-            const headerBg = isCrit ? '#FEF2F2' : isMed ? '#FFFBEB' : '#EEF2FF';
+            const headerBorder = isCrit ? '#FECACA' : isMed ? '#FED7AA' : 'var(--brand-soft-hover)';
+            const headerBg = isCrit ? '#FEF2F2' : isMed ? '#FFFBEB' : 'var(--brand-soft)';
             const headerTextColor = isCrit ? '#991B1B' : isMed ? '#9A3412' : '#3730A3';
 
             if (c.count === 0 && selectedCaseId === 'all') {
@@ -409,7 +409,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
                     {isCrit ? (
                       <AlertTriangle size={20} color="#DC2626" />
                     ) : (
-                      <Info size={20} color={isMed ? '#D97706' : '#4F46E5'} />
+                      <Info size={20} color={isMed ? '#D97706' : 'var(--brand-primary)'} />
                     )}
                     <div>
                       <h3 style={{ fontSize: '15px', fontWeight: 800, color: headerTextColor, margin: 0 }}>
@@ -427,7 +427,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
                       fontWeight: 800,
                       padding: '3px 10px',
                       borderRadius: '12px',
-                      backgroundColor: isCrit ? '#DC2626' : isMed ? '#D97706' : '#4F46E5',
+                      backgroundColor: isCrit ? '#DC2626' : isMed ? '#D97706' : 'var(--brand-primary)',
                       color: '#FFFFFF',
                     }}
                   >
@@ -466,7 +466,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
                                   fontWeight: 800,
                                   padding: '2px 7px',
                                   borderRadius: '5px',
-                                  backgroundColor: '#EDE9FE',
+                                  backgroundColor: 'var(--brand-soft)',
                                   color: '#5B21B6',
                                 }}
                               >
@@ -503,9 +503,9 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
                               gap: '6px',
                               padding: '7px 14px',
                               borderRadius: '8px',
-                              backgroundColor: '#EEF2FF',
-                              color: '#4338CA',
-                              border: '1px solid #C7D2FE',
+                              backgroundColor: 'var(--brand-soft)',
+                              color: 'var(--brand-primary-hover)',
+                              border: '1px solid var(--brand-border)',
                               fontSize: '12px',
                               fontWeight: 700,
                               cursor: 'pointer',

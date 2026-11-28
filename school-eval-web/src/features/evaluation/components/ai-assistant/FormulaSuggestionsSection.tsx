@@ -350,7 +350,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', borderRadius: '50%', backgroundColor: '#dbeafe', color: '#1d4ed8', fontSize: '11px' }}>1</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', borderRadius: '50%', backgroundColor: 'var(--brand-soft-hover)', color: 'var(--brand-primary-hover)', fontSize: '11px' }}>1</span>
           <span style={{ color: '#1e293b' }}>رصد الفجوة المعيارية</span>
         </div>
         <span style={{ color: '#94a3b8' }}>←</span>
@@ -483,7 +483,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                 padding: '7px 16px',
                 borderRadius: '8px',
                 border: 'none',
-                backgroundColor: '#059669',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#ffffff',
                 fontSize: '12.5px',
                 fontWeight: 700,
@@ -743,9 +743,9 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                 gap: '5px',
                 padding: '3px 8px',
                 borderRadius: '6px',
-                backgroundColor: '#EFF6FF',
-                border: '1px solid #BFDBFE',
-                color: '#1E40AF',
+                backgroundColor: 'var(--brand-soft)',
+                border: '1px solid var(--brand-border)',
+                color: 'var(--brand-text)',
                 fontSize: '11.5px',
                 fontWeight: 600,
               }}
@@ -877,8 +877,8 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                 padding: '3px 8px',
                 borderRadius: '6px',
                 backgroundColor: '#F5F3FF',
-                border: '1px solid #DDD6FE',
-                color: '#6D28D9',
+                border: '1px solid var(--brand-border)',
+                color: 'var(--brand-text)',
                 fontSize: '11.5px',
                 fontWeight: 600,
               }}
@@ -1045,7 +1045,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                       <td style={{ padding: '12px 14px', color: '#475569', fontSize: '12.5px', fontWeight: 700 }}>
                         {sugg.standardName || 'المعايير الوطنية'}
                       </td>
-                      <td style={{ padding: '12px 14px', fontWeight: 700, color: '#2563eb' }}>
+                      <td style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--brand-primary)' }}>
                         {sugg.indicatorCode}
                       </td>
                       <td style={{ padding: '12px 14px' }}>
@@ -1332,7 +1332,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                                 style={{
                                   padding: '5px 10px',
                                   borderRadius: '6px',
-                                  backgroundColor: sugg.isPreviouslyAdopted ? '#2563EB' : '#059669',
+                                  backgroundColor: sugg.isPreviouslyAdopted ? 'var(--brand-primary)' : '#059669',
                                   color: '#ffffff',
                                   border: 'none',
                                   fontSize: '11.5px',
@@ -1342,8 +1342,8 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                                   alignItems: 'center',
                                   gap: '4px',
                                   boxShadow: sugg.isPreviouslyAdopted
-                                    ? '0 1px 2px rgba(37,99,235,0.2)'
-                                    : '0 1px 2px rgba(5,150,105,0.2)',
+                                    ? 'var(--brand-glow)'
+                                    : 'var(--brand-glow)',
                                 }}
                                 title={
                                   sugg.isPreviouslyAdopted
@@ -1386,9 +1386,9 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                                   style={{
                                     padding: '5px 8px',
                                     borderRadius: '6px',
-                                    backgroundColor: '#EFF6FF',
-                                    color: '#1D4ED8',
-                                    border: '1px solid #BFDBFE',
+                                    backgroundColor: 'var(--brand-soft)',
+                                    color: 'var(--brand-primary-hover)',
+                                    border: '1px solid var(--brand-border)',
                                     fontSize: '11px',
                                     fontWeight: 700,
                                     cursor: isBusy ? 'not-allowed' : 'pointer',
@@ -1398,7 +1398,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                                   }}
                                   title="استعادة هذا المقترح وإعادته للمقترحات النشطة"
                                 >
-                                  <RotateCcw size={12} color="#2563EB" />
+                                  <RotateCcw size={12} color="var(--brand-primary)" />
                                   <span>استعادة</span>
                                 </button>
                               )}

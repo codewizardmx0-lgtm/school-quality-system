@@ -500,13 +500,13 @@ export const HistoricalPerformancePage: React.FC<HistoricalPerformancePageProps>
               width: '64px',
               height: '64px',
               borderRadius: '50%',
-              backgroundColor: '#EFF6FF',
+              backgroundColor: 'var(--brand-soft)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Sparkles size={32} color="#2563EB" />
+            <Sparkles size={32} color="var(--brand-primary)" />
           </div>
 
           <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
@@ -522,7 +522,7 @@ export const HistoricalPerformancePage: React.FC<HistoricalPerformancePageProps>
               style={{
                 padding: '10px 22px',
                 borderRadius: '8px',
-                backgroundColor: '#2563EB',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#FFFFFF',
                 fontWeight: 700,
                 fontSize: '13px',
@@ -696,9 +696,9 @@ export const HistoricalPerformancePage: React.FC<HistoricalPerformancePageProps>
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>مؤشرات جديدة</span>
-                <Layers size={18} color="#8B5CF6" />
+                <Layers size={18} color="var(--brand-primary)" />
               </div>
-              <div style={{ fontSize: '26px', fontWeight: 900, color: '#8B5CF6' }}>
+              <div style={{ fontSize: '26px', fontWeight: 900, color: 'var(--brand-primary)' }}>
                 {trajectory?.newlyEvaluatedCount ?? 0}
               </div>
               <div style={{ fontSize: '11px', color: '#64748B' }}>

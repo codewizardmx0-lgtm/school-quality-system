@@ -179,8 +179,8 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
               )}
 
               {isApproved && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
-                  <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[var(--brand-soft)] text-[var(--brand-text)] border border-[var(--brand-border)]">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
                   <span>مُقرّ ومجدول للدورة القادمة (للقراءة فقط)</span>
                 </span>
               )}

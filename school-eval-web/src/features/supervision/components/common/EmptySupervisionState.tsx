@@ -1,7 +1,7 @@
 /**
  * Component: EmptySupervisionState
  * حالة فارغة وأخطاء نظامية متوافقة تماماً مع معايير المنصة UI_STANDARDS (§16)
- * وثيم الإشراف والمتابعة الوزاري الأزرق الملكي (#2563EB)
+ * وثيم الإشراف والمتابعة الوزاري الأزرق الملكي (var(--brand-primary))
  */
 
 import React from 'react';
@@ -47,8 +47,8 @@ export const EmptySupervisionState: React.FC<EmptySupervisionStateProps> = ({
           alignItems: 'center',
           justifyContent: 'center',
           marginBottom: '16px',
-          backgroundColor: isError ? '#FEF2F2' : '#EFF6FF',
-          color: isError ? '#DC2626' : '#2563EB',
+          backgroundColor: isError ? '#FEF2F2' : 'var(--brand-soft)',
+          color: isError ? '#DC2626' : 'var(--brand-primary)',
         }}
       >
         {icon || (isError ? <ShieldAlert size={28} /> : <Inbox size={28} />)}
@@ -87,15 +87,15 @@ export const EmptySupervisionState: React.FC<EmptySupervisionStateProps> = ({
             padding: '8px 16px',
             fontSize: '14px',
             fontWeight: 600,
-            color: '#2563EB',
-            backgroundColor: '#EFF6FF',
-            border: '1px solid #BFDBFE',
+            color: 'var(--brand-primary)',
+            backgroundColor: 'var(--brand-soft)',
+            border: '1px solid var(--brand-border)',
             borderRadius: '8px',
             cursor: 'pointer',
             transition: 'background-color 0.15s ease',
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#DBEAFE')}
-          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#EFF6FF')}
+          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--brand-soft-hover)')}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--brand-soft)')}
         >
           <RefreshCw size={16} />
           <span>{actionText}</span>

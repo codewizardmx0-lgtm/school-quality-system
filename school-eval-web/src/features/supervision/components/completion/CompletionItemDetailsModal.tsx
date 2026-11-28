@@ -320,9 +320,9 @@ export const CompletionItemDetailsModal: React.FC<CompletionItemDetailsModalProp
                                     fontWeight: 700,
                                     padding: '2px 6px',
                                     borderRadius: '4px',
-                                    backgroundColor: '#EFF6FF',
-                                    color: '#1D4ED8',
-                                    border: '1px solid #BFDBFE',
+                                    backgroundColor: 'var(--brand-soft)',
+                                    color: 'var(--brand-primary-hover)',
+                                    border: '1px solid var(--brand-border)',
                                   }}
                                 >
                                   {labels[act] || act}

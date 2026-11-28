@@ -133,8 +133,8 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
                 style={{
                   fontSize: '11px',
                   fontWeight: 800,
-                  color: '#2563EB',
-                  backgroundColor: '#EFF6FF',
+                  color: 'var(--brand-primary)',
+                  backgroundColor: 'var(--brand-soft)',
                   padding: '3px 8px',
                   borderRadius: '4px',
                   fontFamily: 'monospace',
@@ -317,7 +317,7 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
                 alignItems: 'center',
                 gap: '6px',
                 padding: '8px 16px',
-                backgroundColor: '#2563EB',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#FFFFFF',
                 borderRadius: '8px',
                 fontSize: '12px',
@@ -388,17 +388,17 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
           style={{
             marginBottom: '24px',
             padding: '24px',
-            backgroundColor: '#EFF6FF',
-            border: '1px solid #BFDBFE',
+            backgroundColor: 'var(--brand-soft)',
+            border: '1px solid var(--brand-border)',
             borderRadius: '12px',
             display: 'flex',
             alignItems: 'flex-start',
             gap: '14px',
           }}
         >
-          <Info size={24} color="#2563EB" style={{ flexShrink: 0, marginTop: '2px' }} />
+          <Info size={24} color="var(--brand-primary)" style={{ flexShrink: 0, marginTop: '2px' }} />
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#1E40AF', margin: 0, marginBottom: '6px' }}>
+            <h3 style={{ fontSize: '16px', fontWeight: 800, color: 'var(--brand-text)', margin: 0, marginBottom: '6px' }}>
               التقييم التأسيسي الأول للمدرسة — لا تتوفر نتائج لدورات سابقة كافية (UC-SUP-07)
             </h3>
             <p style={{ fontSize: '13px', color: '#1E3A8A', margin: 0, marginBottom: '14px', lineHeight: 1.6 }}>
@@ -413,7 +413,7 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
                   alignItems: 'center',
                   gap: '6px',
                   padding: '7px 14px',
-                  backgroundColor: '#2563EB',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   borderRadius: '6px',
                   fontSize: '12px',
@@ -468,7 +468,7 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
               backgroundColor: '#FFFFFF',
               borderRadius: '10px',
               border: '1px solid #E2E8F0',
-              borderTop: '3px solid #2563EB',
+              borderTop: '3px solid var(--brand-primary)',
               boxShadow: '0 1px 3px rgba(0, 0, 0, 0.03)',
             }}
           >
@@ -625,9 +625,9 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
               alignItems: 'center',
               gap: '6px',
               padding: '8px 14px',
-              backgroundColor: '#EFF6FF',
-              color: '#2563EB',
-              border: '1px solid #BFDBFE',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
+              border: '1px solid var(--brand-border)',
               borderRadius: '6px',
               fontSize: '12px',
               fontWeight: 700,

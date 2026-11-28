@@ -466,7 +466,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
               justifyContent: 'space-between',
               flexWrap: 'wrap',
               gap: '12px',
-              boxShadow: '0 2px 8px rgba(16, 185, 129, 0.12)',
+              boxShadow: 'var(--brand-glow)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -499,14 +499,14 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
             style={{
               padding: '16px 20px',
               borderRadius: '12px',
-              backgroundColor: '#EFF6FF',
-              border: '1.5px solid #93C5FD',
+              backgroundColor: 'var(--brand-soft)',
+              border: '1.5px solid var(--brand-border)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               flexWrap: 'wrap',
               gap: '12px',
-              boxShadow: '0 2px 8px rgba(37, 99, 235, 0.12)',
+              boxShadow: 'var(--brand-glow)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -515,20 +515,20 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                   width: '40px',
                   height: '40px',
                   borderRadius: '10px',
-                  backgroundColor: '#DBEAFE',
+                  backgroundColor: 'var(--brand-soft-hover)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#2563EB',
+                  color: 'var(--brand-primary)',
                 }}
               >
                 <Lock size={22} />
               </div>
               <div>
-                <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: 800, color: '#1E40AF' }}>
+                <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: 800, color: 'var(--brand-text)' }}>
                   نسخة سابقة مؤرشفة — تم استنساخ إصدار أحدث بالفعل (v{newerVersion.versionNumber})
                 </h4>
-                <p style={{ margin: '3px 0 0 0', fontSize: '12.5px', color: '#1D4ED8' }}>
+                <p style={{ margin: '3px 0 0 0', fontSize: '12.5px', color: 'var(--brand-primary-hover)' }}>
                   هذه النسخة (v{planData?.versionNumber || 1}) مقفلة ومؤرشفة للقراءة فقط بعد استنساخ الإصدار الجديد لمعالجة ملاحظات المشرف الوزاري ({completionRequest.supervisorName}).
                 </p>
               </div>
@@ -544,13 +544,13 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                 gap: '6px',
                 padding: '9px 18px',
                 borderRadius: '8px',
-                backgroundColor: '#2563EB',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#FFFFFF',
                 border: 'none',
                 fontSize: '13px',
                 fontWeight: 800,
                 cursor: 'pointer',
-                boxShadow: '0 2px 6px rgba(37, 99, 235, 0.25)',
+                boxShadow: 'var(--brand-glow)',
               }}
             >
               <GitBranch size={16} />
@@ -613,7 +613,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                   fontSize: '13px',
                   fontWeight: 800,
                   cursor: isCloningVersion ? 'not-allowed' : 'pointer',
-                  boxShadow: '0 2px 6px rgba(217, 119, 6, 0.3)',
+                  boxShadow: 'var(--brand-glow)',
                 }}
               >
                 <GitBranch size={16} />
@@ -659,7 +659,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                 gap: '5px',
                 padding: '6px 14px',
                 borderRadius: '6px',
-                backgroundColor: '#2563EB',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#FFFFFF',
                 border: 'none',
                 fontSize: '12px',
@@ -812,8 +812,8 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                   style={{
                     padding: '2px 8px',
                     borderRadius: '6px',
-                    backgroundColor: '#EFF6FF',
-                    color: '#1D4ED8',
+                    backgroundColor: 'var(--brand-soft)',
+                    color: 'var(--brand-primary-hover)',
                     fontSize: '11px',
                     fontWeight: 700,
                   }}
@@ -825,7 +825,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
             <div style={{ fontSize: '12.5px', color: '#64748B', marginTop: '4px', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
               <span>الفترة: {planData?.startDate || '2026-10-01'} إلى {planData?.endDate || '2027-03-31'}</span>
               <span>•</span>
-              <span style={{ color: planData?.status === 'Active' ? '#059669' : '#2563EB', fontWeight: 700 }}>
+              <span style={{ color: planData?.status === 'Active' ? '#059669' : 'var(--brand-primary)', fontWeight: 700 }}>
                 الحالة: {planData?.status === 'Active' ? 'نشطة ومعتمدة للمتابعة' : planData?.status === 'Submitted' ? 'مرفوعة للمراجعة الوزارية' : planData?.status === 'Archived' ? 'نسخة سابقة مؤرشفة (للقراءة فقط)' : 'مسودة'}
               </span>
             </div>
@@ -868,9 +868,9 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
               gap: '6px',
               padding: '9px 16px',
               borderRadius: '8px',
-              backgroundColor: '#EEF2FF',
-              color: '#4338CA',
-              border: '1px solid #C7D2FE',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary-hover)',
+              border: '1px solid var(--brand-border)',
               fontSize: '13px',
               fontWeight: 700,
               cursor: isExportingWorkbook ? 'not-allowed' : 'pointer',
@@ -878,7 +878,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
             }}
             title="تصدير مصنف إكسل رسمي موحد يتضمن 3 أوراق (الخطط، مصفوفة الإجراءات، مقترحات الفجوات)"
           >
-            <FileSpreadsheet size={15} color="#4338CA" />
+            <FileSpreadsheet size={15} color="var(--brand-primary-hover)" />
             <span>{isExportingWorkbook ? 'جاري التصدير...' : '📗 تصدير إكسل شامل (المصنف الموحد)'}</span>
           </button>
 
@@ -893,9 +893,9 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                   gap: '6px',
                   padding: '9px 16px',
                   borderRadius: '8px',
-                  backgroundColor: '#EFF6FF',
-                  color: '#1D4ED8',
-                  border: '1px solid #BFDBFE',
+                  backgroundColor: 'var(--brand-soft)',
+                  color: 'var(--brand-primary-hover)',
+                  border: '1px solid var(--brand-border)',
                   fontSize: '13px',
                   fontWeight: 700,
                   cursor: 'pointer',
@@ -916,13 +916,13 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                   gap: '6px',
                   padding: '9px 18px',
                   borderRadius: '8px',
-                  backgroundColor: '#059669',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   fontSize: '13px',
                   fontWeight: 700,
                   border: 'none',
                   cursor: 'pointer',
-                  boxShadow: '0 2px 8px rgba(5, 150, 105, 0.25)',
+                  boxShadow: 'var(--brand-glow)',
                 }}
               >
                 <Plus size={16} />
@@ -950,7 +950,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
             borderRadius: '14px',
             padding: '18px 22px',
             marginBottom: '20px',
-            boxShadow: '0 2px 6px rgba(217, 119, 6, 0.08)',
+            boxShadow: 'var(--brand-glow)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
@@ -1040,19 +1040,19 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                         area.status === 'completed'
                           ? '#ECFDF5'
                           : area.status === 'in_progress'
-                          ? '#EFF6FF'
+                          ? 'var(--brand-soft)'
                           : '#FEF3C7',
                       color:
                         area.status === 'completed'
                           ? '#059669'
                           : area.status === 'in_progress'
-                          ? '#2563EB'
+                          ? 'var(--brand-primary)'
                           : '#D97706',
                       border:
                         area.status === 'completed'
                           ? '1px solid #A7F3D0'
                           : area.status === 'in_progress'
-                          ? '1px solid #BFDBFE'
+                          ? '1px solid var(--brand-border)'
                           : '1px solid #FDE68A',
                     }}
                   >
@@ -1070,11 +1070,11 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                       fontSize: '11px',
                       fontWeight: 700,
                       backgroundColor:
-                        area.priority === 'High' ? '#FEF2F2' : area.priority === 'Medium' ? '#EFF6FF' : '#F8FAFC',
+                        area.priority === 'High' ? '#FEF2F2' : area.priority === 'Medium' ? 'var(--brand-soft)' : '#F8FAFC',
                       color:
-                        area.priority === 'High' ? '#DC2626' : area.priority === 'Medium' ? '#2563EB' : '#64748B',
+                        area.priority === 'High' ? '#DC2626' : area.priority === 'Medium' ? 'var(--brand-primary)' : '#64748B',
                       border:
-                        area.priority === 'High' ? '1px solid #FECACA' : area.priority === 'Medium' ? '1px solid #BFDBFE' : '1px solid #E2E8F0',
+                        area.priority === 'High' ? '1px solid #FECACA' : area.priority === 'Medium' ? '1px solid var(--brand-border)' : '1px solid #E2E8F0',
                     }}
                   >
                     أولوية {area.priority === 'High' ? 'عالية' : area.priority === 'Medium' ? 'متوسطة' : 'منخفضة'}
@@ -1090,7 +1090,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                       style={{
                         padding: '7px 14px',
                         borderRadius: '8px',
-                        backgroundColor: '#059669',
+                        backgroundColor: 'var(--brand-primary)',
                         color: '#FFFFFF',
                         border: 'none',
                         fontSize: '12px',
@@ -1099,7 +1099,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '6px',
-                        boxShadow: '0 1px 2px rgba(5, 150, 105, 0.2)',
+                        boxShadow: 'var(--brand-glow)',
                       }}
                     >
                       <Plus size={14} />

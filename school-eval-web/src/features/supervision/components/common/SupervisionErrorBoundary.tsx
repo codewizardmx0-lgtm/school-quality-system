@@ -106,7 +106,7 @@ export class SupervisionErrorBoundary extends Component<Props, State> {
                 alignItems: 'center',
                 gap: '6px',
                 padding: '9px 18px',
-                backgroundColor: '#2563EB',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#FFFFFF',
                 borderRadius: '8px',
                 border: 'none',

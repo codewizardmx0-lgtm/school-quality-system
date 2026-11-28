@@ -84,14 +84,14 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
   const getMemoBadgeStyle = (type: string) => {
     switch (type) {
       case 'زيارة ميدانية':
-        return { bg: '#F5F3FF', text: '#6D28D9', border: '#DDD6FE', icon: MapPin };
+        return { bg: '#F5F3FF', text: 'var(--brand-text)', border: 'var(--brand-border)', icon: MapPin };
       case 'اتصال هاتفي':
         return { bg: '#FEF3C7', text: '#92400E', border: '#FDE68A', icon: PhoneCall };
       case 'مذكرة تصحيحية / تعقيبية':
         return { bg: '#FEF2F2', text: '#991B1B', border: '#FECACA', icon: RotateCcw };
       case 'مذكرة إشرافية':
       default:
-        return { bg: '#EFF6FF', text: '#1D4ED8', border: '#BFDBFE', icon: FileText };
+        return { bg: 'var(--brand-soft)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)', icon: FileText };
     }
   };
 
@@ -115,7 +115,7 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
             marginBottom: '10px',
             transition: 'color 0.15s ease',
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = '#2563EB')}
+          onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--brand-primary)')}
           onMouseLeave={(e) => (e.currentTarget.style.color = '#64748B')}
         >
           <ArrowRight size={16} />
@@ -142,11 +142,11 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
                 style={{
                   fontSize: '12px',
                   fontWeight: 800,
-                  color: '#2563EB',
-                  backgroundColor: '#EFF6FF',
+                  color: 'var(--brand-primary)',
+                  backgroundColor: 'var(--brand-soft)',
                   padding: '3px 10px',
                   borderRadius: '6px',
-                  border: '1px solid #BFDBFE',
+                  border: '1px solid var(--brand-border)',
                 }}
               >
                 {school?.schoolCode ?? (schoolId ? `SCH-${schoolId}` : '---')}
@@ -237,14 +237,14 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
                 alignItems: 'center',
                 gap: '6px',
                 padding: '9px 18px',
-                backgroundColor: '#2563EB',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#FFFFFF',
                 borderRadius: '8px',
                 fontSize: '13px',
                 fontWeight: 700,
                 cursor: 'pointer',
                 border: 'none',
-                boxShadow: '0 4px 12px rgba(37, 99, 235, 0.25)',
+                boxShadow: 'var(--brand-glow)',
                 transition: 'all 0.15s ease',
               }}
             >
@@ -291,8 +291,8 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
               width: '42px',
               height: '42px',
               borderRadius: '10px',
-              backgroundColor: '#EFF6FF',
-              color: '#2563EB',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -319,7 +319,7 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
             <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#64748B', display: 'block' }}>
               محاولات التسليم
             </span>
-            <span style={{ fontSize: '22px', fontWeight: 800, color: '#2563EB', display: 'block', marginTop: '2px' }}>
+            <span style={{ fontSize: '22px', fontWeight: 800, color: 'var(--brand-primary)', display: 'block', marginTop: '2px' }}>
               {kpis?.submissionAttempts ?? 1} <span style={{ fontSize: '13px', fontWeight: 600, color: '#64748B' }}>من 3</span>
             </span>
             <span style={{ fontSize: '10.5px', color: '#94A3B8' }}>سقف الحوكمة (3 محاولات)</span>
@@ -329,8 +329,8 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
               width: '42px',
               height: '42px',
               borderRadius: '10px',
-              backgroundColor: '#EFF6FF',
-              color: '#2563EB',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -395,7 +395,7 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
             <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#64748B', display: 'block' }}>
               المذكرات والزيارات
             </span>
-            <span style={{ fontSize: '22px', fontWeight: 800, color: '#7C3AED', display: 'block', marginTop: '2px' }}>
+            <span style={{ fontSize: '22px', fontWeight: 800, color: 'var(--brand-primary)', display: 'block', marginTop: '2px' }}>
               {kpis?.memosAndVisits ?? memos.length}
             </span>
             <span style={{ fontSize: '10.5px', color: '#94A3B8' }}>توثيق ميداني رسمي</span>
@@ -406,7 +406,7 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
               height: '42px',
               borderRadius: '10px',
               backgroundColor: '#F5F3FF',
-              color: '#7C3AED',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -471,10 +471,10 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
             padding: '12px 20px',
             fontSize: '13.5px',
             fontWeight: 800,
-            color: activeTab === 'timeline' ? '#2563EB' : '#64748B',
+            color: activeTab === 'timeline' ? 'var(--brand-primary)' : '#64748B',
             borderBottomWidth: '2px',
             borderBottomStyle: 'solid',
-            borderBottomColor: activeTab === 'timeline' ? '#2563EB' : 'transparent',
+            borderBottomColor: activeTab === 'timeline' ? 'var(--brand-primary)' : 'transparent',
             marginBottom: '-2px',
             backgroundColor: 'transparent',
             border: 'none',
@@ -496,10 +496,10 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
             padding: '12px 20px',
             fontSize: '13.5px',
             fontWeight: 800,
-            color: activeTab === 'memos' ? '#2563EB' : '#64748B',
+            color: activeTab === 'memos' ? 'var(--brand-primary)' : '#64748B',
             borderBottomWidth: '2px',
             borderBottomStyle: 'solid',
-            borderBottomColor: activeTab === 'memos' ? '#2563EB' : 'transparent',
+            borderBottomColor: activeTab === 'memos' ? 'var(--brand-primary)' : 'transparent',
             marginBottom: '-2px',
             backgroundColor: 'transparent',
             border: 'none',
@@ -637,7 +637,7 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
                   alignItems: 'center',
                   gap: '6px',
                   padding: '7px 16px',
-                  backgroundColor: '#2563EB',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   borderRadius: '8px',
                   fontSize: '12.5px',
@@ -666,7 +666,7 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
                   marginTop: '10px',
                   fontSize: '12.5px',
                   fontWeight: 800,
-                  color: '#2563EB',
+                  color: 'var(--brand-primary)',
                   background: 'none',
                   border: 'none',
                   cursor: 'pointer',
@@ -730,9 +730,9 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
                               fontWeight: 700,
                               padding: '2px 8px',
                               borderRadius: '4px',
-                              backgroundColor: '#EFF6FF',
-                              color: '#1E40AF',
-                              border: '1px solid #BFDBFE',
+                              backgroundColor: 'var(--brand-soft)',
+                              color: 'var(--brand-text)',
+                              border: '1px solid var(--brand-border)',
                             }}
                           >
                             محاولة تسليم #{memo.submissionId}
@@ -882,9 +882,9 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
               alignItems: 'center',
               gap: '6px',
               padding: '8px 14px',
-              backgroundColor: '#EFF6FF',
-              color: '#2563EB',
-              border: '1px solid #BFDBFE',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
+              border: '1px solid var(--brand-border)',
               borderRadius: '8px',
               fontSize: '12.5px',
               fontWeight: 700,

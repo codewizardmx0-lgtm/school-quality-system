@@ -48,7 +48,7 @@ export const DirectorateSidebar: React.FC<DirectorateSidebarProps> = ({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: theme.colors.neutral[800], fontWeight: 700, fontSize: theme.typography.fontSizes.sm }}>
-          <MapPin size={16} color="#4F46E5" />
+          <MapPin size={16} color="var(--brand-primary)" />
           <span>التوزيع الجغرافي والمديريات</span>
         </div>
         <p style={{ fontSize: '0.75rem', color: theme.colors.neutral[500], marginTop: '4px' }}>
@@ -66,8 +66,8 @@ export const DirectorateSidebar: React.FC<DirectorateSidebarProps> = ({
             padding: '10px 14px',
             borderRadius: theme.radii.lg,
             border: 'none',
-            backgroundColor: selectedDirectorateId === null ? '#EEF2FF' : 'transparent',
-            color: selectedDirectorateId === null ? '#4338CA' : theme.colors.neutral[700],
+            backgroundColor: selectedDirectorateId === null ? 'var(--brand-soft)' : 'transparent',
+            color: selectedDirectorateId === null ? 'var(--brand-primary-hover)' : theme.colors.neutral[700],
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -85,7 +85,7 @@ export const DirectorateSidebar: React.FC<DirectorateSidebarProps> = ({
             style={{
               padding: '2px 8px',
               borderRadius: '9999px',
-              backgroundColor: selectedDirectorateId === null ? '#C7D2FE' : theme.colors.neutral[100],
+              backgroundColor: selectedDirectorateId === null ? 'var(--brand-border)' : theme.colors.neutral[100],
               color: selectedDirectorateId === null ? '#3730A3' : theme.colors.neutral[600],
               fontSize: '0.7rem',
               fontWeight: 600,
@@ -106,8 +106,8 @@ export const DirectorateSidebar: React.FC<DirectorateSidebarProps> = ({
                 padding: '8px 12px',
                 borderRadius: theme.radii.lg,
                 border: 'none',
-                backgroundColor: isSelected ? '#EEF2FF' : 'transparent',
-                color: isSelected ? '#4338CA' : theme.colors.neutral[700],
+                backgroundColor: isSelected ? 'var(--brand-soft)' : 'transparent',
+                color: isSelected ? 'var(--brand-primary-hover)' : theme.colors.neutral[700],
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -122,7 +122,7 @@ export const DirectorateSidebar: React.FC<DirectorateSidebarProps> = ({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden' }}>
-                {isSelected && <Check size={14} color="#4F46E5" style={{ flexShrink: 0 }} />}
+                {isSelected && <Check size={14} color="var(--brand-primary)" style={{ flexShrink: 0 }} />}
                 <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{d.directorateName}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
@@ -130,7 +130,7 @@ export const DirectorateSidebar: React.FC<DirectorateSidebarProps> = ({
                   style={{
                     padding: '2px 6px',
                     borderRadius: '9999px',
-                    backgroundColor: isSelected ? '#C7D2FE' : theme.colors.neutral[100],
+                    backgroundColor: isSelected ? 'var(--brand-border)' : theme.colors.neutral[100],
                     color: isSelected ? '#3730A3' : theme.colors.neutral[600],
                     fontSize: '0.65rem',
                     fontWeight: 600,
@@ -158,7 +158,7 @@ export const DirectorateSidebar: React.FC<DirectorateSidebarProps> = ({
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = '#4F46E5')}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--brand-primary)')}
                     onMouseLeave={(e) => (e.currentTarget.style.color = '#64748B')}
                   >
                     <Edit2 size={13} />
@@ -216,7 +216,7 @@ export const DirectorateSidebar: React.FC<DirectorateSidebarProps> = ({
             borderRadius: theme.radii.lg,
             border: `1px dashed ${theme.colors.neutral[300]}`,
             backgroundColor: theme.colors.neutral.white,
-            color: '#4F46E5',
+            color: 'var(--brand-primary)',
             fontSize: theme.typography.fontSizes.xs,
             fontWeight: 600,
             cursor: 'pointer',

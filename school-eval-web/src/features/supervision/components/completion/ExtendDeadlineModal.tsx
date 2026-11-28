@@ -381,7 +381,7 @@ export const ExtendDeadlineModal: React.FC<ExtendDeadlineModalProps> = ({
                 padding: '9px 24px',
                 borderRadius: '8px',
                 border: 'none',
-                backgroundColor: isSubmitting ? '#93C5FD' : '#2563EB',
+                backgroundColor: isSubmitting ? 'var(--brand-border)' : 'var(--brand-primary)',
                 color: '#FFFFFF',
                 fontSize: '13px',
                 fontWeight: 700,

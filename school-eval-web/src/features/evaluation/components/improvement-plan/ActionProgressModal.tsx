@@ -83,7 +83,7 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
         position: 'fixed',
         inset: 0,
         backgroundColor: 'rgba(15, 23, 42, 0.65)',
-        backdropFilter: 'blur(4px)',
+        backdropFilter: 'blur(6px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -149,8 +149,8 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
             style={{
               padding: '12px 16px',
               borderRadius: '10px',
-              backgroundColor: '#EFF6FF',
-              border: '1px solid #BFDBFE',
+              backgroundColor: 'var(--brand-soft)',
+              border: '1px solid var(--brand-border)',
               display: 'flex',
               flexDirection: 'column',
               gap: '6px',
@@ -159,7 +159,7 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontWeight: 800, color: '#1D4ED8', backgroundColor: '#DBEAFE', padding: '2px 8px', borderRadius: '6px' }}>
+                <span style={{ fontWeight: 800, color: 'var(--brand-primary-hover)', backgroundColor: 'var(--brand-soft-hover)', padding: '2px 8px', borderRadius: '6px' }}>
                   {action.indicatorCode || 'المؤشر المرتبط'}
                 </span>
                 <span style={{ fontWeight: 700, color: '#1E293B' }}>
@@ -168,7 +168,7 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
                 <span style={{ color: '#64748B' }}>الدرجة الحالية:</span>
-                <strong style={{ color: '#2563EB' }}>{action.score !== undefined && action.score !== null ? `${action.score}★` : 'غير مرصودة'}</strong>
+                <strong style={{ color: 'var(--brand-primary)' }}>{action.score !== undefined && action.score !== null ? `${action.score}★` : 'غير مرصودة'}</strong>
                 <span style={{ color: '#CBD5E1' }}>|</span>
                 <span style={{ color: '#64748B' }}>المستهدف:</span>
                 <strong style={{ color: '#059669' }}>{action.targetScore || 3}★</strong>
@@ -441,13 +441,13 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
                   gap: '6px',
                   padding: '9px 22px',
                   borderRadius: '8px',
-                  backgroundColor: '#059669',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   fontSize: '13px',
                   fontWeight: 700,
                   border: 'none',
                   cursor: 'pointer',
-                  boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)',
+                  boxShadow: 'var(--brand-glow)',
                 }}
               >
                 <Check size={16} />

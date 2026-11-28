@@ -295,12 +295,12 @@ export const UniversalNotificationsDrawer: React.FC<UniversalNotificationsDrawer
                 width: '36px',
                 height: '36px',
                 borderRadius: '10px',
-                backgroundColor: '#EFF6FF',
-                border: '1px solid #BFDBFE',
+                backgroundColor: 'var(--brand-soft)',
+                border: '1px solid var(--brand-border)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#2563EB',
+                color: 'var(--brand-primary)',
               }}
             >
               <Bell size={18} />
@@ -457,8 +457,8 @@ export const UniversalNotificationsDrawer: React.FC<UniversalNotificationsDrawer
                     fontWeight: isActive ? 700 : 500,
                     whiteSpace: 'nowrap',
                     cursor: 'pointer',
-                    border: `1px solid ${isActive ? '#2563EB' : '#E2E8F0'}`,
-                    backgroundColor: isActive ? '#2563EB' : '#F8FAFC',
+                    border: `1px solid ${isActive ? 'var(--brand-primary)' : '#E2E8F0'}`,
+                    backgroundColor: isActive ? 'var(--brand-primary)' : '#F8FAFC',
                     color: isActive ? '#FFFFFF' : '#64748B',
                     transition: 'all 0.15s ease',
                   }}
@@ -546,23 +546,23 @@ export const UniversalNotificationsDrawer: React.FC<UniversalNotificationsDrawer
                   style={{
                     padding: '12px 14px',
                     borderRadius: '12px',
-                    backgroundColor: item.isRead ? '#FFFFFF' : '#F0F7FF',
-                    border: `1px solid ${item.isRead ? '#E2E8F0' : '#BFDBFE'}`,
+                    backgroundColor: item.isRead ? '#FFFFFF' : 'var(--brand-soft)',
+                    border: `1px solid ${item.isRead ? '#E2E8F0' : 'var(--brand-border)'}`,
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '6px',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
                     position: 'relative',
-                    boxShadow: item.isRead ? 'none' : '0 2px 6px rgba(37, 99, 235, 0.06)',
+                    boxShadow: item.isRead ? 'none' : 'var(--shadow-card)',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = '#93C5FD';
-                    e.currentTarget.style.backgroundColor = item.isRead ? '#F8FAFC' : '#E6F0FA';
+                    e.currentTarget.style.borderColor = 'var(--brand-primary)';
+                    e.currentTarget.style.backgroundColor = item.isRead ? '#F8FAFC' : 'var(--brand-soft-hover)';
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor = item.isRead ? '#E2E8F0' : '#BFDBFE';
-                    e.currentTarget.style.backgroundColor = item.isRead ? '#FFFFFF' : '#F0F7FF';
+                    e.currentTarget.style.borderColor = item.isRead ? '#E2E8F0' : 'var(--brand-border)';
+                    e.currentTarget.style.backgroundColor = item.isRead ? '#FFFFFF' : 'var(--brand-soft)';
                   }}
                 >
                   {/* Top Row: Type Pill + Timestamp + Unread Dot */}
@@ -591,7 +591,7 @@ export const UniversalNotificationsDrawer: React.FC<UniversalNotificationsDrawer
                             width: '7px',
                             height: '7px',
                             borderRadius: '50%',
-                            backgroundColor: '#2563EB',
+                            backgroundColor: 'var(--brand-primary)',
                             display: 'inline-block',
                           }}
                           title="تنبيه غير مقروء"
@@ -634,7 +634,7 @@ export const UniversalNotificationsDrawer: React.FC<UniversalNotificationsDrawer
                         gap: '4px',
                         fontSize: '11px',
                         fontWeight: 700,
-                        color: '#2563EB',
+                        color: 'var(--brand-text)',
                         marginTop: '2px',
                         alignSelf: 'flex-start',
                       }}
@@ -671,7 +671,7 @@ export const UniversalNotificationsDrawer: React.FC<UniversalNotificationsDrawer
             style={{
               border: 'none',
               background: 'none',
-              color: '#2563EB',
+              color: 'var(--brand-text)',
               fontSize: '11.5px',
               fontWeight: 700,
               cursor: 'pointer',

@@ -245,7 +245,7 @@ export const CreateCompletionRequestPage: React.FC<CreateCompletionRequestPagePr
                 transition: 'all 0.15s ease',
               }}
             >
-              <FileText size={16} color={activeTab === 'tracker' ? '#2563EB' : '#64748B'} />
+              <FileText size={16} color={activeTab === 'tracker' ? 'var(--brand-primary)' : '#64748B'} />
               <span>سجل ومتابعة طلبات الاستكمال</span>
             </button>
 
@@ -390,8 +390,8 @@ export const CreateCompletionRequestPage: React.FC<CreateCompletionRequestPagePr
                   style={{
                     fontSize: '11.5px',
                     fontWeight: 700,
-                    color: attemptNo >= 3 ? '#DC2626' : attemptNo === 2 ? '#B45309' : '#1D4ED8',
-                    backgroundColor: attemptNo >= 3 ? '#FEE2E2' : attemptNo === 2 ? '#FEF3C7' : '#EFF6FF',
+                    color: attemptNo >= 3 ? '#DC2626' : attemptNo === 2 ? '#B45309' : 'var(--brand-primary-hover)',
+                    backgroundColor: attemptNo >= 3 ? '#FEE2E2' : attemptNo === 2 ? '#FEF3C7' : 'var(--brand-soft)',
                     padding: '2px 8px',
                     borderRadius: '4px',
                   }}
@@ -752,7 +752,7 @@ export const CreateCompletionRequestPage: React.FC<CreateCompletionRequestPagePr
                 boxShadow:
                   isAttemptCapReached || hasExistingOpenRequest
                     ? 'none'
-                    : '0 4px 12px rgba(217, 119, 6, 0.3)',
+                    : 'var(--brand-glow)',
                 transition: 'background-color 0.15s ease',
               }}
             >

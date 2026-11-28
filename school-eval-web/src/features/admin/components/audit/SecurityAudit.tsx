@@ -195,8 +195,8 @@ export const SecurityAudit: React.FC<SecurityAuditProps> = ({ onNavigate, addToa
               : 'سجلات تدقيق فعلية بالنظام'
           }
           icon={<Activity size={24} />}
-          iconBgColor="#EFF6FF"
-          iconColor="#2563EB"
+          iconBgColor="var(--brand-soft)"
+          iconColor="var(--brand-primary)"
         />
         <StatCard
           title="عمليات حوكمة حساسة"

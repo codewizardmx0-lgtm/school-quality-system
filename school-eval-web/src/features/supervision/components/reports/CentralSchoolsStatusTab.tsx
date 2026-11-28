@@ -115,7 +115,7 @@ export const CentralSchoolsStatusTab: React.FC<CentralSchoolsStatusTabProps> = (
             { id: 'all', label: `كافة المدارس (${stats.total})` },
             { id: 'overdue', label: `متأخرة عن التسليم 🔴 (${stats.overdue})`, color: '#991B1B', bg: '#FEF2F2', border: '#F87171' },
             { id: 'needs_completion', label: `تحتاج استكمال (${stats.needsCompletion})`, color: '#B45309', bg: '#FFFBEB', border: '#FDE68A' },
-            { id: 'under_review', label: `قيد المراجعة والتدقيق (${stats.underReview})`, color: '#1D4ED8', bg: '#EFF6FF', border: '#BFDBFE' },
+            { id: 'under_review', label: `قيد المراجعة والتدقيق (${stats.underReview})`, color: 'var(--brand-primary-hover)', bg: 'var(--brand-soft)', border: 'var(--brand-border)' },
             { id: 'completed', label: `مكتملة الإقرار (${stats.completed})`, color: '#15803D', bg: '#F0FDF4', border: '#86EFAC' },
             { id: 'draft', label: `مسودة (${stats.draft})`, color: '#475569', bg: '#F1F5F9', border: '#CBD5E1' },
           ].map((pill) => {
@@ -277,9 +277,9 @@ export const CentralSchoolsStatusTab: React.FC<CentralSchoolsStatusTabProps> = (
                               borderRadius: '4px',
                               fontSize: '11.5px',
                               fontWeight: 700,
-                              backgroundColor: '#EFF6FF',
-                              color: '#1D4ED8',
-                              border: '1px solid #BFDBFE',
+                              backgroundColor: 'var(--brand-soft)',
+                              color: 'var(--brand-primary-hover)',
+                              border: '1px solid var(--brand-border)',
                             }}
                           >
                             <FileCheck size={12} />
@@ -358,9 +358,9 @@ export const CentralSchoolsStatusTab: React.FC<CentralSchoolsStatusTabProps> = (
                               alignItems: 'center',
                               gap: '3px',
                               padding: '5px 8px',
-                              backgroundColor: '#EFF6FF',
-                              color: '#1D4ED8',
-                              border: '1px solid #BFDBFE',
+                              backgroundColor: 'var(--brand-soft)',
+                              color: 'var(--brand-primary-hover)',
+                              border: '1px solid var(--brand-border)',
                               borderRadius: '6px',
                               fontSize: '11px',
                               fontWeight: 700,

@@ -195,7 +195,7 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
       {/* ============================================================== */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{ width: '4px', height: '18px', backgroundColor: '#059669', borderRadius: '2px' }} />
+          <div style={{ width: '4px', height: '18px', backgroundColor: 'var(--brand-primary)', borderRadius: '2px' }} />
           <h2 style={{ fontSize: '16.5px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
             القسم الأول: تقارير ومصفوفات التقييم الذاتي الرسمية
           </h2>
@@ -252,13 +252,13 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
                   width: '100%',
                   padding: '10px 16px',
                   borderRadius: '8px',
-                  backgroundColor: '#059669',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   fontSize: '12.8px',
                   fontWeight: 700,
                   border: 'none',
                   cursor: downloadingId ? 'not-allowed' : 'pointer',
-                  boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)',
+                  boxShadow: 'var(--brand-glow)',
                 }}
               >
                 <Download size={15} />
@@ -337,13 +337,13 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
                   width: '100%',
                   padding: '10px 16px',
                   borderRadius: '8px',
-                  backgroundColor: '#059669',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   fontSize: '12.8px',
                   fontWeight: 700,
                   border: 'none',
                   cursor: downloadingId ? 'not-allowed' : 'pointer',
-                  boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)',
+                  boxShadow: 'var(--brand-glow)',
                 }}
               >
                 <Download size={15} />
@@ -383,7 +383,7 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
       {/* ============================================================== */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{ width: '4px', height: '18px', backgroundColor: '#059669', borderRadius: '2px' }} />
+          <div style={{ width: '4px', height: '18px', backgroundColor: 'var(--brand-primary)', borderRadius: '2px' }} />
           <h2 style={{ fontSize: '16.5px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
             القسم الثاني: حزم وسجلات وثائق الشواهد والأدلة
           </h2>
@@ -441,13 +441,13 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
                   width: '100%',
                   padding: '10px 16px',
                   borderRadius: '8px',
-                  backgroundColor: '#059669',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   fontSize: '12.8px',
                   fontWeight: 700,
                   border: 'none',
                   cursor: downloadingId ? 'not-allowed' : 'pointer',
-                  boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)',
+                  boxShadow: 'var(--brand-glow)',
                 }}
               >
                 <Download size={15} />
@@ -526,13 +526,13 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
                   width: '100%',
                   padding: '10px 16px',
                   borderRadius: '8px',
-                  backgroundColor: '#059669',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   fontSize: '12.8px',
                   fontWeight: 700,
                   border: 'none',
                   cursor: downloadingId ? 'not-allowed' : 'pointer',
-                  boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)',
+                  boxShadow: 'var(--brand-glow)',
                 }}
               >
                 <Download size={15} />
@@ -572,7 +572,7 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
       {/* ============================================================== */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{ width: '4px', height: '18px', backgroundColor: '#059669', borderRadius: '2px' }} />
+          <div style={{ width: '4px', height: '18px', backgroundColor: 'var(--brand-primary)', borderRadius: '2px' }} />
           <h2 style={{ fontSize: '16.5px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
             القسم الثالث: الخطط التطويرية ووثائق الحوكمة والختم الرقمي
           </h2>
@@ -629,13 +629,13 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
                   width: '100%',
                   padding: '10px 16px',
                   borderRadius: '8px',
-                  backgroundColor: '#059669',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   fontSize: '12.8px',
                   fontWeight: 700,
                   border: 'none',
                   cursor: downloadingId ? 'not-allowed' : 'pointer',
-                  boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)',
+                  boxShadow: 'var(--brand-glow)',
                 }}
               >
                 <Download size={15} />
@@ -715,13 +715,13 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
                   width: '100%',
                   padding: '10px 16px',
                   borderRadius: '8px',
-                  backgroundColor: '#059669',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   fontSize: '12.8px',
                   fontWeight: 700,
                   border: 'none',
                   cursor: downloadingId ? 'not-allowed' : 'pointer',
-                  boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)',
+                  boxShadow: 'var(--brand-glow)',
                 }}
               >
                 <Download size={15} />
@@ -761,7 +761,7 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
       {/* ============================================================== */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{ width: '4px', height: '18px', backgroundColor: '#059669', borderRadius: '2px' }} />
+          <div style={{ width: '4px', height: '18px', backgroundColor: 'var(--brand-primary)', borderRadius: '2px' }} />
           <h2 style={{ fontSize: '16.5px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
             القسم الرابع: مسار التطور والمقارنة التاريخية للدورات
           </h2>
@@ -785,15 +785,15 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flex: 1, minWidth: '300px' }}>
-            <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <BarChart3 size={24} color="#2563EB" />
+            <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: 'var(--brand-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <BarChart3 size={24} color="var(--brand-primary)" />
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <h3 style={{ fontSize: '15.5px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
                   مقارنة الأداء التاريخي ومصفوفة حركة المؤشرات
                 </h3>
-                <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '6px', backgroundColor: '#EFF6FF', color: '#2563EB' }}>
+                <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '6px', backgroundColor: 'var(--brand-soft)', color: 'var(--brand-primary)' }}>
                   تحليل دورات متتالية
                 </span>
               </div>
@@ -813,13 +813,13 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
                   gap: '8px',
                   padding: '11px 22px',
                   borderRadius: '8px',
-                  backgroundColor: '#2563EB',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   fontSize: '13px',
                   fontWeight: 700,
                   border: 'none',
                   cursor: 'pointer',
-                  boxShadow: '0 2px 8px rgba(37, 99, 235, 0.25)',
+                  boxShadow: 'var(--brand-glow)',
                 }}
               >
                 <span>الانتقال لشاشة مقارنة الأداء التاريخي</span>
@@ -847,14 +847,14 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
             width: '42px',
             height: '42px',
             borderRadius: '10px',
-            backgroundColor: '#EDE9FE',
+            backgroundColor: 'var(--brand-soft)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             flexShrink: 0,
           }}
         >
-          <Lock size={20} color="#6D28D9" />
+          <Lock size={20} color="var(--brand-text)" />
         </div>
         <div style={{ fontSize: '12.5px', color: '#475569', lineHeight: 1.6 }}>
           <strong>ضمان النزاهة التوثيقية وعدم الإنكار:</strong> كافة الوثائق والملفات المصدرة من هذا المركز صادرة مباشرة من قاعدة بيانات النظام المعتمدة، ومربوطة بختم زمني وبصمة رقمية مشفرة (SHA-256). يُعتد بهذه الحزم كوثائق رسمية في التدقيق الوزاري والمراجعة الخارجية.

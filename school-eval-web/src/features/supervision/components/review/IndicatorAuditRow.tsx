@@ -68,7 +68,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
       score === 3
         ? { bg: '#ECFDF5', text: '#065F46', border: '#A7F3D0' }
         : score === 2
-        ? { bg: '#EFF6FF', text: '#1E40AF', border: '#BFDBFE' }
+        ? { bg: 'var(--brand-soft)', text: 'var(--brand-text)', border: 'var(--brand-border)' }
         : score === 1
         ? { bg: '#FEF3C7', text: '#92400E', border: '#FDE68A' }
         : { bg: '#FEF2F2', text: '#991B1B', border: '#FECACA' };
@@ -171,8 +171,8 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
               style={{
                 fontSize: '11px',
                 fontWeight: 800,
-                color: '#2563EB',
-                backgroundColor: '#EFF6FF',
+                color: 'var(--brand-primary)',
+                backgroundColor: 'var(--brand-soft)',
                 padding: '2px 7px',
                 borderRadius: '4px',
               }}
@@ -540,7 +540,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
             border: 'none',
             fontSize: '11px',
             fontWeight: 700,
-            color: '#2563EB',
+            color: 'var(--brand-primary)',
             cursor: 'pointer',
             padding: '4px 6px',
             borderRadius: '4px',
@@ -566,7 +566,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
           {/* أ. ملفات الشواهد المرفقة */}
           <div>
             <div style={{ fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <FileText size={14} color="#2563EB" />
+              <FileText size={14} color="var(--brand-primary)" />
               <span>ملفات الشواهد المرفقة من المدرسة:</span>
             </div>
 
@@ -602,15 +602,15 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
                       borderRadius: '6px',
                       backgroundColor: '#F8FAFC',
                       border: '1px solid #CBD5E1',
-                      color: '#2563EB',
+                      color: 'var(--brand-primary)',
                       fontSize: '11px',
                       fontWeight: 600,
                       cursor: 'pointer',
                       transition: 'all 0.15s ease',
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = '#EFF6FF';
-                      e.currentTarget.style.borderColor = '#93C5FD';
+                      e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
+                      e.currentTarget.style.borderColor = 'var(--brand-border)';
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.backgroundColor = '#F8FAFC';
@@ -673,7 +673,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
           {indicator.descriptors && indicator.descriptors.length > 0 && (
             <div>
               <div style={{ fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <BookmarkCheck size={14} color="#7C3AED" />
+                <BookmarkCheck size={14} color="var(--brand-primary)" />
                 <span>واصفات مستويات الأداء المعيارية (سلم التقدير 0 - 3):</span>
               </div>
               <div
@@ -691,8 +691,8 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
                       style={{
                         padding: '8px 10px',
                         borderRadius: '6px',
-                        border: isSelected ? '2px solid #2563EB' : '1px solid #E2E8F0',
-                        backgroundColor: isSelected ? '#EFF6FF' : '#F8FAFC',
+                        border: isSelected ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
+                        backgroundColor: isSelected ? 'var(--brand-soft)' : '#F8FAFC',
                         display: 'flex',
                         flexDirection: 'column',
                         gap: '4px',
@@ -705,7 +705,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
                           justifyContent: 'space-between',
                           fontSize: '11px',
                           fontWeight: 800,
-                          color: isSelected ? '#1D4ED8' : '#475569',
+                          color: isSelected ? 'var(--brand-primary-hover)' : '#475569',
                         }}
                       >
                         <span>مستوى {desc.score}</span>

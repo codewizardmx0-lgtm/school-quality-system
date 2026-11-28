@@ -128,9 +128,9 @@ export const StandardsTreePage: React.FC<StandardsTreePageProps> = ({
                   fontWeight: 700,
                   padding: '2px 8px',
                   borderRadius: '6px',
-                  backgroundColor: '#EFF6FF',
-                  color: '#1E40AF',
-                  border: '1px solid #BFDBFE',
+                  backgroundColor: 'var(--brand-soft)',
+                  color: 'var(--brand-text)',
+                  border: '1px solid var(--brand-border)',
                 }}
               >
                 الدورة التقييمية: {treeData.academicYear}
@@ -181,7 +181,7 @@ export const StandardsTreePage: React.FC<StandardsTreePageProps> = ({
               fontWeight: 700,
               border: 'none',
               cursor: 'pointer',
-              boxShadow: '0 2px 4px rgba(16, 185, 129, 0.2)',
+              boxShadow: 'var(--brand-glow)',
             }}
             title="معاينة وتصدير استمارة التقرير المفصلة أو مصفوفة المعايير (PDF / Excel)"
           >
@@ -254,13 +254,13 @@ export const StandardsTreePage: React.FC<StandardsTreePageProps> = ({
               gap: '6px',
               padding: '4px 10px',
               borderRadius: '6px',
-              backgroundColor: '#EFF6FF',
-              color: '#1E40AF',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-text)',
               fontWeight: 600,
-              border: '1px solid #BFDBFE',
+              border: '1px solid var(--brand-border)',
             }}
           >
-            <FileText size={14} color="#2563EB" />
+            <FileText size={14} color="var(--brand-primary)" />
             <span>رقم قرار الإقرار:</span>
             <strong style={{ fontFamily: 'monospace' }}>{treeData?.approvalCode || 'DEC-2026-QA-01'}</strong>
           </div>
@@ -368,7 +368,7 @@ export const StandardsTreePage: React.FC<StandardsTreePageProps> = ({
                         fontWeight: 800,
                         padding: '4px 10px',
                         borderRadius: '6px',
-                        backgroundColor: '#059669',
+                        backgroundColor: 'var(--brand-primary)',
                         color: '#FFFFFF',
                       }}
                     >
@@ -410,9 +410,9 @@ export const StandardsTreePage: React.FC<StandardsTreePageProps> = ({
                       style={{
                         fontSize: '11.5px',
                         fontWeight: 700,
-                        color: '#1E40AF',
-                        backgroundColor: '#EFF6FF',
-                        border: '1px solid #BFDBFE',
+                        color: 'var(--brand-text)',
+                        backgroundColor: 'var(--brand-soft)',
+                        border: '1px solid var(--brand-border)',
                         padding: '4px 8px',
                         borderRadius: '8px',
                         display: 'inline-flex',
@@ -505,9 +505,9 @@ export const StandardsTreePage: React.FC<StandardsTreePageProps> = ({
                       style={{
                         fontSize: '11.5px',
                         fontWeight: 700,
-                        color: '#4338CA',
-                        backgroundColor: '#EEF2FF',
-                        border: '1px solid #C7D2FE',
+                        color: 'var(--brand-primary-hover)',
+                        backgroundColor: 'var(--brand-soft)',
+                        border: '1px solid var(--brand-border)',
                         padding: '4px 8px',
                         borderRadius: '8px',
                         display: 'inline-flex',
@@ -652,8 +652,8 @@ export const StandardsTreePage: React.FC<StandardsTreePageProps> = ({
                                       fontWeight: 700,
                                       padding: '3px 8px',
                                       borderRadius: '4px',
-                                      backgroundColor: '#EFF6FF',
-                                      color: '#2563EB',
+                                      backgroundColor: 'var(--brand-soft)',
+                                      color: 'var(--brand-primary)',
                                       marginTop: '2px',
                                     }}
                                   >
@@ -732,7 +732,7 @@ export const StandardsTreePage: React.FC<StandardsTreePageProps> = ({
                                     gap: '6px',
                                     padding: '7px 14px',
                                     borderRadius: '6px',
-                                    backgroundColor: '#059669',
+                                    backgroundColor: 'var(--brand-primary)',
                                     color: '#FFFFFF',
                                     fontSize: '12px',
                                     fontWeight: 700,

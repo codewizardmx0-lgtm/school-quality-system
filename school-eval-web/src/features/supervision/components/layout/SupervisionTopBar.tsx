@@ -27,7 +27,6 @@ import { ProfileModal } from '../../../auth/ProfileModal';
 import { ChangePasswordModal } from '../../../auth/ChangePasswordModal';
 import { ConfirmationDialog } from '../../../admin/components/common/ConfirmationDialog';
 import { UniversalNotificationsDrawer } from '../../../../components/notifications/UniversalNotificationsDrawer';
-import { ThemeSwitcher } from '../../../../components/ui/ThemeSwitcher';
 import { get } from '../../../../api/apiClient';
 
 interface SupervisionTopBarProps {
@@ -237,9 +236,6 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
             <span>نطاق: {scopeText}</span>
           </div>
 
-          {/* Unified 3-Theme Switcher */}
-          <ThemeSwitcher compact={isMobile} />
-
           {/* جرس الإشعارات مع عداد التنبيهات غير المقروءة */}
           <button
             type="button"
@@ -417,7 +413,7 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
                   onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                 >
-                  <UserIcon size={15} color="#2563EB" />
+                  <UserIcon size={15} color="var(--brand-primary)" />
                   <span>الملف الشخصي</span>
                 </button>
 

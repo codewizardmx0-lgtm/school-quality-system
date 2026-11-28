@@ -99,8 +99,8 @@ export const DetailedReportExportModal: React.FC<DetailedReportExportModalProps>
         alignItems: 'center',
         justifyContent: 'center',
         padding: '16px',
-        backgroundColor: 'rgba(15, 23, 42, 0.6)',
-        backdropFilter: 'blur(4px)',
+        backgroundColor: 'rgba(15, 23, 42, 0.55)',
+        backdropFilter: 'blur(6px)',
         direction: 'rtl',
       }}
     >
@@ -345,7 +345,7 @@ export const DetailedReportExportModal: React.FC<DetailedReportExportModalProps>
                 }}
               >
                 <div style={{ fontSize: '11px', color: '#64748B', marginBottom: '2px' }}>تغطية الشواهد</div>
-                <div style={{ fontSize: '16px', fontWeight: 900, color: '#4338CA' }}>
+                <div style={{ fontSize: '16px', fontWeight: 900, color: 'var(--brand-primary-hover)' }}>
                   {stats.totalEvidencesCount || 0}
                 </div>
               </div>
@@ -420,14 +420,14 @@ export const DetailedReportExportModal: React.FC<DetailedReportExportModalProps>
                 gap: '8px',
                 padding: '10px 18px',
                 borderRadius: '10px',
-                backgroundColor: '#059669',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#FFFFFF',
                 fontSize: '13px',
                 fontWeight: 700,
                 border: 'none',
                 cursor: downloadingType !== null ? 'not-allowed' : 'pointer',
                 opacity: downloadingType !== null ? 0.65 : 1,
-                boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)',
+                boxShadow: 'var(--brand-glow)',
               }}
             >
               {downloadingType === 'excel' ? (

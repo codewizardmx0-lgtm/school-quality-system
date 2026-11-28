@@ -206,7 +206,7 @@ export const ParticipatingSchoolsModal: React.FC<ParticipatingSchoolsModalProps>
                   fontSize: '12px',
                   fontWeight: 700,
                   cursor: 'pointer',
-                  backgroundColor: isEnrollingOpen ? '#F1F5F9' : '#2563EB',
+                  backgroundColor: isEnrollingOpen ? '#F1F5F9' : 'var(--brand-primary)',
                   color: isEnrollingOpen ? '#475569' : '#FFFFFF',
                   border: 'none',
                   display: 'inline-flex',
@@ -223,9 +223,9 @@ export const ParticipatingSchoolsModal: React.FC<ParticipatingSchoolsModalProps>
 
         {/* قسم إلحاق المدارس المفتوح */}
         {isEnrollingOpen && (
-          <div style={{ padding: '16px 24px', backgroundColor: '#EFF6FF', borderBottom: '1px solid #BFDBFE' }}>
+          <div style={{ padding: '16px 24px', backgroundColor: 'var(--brand-soft)', borderBottom: '1px solid var(--brand-border)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-              <span style={{ fontSize: '13px', fontWeight: 800, color: '#1E40AF' }}>
+              <span style={{ fontSize: '13px', fontWeight: 800, color: 'var(--brand-text)' }}>
                 اختر المدارس المتاحة للتسجيل في الدورة:
               </span>
               <button
@@ -237,7 +237,7 @@ export const ParticipatingSchoolsModal: React.FC<ParticipatingSchoolsModalProps>
                   borderRadius: '6px',
                   fontSize: '12px',
                   fontWeight: 700,
-                  backgroundColor: selectedSchoolIdsToEnroll.length === 0 ? '#94A3B8' : '#2563EB',
+                  backgroundColor: selectedSchoolIdsToEnroll.length === 0 ? '#94A3B8' : 'var(--brand-primary)',
                   color: '#FFFFFF',
                   border: 'none',
                   cursor: selectedSchoolIdsToEnroll.length === 0 || isSubmittingEnrollment ? 'not-allowed' : 'pointer',
@@ -274,7 +274,7 @@ export const ParticipatingSchoolsModal: React.FC<ParticipatingSchoolsModalProps>
                         padding: '6px 10px',
                         backgroundColor: '#FFFFFF',
                         borderRadius: '6px',
-                        border: isChecked ? '1px solid #2563EB' : '1px solid #E2E8F0',
+                        border: isChecked ? '1px solid var(--brand-primary)' : '1px solid #E2E8F0',
                         fontSize: '12px',
                         cursor: 'pointer',
                       }}

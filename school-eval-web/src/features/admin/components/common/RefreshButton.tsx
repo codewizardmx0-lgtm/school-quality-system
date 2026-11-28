@@ -56,7 +56,7 @@ export const RefreshButton: React.FC<RefreshButtonProps> = ({
         size={14}
         className={loading ? 'animate-spin' : ''}
         style={{
-          color: loading ? '#4F46E5' : theme.colors.neutral[500],
+          color: loading ? 'var(--brand-primary)' : theme.colors.neutral[500],
           transition: 'transform 0.3s ease',
         }}
       />

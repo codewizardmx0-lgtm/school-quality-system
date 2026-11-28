@@ -143,8 +143,8 @@ export const DocumentVersionsModal: React.FC<DocumentVersionsModalProps> = ({
                 width: '38px',
                 height: '38px',
                 borderRadius: '10px',
-                backgroundColor: '#EEF2FF',
-                color: '#4F46E5',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -183,7 +183,7 @@ export const DocumentVersionsModal: React.FC<DocumentVersionsModalProps> = ({
         <div style={{ padding: '20px 24px', overflowY: 'auto', flex: 1 }}>
           {loading ? (
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '40px', gap: '10px', color: '#64748B' }}>
-              <Loader2 size={28} className="animate-spin" color="#4F46E5" />
+              <Loader2 size={28} className="animate-spin" color="var(--brand-primary)" />
               <span style={{ fontSize: '13px' }}>جاري استرجاع سجل الإصدارات التاريخية...</span>
             </div>
           ) : error ? (
@@ -301,7 +301,7 @@ export const DocumentVersionsModal: React.FC<DocumentVersionsModalProps> = ({
                       opacity: downloadingId === ver.versionId ? 0.6 : 1,
                     }}
                   >
-                    <Download size={14} color="#4F46E5" />
+                    <Download size={14} color="var(--brand-primary)" />
                     <span>{downloadingId === ver.versionId ? 'جاري التحميل...' : 'تحميل هذه النسخة'}</span>
                   </button>
                 </div>

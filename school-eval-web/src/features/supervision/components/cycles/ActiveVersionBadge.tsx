@@ -60,7 +60,7 @@ export const ActiveVersionBadge: React.FC<ActiveVersionBadgeProps> = ({
               style={{
                 fontSize: '11px',
                 fontWeight: 700,
-                color: '#93C5FD',
+                color: 'var(--brand-border)',
                 backgroundColor: 'rgba(37, 99, 235, 0.25)',
                 border: '1px solid rgba(96, 165, 250, 0.3)',
                 padding: '2px 8px',
@@ -106,7 +106,7 @@ export const ActiveVersionBadge: React.FC<ActiveVersionBadgeProps> = ({
           <span>{version?.indicatorsCount ?? 109} مؤشرات مقفلة</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#CBD5E1' }}>
-          <span style={{ fontSize: '11px', color: '#93C5FD', fontWeight: 700 }}>
+          <span style={{ fontSize: '11px', color: 'var(--brand-border)', fontWeight: 700 }}>
             الوزن: {version?.totalWeight ?? 100}%
           </span>
         </div>

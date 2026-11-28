@@ -227,7 +227,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
               transition: 'all 0.15s ease',
             }}
           >
-            <FileDown size={16} color="#4F46E5" />
+            <FileDown size={16} color="var(--brand-primary)" />
             <span>تصدير التقرير العام (PDF) ↗</span>
           </button>
 
@@ -239,13 +239,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
               gap: '8px',
               padding: '10px 18px',
               borderRadius: '10px',
-              backgroundColor: '#4F46E5',
+              backgroundColor: 'var(--brand-primary)',
               border: 'none',
               color: '#fff',
               fontSize: '0.875rem',
               fontWeight: 700,
               cursor: 'pointer',
-              boxShadow: '0 2px 8px rgba(79, 70, 229, 0.3)',
+              boxShadow: 'var(--brand-glow)',
               transition: 'all 0.15s ease',
             }}
           >
@@ -332,11 +332,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
                 width: '42px',
                 height: '42px',
                 borderRadius: '10px',
-                backgroundColor: '#EEF2FF',
+                backgroundColor: 'var(--brand-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#4F46E5',
+                color: 'var(--brand-primary)',
               }}
             >
               <SchoolIcon size={20} />
@@ -412,8 +412,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
               style={{
                 fontSize: '0.75rem',
                 fontWeight: 700,
-                color: '#4F46E5',
-                backgroundColor: '#EEF2FF',
+                color: 'var(--brand-primary)',
+                backgroundColor: 'var(--brand-soft)',
                 padding: '2px 8px',
                 borderRadius: '6px',
               }}
@@ -591,7 +591,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
               transition: 'all 0.15s ease',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = '#4F46E5';
+              e.currentTarget.style.borderColor = 'var(--brand-primary)';
               e.currentTarget.style.backgroundColor = '#F8FAFC';
             }}
             onMouseLeave={(e) => {
@@ -604,8 +604,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
                 width: '40px',
                 height: '40px',
                 borderRadius: '10px',
-                backgroundColor: '#EEF2FF',
-                color: '#4F46E5',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
