@@ -12,7 +12,6 @@ import {
   CheckCircle2,
   RotateCcw,
   Plus,
-  Search,
   Eye,
   Loader2,
   Building,
@@ -21,6 +20,7 @@ import {
 import { supervisionApi } from '../../api/supervisionApi';
 import { CompletionItemDetailsModal } from './CompletionItemDetailsModal';
 import { ExtendDeadlineModal } from './ExtendDeadlineModal';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 import type {
   CompletionTrackerResponse,
   CompletionTrackerItem,
@@ -32,8 +32,6 @@ interface CompletionRequestsTrackerTabProps {
   onNavigateToReview: (submissionId: number, schoolId: number) => void;
 }
 
-type FilterStatusType = 'all' | 'open' | 'resubmitted' | 'overdue';
-
 export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTabProps> = ({
   onNavigateToComposer,
   onNavigateToReview,
@@ -42,8 +40,11 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [activeFilter, setActiveFilter] = useState<FilterStatusType>('all');
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
+  const [selectedAttempts, setSelectedAttempts] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [sortKey, setSortKey] = useState<'issuedAt' | 'deadline' | 'itemsCount' | 'schoolName'>('issuedAt');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
   // حالة النوافذ المنبثقة
   const [selectedDetailsRequest, setSelectedDetailsRequest] = useState<CompletionTrackerItem | null>(null);
@@ -78,11 +79,17 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
 
     const q = searchQuery.trim().toLowerCase();
 
-    return data.requests.filter((req) => {
-      // فلترة النوع
-      if (activeFilter === 'open' && (req.status !== 'Open' || req.isOverdue)) return false;
-      if (activeFilter === 'resubmitted' && !req.isResubmitted) return false;
-      if (activeFilter === 'overdue' && !req.isOverdue) return false;
+    const filtered = data.requests.filter((req) => {
+      if (selectedStatuses.length > 0) {
+        const matchOpen = selectedStatuses.includes('open') && req.status === 'Open' && !req.isOverdue;
+        const matchResub = selectedStatuses.includes('resubmitted') && req.isResubmitted;
+        const matchOverdue = selectedStatuses.includes('overdue') && req.isOverdue;
+        if (!matchOpen && !matchResub && !matchOverdue) return false;
+      }
+
+      if (selectedAttempts.length > 0 && !selectedAttempts.includes(String(req.attemptNo || 1))) {
+        return false;
+      }
 
       // فلترة البحث
       if (q) {
@@ -95,7 +102,21 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
 
       return true;
     });
-  }, [data, activeFilter, searchQuery]);
+
+    return [...filtered].sort((a, b) => {
+      let diff = 0;
+      if (sortKey === 'schoolName') {
+        diff = (a.schoolName || '').localeCompare(b.schoolName || '', 'ar');
+      } else if (sortKey === 'itemsCount') {
+        diff = (a.items?.length || 0) - (b.items?.length || 0);
+      } else if (sortKey === 'deadline') {
+        diff = new Date(a.deadline || 0).getTime() - new Date(b.deadline || 0).getTime();
+      } else {
+        diff = new Date(a.issuedAt || 0).getTime() - new Date(b.issuedAt || 0).getTime();
+      }
+      return sortDirection === 'asc' ? diff : -diff;
+    });
+  }, [data, selectedStatuses, selectedAttempts, searchQuery, sortKey, sortDirection]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -109,12 +130,12 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
       >
         {/* إجمالي الطلبات */}
         <div
-          onClick={() => setActiveFilter('all')}
+          onClick={() => setSelectedStatuses([])}
           style={{
             padding: '18px 20px',
             backgroundColor: '#FFFFFF',
             borderRadius: '12px',
-            border: activeFilter === 'all' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
+            border: selectedStatuses.length === 0 ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
             boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
             cursor: 'pointer',
             transition: 'all 0.15s ease',
@@ -149,12 +170,16 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
 
         {/* قيد الاستيفاء بالمدرسة */}
         <div
-          onClick={() => setActiveFilter('open')}
+          onClick={() =>
+            setSelectedStatuses((prev) =>
+              prev.length === 1 && prev[0] === 'open' ? [] : ['open']
+            )
+          }
           style={{
             padding: '18px 20px',
             backgroundColor: '#FFFFFF',
             borderRadius: '12px',
-            border: activeFilter === 'open' ? '2px solid #D97706' : '1px solid #E2E8F0',
+            border: selectedStatuses.length === 1 && selectedStatuses[0] === 'open' ? '2px solid #D97706' : '1px solid #E2E8F0',
             boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
             cursor: 'pointer',
             transition: 'all 0.15s ease',
@@ -189,12 +214,16 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
 
         {/* أُعيد رفعها للمراجعة */}
         <div
-          onClick={() => setActiveFilter('resubmitted')}
+          onClick={() =>
+            setSelectedStatuses((prev) =>
+              prev.length === 1 && prev[0] === 'resubmitted' ? [] : ['resubmitted']
+            )
+          }
           style={{
             padding: '18px 20px',
             backgroundColor: '#FFFFFF',
             borderRadius: '12px',
-            border: activeFilter === 'resubmitted' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
+            border: selectedStatuses.length === 1 && selectedStatuses[0] === 'resubmitted' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
             boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
             cursor: 'pointer',
             transition: 'all 0.15s ease',
@@ -229,12 +258,16 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
 
         {/* متأخرة عن المهلة */}
         <div
-          onClick={() => setActiveFilter('overdue')}
+          onClick={() =>
+            setSelectedStatuses((prev) =>
+              prev.length === 1 && prev[0] === 'overdue' ? [] : ['overdue']
+            )
+          }
           style={{
             padding: '18px 20px',
             backgroundColor: '#FFFFFF',
             borderRadius: '12px',
-            border: activeFilter === 'overdue' ? '2px solid #DC2626' : '1px solid #E2E8F0',
+            border: selectedStatuses.length === 1 && selectedStatuses[0] === 'overdue' ? '2px solid #DC2626' : '1px solid #E2E8F0',
             boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
             cursor: 'pointer',
             transition: 'all 0.15s ease',
@@ -268,160 +301,101 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
         </div>
       </div>
 
-      {/* 2. شريط الأدوات والبحث والفلترة وزر الإصدار */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '14px',
-          padding: '16px 20px',
-          backgroundColor: '#FFFFFF',
-          borderRadius: '12px',
-          border: '1px solid #E2E8F0',
-          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
+      {/* 2. شريط الأدوات والبحث والفلترة والفرز الموحد */}
+      <UnifiedFilterSortBar
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="بحث بالمدرسة أو الكود أو المؤشر..."
+        totalResultsCount={filteredRequests.length}
+        onResetAll={() => {
+          setSelectedStatuses([]);
+          setSelectedAttempts([]);
+          setSearchQuery('');
+          setSortKey('issuedAt');
+          setSortDirection('desc');
         }}
-      >
-        {/* أزرار الفلترة */}
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            onClick={() => setActiveFilter('all')}
-            style={{
-              padding: '7px 14px',
-              borderRadius: '8px',
-              fontSize: '12px',
-              fontWeight: 700,
-              border: activeFilter === 'all' ? '1px solid var(--brand-primary)' : '1px solid #E2E8F0',
-              backgroundColor: activeFilter === 'all' ? 'var(--brand-soft)' : '#FFFFFF',
-              color: activeFilter === 'all' ? 'var(--brand-primary)' : '#64748B',
-              cursor: 'pointer',
-            }}
-          >
-            الكل ({summary.totalRequests})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveFilter('open')}
-            style={{
-              padding: '7px 14px',
-              borderRadius: '8px',
-              fontSize: '12px',
-              fontWeight: 700,
-              border: activeFilter === 'open' ? '1px solid #D97706' : '1px solid #E2E8F0',
-              backgroundColor: activeFilter === 'open' ? '#FEF3C7' : '#FFFFFF',
-              color: activeFilter === 'open' ? '#B45309' : '#64748B',
-              cursor: 'pointer',
-            }}
-          >
-            قيد الاستيفاء ({summary.openRequests})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveFilter('resubmitted')}
-            style={{
-              padding: '7px 14px',
-              borderRadius: '8px',
-              fontSize: '12px',
-              fontWeight: 700,
-              border: activeFilter === 'resubmitted' ? '1px solid var(--brand-primary)' : '1px solid #E2E8F0',
-              backgroundColor: activeFilter === 'resubmitted' ? 'var(--brand-soft)' : '#FFFFFF',
-              color: activeFilter === 'resubmitted' ? 'var(--brand-primary)' : '#64748B',
-              cursor: 'pointer',
-            }}
-          >
-            أُعيد رفعها ({summary.resubmittedRequests})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveFilter('overdue')}
-            style={{
-              padding: '7px 14px',
-              borderRadius: '8px',
-              fontSize: '12px',
-              fontWeight: 700,
-              border: activeFilter === 'overdue' ? '1px solid #DC2626' : '1px solid #E2E8F0',
-              backgroundColor: activeFilter === 'overdue' ? '#FEE2E2' : '#FFFFFF',
-              color: activeFilter === 'overdue' ? '#991B1B' : '#64748B',
-              cursor: 'pointer',
-            }}
-          >
-            متأخرة ({summary.overdueRequests})
-          </button>
-        </div>
-
-        {/* حقل البحث وزر إصدار طلب جديد */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{ position: 'relative', minWidth: '220px' }}>
-            <Search
-              size={15}
+        filterSections={[
+          {
+            id: 'status',
+            label: 'حالة الطلب',
+            mode: 'multi',
+            selectedValues: selectedStatuses,
+            onChange: setSelectedStatuses,
+            options: [
+              { value: 'open', label: 'قيد الاستيفاء', count: summary.openRequests },
+              { value: 'resubmitted', label: 'أُعيد رفعها للمراجعة', count: summary.resubmittedRequests },
+              { value: 'overdue', label: 'متأخرة عن المهلة', count: summary.overdueRequests },
+            ],
+          },
+          {
+            id: 'attempt',
+            label: 'رقم المحاولة',
+            mode: 'multi',
+            selectedValues: selectedAttempts,
+            onChange: setSelectedAttempts,
+            options: [
+              { value: '1', label: 'المحاولة الأولى (1)' },
+              { value: '2', label: 'المحاولة الثانية (2)' },
+              { value: '3', label: 'المحاولة الثالثة (3)' },
+            ],
+          },
+        ]}
+        sortKey={sortKey}
+        sortDirection={sortDirection}
+        onSortChange={(key, dir) => {
+          setSortKey(key as 'issuedAt' | 'deadline' | 'itemsCount' | 'schoolName');
+          setSortDirection(dir);
+        }}
+        sortOptions={[
+          { key: 'issuedAt', label: 'تاريخ الإصدار', defaultDirection: 'desc' },
+          { key: 'deadline', label: 'المهلة المتبقية', defaultDirection: 'asc' },
+          { key: 'itemsCount', label: 'عدد البنود', defaultDirection: 'desc' },
+          { key: 'schoolName', label: 'اسم المدرسة', defaultDirection: 'asc' },
+        ]}
+        extraActions={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button
+              type="button"
+              onClick={fetchData}
+              title="تحديث البيانات"
               style={{
-                position: 'absolute',
-                right: '10px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                color: '#94A3B8',
+                padding: '7px 10px',
+                backgroundColor: '#F8FAFC',
+                border: '1px solid #E2E8F0',
+                borderRadius: '10px',
+                color: '#64748B',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
               }}
-            />
-            <input
-              type="text"
-              placeholder="بحث بالمدرسة أو المؤشر..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+            >
+              <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
+            </button>
+
+            <button
+              type="button"
+              onClick={onNavigateToComposer}
               style={{
-                width: '100%',
-                padding: '7px 32px 7px 10px',
-                borderRadius: '8px',
-                border: '1px solid #CBD5E1',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '8px 14px',
+                backgroundColor: 'var(--brand-primary)',
+                color: '#FFFFFF',
+                borderRadius: '10px',
+                border: 'none',
                 fontSize: '12px',
-                outline: 'none',
-                boxSizing: 'border-box',
+                fontWeight: 800,
+                cursor: 'pointer',
+                boxShadow: 'var(--brand-glow)',
               }}
-            />
+            >
+              <Plus size={15} />
+              <span>إصدار طلب استكمال</span>
+            </button>
           </div>
-
-          <button
-            type="button"
-            onClick={fetchData}
-            title="تحديث البيانات"
-            style={{
-              padding: '7px 10px',
-              backgroundColor: '#F8FAFC',
-              border: '1px solid #E2E8F0',
-              borderRadius: '8px',
-              color: '#64748B',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-            }}
-          >
-            <RefreshCw size={15} className={isLoading ? 'animate-spin' : ''} />
-          </button>
-
-          <button
-            type="button"
-            onClick={onNavigateToComposer}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '8px 16px',
-              backgroundColor: '#D97706',
-              color: '#FFFFFF',
-              borderRadius: '8px',
-              border: 'none',
-              fontSize: '12px',
-              fontWeight: 800,
-              cursor: 'pointer',
-              boxShadow: 'var(--brand-glow)',
-            }}
-          >
-            <Plus size={16} />
-            <span>+ إصدار طلب استكمال جديد</span>
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* تنبيه حالة تجاوز المهلة الحوكمي */}
       {summary.overdueRequests > 0 && (

@@ -1,11 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Users,
   UserCheck,
   ShieldAlert,
   Building,
-  Search,
-  Filter,
   UserPlus,
   Download,
   Lock,
@@ -14,8 +12,8 @@ import {
   Edit,
   ArrowRight,
   ShieldCheck,
-  RefreshCw,
 } from 'lucide-react';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 import { theme } from '../../theme';
 import { StatCard } from '../common/StatCard';
 import { StatusBadge } from '../common/StatusBadge';
@@ -39,19 +37,71 @@ interface UsersManagementProps {
 export const UsersManagement: React.FC<UsersManagementProps> = ({ onNavigate, addToast }) => {
   const {
     users,
-    filteredUsers,
     roles,
     loading,
     error,
     searchQuery,
     setSearchQuery,
-    roleFilter,
-    setRoleFilter,
-    statusFilter,
-    setStatusFilter,
     fetchUsers,
     toggleUserStatus,
   } = useAdminUsers();
+
+  const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
+  const [selectedUserTypes, setSelectedUserTypes] = useState<string[]>([]);
+  const [selectedOnline, setSelectedOnline] = useState<string[]>([]);
+  const [sortKey, setSortKey] = useState<'fullName' | 'lastActivity' | 'roleName' | 'status'>('fullName');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+
+  const availableRoles = useMemo(() => {
+    if (roles && roles.length > 0) {
+      return roles.map((r) => ({
+        value: r.roleName,
+        label: r.roleNameAr || formatRoleNameAr(r.roleName),
+      }));
+    }
+    return Array.from(new Set(users.map((u) => u.roleName).filter(Boolean))).map((rName) => ({
+      value: rName,
+      label: formatRoleNameAr(rName),
+    }));
+  }, [roles, users]);
+
+  const displayedUsers = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const list = users.filter((u) => {
+      if (q) {
+        const match =
+          (u.fullName || '').toLowerCase().includes(q) ||
+          (u.email || '').toLowerCase().includes(q) ||
+          (u.username || '').toLowerCase().includes(q) ||
+          (u.schoolName || '').toLowerCase().includes(q) ||
+          (u.directorate || '').toLowerCase().includes(q);
+        if (!match) return false;
+      }
+      if (selectedRoles.length > 0 && !selectedRoles.includes(u.roleName)) return false;
+      if (selectedStatuses.length > 0 && !selectedStatuses.includes(u.status)) return false;
+      if (selectedUserTypes.length > 0 && !selectedUserTypes.includes(u.userType)) return false;
+      if (selectedOnline.length > 0) {
+        const onlineKey = u.isOnline ? 'online' : 'offline';
+        if (!selectedOnline.includes(onlineKey)) return false;
+      }
+      return true;
+    });
+
+    return [...list].sort((a, b) => {
+      let diff = 0;
+      if (sortKey === 'lastActivity') {
+        diff = new Date(a.lastActivity || 0).getTime() - new Date(b.lastActivity || 0).getTime();
+      } else if (sortKey === 'roleName') {
+        diff = formatRoleNameAr(a.roleName).localeCompare(formatRoleNameAr(b.roleName), 'ar');
+      } else if (sortKey === 'status') {
+        diff = (a.status || '').localeCompare(b.status || '');
+      } else {
+        diff = (a.fullName || '').localeCompare(b.fullName || '', 'ar');
+      }
+      return sortDirection === 'asc' ? diff : -diff;
+    });
+  }, [users, searchQuery, selectedRoles, selectedStatuses, selectedUserTypes, selectedOnline, sortKey, sortDirection]);
 
   // Modal States
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -102,7 +152,7 @@ export const UsersManagement: React.FC<UsersManagementProps> = ({ onNavigate, ad
       'الحالة',
       'آخر نشاط',
     ];
-    const rows = filteredUsers.map((u) => [
+    const rows = displayedUsers.map((u) => [
       u.userId,
       u.fullName,
       u.username,
@@ -302,127 +352,80 @@ export const UsersManagement: React.FC<UsersManagementProps> = ({ onNavigate, ad
         </div>
       )}
 
-      {/* Filter Bar */}
-      <div
-        style={{
-          backgroundColor: theme.colors.neutral.white,
-          borderRadius: theme.radii.xl,
-          padding: '16px 20px',
-          border: `1px solid ${theme.colors.neutral[200]}`,
-          marginBottom: '20px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '16px',
-          flexWrap: 'wrap',
-        }}
-      >
-        {/* Search */}
-        <div style={{ flex: '1 1 240px', position: 'relative' }}>
-          <Search
-            size={18}
-            color={theme.colors.neutral[400]}
-            style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)' }}
-          />
-          <input
-            type="text"
-            placeholder="بحث بالاسم أو البريد الإلكتروني..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '9px 38px 9px 12px',
-              borderRadius: theme.radii.lg,
-              border: `1px solid ${theme.colors.neutral[200]}`,
-              fontSize: theme.typography.fontSizes.sm,
-              backgroundColor: theme.colors.neutral[50],
-              outline: 'none',
-              fontFamily: theme.typography.fontFamily.sans,
-              boxSizing: 'border-box',
-            }}
-          />
-        </div>
-
-        {/* Role Filter */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Filter size={16} color={theme.colors.neutral[400]} />
-          <span style={{ fontSize: theme.typography.fontSizes.sm, color: theme.colors.neutral[600], whiteSpace: 'nowrap' }}>
-            تصفية الدور:
-          </span>
-          <select
-            value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value)}
-            style={{
-              padding: '8px 12px',
-              borderRadius: theme.radii.lg,
-              border: `1px solid ${theme.colors.neutral[200]}`,
-              fontSize: theme.typography.fontSizes.sm,
-              backgroundColor: theme.colors.neutral.white,
-              color: theme.colors.neutral[800],
-              outline: 'none',
-              fontFamily: theme.typography.fontFamily.sans,
-            }}
-          >
-            <option value="الكل">الكل (جميع الأدوار)</option>
-            {roles && roles.length > 0
-              ? roles.map((r) => (
-                  <option key={r.roleId || r.roleName} value={r.roleName}>
-                    {r.roleNameAr || formatRoleNameAr(r.roleName)} ({r.roleCode || r.roleName})
-                  </option>
-                ))
-              : Array.from(new Set(users.map((u) => u.roleName).filter(Boolean))).map((rName) => (
-                  <option key={rName} value={rName}>
-                    {formatRoleNameAr(rName)} ({rName})
-                  </option>
-                ))}
-          </select>
-        </div>
-
-        {/* Status Filter */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: theme.typography.fontSizes.sm, color: theme.colors.neutral[600], whiteSpace: 'nowrap' }}>
-            حالة الحساب:
-          </span>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            style={{
-              padding: '8px 12px',
-              borderRadius: theme.radii.lg,
-              border: `1px solid ${theme.colors.neutral[200]}`,
-              fontSize: theme.typography.fontSizes.sm,
-              backgroundColor: theme.colors.neutral.white,
-              color: theme.colors.neutral[800],
-              outline: 'none',
-              fontFamily: theme.typography.fontFamily.sans,
-            }}
-          >
-            <option value="الكل">الكل</option>
-            <option value="نشط">نشط (Active)</option>
-            <option value="معطل">معطل (Disabled)</option>
-          </select>
-        </div>
-
-        {/* Refresh button */}
-        <button
-          onClick={handleRefresh}
-          title="تحديث البيانات"
-          style={{
-            padding: '8px 12px',
-            borderRadius: theme.radii.lg,
-            border: `1px solid ${theme.colors.neutral[200]}`,
-            backgroundColor: theme.colors.neutral.white,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            color: theme.colors.neutral[600],
+      {/* Unified Filter & Sort Bar */}
+      <div style={{ marginBottom: '20px' }}>
+        <UnifiedFilterSortBar
+          searchValue={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="بحث بالاسم أو البريد أو اسم المستخدم أو المدرسة..."
+          totalResultsCount={displayedUsers.length}
+          onResetAll={() => {
+            setSearchQuery('');
+            setSelectedRoles([]);
+            setSelectedStatuses([]);
+            setSelectedUserTypes([]);
+            setSelectedOnline([]);
+            setSortKey('fullName');
+            setSortDirection('asc');
           }}
-        >
-          <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
-        </button>
-
-        <span style={{ marginRight: 'auto', fontSize: theme.typography.fontSizes.xs, color: theme.colors.neutral[400] }}>
-          عرض {filteredUsers.length} من أصل {users.length} مستخدماً
-        </span>
+          filterSections={[
+            {
+              id: 'role',
+              label: 'الدور الوظيفي',
+              mode: 'multi',
+              searchable: true,
+              selectedValues: selectedRoles,
+              onChange: setSelectedRoles,
+              options: availableRoles,
+            },
+            {
+              id: 'status',
+              label: 'حالة الحساب',
+              mode: 'multi',
+              selectedValues: selectedStatuses,
+              onChange: setSelectedStatuses,
+              options: [
+                { value: 'Active', label: 'نشط (Active)' },
+                { value: 'Disabled', label: 'معطل (Disabled)' },
+              ],
+            },
+            {
+              id: 'userType',
+              label: 'نوع الحساب',
+              mode: 'multi',
+              selectedValues: selectedUserTypes,
+              onChange: setSelectedUserTypes,
+              options: [
+                { value: 'school', label: 'كادر مدرسي' },
+                { value: 'ministry', label: 'إشراف ومعايير وزارة' },
+                { value: 'system', label: 'إدارة النظام' },
+              ],
+            },
+            {
+              id: 'online',
+              label: 'حالة الاتصال',
+              mode: 'multi',
+              selectedValues: selectedOnline,
+              onChange: setSelectedOnline,
+              options: [
+                { value: 'online', label: 'متصل الآن' },
+                { value: 'offline', label: 'غير متصل' },
+              ],
+            },
+          ]}
+          sortKey={sortKey}
+          sortDirection={sortDirection}
+          onSortChange={(key, dir) => {
+            setSortKey(key as 'fullName' | 'lastActivity' | 'roleName' | 'status');
+            setSortDirection(dir);
+          }}
+          sortOptions={[
+            { key: 'fullName', label: 'الاسم الكامل', defaultDirection: 'asc' },
+            { key: 'lastActivity', label: 'آخر نشاط', defaultDirection: 'desc' },
+            { key: 'roleName', label: 'الدور الوظيفي', defaultDirection: 'asc' },
+            { key: 'status', label: 'الحالة', defaultDirection: 'asc' },
+          ]}
+        />
       </div>
 
       {/* Users Data Table */}
@@ -496,14 +499,14 @@ export const UsersManagement: React.FC<UsersManagementProps> = ({ onNavigate, ad
                   </td>
                 </tr>
               ))
-            ) : filteredUsers.length === 0 ? (
+            ) : displayedUsers.length === 0 ? (
               <tr>
                 <td colSpan={6} style={{ padding: '48px', textAlign: 'center', color: theme.colors.neutral[400] }}>
                   لا توجد نتائج مطابقة لخيارات البحث أو التصفية
                 </td>
               </tr>
             ) : (
-              filteredUsers.map((user, idx) => {
+              displayedUsers.map((user, idx) => {
                 const roleBadgeVariant =
                   user.userType === 'school' ? 'school' : user.userType === 'ministry' ? 'ministry' : 'system';
 
@@ -511,7 +514,7 @@ export const UsersManagement: React.FC<UsersManagementProps> = ({ onNavigate, ad
                   <tr
                     key={user.userId}
                     style={{
-                      borderBottom: idx < filteredUsers.length - 1 ? `1px solid ${theme.colors.neutral[100]}` : 'none',
+                      borderBottom: idx < displayedUsers.length - 1 ? `1px solid ${theme.colors.neutral[100]}` : 'none',
                       backgroundColor: idx % 2 === 0 ? theme.colors.neutral.white : '#FAFAFA',
                       transition: 'background-color 0.15s ease',
                     }}

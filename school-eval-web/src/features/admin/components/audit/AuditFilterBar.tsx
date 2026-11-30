@@ -29,6 +29,7 @@ interface AuditFilterBarProps {
 const TIME_OPTIONS = [
   { label: 'آخر 24 ساعة', value: '24h' },
   { label: 'آخر 7 أيام', value: '7d' },
+  { label: 'آخر 30 يوماً', value: '30d' },
   { label: 'كل السجلات', value: 'all' },
 ];
 

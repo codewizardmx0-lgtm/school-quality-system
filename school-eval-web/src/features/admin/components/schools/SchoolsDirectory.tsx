@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   School as SchoolIcon,
   Building2,
@@ -6,14 +6,12 @@ import {
   MapPin,
   Plus,
   Download,
-  Search,
-
   Edit,
   ArrowRight,
   ShieldAlert,
-  RefreshCw,
   Trash2,
 } from 'lucide-react';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 import { theme } from '../../theme';
 import { StatCard } from '../common/StatCard';
 import { StatusBadge } from '../common/StatusBadge';
@@ -67,14 +65,79 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
     setSelectedGovernorateId,
     selectedDirectorateId,
     setSelectedDirectorateId,
-    typeFilter,
-    setTypeFilter,
-    readinessFilter,
-    setReadinessFilter,
     searchQuery,
     setSearchQuery,
     fetchData,
   } = useAdminSchools();
+
+  const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+  const [selectedReadiness, setSelectedReadiness] = useState<string[]>([]);
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
+  const [sortKey, setSortKey] = useState<'schoolName' | 'schoolCode' | 'readiness' | 'directorate'>('schoolName');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+
+  const displayedSchools = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const list = schools.filter((school) => {
+      if (selectedGovernorateId !== null && school.governorateId !== selectedGovernorateId) {
+        const dir = directorates.find((d) => d.directorateId === school.directorateId);
+        if (!dir || dir.governorateId !== selectedGovernorateId) return false;
+      }
+      if (selectedDirectorateId !== null && school.directorateId !== selectedDirectorateId) {
+        return false;
+      }
+      if (selectedTypes.length > 0) {
+        const isGov = school.schoolType === 'government';
+        const tKey = isGov ? 'government' : 'private';
+        if (!selectedTypes.includes(tKey)) return false;
+      }
+      if (selectedReadiness.length > 0) {
+        const hasEval = (school.evaluators && school.evaluators.length > 0) || Boolean(school.evaluatorName);
+        const hasPrin = Boolean(school.principal);
+        const rKey = hasEval && hasPrin ? 'complete' : 'incomplete';
+        if (!selectedReadiness.includes(rKey)) return false;
+      }
+      if (selectedStatuses.length > 0) {
+        const stKey = (school.status || 'Active').toLowerCase() === 'active' ? 'active' : 'inactive';
+        if (!selectedStatuses.includes(stKey)) return false;
+      }
+      if (q) {
+        const match =
+          (school.schoolName || '').toLowerCase().includes(q) ||
+          (school.schoolCode || '').toLowerCase().includes(q) ||
+          (school.evaluatorName || '').toLowerCase().includes(q);
+        if (!match) return false;
+      }
+      return true;
+    });
+
+    return [...list].sort((a, b) => {
+      let diff = 0;
+      if (sortKey === 'schoolCode') {
+        diff = (a.schoolCode || '').localeCompare(b.schoolCode || '', undefined, { numeric: true });
+      } else if (sortKey === 'directorate') {
+        diff = (a.directorate || '').localeCompare(b.directorate || '', 'ar');
+      } else if (sortKey === 'readiness') {
+        const readyA = (a.evaluatorName || (a.evaluators?.length ?? 0) > 0) && a.principal ? 1 : 0;
+        const readyB = (b.evaluatorName || (b.evaluators?.length ?? 0) > 0) && b.principal ? 1 : 0;
+        diff = readyA - readyB;
+      } else {
+        diff = (a.schoolName || '').localeCompare(b.schoolName || '', 'ar');
+      }
+      return sortDirection === 'asc' ? diff : -diff;
+    });
+  }, [
+    schools,
+    directorates,
+    selectedGovernorateId,
+    selectedDirectorateId,
+    selectedTypes,
+    selectedReadiness,
+    selectedStatuses,
+    searchQuery,
+    sortKey,
+    sortDirection,
+  ]);
 
   // Modals
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
@@ -358,148 +421,69 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
 
       {/* Schools Table & Filter Container - Full Width 100% */}
       <div style={{ width: '100%', minWidth: 0, marginBottom: '24px' }}>
-          {/* Header & Type Filter */}
-          <div
-            style={{
-              backgroundColor: theme.colors.neutral.white,
-              borderRadius: theme.radii.xl,
-              padding: '16px 20px',
-              border: `1px solid ${theme.colors.neutral[200]}`,
-              marginBottom: '16px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '12px',
-            }}
-          >
-            <div>
-              <div style={{ fontSize: theme.typography.fontSizes.sm, fontWeight: 700, color: theme.colors.neutral[800] }}>
-                المدارس المسجلة في نطاق: {selectedDirName}
-              </div>
-              <div style={{ fontSize: '0.75rem', color: theme.colors.neutral[400], marginTop: '2px' }}>
-                عرض {filteredSchools.length} مدرسة
-              </div>
-            </div>
-
-            {/* Type Filter Buttons */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', flex: '1 1 auto', maxWidth: '100%', justifyContent: 'flex-end' }}>
-              <div
-                style={{
-                  display: 'flex',
-                  backgroundColor: theme.colors.neutral[100],
-                  padding: '3px',
-                  borderRadius: theme.radii.lg,
-                  gap: '2px',
-                }}
-              >
-                {(['all', 'government', 'private'] as const).map((type) => (
-                  <button
-                    key={type}
-                    onClick={() => setTypeFilter(type)}
-                    style={{
-                      padding: '5px 12px',
-                      borderRadius: theme.radii.md,
-                      border: 'none',
-                      backgroundColor: typeFilter === type ? theme.colors.neutral.white : 'transparent',
-                      color: typeFilter === type ? theme.colors.neutral[900] : theme.colors.neutral[500],
-                      fontSize: theme.typography.fontSizes.xs,
-                      fontWeight: typeFilter === type ? 700 : 500,
-                      cursor: 'pointer',
-                      boxShadow: typeFilter === type ? theme.shadows.sm : 'none',
-                      fontFamily: theme.typography.fontFamily.sans,
-                      transition: 'all 0.15s ease',
-                    }}
-                  >
-                    {type === 'all' ? 'الكل' : type === 'government' ? 'حكومية' : 'أهلية'}
-                  </button>
-                ))}
-              </div>
-
-              {/* Readiness Filter Buttons */}
-              <div
-                style={{
-                  display: 'flex',
-                  backgroundColor: theme.colors.neutral[100],
-                  padding: '3px',
-                  borderRadius: theme.radii.lg,
-                  gap: '2px',
-                }}
-              >
-                {([
-                  { id: 'all', label: 'الكل' },
-                  { id: 'complete', label: 'مكتملة' },
-                  { id: 'incomplete', label: 'غير مكتملة' },
-                ] as const).map((r) => (
-                  <button
-                    key={r.id}
-                    onClick={() => setReadinessFilter(r.id)}
-                    style={{
-                      padding: '5px 12px',
-                      borderRadius: theme.radii.md,
-                      border: 'none',
-                      backgroundColor: readinessFilter === r.id ? theme.colors.neutral.white : 'transparent',
-                      color: readinessFilter === r.id ? (r.id === 'complete' ? 'var(--brand-primary)' : r.id === 'incomplete' ? '#D97706' : theme.colors.neutral[900]) : theme.colors.neutral[500],
-                      fontSize: theme.typography.fontSizes.xs,
-                      fontWeight: readinessFilter === r.id ? 700 : 500,
-                      cursor: 'pointer',
-                      boxShadow: readinessFilter === r.id ? theme.shadows.sm : 'none',
-                      fontFamily: theme.typography.fontFamily.sans,
-                      transition: 'all 0.15s ease',
-                    }}
-                  >
-                    {r.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Search */}
-              <div style={{ position: 'relative', flex: '1 1 200px', minWidth: '150px', maxWidth: '100%', boxSizing: 'border-box' }}>
-                <Search
-                  size={15}
-                  color={theme.colors.neutral[400]}
-                  style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }}
-                />
-                <input
-                  type="text"
-                  placeholder="بحث بالمدرسة أو الكود..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '6px 30px 6px 10px',
-                    borderRadius: theme.radii.lg,
-                    border: `1px solid ${theme.colors.neutral[200]}`,
-                    fontSize: theme.typography.fontSizes.xs,
-                    backgroundColor: theme.colors.neutral[50],
-                    outline: 'none',
-                    fontFamily: theme.typography.fontFamily.sans,
-                    boxSizing: 'border-box',
-                  }}
-                />
-              </div>
-
-              <button
-                onClick={handleRefresh}
-                title="تحديث البيانات"
-                style={{
-                  padding: '7px 10px',
-                  borderRadius: theme.radii.md,
-                  border: `1px solid ${theme.colors.neutral[200]}`,
-                  backgroundColor: theme.colors.neutral.white,
-                  cursor: 'pointer',
-                  color: theme.colors.neutral[600],
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-              </button>
-
-              <span style={{ fontSize: theme.typography.fontSizes.xs, color: theme.colors.neutral[400] }}>
-                عرض {filteredSchools.length} من {schools.length}
-              </span>
-            </div>
+          {/* Unified Filter & Sort Bar */}
+          <div style={{ marginBottom: '16px' }}>
+            <UnifiedFilterSortBar
+              searchValue={searchQuery}
+              onSearchChange={setSearchQuery}
+              searchPlaceholder={`بحث في مدارس ${selectedDirName} بالاسم أو الكود أو المقيّم...`}
+              totalResultsCount={displayedSchools.length}
+              onResetAll={() => {
+                setSearchQuery('');
+                setSelectedTypes([]);
+                setSelectedReadiness([]);
+                setSelectedStatuses([]);
+                setSortKey('schoolName');
+                setSortDirection('asc');
+              }}
+              filterSections={[
+                {
+                  id: 'type',
+                  label: 'نوع المدرسة',
+                  mode: 'multi',
+                  selectedValues: selectedTypes,
+                  onChange: setSelectedTypes,
+                  options: [
+                    { value: 'government', label: 'حكومية' },
+                    { value: 'private', label: 'أهلية / خاصة' },
+                  ],
+                },
+                {
+                  id: 'readiness',
+                  label: 'جاهزية الطاقم',
+                  mode: 'multi',
+                  selectedValues: selectedReadiness,
+                  onChange: setSelectedReadiness,
+                  options: [
+                    { value: 'complete', label: 'مكتملة الربط (مدير ومقيّم)' },
+                    { value: 'incomplete', label: 'غير مكتملة الربط' },
+                  ],
+                },
+                {
+                  id: 'status',
+                  label: 'حالة المدرسة',
+                  mode: 'multi',
+                  selectedValues: selectedStatuses,
+                  onChange: setSelectedStatuses,
+                  options: [
+                    { value: 'active', label: 'نشطة' },
+                    { value: 'inactive', label: 'معطلة' },
+                  ],
+                },
+              ]}
+              sortKey={sortKey}
+              sortDirection={sortDirection}
+              onSortChange={(key, dir) => {
+                setSortKey(key as 'schoolName' | 'schoolCode' | 'readiness' | 'directorate');
+                setSortDirection(dir);
+              }}
+              sortOptions={[
+                { key: 'schoolName', label: 'اسم المدرسة', defaultDirection: 'asc' },
+                { key: 'schoolCode', label: 'رمز المدرسة', defaultDirection: 'asc' },
+                { key: 'readiness', label: 'الجاهزية الإدارية', defaultDirection: 'asc' },
+                { key: 'directorate', label: 'المديرية', defaultDirection: 'asc' },
+              ]}
+            />
           </div>
 
           {/* Error Fallback Prompt */}
@@ -611,14 +595,14 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
                       </td>
                     </tr>
                   ))
-                ) : filteredSchools.length === 0 ? (
+                ) : displayedSchools.length === 0 ? (
                   <tr>
                     <td colSpan={8} style={{ padding: '40px', textAlign: 'center', color: theme.colors.neutral[400] }}>
                       لا توجد مدارس مسجلة في هذا النطاق بالمعايير المحددة
                     </td>
                   </tr>
                 ) : (
-                  filteredSchools.map((school, idx) => {
+                  displayedSchools.map((school, idx) => {
                     const schoolEvaluators = school.evaluators && school.evaluators.length > 0
                       ? school.evaluators
                       : (users || []).filter(
@@ -639,7 +623,7 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
                       <tr
                         key={school.schoolId}
                         style={{
-                          borderBottom: idx < filteredSchools.length - 1 ? `1px solid ${theme.colors.neutral[100]}` : 'none',
+                          borderBottom: idx < displayedSchools.length - 1 ? `1px solid ${theme.colors.neutral[100]}` : 'none',
                           backgroundColor: idx % 2 === 0 ? theme.colors.neutral.white : '#FAFAFA',
                         }}
                       >

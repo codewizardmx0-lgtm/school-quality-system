@@ -20,6 +20,7 @@ import type {
   LowIndicatorMatrixItem,
 } from '../../api/supervisionTypes';
 import { supervisionApi } from '../../api/supervisionApi';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 
 interface SupervisionImprovementPlanTabProps {
   planDetails?: SupervisionPlanDetails | null;
@@ -140,108 +141,38 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {/* 1. شريط التنقل بين الخطط الثلاث ومصفوفة الفجوات المعيارية */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px',
-          borderBottom: '2px solid #E2E8F0',
-          paddingBottom: '2px',
+      {/* 1. شريط التنقل الموحد بين الخطط الثلاث ومصفوفة الفجوات المعيارية */}
+      <UnifiedTabs
+        size="sm"
+        activeId={viewMode === 'gap_matrix' ? '__gap_matrix__' : String(currentPlan?.planId ?? '')}
+        onChange={(id) => {
+          if (id === '__gap_matrix__') {
+            setViewMode('gap_matrix');
+          } else {
+            setActivePlanId(Number(id));
+            setViewMode('plans');
+          }
         }}
-      >
-        {/* أزرار التبديل بين الخطط المدرسية الثلاث */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
-          {allPlans.map((p) => {
-            const isSelected = viewMode === 'plans' && p.planId === currentPlan?.planId;
-
-            return (
-              <button
-                key={p.planId}
-                type="button"
-                onClick={() => {
-                  setActivePlanId(p.planId);
-                  setViewMode('plans');
-                }}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '10px 16px',
-                  borderRadius: '8px 8px 0 0',
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  color: isSelected ? 'var(--brand-primary)' : '#475569',
-                  backgroundColor: isSelected ? 'var(--brand-soft)' : '#F8FAFC',
-                  borderBottom: isSelected ? '2px solid var(--brand-primary)' : 'none',
-                  borderTop: 'none',
-                  borderLeft: 'none',
-                  borderRight: 'none',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                }}
-              >
-                {getPlanIcon(p.planType)}
-                <span>{p.planTypeLabel}</span>
-                <span
-                  style={{
-                    fontSize: '11px',
-                    padding: '2px 6px',
-                    borderRadius: '10px',
-                    backgroundColor: isSelected ? 'var(--brand-soft-hover)' : '#E2E8F0',
-                    color: isSelected ? 'var(--brand-primary-hover)' : '#64748B',
-                  }}
-                >
-                  {p.stats.averageProgress}%
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* زر التبديل إلى مصفوفة تغطية المؤشرات المنخفضة (0، 1، 2) */}
-        {matrixStats.totalLow > 0 && (
-          <button
-            type="button"
-            onClick={() => setViewMode('gap_matrix')}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '10px 16px',
-              borderRadius: '8px 8px 0 0',
-              fontSize: '13px',
-              fontWeight: 700,
-              color: viewMode === 'gap_matrix' ? '#EA580C' : '#475569',
-              backgroundColor: viewMode === 'gap_matrix' ? '#FFF7ED' : 'transparent',
-              borderBottom: viewMode === 'gap_matrix' ? '2px solid #EA580C' : 'none',
-              borderTop: 'none',
-              borderLeft: 'none',
-              borderRight: 'none',
-              cursor: 'pointer',
-            }}
-          >
-            <Layers size={16} color={viewMode === 'gap_matrix' ? '#EA580C' : '#64748B'} />
-            <span>مصفوفة تغطية المؤشرات المنخفضة (0-2)</span>
-            {matrixStats.unaddressedCount > 0 && (
-              <span
-                style={{
-                  fontSize: '11px',
-                  fontWeight: 800,
-                  padding: '2px 6px',
-                  borderRadius: '10px',
-                  backgroundColor: '#FEE2E2',
-                  color: '#DC2626',
-                }}
-              >
-                {matrixStats.unaddressedCount} فجوة غير مغطاة
-              </span>
-            )}
-          </button>
-        )}
-      </div>
+        items={[
+          ...allPlans.map((p) => ({
+            id: String(p.planId),
+            label: p.planTypeLabel,
+            icon: getPlanIcon(p.planType),
+            badge: `${p.stats.averageProgress}%`,
+          })),
+          ...(matrixStats.totalLow > 0
+            ? [
+                {
+                  id: '__gap_matrix__',
+                  label: 'مصفوفة الفجوات (0-2)',
+                  icon: <Layers size={15} />,
+                  badge: matrixStats.unaddressedCount > 0 ? `${matrixStats.unaddressedCount} غير مغطاة` : undefined,
+                  badgeVariant: 'danger' as const,
+                },
+              ]
+            : []),
+        ]}
+      />
 
       {/* 2. استعراض مصفوفة تغطية المؤشرات المنخفضة (0، 1، 2) */}
       {viewMode === 'gap_matrix' ? (

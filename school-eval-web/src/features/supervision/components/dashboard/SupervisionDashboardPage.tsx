@@ -4,16 +4,13 @@
  * منصة ارتقاء للتقييم الذاتي والتحسين المدرسي
  */
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Plus,
   FileSpreadsheet,
-  Search,
   ShieldAlert,
   RefreshCw,
   TrendingUp,
-  X,
-  Filter,
   Calendar,
 } from 'lucide-react';
 import { useSupervisionDashboard } from '../../hooks/useSupervisionDashboard';
@@ -21,6 +18,7 @@ import { SupervisorKpiGrid } from './SupervisorKpiGrid';
 import { SchoolsStatusMatrixTable } from './SchoolsStatusMatrixTable';
 import { EmptySupervisionState } from '../common/EmptySupervisionState';
 import { exportSchoolsStatusMatrixToExcel } from '../../utils/supervisionExportUtils';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 import type { SupervisionScreenKey } from '../../api/supervisionTypes';
 
 interface SupervisionDashboardPageProps {
@@ -47,11 +45,15 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
     refetch,
     searchTerm,
     setSearchTerm,
-    statusFilter,
     setStatusFilter,
-    stageFilter,
     setStageFilter,
   } = useSupervisionDashboard(cycleId);
+
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
+  const [selectedStages, setSelectedStages] = useState<string[]>([]);
+  const [selectedGovs, setSelectedGovs] = useState<string[]>([]);
+  const [sortKey, setSortKey] = useState<'default' | 'schoolName' | 'progress' | 'requests'>('default');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
   const statusCounts = useMemo(() => {
     const raw = dashboardData?.schools || [];
@@ -66,18 +68,65 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
     };
   }, [dashboardData?.schools]);
 
-  const hasActiveFilters = searchTerm.trim() !== '' || statusFilter !== 'all' || stageFilter !== 'all';
   const isCentralSupervisor = !scope?.governorate;
 
-  const statusTabs = [
-    { key: 'all', label: 'كافة المدارس', count: statusCounts.all },
-    { key: 'Submitted', label: 'مرفوع جديد', count: statusCounts.Submitted, color: 'var(--brand-primary)' },
-    { key: 'NeedsCompletion', label: 'يحتاج استكمال', count: statusCounts.NeedsCompletion, color: '#D97706' },
-    { key: 'UnderReview', label: 'قيد التدقيق', count: statusCounts.UnderReview, color: 'var(--brand-primary)' },
-    { key: 'Completed', label: 'مكتمل', count: statusCounts.Completed, color: 'var(--sem-success-icon)' },
-    { key: 'Delayed', label: 'متأخرة عن التسليم (80%)', count: statusCounts.Delayed, color: '#DC2626' },
-    { key: 'Draft', label: 'مسودة', count: statusCounts.Draft, color: '#64748B' },
-  ];
+  const availableGovs = useMemo(() => {
+    const set = new Set<string>();
+    (dashboardData?.schools || []).forEach((s) => {
+      if (s.governorate) set.add(s.governorate);
+    });
+    return Array.from(set);
+  }, [dashboardData?.schools]);
+
+  const displayedSchools = useMemo(() => {
+    let list = [...(dashboardData?.schools || [])];
+
+    if (searchTerm.trim()) {
+      const q = searchTerm.trim().toLowerCase();
+      list = list.filter(
+        (s) =>
+          s.schoolName?.toLowerCase().includes(q) ||
+          s.schoolCode?.toLowerCase().includes(q) ||
+          s.principalName?.toLowerCase().includes(q) ||
+          s.evaluatorName?.toLowerCase().includes(q) ||
+          s.governorate?.toLowerCase().includes(q) ||
+          s.directorate?.toLowerCase().includes(q)
+      );
+    }
+
+    if (selectedStatuses.length > 0) {
+      list = list.filter((s) => {
+        if (selectedStatuses.includes('Delayed') && s.isDelayed) return true;
+        return selectedStatuses.includes(s.outputStatus);
+      });
+    }
+
+    if (selectedStages.length > 0) {
+      list = list.filter((s) => selectedStages.some((st) => (s.educationalStage || '').includes(st)));
+    }
+
+    if (selectedGovs.length > 0) {
+      list = list.filter((s) => selectedGovs.includes(s.governorate || ''));
+    }
+
+    if (sortKey !== 'default') {
+      list.sort((a, b) => {
+        let diff = 0;
+        if (sortKey === 'schoolName') {
+          diff = (a.schoolName || '').localeCompare(b.schoolName || '', 'ar');
+        } else if (sortKey === 'progress') {
+          diff = (a.selfEvaluationProgress || 0) - (b.selfEvaluationProgress || 0);
+        } else if (sortKey === 'requests') {
+          diff = (a.completionRequestsCount || 0) - (b.completionRequestsCount || 0);
+        }
+        return sortDirection === 'asc' ? diff : -diff;
+      });
+    }
+
+    return list;
+  }, [dashboardData?.schools, searchTerm, selectedStatuses, selectedStages, selectedGovs, sortKey, sortDirection]);
+
+  const activeKpiFilter = selectedStatuses.length === 1 ? selectedStatuses[0] : 'all';
 
   return (
     <div style={{ padding: '24px 32px', maxWidth: '1440px', margin: '0 auto' }}>
@@ -323,14 +372,20 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
         )}
       </div>
 
-      {/* 3. بطاقات المؤشرات الرئيسية الأربعة */}
+      {/* 3. بطاقات المؤشرات الرئيسية الأربعة (تدعم Toggle والتزامن مع الفلاتر) */}
       <SupervisorKpiGrid
         kpis={kpis}
         isLoading={isLoading}
         scopeNote={scope?.governorate ? `محافظة ${scope.governorate}` : (scope?.name || 'الإشراف المركزي العام')}
-        activeFilter={statusFilter}
+        activeFilter={activeKpiFilter}
         onSelectFilter={(filterKey) => {
-          setStatusFilter(filterKey);
+          if (filterKey === 'all') {
+            setSelectedStatuses([]);
+          } else {
+            setSelectedStatuses((prev) =>
+              prev.length === 1 && prev[0] === filterKey ? [] : [filterKey]
+            );
+          }
           const targetSection = document.getElementById('schools-status-matrix-section');
           if (targetSection) {
             targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -377,107 +432,76 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
         </div>
       </div>
 
-      {/* 4. كرت البحث والتصفية المتقدم بالهوية الإشرافية الزرقاء */}
-      <div
-        id="schools-status-matrix-section"
-        style={{
-          backgroundColor: '#FFFFFF',
-          border: '1px solid #E2E8F0',
-          borderRadius: '12px',
-          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-          marginBottom: '20px',
-          overflow: 'hidden',
-        }}
-      >
-        {/* صف البحث والمرحلة والتحديث */}
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '12px',
-            padding: '16px 20px',
-            borderBottom: '1px solid #F1F5F9',
+      {/* 4. شريط البحث والتصفية والفرز الموحد */}
+      <div id="schools-status-matrix-section" style={{ marginBottom: '20px' }}>
+        <UnifiedFilterSortBar
+          searchValue={searchTerm}
+          onSearchChange={setSearchTerm}
+          searchPlaceholder="بحث باسم المدرسة أو الرمز، المدير، المقيم، أو المحافظة..."
+          totalResultsCount={displayedSchools.length}
+          onResetAll={() => {
+            setSearchTerm('');
+            setSelectedStatuses([]);
+            setSelectedStages([]);
+            setSelectedGovs([]);
+            setStatusFilter('all');
+            setStageFilter('all');
+            setSortKey('default');
           }}
-        >
-          {/* حقل البحث مع زر المسح X */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              backgroundColor: '#F8FAFC',
-              border: '1px solid #CBD5E1',
-              borderRadius: '8px',
-              padding: '8px 14px',
-              minWidth: '280px',
-              flex: 1,
-              maxWidth: '460px',
-            }}
-          >
-            <Search size={16} color="#64748B" style={{ flexShrink: 0 }} />
-            <input
-              type="text"
-              placeholder="بحث باسم المدرسة أو الرمز، المدير، المقيم، أو المحافظة..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              style={{
-                border: 'none',
-                background: 'none',
-                outline: 'none',
-                fontSize: '13px',
-                color: '#0F172A',
-                width: '100%',
-              }}
-            />
-            {searchTerm && (
-              <button
-                type="button"
-                onClick={() => setSearchTerm('')}
-                title="مسح البحث"
-                style={{
-                  border: 'none',
-                  background: 'none',
-                  cursor: 'pointer',
-                  color: '#94A3B8',
-                  padding: '2px',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
-
-          {/* فلاتر المرحلة والتحديث */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            {/* فلتر المرحلة الدراسية */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>المرحلة:</span>
-              <select
-                value={stageFilter}
-                onChange={(e) => setStageFilter(e.target.value)}
-                style={{
-                  padding: '7px 14px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  color: '#0F172A',
-                  backgroundColor: '#F8FAFC',
-                  border: '1px solid #CBD5E1',
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                  outline: 'none',
-                }}
-              >
-                <option value="all">جميع المراحل</option>
-                <option value="أساسي">المرحلة الأساسية (1-9)</option>
-                <option value="ثانوي">المرحلة الثانوية (10-12)</option>
-              </select>
-            </div>
-
-            {/* زر التحديث */}
+          filterSections={[
+            {
+              id: 'status',
+              label: 'حالة المخرج',
+              mode: 'multi',
+              selectedValues: selectedStatuses,
+              onChange: setSelectedStatuses,
+              options: [
+                { value: 'Submitted', label: 'مرفوع جديد', count: statusCounts.Submitted },
+                { value: 'NeedsCompletion', label: 'يحتاج استكمال', count: statusCounts.NeedsCompletion },
+                { value: 'UnderReview', label: 'قيد التدقيق', count: statusCounts.UnderReview },
+                { value: 'Completed', label: 'مكتملة الرصد', count: statusCounts.Completed },
+                { value: 'Delayed', label: 'متأخرة عن التسليم (80%)', count: statusCounts.Delayed },
+                { value: 'Draft', label: 'مسودة', count: statusCounts.Draft },
+              ],
+            },
+            {
+              id: 'stage',
+              label: 'المرحلة الدراسية',
+              mode: 'multi',
+              selectedValues: selectedStages,
+              onChange: setSelectedStages,
+              options: [
+                { value: 'أساسي', label: 'المرحلة الأساسية (1-9)' },
+                { value: 'ثانوي', label: 'المرحلة الثانوية (10-12)' },
+              ],
+            },
+            ...(isCentralSupervisor && availableGovs.length > 0
+              ? [
+                  {
+                    id: 'gov',
+                    label: 'المحافظة',
+                    mode: 'multi' as const,
+                    searchable: true,
+                    selectedValues: selectedGovs,
+                    onChange: setSelectedGovs,
+                    options: availableGovs.map((g) => ({ value: g, label: g })),
+                  },
+                ]
+              : []),
+          ]}
+          sortKey={sortKey}
+          sortDirection={sortDirection}
+          onSortChange={(key, dir) => {
+            setSortKey(key as 'default' | 'schoolName' | 'progress' | 'requests');
+            setSortDirection(dir);
+          }}
+          sortOptions={[
+            { key: 'default', label: 'الترتيب الافتراضي', defaultDirection: 'desc' },
+            { key: 'progress', label: 'نسبة اكتمال الرصد', defaultDirection: 'desc' },
+            { key: 'schoolName', label: 'اسم المدرسة', defaultDirection: 'asc' },
+            { key: 'requests', label: 'طلبات الاستكمال', defaultDirection: 'desc' },
+          ]}
+          extraActions={
             <button
               type="button"
               onClick={refetch}
@@ -491,207 +515,14 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
                 backgroundColor: '#F8FAFC',
                 color: '#64748B',
                 border: '1px solid #CBD5E1',
-                borderRadius: '8px',
+                borderRadius: '10px',
                 cursor: 'pointer',
-                transition: 'all 0.15s ease',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
-                e.currentTarget.style.color = 'var(--brand-primary)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#F8FAFC';
-                e.currentTarget.style.color = '#64748B';
               }}
             >
               <RefreshCw size={15} />
             </button>
-          </div>
-        </div>
-
-        {/* صف ألسنة / شرائح تصفية الحالة التفاعلية */}
-        <div
-          style={{
-            padding: '12px 20px',
-            backgroundColor: '#FAFCFF',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '10px',
-            flexWrap: 'wrap',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#475569', marginLeft: '4px' }}>
-              تصفية الحالة:
-            </span>
-            {statusTabs.map((tab) => {
-              const isSelected = statusFilter === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setStatusFilter(tab.key)}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    padding: '6px 12px',
-                    borderRadius: '8px',
-                    fontSize: '12px',
-                    fontWeight: isSelected ? 800 : 600,
-                    cursor: 'pointer',
-                    border: isSelected ? '1px solid var(--brand-primary-hover)' : '1px solid #E2E8F0',
-                    backgroundColor: isSelected ? 'var(--brand-primary)' : '#FFFFFF',
-                    color: isSelected ? '#FFFFFF' : '#334155',
-                    boxShadow: isSelected ? 'var(--brand-glow)' : 'none',
-                    transition: 'all 0.15s ease',
-                  }}
-                >
-                  <span>{tab.label}</span>
-                  <span
-                    style={{
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      padding: '1px 6px',
-                      borderRadius: '999px',
-                      backgroundColor: isSelected ? 'rgba(255, 255, 255, 0.25)' : '#F1F5F9',
-                      color: isSelected ? '#FFFFFF' : '#475569',
-                    }}
-                  >
-                    {tab.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>
-            المدارس المعروضة: <span style={{ color: 'var(--brand-primary)', fontWeight: 800 }}>{schools.length}</span> من أصل{' '}
-            <span style={{ color: '#0F172A', fontWeight: 800 }}>{totalCount}</span>
-          </div>
-        </div>
-
-        {/* شريط الفلاتر النشطة مع إمكانية الإلغاء الفردي أو الكلي */}
-        {hasActiveFilters && (
-          <div
-            style={{
-              padding: '10px 20px',
-              backgroundColor: 'var(--brand-soft)',
-              borderTop: '1px solid var(--brand-soft-hover)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '10px',
-              flexWrap: 'wrap',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '12px', color: 'var(--brand-text)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <Filter size={13} />
-                الفلاتر المطبقة:
-              </span>
-
-              {searchTerm.trim() && (
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    padding: '3px 8px',
-                    backgroundColor: '#FFFFFF',
-                    border: '1px solid var(--brand-border)',
-                    borderRadius: '8px',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    color: 'var(--brand-primary-hover)',
-                  }}
-                >
-                  بحث: "{searchTerm.trim()}"
-                  <button
-                    type="button"
-                    onClick={() => setSearchTerm('')}
-                    style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0, color: 'var(--brand-primary-hover)' }}
-                  >
-                    <X size={12} />
-                  </button>
-                </span>
-              )}
-
-              {statusFilter !== 'all' && (
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    padding: '3px 8px',
-                    backgroundColor: '#FFFFFF',
-                    border: '1px solid var(--brand-border)',
-                    borderRadius: '8px',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    color: 'var(--brand-primary-hover)',
-                  }}
-                >
-                  الحالة: {statusTabs.find((t) => t.key === statusFilter)?.label || statusFilter}
-                  <button
-                    type="button"
-                    onClick={() => setStatusFilter('all')}
-                    style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0, color: 'var(--brand-primary-hover)' }}
-                  >
-                    <X size={12} />
-                  </button>
-                </span>
-              )}
-
-              {stageFilter !== 'all' && (
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    padding: '3px 8px',
-                    backgroundColor: '#FFFFFF',
-                    border: '1px solid var(--brand-border)',
-                    borderRadius: '8px',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    color: 'var(--brand-primary-hover)',
-                  }}
-                >
-                  المرحلة: {stageFilter}
-                  <button
-                    type="button"
-                    onClick={() => setStageFilter('all')}
-                    style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0, color: 'var(--brand-primary-hover)' }}
-                  >
-                    <X size={12} />
-                  </button>
-                </span>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setSearchTerm('');
-                setStatusFilter('all');
-                setStageFilter('all');
-              }}
-              style={{
-                fontSize: '11px',
-                fontWeight: 700,
-                color: '#DC2626',
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                textDecoration: 'underline',
-              }}
-            >
-              مسح كافة الفلاتر
-            </button>
-          </div>
-        )}
+          }
+        />
       </div>
 
       {/* 5. جدول مصفوفة حالة المدارس أو الحالة الفارغة */}
@@ -703,20 +534,23 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
           actionText="إعادة المحاولة"
           onAction={refetch}
         />
-      ) : schools.length === 0 ? (
+      ) : displayedSchools.length === 0 ? (
         <EmptySupervisionState
           title="لم يتم العثور على مدارس مطابقة"
           description="لا توجد مدارس تطابق معايير البحث والتصفية المحددة حالياً."
           actionText="إلغاء الفلاتر"
           onAction={() => {
             setSearchTerm('');
+            setSelectedStatuses([]);
+            setSelectedStages([]);
+            setSelectedGovs([]);
             setStatusFilter('all');
             setStageFilter('all');
           }}
         />
       ) : (
         <SchoolsStatusMatrixTable
-          schools={schools}
+          schools={displayedSchools}
           onReviewSubmission={(submissionId, schoolId, schoolName) =>
             onNavigate('submissions', { submissionId, schoolId, schoolName })
           }

@@ -17,9 +17,6 @@ import {
   Clock,
   ArrowRight,
   History,
-  Search,
-  X,
-  Filter,
   Copy,
   ArrowUpDown,
   ArrowUp,
@@ -34,6 +31,7 @@ import { standardsApi } from '../../api/standardsApi';
 import { CreateDraftModal } from './CreateDraftModal';
 import { VersionRuleCallout } from './VersionRuleCallout';
 import { EmptyStandardsState } from '../common/EmptyStandardsState';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 
 interface StandardsVersionsPageProps {
   versions: StandardVersionSummary[];
@@ -75,7 +73,8 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
+  const [selectedSchoolLink, setSelectedSchoolLink] = useState<string[]>([]);
   const [sortKey, setSortKey] = useState<VersionSortKey>('versionNo');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
 
@@ -110,8 +109,6 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
     };
   }, [versions]);
 
-  const hasActiveFilters = searchTerm.trim() !== '' || filterStatus !== 'all';
-
   const handleSort = (key: VersionSortKey) => {
     if (sortKey === key) {
       setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
@@ -134,9 +131,16 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
 
   const filteredAndSortedVersions = useMemo(() => {
     const list = versions.filter((v) => {
-      // Status filter
-      if (filterStatus !== 'all' && v.status?.toLowerCase() !== filterStatus.toLowerCase()) {
+      // Status filter (Multi-select)
+      if (selectedStatuses.length > 0 && !selectedStatuses.includes((v.status || '').toLowerCase())) {
         return false;
+      }
+      // Active schools linkage filter
+      if (selectedSchoolLink.length > 0) {
+        const hasSchools = (v.activeSchoolsCount ?? 0) > 0;
+        const matchLinked = selectedSchoolLink.includes('linked') && hasSchools;
+        const matchUnlinked = selectedSchoolLink.includes('unlinked') && !hasSchools;
+        if (!matchLinked && !matchUnlinked) return false;
       }
       // Search filter
       if (searchTerm.trim()) {
@@ -153,14 +157,15 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
     });
 
     return list.sort((a, b) => {
+      if (sortKey === 'versionNo') {
+        const comp = String(a.versionNo || '').localeCompare(String(b.versionNo || ''), undefined, { numeric: true });
+        return sortDirection === 'asc' ? comp : -comp;
+      }
+
       let valA: string | number;
       let valB: string | number;
 
       switch (sortKey) {
-        case 'versionNo':
-          valA = a.versionNo;
-          valB = b.versionNo;
-          break;
         case 'issueDate':
           valA = a.issueDate || '';
           valB = b.issueDate || '';
@@ -190,7 +195,7 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
         ? strA.localeCompare(strB, 'ar')
         : strB.localeCompare(strA, 'ar');
     });
-  }, [versions, filterStatus, searchTerm, sortKey, sortDirection]);
+  }, [versions, selectedStatuses, selectedSchoolLink, searchTerm, sortKey, sortDirection]);
 
   if (isLoading && versions.length === 0) {
     return (
@@ -466,7 +471,21 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
         </div>
 
         {/* Card 3: Drafts under review */}
-        <div className="std-kpi-card">
+        <div
+          className="std-kpi-card"
+          onClick={() =>
+            setSelectedStatuses((prev) =>
+              prev.length === 1 && prev[0] === 'draft' ? [] : ['draft']
+            )
+          }
+          style={{
+            cursor: 'pointer',
+            border:
+              selectedStatuses.length === 1 && selectedStatuses[0] === 'draft'
+                ? '2px solid var(--brand-primary)'
+                : undefined,
+          }}
+        >
           <div className="std-kpi-card-stripe" style={{ backgroundColor: 'var(--brand-primary)' }} />
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
             <div>
@@ -474,11 +493,11 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
                 مسودات قيد المراجعة والتطوير
               </span>
               <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-                {draftVersionsCount > 0 ? `${draftVersionsCount} مسودة نشطة` : 'مسودة واحدة (دورة 2027)'}
+                {draftVersionsCount > 0 ? `${draftVersionsCount} مسودة نشطة` : 'لا توجد مسودات حالياً'}
               </h3>
               <p style={{ fontSize: '12px', color: 'var(--brand-primary)', fontWeight: 600, marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}>
                 <Clock size={14} color="var(--brand-primary)" />
-                <span>غير مفعلة للمدارس حتى إقرار القفل النهائي</span>
+                <span>انقر لتصفية المسودات</span>
               </p>
             </div>
             <div
@@ -502,224 +521,61 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
 
       {/* 3. Versions Data Table Card */}
       <div className="std-table-card">
-        {/* Table Filter & Search Controls */}
-        <div style={{ backgroundColor: '#FDFBF7', borderBottom: '1px solid #E2E8F0', padding: '16px 24px' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '12px',
-              flexWrap: 'wrap',
-              marginBottom: '12px',
+        {/* Unified Search, Filter & Sort Controls */}
+        <div style={{ padding: '14px 18px', borderBottom: '1px solid #E2E8F0', backgroundColor: '#FDFBF7' }}>
+          <UnifiedFilterSortBar
+            compact
+            searchValue={searchTerm}
+            onSearchChange={setSearchTerm}
+            searchPlaceholder="بحث برقم الإصدار، الجهة المصدرة، أو الوصف..."
+            totalResultsCount={filteredAndSortedVersions.length}
+            onResetAll={() => {
+              setSearchTerm('');
+              setSelectedStatuses([]);
+              setSelectedSchoolLink([]);
+              setSortKey('versionNo');
+              setSortDirection('desc');
             }}
-          >
-            {/* Search Input with Clear X */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                backgroundColor: '#FFFFFF',
-                border: '1px solid #CBD5E1',
-                borderRadius: '8px',
-                padding: '7px 12px',
-                minWidth: '260px',
-                flex: 1,
-                maxWidth: '400px',
-              }}
-            >
-              <Search size={15} color="#92400E" style={{ flexShrink: 0 }} />
-              <input
-                type="text"
-                placeholder="بحث برقم الإصدار، الجهة المصدرة، أو الوصف..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                style={{
-                  border: 'none',
-                  background: 'none',
-                  outline: 'none',
-                  fontSize: '12px',
-                  color: '#0F172A',
-                  width: '100%',
-                }}
-              />
-              {searchTerm && (
-                <button
-                  type="button"
-                  onClick={() => setSearchTerm('')}
-                  title="مسح البحث"
-                  style={{
-                    border: 'none',
-                    background: 'none',
-                    cursor: 'pointer',
-                    color: '#94A3B8',
-                    padding: '2px',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  <X size={13} />
-                </button>
-              )}
-            </div>
-
-            {/* Total Records Counter */}
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 500 }}>
-              الإصدارات المعروضة: <span style={{ fontWeight: 800, color: '#92400E' }}>{filteredAndSortedVersions.length}</span> من أصل{' '}
-              <span style={{ fontWeight: 800, color: '#0F172A' }}>{versions.length}</span>
-            </div>
-          </div>
-
-          {/* Filter Status Tabs Bar */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#78350F', marginLeft: '6px' }}>
-              تصفية السجل:
-            </span>
-            {[
-              { key: 'all', label: 'كافة الإصدارات', count: statusCounts.all },
-              { key: 'active', label: 'النافذ للدورة الجارية', count: statusCounts.active },
-              { key: 'approved', label: 'المُقرّ للدورة القادمة', count: statusCounts.approved },
-              { key: 'draft', label: 'المسودات قيد التطوير', count: statusCounts.draft },
-              { key: 'archived', label: 'الأرشيف', count: statusCounts.archived },
-            ].map((tab) => {
-              const isSelected = filterStatus === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setFilterStatus(tab.key)}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    padding: '6px 14px',
-                    fontSize: '12px',
-                    fontWeight: isSelected ? 800 : 600,
-                    borderRadius: '8px',
-                    cursor: 'pointer',
-                    border: isSelected ? '1px solid #B45309' : '1px solid #CBD5E1',
-                    backgroundColor: isSelected ? '#D97706' : '#FFFFFF',
-                    color: isSelected ? '#FFFFFF' : '#475569',
-                    boxShadow: isSelected ? 'var(--brand-glow)' : 'none',
-                    transition: 'all 0.15s ease',
-                  }}
-                >
-                  <span>{tab.label}</span>
-                  <span
-                    style={{
-                      fontSize: '10px',
-                      fontWeight: 700,
-                      padding: '1px 5px',
-                      borderRadius: '999px',
-                      backgroundColor: isSelected ? 'rgba(255, 255, 255, 0.3)' : '#F1F5F9',
-                      color: isSelected ? '#FFFFFF' : '#475569',
-                    }}
-                  >
-                    {tab.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Active Filters Chips Bar */}
-          {hasActiveFilters && (
-            <div
-              style={{
-                marginTop: '12px',
-                paddingTop: '10px',
-                borderTop: '1px solid #E2E8F0',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '8px',
-                flexWrap: 'wrap',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                <span style={{ fontSize: '11px', color: '#78350F', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <Filter size={12} />
-                  فلاتر نشطة:
-                </span>
-                {searchTerm.trim() && (
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      padding: '2px 8px',
-                      backgroundColor: '#FEF3C7',
-                      border: '1px solid #FDE68A',
-                      borderRadius: '8px',
-                      fontSize: '11px',
-                      fontWeight: 600,
-                      color: '#92400E',
-                    }}
-                  >
-                    بحث: "{searchTerm.trim()}"
-                    <button
-                      type="button"
-                      onClick={() => setSearchTerm('')}
-                      style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0, color: '#92400E' }}
-                    >
-                      <X size={11} />
-                    </button>
-                  </span>
-                )}
-                {filterStatus !== 'all' && (
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      padding: '2px 8px',
-                      backgroundColor: '#FEF3C7',
-                      border: '1px solid #FDE68A',
-                      borderRadius: '8px',
-                      fontSize: '11px',
-                      fontWeight: 600,
-                      color: '#92400E',
-                    }}
-                  >
-                    الحالة:{' '}
-                    {filterStatus === 'active'
-                      ? 'النافذ للدورة الجارية'
-                      : filterStatus === 'approved'
-                      ? 'المُقرّ للدورة القادمة'
-                      : filterStatus === 'draft'
-                      ? 'المسودات قيد التطوير'
-                      : 'الأرشيف'}
-                    <button
-                      type="button"
-                      onClick={() => setFilterStatus('all')}
-                      style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0, color: '#92400E' }}
-                    >
-                      <X size={11} />
-                    </button>
-                  </span>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchTerm('');
-                  setFilterStatus('all');
-                }}
-                style={{
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  color: '#DC2626',
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  textDecoration: 'underline',
-                }}
-              >
-                مسح الفلاتر
-              </button>
-            </div>
-          )}
+            filterSections={[
+              {
+                id: 'status',
+                label: 'حالة الإصدار',
+                mode: 'multi',
+                selectedValues: selectedStatuses,
+                onChange: setSelectedStatuses,
+                options: [
+                  { value: 'active', label: 'النافذ للدورة الجارية', count: statusCounts.active },
+                  { value: 'approved', label: 'المُقرّ للدورة القادمة', count: statusCounts.approved },
+                  { value: 'draft', label: 'المسودات قيد التطوير', count: statusCounts.draft },
+                  { value: 'archived', label: 'الأرشيف', count: statusCounts.archived },
+                ],
+              },
+              {
+                id: 'schoolLink',
+                label: 'الارتباط بمدارس',
+                mode: 'multi',
+                selectedValues: selectedSchoolLink,
+                onChange: setSelectedSchoolLink,
+                options: [
+                  { value: 'linked', label: 'مرتبط بمدارس حالياً' },
+                  { value: 'unlinked', label: 'غير مرتبط بمدارس' },
+                ],
+              },
+            ]}
+            sortKey={sortKey}
+            sortDirection={sortDirection}
+            onSortChange={(key, dir) => {
+              setSortKey(key as VersionSortKey);
+              setSortDirection(dir);
+            }}
+            sortOptions={[
+              { key: 'versionNo', label: 'رقم الإصدار', defaultDirection: 'desc' },
+              { key: 'issueDate', label: 'تاريخ الإصدار', defaultDirection: 'desc' },
+              { key: 'status', label: 'الحالة', defaultDirection: 'asc' },
+              { key: 'standardsCount', label: 'عدد المعايير', defaultDirection: 'desc' },
+              { key: 'activeSchoolsCount', label: 'المدارس المرتبطة', defaultDirection: 'desc' },
+            ]}
+          />
         </div>
 
         {/* Table Scroll Containment Wrapper (§4 UI_STANDARDS) */}
@@ -825,7 +681,8 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
                       description="لم يتم العثور على وثائق معايير تطابق معيار التصفية المحدد."
                       onAction={() => {
                         setSearchTerm('');
-                        setFilterStatus('all');
+                        setSelectedStatuses([]);
+                        setSelectedSchoolLink([]);
                       }}
                       actionText="إلغاء الفلاتر"
                     />

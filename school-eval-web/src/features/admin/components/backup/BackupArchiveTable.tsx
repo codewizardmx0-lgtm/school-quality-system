@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Download, ShieldCheck, RotateCcw } from 'lucide-react';
 import { theme } from '../../theme';
 import { StatusBadge } from '../common/StatusBadge';
 import { backupApi } from '../../api/backupApi';
 import { formatRelativeArabic, formatFileSize } from '../../utils/dateUtils';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 import type { BackupRecord } from '../../types/admin.types';
 
 interface BackupArchiveTableProps {
@@ -18,6 +19,32 @@ export const BackupArchiveTable: React.FC<BackupArchiveTableProps> = ({
   addToast,
 }) => {
   const [testingHashId, setTestingHashId] = useState<number | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
+  const [sortKey, setSortKey] = useState<'date' | 'size' | 'name'>('date');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+
+  const filteredBackups = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    const list = backups.filter((b) => {
+      if (q && !b.fileName.toLowerCase().includes(q)) return false;
+      if (selectedTypes.length > 0 && !selectedTypes.includes(b.backupType)) return false;
+      if (selectedStatuses.length > 0 && !selectedStatuses.includes(b.status)) return false;
+      return true;
+    });
+    return [...list].sort((a, b) => {
+      let diff = 0;
+      if (sortKey === 'name') {
+        diff = a.fileName.localeCompare(b.fileName);
+      } else if (sortKey === 'size') {
+        diff = (a.sizeBytes || 0) - (b.sizeBytes || 0);
+      } else {
+        diff = new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime();
+      }
+      return sortDirection === 'asc' ? diff : -diff;
+    });
+  }, [backups, searchTerm, selectedTypes, selectedStatuses, sortKey, sortDirection]);
 
   const handleDownload = async (backup: BackupRecord) => {
     try {
@@ -73,6 +100,60 @@ export const BackupArchiveTable: React.FC<BackupArchiveTableProps> = ({
         </span>
       </div>
 
+      <div style={{ padding: '12px 16px', borderBottom: `1px solid ${theme.colors.neutral[200]}` }}>
+        <UnifiedFilterSortBar
+          compact
+          searchValue={searchTerm}
+          onSearchChange={setSearchTerm}
+          searchPlaceholder="بحث باسم ملف النسخة الاحتياطية..."
+          totalResultsCount={filteredBackups.length}
+          onResetAll={() => {
+            setSearchTerm('');
+            setSelectedTypes([]);
+            setSelectedStatuses([]);
+            setSortKey('date');
+            setSortDirection('desc');
+          }}
+          filterSections={[
+            {
+              id: 'type',
+              label: 'نوع النسخة',
+              mode: 'multi',
+              selectedValues: selectedTypes,
+              onChange: setSelectedTypes,
+              options: [
+                { value: 'full', label: 'شاملة' },
+                { value: 'database', label: 'قاعدة بيانات' },
+                { value: 'incremental', label: 'تفاضلية' },
+              ],
+            },
+            {
+              id: 'status',
+              label: 'الحالة',
+              mode: 'multi',
+              selectedValues: selectedStatuses,
+              onChange: setSelectedStatuses,
+              options: [
+                { value: 'completed', label: 'مكتملة' },
+                { value: 'in_progress', label: 'جارية' },
+                { value: 'failed', label: 'فاشلة' },
+              ],
+            },
+          ]}
+          sortKey={sortKey}
+          sortDirection={sortDirection}
+          onSortChange={(key, dir) => {
+            setSortKey(key as 'date' | 'size' | 'name');
+            setSortDirection(dir);
+          }}
+          sortOptions={[
+            { key: 'date', label: 'تاريخ الإنشاء', defaultDirection: 'desc' },
+            { key: 'size', label: 'حجم الملف', defaultDirection: 'desc' },
+            { key: 'name', label: 'اسم الملف', defaultDirection: 'asc' },
+          ]}
+        />
+      </div>
+
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', minWidth: '650px', borderCollapse: 'collapse', textAlign: 'right' }}>
           <thead>
@@ -95,18 +176,18 @@ export const BackupArchiveTable: React.FC<BackupArchiveTableProps> = ({
             </tr>
           </thead>
           <tbody>
-            {backups.length === 0 ? (
+            {filteredBackups.length === 0 ? (
               <tr>
                 <td colSpan={5} style={{ padding: '36px', textAlign: 'center', color: theme.colors.neutral[400], fontSize: theme.typography.fontSizes.sm }}>
-                  لا توجد نسخ احتياطية مسجلة حالياً في النظام
+                  لا توجد نسخ احتياطية مطابقة
                 </td>
               </tr>
             ) : (
-              backups.map((b, idx) => (
+              filteredBackups.map((b, idx) => (
               <tr
                 key={b.backupId}
                 style={{
-                  borderBottom: idx < backups.length - 1 ? `1px solid ${theme.colors.neutral[100]}` : 'none',
+                  borderBottom: idx < filteredBackups.length - 1 ? `1px solid ${theme.colors.neutral[100]}` : 'none',
                   backgroundColor: idx % 2 === 0 ? theme.colors.neutral.white : '#FAFAFA',
                 }}
               >
