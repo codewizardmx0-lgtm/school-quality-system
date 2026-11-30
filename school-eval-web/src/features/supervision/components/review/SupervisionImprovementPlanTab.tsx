@@ -141,38 +141,41 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {/* 1. شريط التنقل الموحد بين الخطط الثلاث ومصفوفة الفجوات المعيارية */}
-      <UnifiedTabs
-        size="sm"
-        activeId={viewMode === 'gap_matrix' ? '__gap_matrix__' : String(currentPlan?.planId ?? '')}
-        onChange={(id) => {
-          if (id === '__gap_matrix__') {
-            setViewMode('gap_matrix');
-          } else {
-            setActivePlanId(Number(id));
-            setViewMode('plans');
-          }
-        }}
-        items={[
-          ...allPlans.map((p) => ({
-            id: String(p.planId),
-            label: p.planTypeLabel,
-            icon: getPlanIcon(p.planType),
-            badge: `${p.stats.averageProgress}%`,
-          })),
-          ...(matrixStats.totalLow > 0
-            ? [
-                {
-                  id: '__gap_matrix__',
-                  label: 'مصفوفة الفجوات (0-2)',
-                  icon: <Layers size={15} />,
-                  badge: matrixStats.unaddressedCount > 0 ? `${matrixStats.unaddressedCount} غير مغطاة` : undefined,
-                  badgeVariant: 'danger' as const,
-                },
-              ]
-            : []),
-        ]}
-      />
+      {/* 1. شريط التبديل الثانوي بين الخطط الثلاث ومصفوفة الفجوات المعيارية */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+        <UnifiedTabs
+          variant="pill"
+          size="sm"
+          activeId={viewMode === 'gap_matrix' ? '__gap_matrix__' : String(currentPlan?.planId ?? '')}
+          onChange={(id) => {
+            if (id === '__gap_matrix__') {
+              setViewMode('gap_matrix');
+            } else {
+              setActivePlanId(Number(id));
+              setViewMode('plans');
+            }
+          }}
+          items={[
+            ...allPlans.map((p) => ({
+              id: String(p.planId),
+              label: p.planTypeLabel,
+              icon: getPlanIcon(p.planType),
+              badge: `${p.stats.averageProgress}%`,
+            })),
+            ...(matrixStats.totalLow > 0
+              ? [
+                  {
+                    id: '__gap_matrix__',
+                    label: 'مصفوفة الفجوات (0-2)',
+                    icon: <Layers size={14} />,
+                    badge: matrixStats.unaddressedCount > 0 ? `${matrixStats.unaddressedCount} غير مغطاة` : undefined,
+                    badgeVariant: 'danger' as const,
+                  },
+                ]
+              : []),
+          ]}
+        />
+      </div>
 
       {/* 2. استعراض مصفوفة تغطية المؤشرات المنخفضة (0، 1، 2) */}
       {viewMode === 'gap_matrix' ? (

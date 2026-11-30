@@ -25,7 +25,7 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedReasons, setSelectedReasons] = useState<string[]>([]);
   const [selectedStandards, setSelectedStandards] = useState<string[]>([]);
-  type SortKey = 'code' | 'name' | 'standard' | 'score' | 'evidence';
+  type SortKey = 'code' | 'name' | 'standard' | 'weight' | 'score' | 'evidence' | 'missingGap';
   type SortDirection = 'asc' | 'desc';
   const [sortKey, setSortKey] = useState<SortKey>('code');
   const [sortDir, setSortDir] = useState<SortDirection>('asc');
@@ -34,12 +34,27 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
     new Set(indicators.map((i) => i.standardName).filter(Boolean))
   ) as string[];
 
+  const unscoredCount = indicators.filter(
+    (item) => item.scoreStatus === 'unscored' || item.score === null || item.score === undefined
+  ).length;
+  const missingEvidenceCount = indicators.filter(
+    (item) => item.evidenceStatus === 'missing' || (item.evidenceCount ?? 0) === 0 || (item.mandatoryRequirementsCount ?? 0) > (item.coveredRequirementsCount ?? item.evidenceCount ?? 0)
+  ).length;
+
+  const getMissingGapScore = (item: PendingIndicatorItem): number => {
+    const isUnscored = item.scoreStatus === 'unscored' || item.score === null || item.score === undefined;
+    const mandatory = item.mandatoryRequirementsCount ?? 0;
+    const covered = item.coveredRequirementsCount ?? (item.evidenceCount ?? 0);
+    const missingReqs = mandatory > 0 ? Math.max(0, mandatory - covered) : ((item.evidenceCount ?? 0) === 0 ? 1 : 0);
+    return (isUnscored ? 10 : 0) + missingReqs;
+  };
+
   const handleHeaderSort = (key: SortKey) => {
     if (sortKey === key) {
       setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
     } else {
       setSortKey(key);
-      setSortDir(key === 'score' || key === 'evidence' ? 'desc' : 'asc');
+      setSortDir(key === 'score' || key === 'evidence' || key === 'weight' || key === 'missingGap' ? 'desc' : 'asc');
     }
   };
 
@@ -60,14 +75,17 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
 
   const filteredIndicators = indicators
     .filter((item) => {
+      const stdName = item.standardName || '';
+      const subName = item.subStandardName || '';
       const matchesSearch =
         item.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
         item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.standardName.toLowerCase().includes(searchQuery.toLowerCase());
+        stdName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        subName.toLowerCase().includes(searchQuery.toLowerCase());
 
       if (!matchesSearch) return false;
 
-      if (selectedStandards.length > 0 && !selectedStandards.includes(item.standardName)) {
+      if (selectedStandards.length > 0 && !selectedStandards.includes(stdName)) {
         return false;
       }
 
@@ -94,6 +112,12 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
         const comp = (a.standardName || '').localeCompare(b.standardName || '', 'ar');
         return sortDir === 'asc' ? comp : -comp;
       }
+      if (sortKey === 'weight') {
+        const wA = a.weight ?? 1;
+        const wB = b.weight ?? 1;
+        const diff = wA - wB;
+        return sortDir === 'asc' ? diff : -diff;
+      }
       if (sortKey === 'score') {
         const sA = a.score ?? -1;
         const sB = b.score ?? -1;
@@ -104,6 +128,12 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
         const eA = a.evidenceCount ?? 0;
         const eB = b.evidenceCount ?? 0;
         const diff = eA - eB;
+        return sortDir === 'asc' ? diff : -diff;
+      }
+      if (sortKey === 'missingGap') {
+        const gA = getMissingGapScore(a);
+        const gB = getMissingGapScore(b);
+        const diff = gA - gB;
         return sortDir === 'asc' ? diff : -diff;
       }
       return 0;
@@ -254,7 +284,7 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
             <AlertCircle size={20} />
           </div>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
                 عناصر تقييم بحاجة لاستيفاء التقديرات أو الشواهد
               </h3>
@@ -271,9 +301,39 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
               >
                 {indicators.length} عنصر بحاجة لإجراء
               </span>
+              {unscoredCount > 0 && (
+                <span
+                  style={{
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    padding: '2px 8px',
+                    borderRadius: '20px',
+                    backgroundColor: '#F1F5F9',
+                    color: '#475569',
+                    border: '1px solid #CBD5E1',
+                  }}
+                >
+                  {unscoredCount} غير مرصود
+                </span>
+              )}
+              {missingEvidenceCount > 0 && (
+                <span
+                  style={{
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    padding: '2px 8px',
+                    borderRadius: '20px',
+                    backgroundColor: '#FFFBEB',
+                    color: '#B45309',
+                    border: '1px solid #FDE68A',
+                  }}
+                >
+                  {missingEvidenceCount} شواهد ناقصة
+                </span>
+              )}
             </div>
             <p style={{ fontSize: '12px', color: '#64748B', margin: '4px 0 0 0' }}>
-              المؤشرات التي تتطلب استيفاء التقديرات أو إرفاق الشواهد والأدلة قبل الرفع والإقرار الداخلي
+              قائمة مهام الإغلاق السريع للمؤشرات التي تتطلب استيفاء التقديرات أو تغطية متطلبات الشواهد قبل الرفع للوزارة
             </p>
           </div>
         </div>
@@ -319,6 +379,8 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
             }}
             sortOptions={[
               { key: 'code', label: 'رمز المؤشر', defaultDirection: 'asc' },
+              { key: 'missingGap', label: 'أولوية الاستكمال (النقص)', defaultDirection: 'desc' },
+              { key: 'weight', label: 'الوزن النسبي', defaultDirection: 'desc' },
               { key: 'name', label: 'اسم المؤشر', defaultDirection: 'asc' },
               { key: 'standard', label: 'المعيار الرئيسي', defaultDirection: 'asc' },
               { key: 'score', label: 'التقدير', defaultDirection: 'desc' },
@@ -395,6 +457,16 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
                   </div>
                 </th>
                 <th
+                  onClick={() => handleHeaderSort('weight')}
+                  style={{ padding: '12px 14px', fontSize: '12px', fontWeight: 700, color: '#475569', width: '105px', cursor: 'pointer', userSelect: 'none' }}
+                  title="انقر للفرز حسب الوزن النسبي للمؤشر"
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px' }}>
+                    <span>الوزن</span>
+                    {renderSortIcon('weight')}
+                  </div>
+                </th>
+                <th
                   onClick={() => handleHeaderSort('score')}
                   style={{ padding: '12px 14px', fontSize: '12px', fontWeight: 700, color: '#475569', width: '160px', cursor: 'pointer', userSelect: 'none' }}
                   title="انقر للفرز حسب التقدير"
@@ -446,10 +518,37 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
                     </span>
                   </td>
                   <td style={{ padding: '12px 14px', fontSize: '13px', fontWeight: 600, color: '#1E293B', maxWidth: '320px' }}>
-                    {item.name}
+                    <div>{item.name}</div>
+                    {item.subStandardName && (
+                      <div style={{ fontSize: '11px', fontWeight: 500, color: '#64748B', marginTop: '2px' }}>
+                        {item.subStandardName}
+                      </div>
+                    )}
                   </td>
                   <td style={{ padding: '12px 14px', fontSize: '12.5px', color: '#64748B' }}>
-                    {item.standardName}
+                    {item.standardName || 'المعايير الوطنية'}
+                  </td>
+                  <td style={{ padding: '12px 14px' }}>
+                    {(() => {
+                      const w = item.weight ?? 1;
+                      const isHeavy = w >= 2;
+                      return (
+                        <span
+                          style={{
+                            fontSize: '11.5px',
+                            fontWeight: 800,
+                            padding: '3px 8px',
+                            borderRadius: '6px',
+                            backgroundColor: isHeavy ? '#FFF7ED' : '#F8FAFC',
+                            color: isHeavy ? '#C2410C' : '#475569',
+                            border: `1px solid ${isHeavy ? '#FDBA74' : '#E2E8F0'}`,
+                            display: 'inline-block',
+                          }}
+                        >
+                          {Number.isInteger(w) ? w : w.toFixed(1)}
+                        </span>
+                      );
+                    })()}
                   </td>
                   <td style={{ padding: '12px 14px' }}>
                     {getScoreBadge(item)}

@@ -119,8 +119,10 @@ export interface PendingIndicatorItem {
   indicatorId: number;
   code: string;
   name: string;
-  standardName: string;
-  status: string;
+  weight?: number;
+  standardName?: string;
+  subStandardName?: string;
+  status?: string;
   scoreStatus?: 'scored' | 'unscored';
   scoreStatusArabic?: string;
   evidenceStatus?: 'sufficient' | 'missing';
@@ -596,12 +598,6 @@ export interface UpdateImprovementActionPayload {
   targetScore?: number;
   progressDescription?: string;
   completionPercentage?: number;
-}
-
-export interface PendingIndicatorItem {
-  indicatorId: number;
-  code: string;
-  name: string;
 }
 
 export interface PreflightCheckCriterion {

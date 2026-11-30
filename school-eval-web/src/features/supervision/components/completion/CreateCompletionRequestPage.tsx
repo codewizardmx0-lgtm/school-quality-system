@@ -22,7 +22,6 @@ import {
 } from 'lucide-react';
 import { useCompletionManagement } from '../../hooks/useCompletionManagement';
 import { useSubmissionsReview } from '../../hooks/useSubmissionsReview';
-import { WorkflowStepper } from '../../../../components/ui/WorkflowStepper';
 import { supervisionApi } from '../../api/supervisionApi';
 import { CompletionGovernanceBox } from './CompletionGovernanceBox';
 import { CompletionItemsSelector } from './CompletionItemsSelector';
@@ -70,6 +69,19 @@ export const CreateCompletionRequestPage: React.FC<CreateCompletionRequestPagePr
     initialSubmissionId
   );
   const [currentSchoolId, setCurrentSchoolId] = useState<number | undefined>(initialSchoolId);
+
+  // مزامنة تغيير المدرسة من الشريط السياقي العلوي SchoolContextBar
+  useEffect(() => {
+    if (initialSubmissionId && initialSubmissionId !== currentSubmissionId) {
+      void Promise.resolve().then(() => setCurrentSubmissionId(initialSubmissionId));
+    }
+  }, [initialSubmissionId, currentSubmissionId]);
+
+  useEffect(() => {
+    if (initialSchoolId && initialSchoolId !== currentSchoolId) {
+      void Promise.resolve().then(() => setCurrentSchoolId(initialSchoolId));
+    }
+  }, [initialSchoolId, currentSchoolId]);
 
   // قائمة المدارس / المخرجات المتاحة للاختيار في حال الدخول المباشر
   const [availableSubmissions, setAvailableSubmissions] = useState<ReviewableSubmissionItem[]>([]);
@@ -183,19 +195,7 @@ export const CreateCompletionRequestPage: React.FC<CreateCompletionRequestPagePr
 
   return (
     <div style={{ padding: '24px 32px', width: '100%', boxSizing: 'border-box' }}>
-      {/* 1. مسار العمل الخطي في الأعلى */}
-      <div style={{ marginBottom: '16px' }}>
-        <WorkflowStepper
-          steps={[
-            { id: 'review', stepNumber: 1, title: 'استلام ومراجعة المخرج', status: 'completed', onClick: () => onNavigate('submissions', { schoolId: currentSchoolId, submissionId: currentSubmissionId }) },
-            { id: 'completion', stepNumber: 2, title: 'طلب استكمال (عند النقص)', status: 'active', meta: 'أنت هنا' },
-            { id: 'tracking', stepNumber: 3, title: 'سجل المتابعة الميدانية', status: 'pending', onClick: () => onNavigate('tracking-log', { schoolId: currentSchoolId }) },
-            { id: 'close', stepNumber: 4, title: 'إتمام المراجعة (مكتمل)', status: 'pending' },
-          ]}
-        />
-      </div>
-
-      {/* 2. الترويسة الرئيسية والتبويبات */}
+      {/* 1. الترويسة الرئيسية والتبويبات */}
       <div style={{ marginBottom: '24px' }}>
         <div
           style={{

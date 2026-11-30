@@ -16,11 +16,9 @@
 
 import React, { useState, useEffect } from 'react';
 import type { PreloadedCompletionItem } from '../../api/supervisionTypes';
-import { WorkflowStepper } from '../../../../components/ui/WorkflowStepper';
 import { useToast } from '../../../admin/components/common/useToast';
 import { ToastNotification } from '../../../admin/components/common/ToastNotification';
 import {
-  ChevronRight,
   RefreshCw,
   FileText,
   FileSpreadsheet,
@@ -127,7 +125,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
   // حالة عدم وجود أي مخرجات متاحة للمراجعة
   if (!isLoadingAvailable && availableSubmissions.length === 0 && !reviewData && !isLoading) {
     return (
-      <div style={{ padding: '32px', maxWidth: '1440px', margin: '0 auto' }}>
+      <div style={{ padding: '32px', width: '100%', boxSizing: 'border-box' }}>
         <EmptySupervisionState
           title="لا توجد مخرجات تقييم مرفوعة حالياً للمراجعة"
           description="لم تقم أي مدرسة برفع مخرج تقييمها الذاتي في نطاقك الجغرافي حتى الآن، أو أن كافة المدارس ما زالت في مرحلة المسودة والإعداد الميداني."
@@ -141,7 +139,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
   // حالة التحميل الأولي
   if (isLoading && !reviewData) {
     return (
-      <div style={{ padding: '32px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <div style={{ padding: '32px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '20px' }}>
         <div style={{ height: '70px', borderRadius: '12px', backgroundColor: '#E2E8F0' }} className="animate-pulse" />
         <div style={{ height: '54px', borderRadius: '10px', backgroundColor: '#E2E8F0' }} className="animate-pulse" />
         <div style={{ height: '360px', borderRadius: '12px', backgroundColor: '#E2E8F0' }} className="animate-pulse" />
@@ -152,7 +150,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
   // حالة حدوث خطأ
   if (error && !reviewData) {
     return (
-      <div style={{ padding: '32px', maxWidth: '1440px', margin: '0 auto' }}>
+      <div style={{ padding: '32px', width: '100%', boxSizing: 'border-box' }}>
         <div
           style={{
             padding: '24px',
@@ -196,32 +194,11 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
 
   const school = reviewData.school;
   const status = reviewData.status;
-  const isReReview = reviewData.isReReview || reviewData.attemptNo > 1;
-  const attemptNo = reviewData.attemptNo || 1;
   const deficienciesCount = reviewData.deficienciesCount || 0;
-
-  // شارة حالة المخرج
-  const statusConfig = {
-    Completed: { label: 'مكتمل المراجعة', bg: '#DCFCE7', text: '#15803D', border: '#86EFAC' },
-    NeedsCompletion: { label: 'يحتاج استكمال', bg: '#FEF3C7', text: '#B45309', border: '#FCD34D' },
-    Submitted: { label: 'مرفوع جديد', bg: 'var(--brand-soft)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)' },
-    UnderReview: { label: 'قيد التدقيق الإشرافي', bg: 'var(--sem-info-bg)', text: 'var(--brand-text)', border: 'var(--sem-info-border)' },
-    Draft: { label: 'مسودة', bg: '#F1F5F9', text: '#475569', border: '#CBD5E1' },
-  }[status] || { label: status, bg: '#F1F5F9', text: '#475569', border: '#CBD5E1' };
 
   return (
     <div style={{ padding: '24px 28px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      {/* 1. مسار التدقيق الإشرافي للمدرسة (موحد دائماً في الأعلى) */}
-      <WorkflowStepper
-        steps={[
-          { id: 'review', stepNumber: 1, title: 'استلام ومراجعة المخرج', status: 'active' },
-          { id: 'completion', stepNumber: 2, title: 'طلب استكمال (عند النقص)', status: status === 'NeedsCompletion' ? 'active' : 'pending', onClick: () => onNavigate('completion-requests', { schoolId: school?.schoolId, submissionId }) },
-          { id: 'tracking', stepNumber: 3, title: 'سجل المتابعة الميدانية', status: 'pending', onClick: () => onNavigate('tracking-log', { schoolId: school?.schoolId }) },
-          { id: 'close', stepNumber: 4, title: 'إتمام المراجعة (مكتمل)', status: status === 'Completed' ? 'completed' : 'pending' },
-        ]}
-      />
-
-      {/* 2. مسار التصفح + الحالة المختصرة للمحاولة + أزرار التصدير */}
+      {/* 1. ترويسة مراجعة المخرج الموحدة + تنبيه النواقص + أزرار التحديث والتصدير */}
       <div
         style={{
           display: 'flex',
@@ -231,26 +208,11 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
           gap: '12px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', fontSize: '13px', color: '#64748B' }}>
-          <button
-            type="button"
-            onClick={() => onNavigate('dashboard')}
-            style={{
-              background: 'none',
-              border: 'none',
-              padding: 0,
-              color: 'var(--brand-primary)',
-              cursor: 'pointer',
-              fontWeight: 600,
-            }}
-          >
-            لوحة المتابعة المركزية
-          </button>
-          <ChevronRight size={14} />
-          <span style={{ color: '#1E293B', fontWeight: 800 }}>
-            مركز استلام ومراجعة المخرجات
-          </span>
-          {isReReview && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <h1 style={{ margin: 0, fontSize: '18px', fontWeight: 900, color: '#0F172A' }}>
+            استلام ومراجعة مخرج التقييم{school?.schoolName ? ` — ${school.schoolName}` : ''}
+          </h1>
+          {deficienciesCount > 0 && (
             <span
               style={{
                 display: 'inline-flex',
@@ -260,13 +222,13 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
                 borderRadius: '999px',
                 fontSize: '11.5px',
                 fontWeight: 800,
-                backgroundColor: 'var(--brand-soft)',
-                color: 'var(--brand-text)',
-                border: '1px solid var(--brand-border)',
+                backgroundColor: '#FEF2F2',
+                color: '#DC2626',
+                border: '1px solid #FECACA',
               }}
             >
-              <RefreshCw size={12} />
-              المحاولة {attemptNo}/3 (متبقي {Math.max(0, 3 - attemptNo)})
+              <AlertTriangle size={12} />
+              {deficienciesCount} نقص مرصود
             </span>
           )}
         </div>

@@ -90,7 +90,7 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
   };
 
   return (
-    <div style={{ padding: '24px 32px', width: '100%', maxWidth: '1600px', margin: '0 auto', boxSizing: 'border-box' }}>
+    <div style={{ padding: '24px 32px', width: '100%', boxSizing: 'border-box' }}>
       {/* 1. الترويسة الرئيسية وسياق المقارنة */}
       <div style={{ marginBottom: '20px' }}>
         <button

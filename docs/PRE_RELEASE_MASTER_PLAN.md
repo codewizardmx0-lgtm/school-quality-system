@@ -74,3 +74,8 @@
   - إصلاح تباين الألوان في `VersionRuleCallout.tsx` (`bg-[var(--brand-soft)]` مع `text-[var(--brand-text)]`)، وتبسيط `StandardVersionWorkspacePage.tsx` (إزالة `WorkflowStepper` المكرر وتفادي تكرار حالة الوثيقة)، وتحسين تمرير نافذة `EditScoreDescriptorsModal.tsx` و`IndicatorEditorModal.tsx`، وتوحيد ترويسة `ReviewSubmissionPage.tsx`.
 - **5.2** فحوصات الكود: تم اجتياز `npx tsc --noEmit` بلا أخطاء بعد تعديلات الدفعة 5؛ أما اختبارات `php artisan test` و`vitest`/`vite build` واختبار المتصفح E2E فكانت قد اجتازت سابقاً في الدفعات 1–4 وجرى **تخطي إعادة تشغيلها في الدفعة 5 بناءً على طلب المستخدم**.
 - **5.3** تحديث المرجع وتثبيت التعديلات (`git commit`) على الفرع `fix/e2e-audit-remediation` دون دمج في `develop`.
+
+---
+
+## رابعاً: المرحلة اللاحقة لما بعد الدمج
+- **خطة البذور الشاملة (`ProductionSimulationSeeder`):** تم توثيق الخارطة الكاملة والضوابط الثمانية لتهيئة بيئة محاكاة سنة تشغيلية كاملة (3 إصدارات معيارية، 3 دورات تقييمية، 10 مدارس عبر محافظتين) في الوثيقة المستقلة [PRODUCTION_SIMULATION_SEEDER_PLAN.md](./PRODUCTION_SIMULATION_SEEDER_PLAN.md) لتنفيذها بعد الدمج وتصفير قاعدة البيانات.

@@ -10,7 +10,6 @@
  */
 
 import React, { useState } from 'react';
-import { WorkflowStepper } from '../../../../components/ui/WorkflowStepper';
 import {
   ArrowRight,
   Plus,
@@ -99,16 +98,6 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
 
   return (
     <div style={{ padding: '24px 32px', width: '100%', boxSizing: 'border-box', direction: 'rtl' }}>
-      <div style={{ marginBottom: '16px' }}>
-        <WorkflowStepper
-          steps={[
-            { id: 'review', stepNumber: 1, title: 'استلام ومراجعة المخرج', status: 'completed', onClick: () => onNavigate('submissions', { schoolId }) },
-            { id: 'completion', stepNumber: 2, title: 'طلب استكمال (عند النقص)', status: 'completed', onClick: () => onNavigate('completion-requests', { schoolId }) },
-            { id: 'tracking', stepNumber: 3, title: 'سجل المتابعة الميدانية', status: 'active', meta: 'أنت هنا' },
-            { id: 'close', stepNumber: 4, title: 'إتمام المراجعة (مكتمل)', status: 'pending' },
-          ]}
-        />
-      </div>
       {/* 1. الترويسة وسياق المدرسة وأزرار الإجراءات والتصدير */}
       <div style={{ marginBottom: '20px' }}>
         <button

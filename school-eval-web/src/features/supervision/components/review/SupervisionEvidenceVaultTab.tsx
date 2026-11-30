@@ -320,24 +320,27 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
         </div>
       </div>
 
-      {/* 2. شريط التبويبات الفرعية: خزانة الوثائق المودعة vs جرد وتغطية الشواهد */}
-      <UnifiedTabs
-        size="sm"
-        activeId={subTab}
-        onChange={setSubTab}
-        items={[
-          {
-            id: 'vault',
-            label: `خزانة الوثائق المودعة للمدرسة (${documents.length})`,
-            icon: <FolderGit2 size={15} />,
-          },
-          {
-            id: 'inventory',
-            label: 'جرد وتغطية الشواهد حسب المعايير (109)',
-            icon: <Layers size={15} />,
-          },
-        ]}
-      />
+      {/* 2. شريط التبديل الثانوي: خزانة الوثائق المودعة vs جرد وتغطية الشواهد */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+        <UnifiedTabs
+          variant="pill"
+          size="sm"
+          activeId={subTab}
+          onChange={setSubTab}
+          items={[
+            {
+              id: 'vault',
+              label: `خزانة الوثائق المودعة (${documents.length})`,
+              icon: <FolderGit2 size={14} />,
+            },
+            {
+              id: 'inventory',
+              label: 'جرد وتغطية الشواهد (109)',
+              icon: <Layers size={14} />,
+            },
+          ]}
+        />
+      </div>
 
       {/* 3. محتوى التبويب الفرعي الأول: خزانة الوثائق المودعة */}
       {subTab === 'vault' && (

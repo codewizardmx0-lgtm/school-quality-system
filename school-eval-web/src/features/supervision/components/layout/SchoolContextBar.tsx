@@ -96,7 +96,7 @@ export const SchoolContextBar: React.FC<SchoolContextBarProps> = ({
       }}
     >
       {/* 1. القائمة المنسدلة لاختيار المدرسة ومعلومات الهوية */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', flex: 1, minWidth: '320px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Building2 size={18} color="var(--brand-primary)" />
           <span style={{ fontSize: '11px', fontWeight: 800, color: '#64748B' }}>
@@ -229,7 +229,7 @@ export const SchoolContextBar: React.FC<SchoolContextBarProps> = ({
               borderRadius: '8px',
             }}
           >
-            المحاولة {activeSchool.attemptNo} من 3
+            المحاولة {activeSchool.attemptNo} من 3 • متبقي {Math.max(0, 3 - activeSchool.attemptNo)}
           </span>
 
           {/* شارة الحالة النظامية */}

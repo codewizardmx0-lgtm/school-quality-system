@@ -132,7 +132,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
   };
 
   return (
-    <div style={{ padding: '24px 20px', width: '100%', boxSizing: 'border-box', boxSizing: 'border-box' }}>
+    <div style={{ padding: '24px 20px', width: '100%', boxSizing: 'border-box' }}>
       {/* 1. Dashboard Header */}
       <div
         style={{
