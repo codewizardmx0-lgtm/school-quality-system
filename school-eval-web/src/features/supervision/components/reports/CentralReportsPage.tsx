@@ -25,6 +25,7 @@ import { CentralSchoolsStatusTab } from './CentralSchoolsStatusTab';
 import { CompetencyAndStagesTab } from './CompetencyAndStagesTab';
 import { GapsAndInterventionsTab } from './GapsAndInterventionsTab';
 import { EmptySupervisionState } from '../common/EmptySupervisionState';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 import type { SupervisionScreenKey } from '../../api/supervisionTypes';
 
 interface CentralReportsPageProps {
@@ -346,73 +347,39 @@ export const CentralReportsPage: React.FC<CentralReportsPageProps> = ({ cycleId,
             </div>
           </div>
 
-          {/* 4. شريط التبويبات الأربعة المتكاملة */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              borderBottom: '2px solid #E2E8F0',
-              marginBottom: '20px',
-              overflowX: 'auto',
-            }}
-          >
-            {[
-              {
-                id: 'standards',
-                label: 'تحليل المعايير السبعة ومصفوفة المؤشرات (109)',
-                icon: Award,
-              },
-              {
-                id: 'schools_status',
-                label: `التقرير المركزي لحالة المدارس ومخرجاتها (FR-SUP-15) ${
-                  scopeSummary?.overdueSchoolsCount && scopeSummary.overdueSchoolsCount > 0
-                    ? `🔴 (${scopeSummary.overdueSchoolsCount})`
-                    : ''
-                }`,
-                icon: ClipboardList,
-              },
-              {
-                id: 'competency_stages',
-                label: 'التوزيع الإحصائي والمراحل الدراسية',
-                icon: Layers,
-              },
-              {
-                id: 'gaps_interventions',
-                label: 'مصفوفة الفجوات وأولويات التدخل الإشرافي',
-                icon: SlidersHorizontal,
-              },
-            ].map((tab) => {
-              const isActive = activeTab === tab.id;
-              const Icon = tab.icon;
-
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id as CentralReportsTabKey)}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    padding: '12px 18px',
-                    backgroundColor: 'transparent',
-                    border: 'none',
-                    borderBottom: `3px solid ${isActive ? 'var(--brand-primary)' : 'transparent'}`,
-                    marginBottom: '-2px',
-                    fontSize: '13.5px',
-                    fontWeight: isActive ? 800 : 600,
-                    color: isActive ? 'var(--brand-primary)' : '#64748B',
-                    cursor: 'pointer',
-                    transition: 'all 0.15s ease',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  <Icon size={16} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
+          {/* 4. شريط التبويبات الأربعة المتكاملة الموحد */}
+          <div style={{ marginBottom: '20px' }}>
+            <UnifiedTabs
+              activeId={activeTab}
+              onChange={(tabId) => setActiveTab(tabId as CentralReportsTabKey)}
+              items={[
+                {
+                  id: 'standards',
+                  label: 'المعايير والمؤشرات (109)',
+                  icon: <Award size={15} />,
+                },
+                {
+                  id: 'schools_status',
+                  label: 'حالة المدارس (FR-SUP-15)',
+                  icon: <ClipboardList size={15} />,
+                  badge:
+                    scopeSummary?.overdueSchoolsCount && scopeSummary.overdueSchoolsCount > 0
+                      ? scopeSummary.overdueSchoolsCount
+                      : undefined,
+                  badgeVariant: 'danger',
+                },
+                {
+                  id: 'competency_stages',
+                  label: 'التوزيع والمراحل',
+                  icon: <Layers size={15} />,
+                },
+                {
+                  id: 'gaps_interventions',
+                  label: 'الفجوات والتدخلات',
+                  icon: <SlidersHorizontal size={15} />,
+                },
+              ]}
+            />
           </div>
 
           {/* 5. محتوى التبويب النشط */}

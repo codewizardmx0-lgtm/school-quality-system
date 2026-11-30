@@ -36,6 +36,7 @@ import { SupervisionEvidenceVaultTab } from './SupervisionEvidenceVaultTab';
 import { SupervisionImprovementPlanTab } from './SupervisionImprovementPlanTab';
 import { SupervisionDecisionTab } from './SupervisionDecisionTab';
 import { EmptySupervisionState } from '../common/EmptySupervisionState';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 import type { SupervisionScreenKey } from '../../api/supervisionTypes';
 
 interface ReviewSubmissionPageProps {
@@ -61,10 +62,8 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
     isLoading,
     error,
     refetch,
-    activeSubmissionId,
     availableSubmissions,
     isLoadingAvailable,
-    selectSubmission,
   } = useSubmissionsReview(submissionId);
 
   // التبويب النشط (افتراضياً: شجرة المعايير)
@@ -320,109 +319,49 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
         </div>
       </div>
 
-      {/* 2. الشريط العلوي المدمج: اختيار المدرسة والبيانات التعريفية والشارات */}
+      {/* 2. شريط السياق المقتضب للمدرسة (تمت إزالة محول المدرسة المكرر للاكتفاء بـ SchoolContextBar) */}
       <div
         style={{
-          padding: '18px 24px',
+          padding: '14px 20px',
           borderRadius: '14px',
           backgroundColor: '#FFFFFF',
           border: '1px solid #E2E8F0',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+          boxShadow: 'var(--shadow-card)',
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: '16px',
+          gap: '14px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: 1, minWidth: '320px' }}>
-          {/* القائمة المنسدلة لاختيار المدرسة من المخرجات المتاحة */}
-          {availableSubmissions.length > 1 ? (
-            <div style={{ position: 'relative', minWidth: '280px' }}>
-              <label
-                style={{
-                  display: 'block',
-                  fontSize: '10px',
-                  fontWeight: 800,
-                  color: '#64748B',
-                  marginBottom: '3px',
-                }}
-              >
-                المدرسة المعروضة حالياً للمراجعة:
-              </label>
-              <select
-                value={activeSubmissionId ?? ''}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  if (val) {
-                    selectSubmission(val);
-                    const found = availableSubmissions.find((s) => s.submissionId === val);
-                    if (found && onSelectSchool) {
-                      onSelectSchool(found.schoolId, found.schoolName);
-                    }
-                  }
-                }}
-                style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  borderRadius: '8px',
-                  border: '1.5px solid var(--brand-primary)',
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  color: '#0F172A',
-                  backgroundColor: 'var(--brand-soft)',
-                  cursor: 'pointer',
-                  outline: 'none',
-                }}
-              >
-                {availableSubmissions.map((sub) => (
-                  <option key={sub.submissionId} value={sub.submissionId}>
-                    {sub.schoolName} ({sub.schoolCode}) — [{sub.statusArabic}]
-                  </option>
-                ))}
-              </select>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: '240px' }}>
+          <div
+            style={{
+              width: '40px',
+              height: '40px',
+              borderRadius: '10px',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <Building2 size={20} />
+          </div>
+          <div>
+            <h1 style={{ margin: 0, fontSize: '16px', fontWeight: 800, color: '#0F172A' }}>
+              {school.schoolName}
+            </h1>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '2px', fontSize: '12px', color: '#64748B' }}>
+              <span>{school.schoolCode}</span>
+              <span>•</span>
+              <span>{school.educationalStage}</span>
+              <span>•</span>
+              <span>{school.directorate} ({school.governorate})</span>
             </div>
-          ) : (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div
-                style={{
-                  width: '44px',
-                  height: '44px',
-                  borderRadius: '10px',
-                  backgroundColor: 'var(--brand-soft)',
-                  color: 'var(--brand-primary)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Building2 size={24} />
-              </div>
-              <div>
-                <h1 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#0F172A' }}>
-                  {school.schoolName}
-                </h1>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '3px', fontSize: '12px', color: '#64748B' }}>
-                  <span>رمز المدرسة: <strong>{school.schoolCode}</strong></span>
-                  <span>المرحلة: <strong>{school.educationalStage}</strong></span>
-                  <span>المحافظة: <strong>{school.governorate}</strong></span>
-                  <span>المديرية: <strong>{school.directorate}</strong></span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* تفاصيل المدرسة إن كانت القائمة المنسدلة ظاهرة */}
-          {availableSubmissions.length > 1 && (
-            <div style={{ borderRight: '1px solid #E2E8F0', paddingRight: '16px' }}>
-              <div style={{ fontSize: '14px', fontWeight: 800, color: '#1E293B' }}>
-                {school.schoolName}
-              </div>
-              <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>
-                {school.educationalStage} · {school.directorate} ({school.governorate}) · المدير: {school.principalName}
-              </div>
-            </div>
-          )}
+          </div>
         </div>
 
         {/* الشارات والحالة */}
@@ -465,171 +404,39 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
         </div>
       </div>
 
-      {/* 3. شريط التبويبات الأربعة الرئيسية (عرض 100%) */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
-          backgroundColor: '#F1F5F9',
-          padding: '4px',
-          borderRadius: '12px',
-          gap: '4px',
-        }}
-      >
-        {/* التبويب 1 */}
-        <button
-          type="button"
-          onClick={() => setActiveTab('standards')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            padding: '12px 16px',
-            borderRadius: '9px',
-            fontSize: '13px',
-            fontWeight: 700,
-            color: activeTab === 'standards' ? 'var(--brand-primary-hover)' : '#475569',
-            backgroundColor: activeTab === 'standards' ? '#FFFFFF' : 'transparent',
-            boxShadow: activeTab === 'standards' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
-            border: 'none',
-            cursor: 'pointer',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <Layers size={16} color={activeTab === 'standards' ? 'var(--brand-primary)' : '#64748B'} />
-          <span>شجرة المعايير والتقييم الذاتي</span>
-          <span
-            style={{
-              fontSize: '11px',
-              padding: '2px 6px',
-              borderRadius: '10px',
-              backgroundColor: activeTab === 'standards' ? 'var(--brand-soft-hover)' : '#E2E8F0',
-              color: activeTab === 'standards' ? 'var(--brand-text)' : '#64748B',
-              fontWeight: 700,
-            }}
-          >
-            109
-          </span>
-        </button>
-
-        {/* التبويب 2 */}
-        <button
-          type="button"
-          onClick={() => setActiveTab('vault')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            padding: '12px 16px',
-            borderRadius: '9px',
-            fontSize: '13px',
-            fontWeight: 700,
-            color: activeTab === 'vault' ? 'var(--brand-primary-hover)' : '#475569',
-            backgroundColor: activeTab === 'vault' ? '#FFFFFF' : 'transparent',
-            boxShadow: activeTab === 'vault' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
-            border: 'none',
-            cursor: 'pointer',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <FolderGit2 size={16} color={activeTab === 'vault' ? 'var(--brand-primary)' : '#64748B'} />
-          <span>مستودع وجرد الشواهد الميدانية</span>
-          {reviewData.vault?.stats?.totalDocuments !== undefined && (
-            <span
-              style={{
-                fontSize: '11px',
-                padding: '2px 6px',
-                borderRadius: '10px',
-                backgroundColor: activeTab === 'vault' ? 'var(--brand-soft-hover)' : '#E2E8F0',
-                color: activeTab === 'vault' ? 'var(--brand-text)' : '#64748B',
-                fontWeight: 700,
-              }}
-            >
-              {reviewData.vault.stats.totalDocuments}
-            </span>
-          )}
-        </button>
-
-        {/* التبويب 3 */}
-        <button
-          type="button"
-          onClick={() => setActiveTab('plan')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            padding: '12px 16px',
-            borderRadius: '9px',
-            fontSize: '13px',
-            fontWeight: 700,
-            color: activeTab === 'plan' ? 'var(--brand-primary-hover)' : '#475569',
-            backgroundColor: activeTab === 'plan' ? '#FFFFFF' : 'transparent',
-            boxShadow: activeTab === 'plan' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
-            border: 'none',
-            cursor: 'pointer',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <TrendingUp size={16} color={activeTab === 'plan' ? 'var(--brand-primary)' : '#64748B'} />
-          <span>خطة تحسين الأداء المدرسية</span>
-          {(reviewData.planDetails?.stats?.totalActions ?? reviewData.improvementPlan?.actionsCount) !== undefined && (
-            <span
-              style={{
-                fontSize: '11px',
-                padding: '2px 6px',
-                borderRadius: '10px',
-                backgroundColor: activeTab === 'plan' ? 'var(--brand-soft-hover)' : '#E2E8F0',
-                color: activeTab === 'plan' ? 'var(--brand-text)' : '#64748B',
-                fontWeight: 700,
-              }}
-            >
-              {reviewData.planDetails?.stats?.totalActions ?? reviewData.improvementPlan?.actionsCount}
-            </span>
-          )}
-        </button>
-
-        {/* التبويب 4 */}
-        <button
-          type="button"
-          onClick={() => setActiveTab('decision')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            padding: '12px 16px',
-            borderRadius: '9px',
-            fontSize: '13px',
-            fontWeight: 700,
-            color: activeTab === 'decision' ? 'var(--brand-primary-hover)' : '#475569',
-            backgroundColor: activeTab === 'decision' ? '#FFFFFF' : 'transparent',
-            boxShadow: activeTab === 'decision' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
-            border: 'none',
-            cursor: 'pointer',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <ShieldCheck size={16} color={activeTab === 'decision' ? 'var(--brand-primary)' : '#64748B'} />
-          <span>نتائج الفحص والقرار الإشرافي</span>
-          {deficienciesCount > 0 && (
-            <span
-              style={{
-                fontSize: '11px',
-                padding: '2px 6px',
-                borderRadius: '10px',
-                backgroundColor: '#FEE2E2',
-                color: '#DC2626',
-                fontWeight: 800,
-              }}
-            >
-              {deficienciesCount} نقص
-            </span>
-          )}
-        </button>
-      </div>
+      {/* 3. شريط التبويبات الأربعة الرئيسية الموحد */}
+      <UnifiedTabs
+        fullWidth
+        activeId={activeTab}
+        onChange={setActiveTab}
+        items={[
+          {
+            id: 'standards',
+            label: 'شجرة المعايير',
+            icon: <Layers size={15} />,
+            badge: 109,
+          },
+          {
+            id: 'vault',
+            label: 'الشواهد والوثائق',
+            icon: <FolderGit2 size={15} />,
+            badge: reviewData.vault?.stats?.totalDocuments,
+          },
+          {
+            id: 'plan',
+            label: 'خطة التحسين',
+            icon: <TrendingUp size={15} />,
+            badge: reviewData.planDetails?.stats?.totalActions ?? reviewData.improvementPlan?.actionsCount,
+          },
+          {
+            id: 'decision',
+            label: 'الفحص والقرار',
+            icon: <ShieldCheck size={15} />,
+            badge: deficienciesCount > 0 ? `${deficienciesCount} نقص` : undefined,
+            badgeVariant: 'danger',
+          },
+        ]}
+      />
 
       {/* 4. محتوى التبويب المختار */}
       <div>

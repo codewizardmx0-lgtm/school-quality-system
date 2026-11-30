@@ -18,6 +18,7 @@ import {
 import { useAuth } from './AuthContext';
 import { usersApi } from '../admin/api/usersApi';
 import { ThemeSwitcher } from '../../components/ui/ThemeSwitcher';
+import { UnifiedTabs } from '../../components/ui/UnifiedTabs';
 
 interface ProfileModalProps {
   isOpen: boolean;
@@ -293,88 +294,30 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
 
         {/* Tab Switcher */}
-        <div
-          style={{
-            display: 'flex',
-            borderBottom: '1px solid #E2E8F0',
-            backgroundColor: '#FFFFFF',
-            padding: '0 16px',
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => handleTabChange('info')}
-            style={{
-              flex: 1,
-              padding: '12px 14px',
-              fontSize: '13px',
-              fontWeight: 800,
-              color: activeTab === 'info' ? 'var(--brand-primary)' : '#64748B',
-              borderBottom: activeTab === 'info' ? '2.5px solid var(--brand-primary)' : '2.5px solid transparent',
-              background: 'transparent',
-              borderTop: 'none',
-              borderLeft: 'none',
-              borderRight: 'none',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-            }}
-          >
-            <UserIcon size={16} />
-            البيانات الشخصية
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('password')}
-            style={{
-              flex: 1,
-              padding: '12px 14px',
-              fontSize: '13px',
-              fontWeight: 800,
-              color: activeTab === 'password' ? 'var(--brand-primary)' : '#64748B',
-              borderBottom: activeTab === 'password' ? '2.5px solid var(--brand-primary)' : '2.5px solid transparent',
-              background: 'transparent',
-              borderTop: 'none',
-              borderLeft: 'none',
-              borderRight: 'none',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-            }}
-          >
-            <KeyRound size={16} />
-            كلمة المرور والأمان
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('preferences')}
-            style={{
-              flex: 1,
-              padding: '12px 14px',
-              fontSize: '13px',
-              fontWeight: 800,
-              color: activeTab === 'preferences' ? 'var(--brand-primary)' : '#64748B',
-              borderBottom: activeTab === 'preferences' ? '2.5px solid var(--brand-primary)' : '2.5px solid transparent',
-              background: 'transparent',
-              borderTop: 'none',
-              borderLeft: 'none',
-              borderRight: 'none',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-            }}
-          >
-            <Sliders size={16} />
-            تفضيلات الواجهة
-          </button>
+        <div style={{ padding: '12px 16px 0', backgroundColor: '#FFFFFF' }}>
+          <UnifiedTabs
+            fullWidth
+            size="sm"
+            activeId={activeTab}
+            onChange={handleTabChange}
+            items={[
+              {
+                id: 'info',
+                label: 'البيانات الشخصية',
+                icon: <UserIcon size={15} />,
+              },
+              {
+                id: 'password',
+                label: 'كلمة المرور والأمان',
+                icon: <KeyRound size={15} />,
+              },
+              {
+                id: 'preferences',
+                label: 'تفضيلات الواجهة',
+                icon: <Sliders size={15} />,
+              },
+            ]}
+          />
         </div>
 
         {/* Content Body */}

@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { useEvaluatorDashboard } from '../../hooks/useEvaluatorDashboard';
 import { PortalLoader } from '../../../../components/ui/PortalLoader';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 import type { EvaluatorScreen } from '../../api/evaluationTypes';
 
 const StandardsTreePage = lazy(() => import('./StandardsTreePage').then((m) => ({ default: m.StandardsTreePage })));
@@ -20,6 +21,7 @@ interface UnifiedStandardsAssessmentPageProps {
   onNavigate: (screen: EvaluatorScreen, param?: number) => void;
   isLocked?: boolean;
   isPrincipal?: boolean;
+  isArchiveMode?: boolean;
 }
 
 export const UnifiedStandardsAssessmentPage: React.FC<UnifiedStandardsAssessmentPageProps> = ({
@@ -29,6 +31,7 @@ export const UnifiedStandardsAssessmentPage: React.FC<UnifiedStandardsAssessment
   onNavigate,
   isLocked = false,
   isPrincipal = false,
+  isArchiveMode = false,
 }) => {
   const [activeTab, setActiveTab] = useState<'tree' | 'rubric' | 'pending'>(initialTab);
   const [currentIndicatorId, setCurrentIndicatorId] = useState<number | null>(selectedIndicatorId ?? null);
@@ -87,97 +90,44 @@ export const UnifiedStandardsAssessmentPage: React.FC<UnifiedStandardsAssessment
           gap: '16px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-          {/* Tab 1: شجرة المعايير الوطنية */}
-          <button
-            type="button"
-            onClick={() => setActiveTab('tree')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '16px 18px',
-              fontSize: '13.5px',
-              fontWeight: 800,
-              color: activeTab === 'tree' ? 'var(--brand-text)' : '#64748B',
-              border: 'none',
-              borderBottom: activeTab === 'tree' ? '3px solid var(--brand-primary)' : '3px solid transparent',
-              backgroundColor: 'transparent',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <ClipboardList size={18} color={activeTab === 'tree' ? 'var(--brand-primary)' : '#64748B'} />
-            <span>شجرة المعايير الوطنية</span>
-          </button>
-
-          {/* Tab 2: استمارة الرصد والتقييم */}
-          <button
-            type="button"
-            onClick={() => setActiveTab('rubric')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '16px 18px',
-              fontSize: '13.5px',
-              fontWeight: 800,
-              color: activeTab === 'rubric' ? 'var(--brand-text)' : '#64748B',
-              border: 'none',
-              borderBottom: activeTab === 'rubric' ? '3px solid var(--brand-primary)' : '3px solid transparent',
-              backgroundColor: 'transparent',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <SlidersHorizontal size={18} color={activeTab === 'rubric' ? 'var(--brand-primary)' : '#64748B'} />
-            <span>استمارة الرصد والتقييم</span>
-          </button>
-
-          {/* Tab 3: عناصر بحاجة لاستيفاء التوثيق */}
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('pending');
+        <UnifiedTabs
+          activeId={activeTab}
+          onChange={(tabId) => {
+            setActiveTab(tabId);
+            if (tabId === 'pending') {
               refreshDashboard();
-            }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '16px 18px',
-              fontSize: '13.5px',
-              fontWeight: 800,
-              color: activeTab === 'pending' ? 'var(--brand-text)' : '#64748B',
-              border: 'none',
-              borderBottom: activeTab === 'pending' ? '3px solid var(--brand-primary)' : '3px solid transparent',
-              backgroundColor: 'transparent',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <AlertCircle size={18} color={activeTab === 'pending' ? 'var(--brand-primary)' : '#64748B'} />
-            <span>عناصر بحاجة لاستيفاء التوثيق</span>
-            {pendingCount > 0 && (
-              <span
-                style={{
-                  fontSize: '11px',
-                  fontWeight: 800,
-                  padding: '2px 7px',
-                  borderRadius: '12px',
-                  backgroundColor: '#FEF2F2',
-                  color: '#DC2626',
-                  border: '1px solid #FECACA',
-                }}
-              >
-                {pendingCount}
-              </span>
-            )}
-          </button>
-        </div>
+            }
+          }}
+          items={
+            isArchiveMode
+              ? [
+                  {
+                    id: 'tree' as const,
+                    label: 'شجرة المعايير المؤرشفة',
+                    icon: <ClipboardList size={16} />,
+                  },
+                ]
+              : [
+                  {
+                    id: 'tree' as const,
+                    label: 'شجرة المعايير الوطنية',
+                    icon: <ClipboardList size={16} />,
+                  },
+                  {
+                    id: 'rubric' as const,
+                    label: 'استمارة الرصد والتقييم',
+                    icon: <SlidersHorizontal size={16} />,
+                  },
+                  {
+                    id: 'pending' as const,
+                    label: 'عناصر بحاجة لاستيفاء التوثيق',
+                    icon: <AlertCircle size={16} />,
+                    badge: pendingCount > 0 ? pendingCount : undefined,
+                    badgeVariant: 'danger' as const,
+                  },
+                ]
+          }
+        />
 
         {/* زر العودة إلى خطة التحسين إذا تم الدخول عبر زر الاختصار في الخطة */}
         {isFromImprovementPlan && (

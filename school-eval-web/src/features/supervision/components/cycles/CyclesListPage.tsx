@@ -33,6 +33,7 @@ import {
 import { supervisionApi } from '../../api/supervisionApi';
 import { useAuth } from '../../../auth/AuthContext';
 import { EmptySupervisionState } from '../common/EmptySupervisionState';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 import { CycleFormTab, type FormMode } from './CycleFormTab';
 import { ParticipatingSchoolsModal } from './ParticipatingSchoolsModal';
 import { CloseCycleModal } from './CloseCycleModal';
@@ -491,90 +492,36 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
       </div>
 
       {/* 2. شريط التبويبات المتكامل (سجل الدورات vs إطلاق / تعديل) */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          borderBottom: '2px solid #E2E8F0',
-          marginBottom: '24px',
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => setActiveTab('list')}
-          style={{
-            padding: '12px 20px',
-            fontSize: '14px',
-            fontWeight: 800,
-            cursor: 'pointer',
-            border: 'none',
-            borderBottom: activeTab === 'list' ? '3px solid var(--brand-primary)' : '3px solid transparent',
-            backgroundColor: 'transparent',
-            color: activeTab === 'list' ? 'var(--brand-primary)' : '#64748B',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            marginBottom: '-2px',
-            transition: 'all 0.15s ease',
+      <div style={{ marginBottom: '24px' }}>
+        <UnifiedTabs
+          activeId={activeTab}
+          onChange={(tabId) => {
+            setActiveTab(tabId);
+            if (tabId === 'form' && activeTab !== 'form') {
+              setFormMode(canLaunchNewCycle ? 'new' : 'edit');
+            }
           }}
-        >
-          <Calendar size={18} />
-          <span>سجل الدورات التقييمية</span>
-          <span
-            style={{
-              fontSize: '11px',
-              fontWeight: 700,
-              backgroundColor: activeTab === 'list' ? 'var(--brand-soft)' : '#F1F5F9',
-              color: activeTab === 'list' ? 'var(--brand-primary-hover)' : '#64748B',
-              padding: '2px 7px',
-              borderRadius: '999px',
-            }}
-          >
-            {cycles.length}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab('form');
-            if (activeTab !== 'form') setFormMode(canLaunchNewCycle ? 'new' : 'edit');
-          }}
-          style={{
-            padding: '12px 20px',
-            fontSize: '14px',
-            fontWeight: 800,
-            cursor: 'pointer',
-            border: 'none',
-            borderBottom: activeTab === 'form' ? '3px solid var(--brand-primary)' : '3px solid transparent',
-            backgroundColor: 'transparent',
-            color: activeTab === 'form' ? 'var(--brand-primary)' : '#64748B',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            marginBottom: '-2px',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <Edit3 size={18} />
-          <span>إطلاق / تعديل دورة تقييم</span>
-          {activeCycles.length > 0 && (
-            <span
-              style={{
-                fontSize: '11px',
-                fontWeight: 700,
-                backgroundColor: 'var(--brand-soft)',
-                color: 'var(--brand-text)',
-                border: '1px solid var(--brand-border)',
-                padding: '1px 6px',
-                borderRadius: '8px',
-              }}
-            >
-              {activeCycles.length === 1 ? 'توجد دورة نشطة' : `${activeCycles.length} دورات نشطة`}
-            </span>
-          )}
-        </button>
+          items={[
+            {
+              id: 'list',
+              label: 'سجل الدورات التقييمية',
+              icon: <Calendar size={16} />,
+              badge: cycles.length,
+            },
+            {
+              id: 'form',
+              label: 'إطلاق / تعديل دورة تقييم',
+              icon: <Edit3 size={16} />,
+              badge:
+                activeCycles.length > 0
+                  ? activeCycles.length === 1
+                    ? 'توجد دورة نشطة'
+                    : `${activeCycles.length} دورات نشطة`
+                  : undefined,
+              badgeVariant: 'success',
+            },
+          ]}
+        />
       </div>
 
       {/* ========================================================================= */}

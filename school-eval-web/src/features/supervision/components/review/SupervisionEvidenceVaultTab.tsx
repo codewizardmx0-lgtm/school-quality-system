@@ -20,6 +20,7 @@ import type {
   SupervisionStandardItem,
 } from '../../api/supervisionTypes';
 import { supervisionApi } from '../../api/supervisionApi';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 
 // معجم تعريب تصنيفات الوثائق الرسمية
 const translateDocType = (type?: string): string => {
@@ -320,65 +321,23 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
       </div>
 
       {/* 2. شريط التبويبات الفرعية: خزانة الوثائق المودعة vs جرد وتغطية الشواهد */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          borderBottom: '2px solid #E2E8F0',
-          paddingBottom: '2px',
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => setSubTab('vault')}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '10px 18px',
-            borderRadius: '8px 8px 0 0',
-            fontSize: '13px',
-            fontWeight: 700,
-            color: subTab === 'vault' ? 'var(--brand-primary)' : '#64748B',
-            backgroundColor: subTab === 'vault' ? 'var(--brand-soft)' : 'transparent',
-            borderBottom: subTab === 'vault' ? '2px solid var(--brand-primary)' : 'none',
-            borderTop: 'none',
-            borderLeft: 'none',
-            borderRight: 'none',
-            cursor: 'pointer',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <FolderGit2 size={16} />
-          خزانة الوثائق المودعة للمدرسة ({documents.length})
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setSubTab('inventory')}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '10px 18px',
-            borderRadius: '8px 8px 0 0',
-            fontSize: '13px',
-            fontWeight: 700,
-            color: subTab === 'inventory' ? 'var(--brand-primary)' : '#64748B',
-            backgroundColor: subTab === 'inventory' ? 'var(--brand-soft)' : 'transparent',
-            borderBottom: subTab === 'inventory' ? '2px solid var(--brand-primary)' : 'none',
-            borderTop: 'none',
-            borderLeft: 'none',
-            borderRight: 'none',
-            cursor: 'pointer',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <Layers size={16} />
-          جرد وتغطية الشواهد حسب المعايير (109)
-        </button>
-      </div>
+      <UnifiedTabs
+        size="sm"
+        activeId={subTab}
+        onChange={setSubTab}
+        items={[
+          {
+            id: 'vault',
+            label: `خزانة الوثائق المودعة للمدرسة (${documents.length})`,
+            icon: <FolderGit2 size={15} />,
+          },
+          {
+            id: 'inventory',
+            label: 'جرد وتغطية الشواهد حسب المعايير (109)',
+            icon: <Layers size={15} />,
+          },
+        ]}
+      />
 
       {/* 3. محتوى التبويب الفرعي الأول: خزانة الوثائق المودعة */}
       {subTab === 'vault' && (

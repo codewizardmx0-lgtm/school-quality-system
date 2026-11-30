@@ -26,6 +26,7 @@ import { StandardsTreeBuilderPage } from '../tree-builder/StandardsTreeBuilderPa
 import { StandardsWeightsRubricsPage } from '../weights-rubrics/StandardsWeightsRubricsPage';
 import { VersionAuditLockPage } from '../audit-lock/VersionAuditLockPage';
 import { CreateDraftModal } from '../versions/CreateDraftModal';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 
 export type WorkspaceTabKey = 'tree' | 'weights' | 'audit-lock';
 
@@ -226,54 +227,31 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
       </div>
 
       {/* 2. Unified Workspace Navigation Tabs */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-1.5 flex items-center justify-between gap-1 overflow-x-auto text-xs font-bold">
-        <div className="flex items-center gap-1.5 flex-1 min-w-0">
-          {/* Tab 1: Tree Builder */}
-          <button
-            type="button"
-            onClick={() => handleTabSwitch('tree')}
-            className={`flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl transition-all cursor-pointer flex-1 whitespace-nowrap ${
-              activeTab === 'tree'
-                ? 'bg-[var(--brand-primary)] text-white font-black shadow-md shadow-amber-600/25'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
-          >
-            <GitFork className="w-4 h-4" />
-            <span>1. بناء وهيكلة الشجرة (Tree Builder)</span>
-          </button>
-
-          {/* Tab 2: Weights Calibration */}
-          <button
-            type="button"
-            onClick={() => handleTabSwitch('weights')}
-            className={`flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl transition-all cursor-pointer flex-1 whitespace-nowrap ${
-              activeTab === 'weights'
-                ? 'bg-[var(--brand-primary)] text-white font-black shadow-md shadow-amber-600/25'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
-          >
-            <Scale className="w-4 h-4" />
-            <span>2. معايرة وتوزيع الأوزان (Weights Calibration)</span>
-            {isWeightsDirty && (
-              <span className="w-2 h-2 rounded-full bg-amber-300 animate-pulse mr-1" title="تعديلات غير محفوظة" />
-            )}
-          </button>
-
-          {/* Tab 3: Audit & Lock Seal */}
-          <button
-            type="button"
-            onClick={() => handleTabSwitch('audit-lock')}
-            className={`flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl transition-all cursor-pointer flex-1 whitespace-nowrap ${
-              activeTab === 'audit-lock'
-                ? 'bg-[var(--brand-primary)] text-white font-black shadow-md shadow-amber-600/25'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
-          >
-            <ShieldCheck className="w-4 h-4" />
-            <span>3. تدقيق وقفل الإقرار (Audit & Lock Seal)</span>
-          </button>
-        </div>
-      </div>
+      <UnifiedTabs
+        variant="solid"
+        fullWidth
+        activeId={activeTab}
+        onChange={(tabId) => handleTabSwitch(tabId)}
+        items={[
+          {
+            id: 'tree',
+            label: '1. بناء الشجرة',
+            icon: <GitFork className="w-4 h-4" />,
+          },
+          {
+            id: 'weights',
+            label: '2. معايرة الأوزان',
+            icon: <Scale className="w-4 h-4" />,
+            badge: isWeightsDirty ? 'غير محفوظ' : undefined,
+            badgeVariant: 'warning',
+          },
+          {
+            id: 'audit-lock',
+            label: '3. تدقيق وقفل الإقرار',
+            icon: <ShieldCheck className="w-4 h-4" />,
+          },
+        ]}
+      />
 
       {/* 3. Tab Contents with Dynamic Version Binding */}
       <div className="pt-2">

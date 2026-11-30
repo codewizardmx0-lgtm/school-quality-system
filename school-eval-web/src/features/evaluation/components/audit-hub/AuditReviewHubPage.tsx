@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { evaluatorApi } from '../../api/evaluatorApi';
 import { extractApiErrorMessage } from '../../../../api/apiTypes';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 import type {
   AuditHubData,
   AuditHubIndicator,
@@ -454,96 +455,34 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
       </div>
 
       {/* Tabs Navigation */}
-      <div style={{ borderBottom: '1px solid #E2E8F0', display: 'flex', gap: '8px' }}>
-        <button
-          onClick={() => setActiveTab('indicators')}
-          style={{
-            padding: '12px 20px',
-            fontSize: '14px',
-            fontWeight: 700,
-            border: 'none',
-            background: 'none',
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            color: activeTab === 'indicators' ? 'var(--brand-primary)' : '#64748B',
-            borderBottom: activeTab === 'indicators' ? '3px solid var(--brand-primary)' : '3px solid transparent',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <BookOpen size={16} />
-          <span>مؤشرات التقييم الذاتي ({indicators.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('plans')}
-          style={{
-            padding: '12px 20px',
-            fontSize: '14px',
-            fontWeight: 700,
-            border: 'none',
-            background: 'none',
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            color: activeTab === 'plans' ? 'var(--brand-primary)' : '#64748B',
-            borderBottom: activeTab === 'plans' ? '3px solid var(--brand-primary)' : '3px solid transparent',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <Target size={16} />
-          <span>متابعة خطط التحسين ({plans.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('completion')}
-          style={{
-            padding: '12px 20px',
-            fontSize: '14px',
-            fontWeight: 700,
-            border: 'none',
-            background: 'none',
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            color: activeTab === 'completion' ? 'var(--brand-primary)' : '#64748B',
-            borderBottom: activeTab === 'completion' ? '3px solid var(--brand-primary)' : '3px solid transparent',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <AlertCircle size={16} />
-          <span>طلبات الاستكمال الوزارية</span>
-          {completionRequest && completionRequest.status === 'Pending' && (
-            <span style={{ backgroundColor: '#EF4444', color: '#FFFFFF', fontSize: '10px', padding: '2px 6px', borderRadius: '999px' }}>
-              مفتوح
-            </span>
-          )}
-        </button>
-
-        <button
-          onClick={() => setActiveTab('final-signoff')}
-          style={{
-            padding: '12px 20px',
-            fontSize: '14px',
-            fontWeight: 700,
-            border: 'none',
-            background: 'none',
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            color: activeTab === 'final-signoff' ? 'var(--brand-primary)' : '#64748B',
-            borderBottom: activeTab === 'final-signoff' ? '3px solid var(--brand-primary)' : '3px solid transparent',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <FileCheck2 size={16} />
-          <span>المراجعة والإقرار الإداري</span>
-        </button>
-      </div>
+      <UnifiedTabs
+        activeId={activeTab}
+        onChange={setActiveTab}
+        items={[
+          {
+            id: 'indicators',
+            label: `مؤشرات التقييم الذاتي (${indicators.length})`,
+            icon: <BookOpen size={16} />,
+          },
+          {
+            id: 'plans',
+            label: `متابعة خطط التحسين (${plans.length})`,
+            icon: <Target size={16} />,
+          },
+          {
+            id: 'completion',
+            label: 'طلبات الاستكمال الوزارية',
+            icon: <AlertCircle size={16} />,
+            badge: completionRequest && completionRequest.status === 'Pending' ? 'مفتوح' : undefined,
+            badgeVariant: 'danger',
+          },
+          {
+            id: 'final-signoff',
+            label: 'المراجعة والإقرار الإداري',
+            icon: <FileCheck2 size={16} />,
+          },
+        ]}
+      />
 
       {/* TAB 1: INDICATORS TABLE WITH FILTERS & SORT */}
       {activeTab === 'indicators' && (

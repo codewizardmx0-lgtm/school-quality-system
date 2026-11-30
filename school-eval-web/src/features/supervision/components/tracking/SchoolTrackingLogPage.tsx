@@ -33,6 +33,7 @@ import {
 import { useSchoolTrackingLog } from '../../hooks/useSchoolTrackingLog';
 import { MilestoneTimelineView } from './MilestoneTimelineView';
 import { AddSupervisorMemoModal } from './AddSupervisorMemoModal';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 import { EmptySupervisionState } from '../common/EmptySupervisionState';
 import type { SupervisionScreenKey } from '../../api/supervisionTypes';
 
@@ -455,64 +456,25 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
         </div>
       </div>
 
-      {/* 3. شريط التبويبين بعرض كامل 100% (Option A) */}
-      <div
-        style={{
-          display: 'flex',
-          borderBottom: '2px solid #E2E8F0',
-          marginBottom: '20px',
-          gap: '8px',
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => setActiveTab('timeline')}
-          style={{
-            padding: '12px 20px',
-            fontSize: '13.5px',
-            fontWeight: 800,
-            color: activeTab === 'timeline' ? 'var(--brand-primary)' : '#64748B',
-            borderBottomWidth: '2px',
-            borderBottomStyle: 'solid',
-            borderBottomColor: activeTab === 'timeline' ? 'var(--brand-primary)' : 'transparent',
-            marginBottom: '-2px',
-            backgroundColor: 'transparent',
-            border: 'none',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <History size={16} />
-          <span>الخط الزمني الشامل للأحداث والتدخلات الميدانية ({milestones.length})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('memos')}
-          style={{
-            padding: '12px 20px',
-            fontSize: '13.5px',
-            fontWeight: 800,
-            color: activeTab === 'memos' ? 'var(--brand-primary)' : '#64748B',
-            borderBottomWidth: '2px',
-            borderBottomStyle: 'solid',
-            borderBottomColor: activeTab === 'memos' ? 'var(--brand-primary)' : 'transparent',
-            marginBottom: '-2px',
-            backgroundColor: 'transparent',
-            border: 'none',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <FileText size={16} />
-          <span>خزانة المذكرات والزيارات التوجيهية الميدانية ({memos.length})</span>
-        </button>
+      {/* 3. شريط التبويبين بعرض كامل 100% (UnifiedTabs) */}
+      <div style={{ marginBottom: '20px' }}>
+        <UnifiedTabs
+          fullWidth
+          activeId={activeTab}
+          onChange={setActiveTab}
+          items={[
+            {
+              id: 'timeline',
+              label: `الخط الزمني الشامل للأحداث والتدخلات الميدانية (${milestones.length})`,
+              icon: <History size={16} />,
+            },
+            {
+              id: 'memos',
+              label: `خزانة المذكرات والزيارات التوجيهية الميدانية (${memos.length})`,
+              icon: <FileText size={16} />,
+            },
+          ]}
+        />
       </div>
 
       {/* محتوى الشاشة بناء على الخطأ أو التبويب النشط */}

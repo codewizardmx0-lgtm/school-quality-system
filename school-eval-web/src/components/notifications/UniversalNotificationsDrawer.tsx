@@ -28,6 +28,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { useNotifications, type AppNotificationItem } from '../../hooks/useNotifications';
+import { UnifiedTabs } from '../ui/UnifiedTabs';
 import { SYSTEM_SHORT_NAME } from '../../constants/systemConstants';
 
 interface UniversalNotificationsDrawerProps {
@@ -433,41 +434,19 @@ export const UniversalNotificationsDrawer: React.FC<UniversalNotificationsDrawer
           </div>
 
           {/* Filter Pills */}
-          <div style={{ display: 'flex', gap: '6px', overflowX: 'auto', paddingBottom: '2px' }} className="hide-scrollbar">
-            {(
-              [
-                { id: 'all', label: 'الكل' },
-                { id: 'unread', label: `غير المقروء (${unreadCount})` },
-                { id: 'completion', label: 'الاستكمال' },
-                { id: 'supervision', label: 'الإشراف' },
-                { id: 'standards', label: 'المعايير' },
-                { id: 'system', label: 'الأمان' },
-              ] as const
-            ).map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  style={{
-                    padding: '4px 10px',
-                    borderRadius: '999px',
-                    fontSize: '11.5px',
-                    fontWeight: isActive ? 700 : 500,
-                    whiteSpace: 'nowrap',
-                    cursor: 'pointer',
-                    border: `1px solid ${isActive ? 'var(--brand-primary)' : '#E2E8F0'}`,
-                    backgroundColor: isActive ? 'var(--brand-primary)' : '#F8FAFC',
-                    color: isActive ? '#FFFFFF' : '#64748B',
-                    transition: 'all 0.15s ease',
-                  }}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+          <UnifiedTabs
+            size="sm"
+            activeId={activeTab}
+            onChange={(id) => setActiveTab(id as typeof activeTab)}
+            items={[
+              { id: 'all', label: 'الكل' },
+              { id: 'unread', label: 'غير المقروء', badge: unreadCount > 0 ? unreadCount : undefined, badgeVariant: 'danger' },
+              { id: 'completion', label: 'الاستكمال' },
+              { id: 'supervision', label: 'الإشراف' },
+              { id: 'standards', label: 'المعايير' },
+              { id: 'system', label: 'الأمان' },
+            ]}
+          />
         </div>
 
         {/* Notifications List Area */}

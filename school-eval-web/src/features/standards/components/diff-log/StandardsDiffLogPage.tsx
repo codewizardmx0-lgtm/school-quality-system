@@ -26,6 +26,7 @@ import {
   Info,
 } from 'lucide-react';
 import { standardsApi } from '../../api/standardsApi';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 import type {
   StandardVersionSummary,
   DiffLogResponse,
@@ -550,87 +551,28 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
           </div>
 
           {/* 4. Comparison Tabs Navigation */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '2px solid #E2E8F0', paddingBottom: '0' }}>
-            <button
-              type="button"
-              onClick={() => setActiveTab('standards')}
-              style={{
-                padding: '10px 18px',
-                fontSize: '13px',
-                fontWeight: 800,
-                color: activeTab === 'standards' ? '#B45309' : '#64748B',
-                borderBottom: activeTab === 'standards' ? '3px solid #F59E0B' : '3px solid transparent',
-                marginBottom: '-2px',
-                background: 'none',
-                borderTop: 'none',
-                borderLeft: 'none',
-                borderRight: 'none',
-                cursor: 'pointer',
-              }}
-            >
-              مقارنة المعايير الرئيسية ({diffData.standardsComparison?.length || 7})
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('indicators')}
-              style={{
-                padding: '10px 18px',
-                fontSize: '13px',
-                fontWeight: 800,
-                color: activeTab === 'indicators' ? '#B45309' : '#64748B',
-                borderBottom: activeTab === 'indicators' ? '3px solid #F59E0B' : '3px solid transparent',
-                marginBottom: '-2px',
-                background: 'none',
-                borderTop: 'none',
-                borderLeft: 'none',
-                borderRight: 'none',
-                cursor: 'pointer',
-              }}
-            >
-              مقارنة المؤشرات التفصيلية ({diffData.indicatorsComparison?.length || 109})
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('rubrics')}
-              style={{
-                padding: '10px 18px',
-                fontSize: '13px',
-                fontWeight: 800,
-                color: activeTab === 'rubrics' ? '#B45309' : '#64748B',
-                borderBottom: activeTab === 'rubrics' ? '3px solid #F59E0B' : '3px solid transparent',
-                marginBottom: '-2px',
-                background: 'none',
-                borderTop: 'none',
-                borderLeft: 'none',
-                borderRight: 'none',
-                cursor: 'pointer',
-              }}
-            >
-              سلالم التقدير اللفظي (4 مستويات)
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('timeline')}
-              style={{
-                padding: '10px 18px',
-                fontSize: '13px',
-                fontWeight: 800,
-                color: activeTab === 'timeline' ? '#B45309' : '#64748B',
-                borderBottom: activeTab === 'timeline' ? '3px solid #F59E0B' : '3px solid transparent',
-                marginBottom: '-2px',
-                background: 'none',
-                borderTop: 'none',
-                borderLeft: 'none',
-                borderRight: 'none',
-                cursor: 'pointer',
-              }}
-            >
-              سجل التغييرات الزمني ({diffData.diffs?.length || 0})
-            </button>
-          </div>
+          <UnifiedTabs
+            activeId={activeTab}
+            onChange={setActiveTab}
+            items={[
+              {
+                id: 'standards',
+                label: `مقارنة المعايير الرئيسية (${diffData.standardsComparison?.length || 7})`,
+              },
+              {
+                id: 'indicators',
+                label: `مقارنة المؤشرات التفصيلية (${diffData.indicatorsComparison?.length || 109})`,
+              },
+              {
+                id: 'rubrics',
+                label: 'سلالم التقدير اللفظي (4 مستويات)',
+              },
+              {
+                id: 'timeline',
+                label: `سجل التغييرات الزمني (${diffData.diffs?.length || 0})`,
+              },
+            ]}
+          />
 
           {/* 5. Tab Content Views */}
 

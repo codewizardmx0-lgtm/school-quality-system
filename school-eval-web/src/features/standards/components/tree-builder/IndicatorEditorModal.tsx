@@ -24,6 +24,7 @@ import {
   FileCheck,
   Layers,
 } from 'lucide-react';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 import type {
   IndicatorNode,
   UpdateIndicatorPayload,
@@ -322,58 +323,34 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
         </div>
 
         {/* Tabs Bar */}
-        <div className="flex items-center gap-2 px-6 pt-3 bg-white border-b border-slate-200 overflow-x-auto text-xs font-bold">
-          <button
-            type="button"
-            onClick={() => setActiveTab('details')}
-            className={`pb-3 px-3.5 border-b-2 transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'details'
-                ? 'border-[var(--brand-primary)] text-[var(--brand-text)] font-extrabold'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Layers className="w-4 h-4" />
-            <span>بيانات المؤشر والوزن</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('tools')}
-            className={`pb-3 px-3.5 border-b-2 transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'tools'
-                ? 'border-[var(--brand-primary)] text-[var(--brand-text)] font-extrabold'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <CheckSquare className="w-4 h-4" />
-            <span>أدوات التحقق المعتمدة ({selectedTools.length}/{toolsList.length || 4})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('descriptors')}
-            className={`pb-3 px-3.5 border-b-2 transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'descriptors'
-                ? 'border-[var(--brand-primary)] text-[var(--brand-text)] font-extrabold'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Sparkles className="w-4 h-4" />
-            <span>واصفات سلم التقدير (0 - 3)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('evidence')}
-            className={`pb-3 px-3.5 border-b-2 transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'evidence'
-                ? 'border-[var(--brand-primary)] text-[var(--brand-text)] font-extrabold'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <FileCheck className="w-4 h-4" />
-            <span>متطلبات الشواهد ({evidenceReqs.length})</span>
-          </button>
+        <div className="px-6 pt-3 pb-2 bg-white border-b border-slate-200">
+          <UnifiedTabs
+            size="sm"
+            activeId={activeTab}
+            onChange={(id) => setActiveTab(id as typeof activeTab)}
+            items={[
+              {
+                id: 'details',
+                label: 'بيانات المؤشر والوزن',
+                icon: <Layers className="w-4 h-4" />,
+              },
+              {
+                id: 'tools',
+                label: `أدوات التحقق المعتمدة (${selectedTools.length}/${toolsList.length || 4})`,
+                icon: <CheckSquare className="w-4 h-4" />,
+              },
+              {
+                id: 'descriptors',
+                label: 'واصفات سلم التقدير (0 - 3)',
+                icon: <Sparkles className="w-4 h-4" />,
+              },
+              {
+                id: 'evidence',
+                label: `متطلبات الشواهد (${evidenceReqs.length})`,
+                icon: <FileCheck className="w-4 h-4" />,
+              },
+            ]}
+          />
         </div>
 
         {/* Notifications */}

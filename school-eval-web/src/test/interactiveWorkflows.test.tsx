@@ -164,7 +164,7 @@ describe('Interactive Portal Workflows', () => {
     expect(screen.getByText('طلب استكمال جديد')).toBeInTheDocument();
     expect(screen.getByText('إقرار معياري رسمي')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /غير المقروء/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /غير المقروء/ }));
     expect(screen.getByText('طلب استكمال جديد')).toBeInTheDocument();
     expect(screen.queryByText('إقرار معياري رسمي')).not.toBeInTheDocument();
 

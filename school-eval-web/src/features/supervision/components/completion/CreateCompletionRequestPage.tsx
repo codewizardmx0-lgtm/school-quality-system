@@ -26,6 +26,7 @@ import { supervisionApi } from '../../api/supervisionApi';
 import { CompletionGovernanceBox } from './CompletionGovernanceBox';
 import { CompletionItemsSelector } from './CompletionItemsSelector';
 import { CompletionRequestsTrackerTab } from './CompletionRequestsTrackerTab';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 import type {
   SupervisionScreenKey,
   PreloadedCompletionItem,
@@ -217,61 +218,23 @@ export const CreateCompletionRequestPage: React.FC<CreateCompletionRequestPagePr
           </div>
 
           {/* التبديل بين التبويبين */}
-          <div
-            style={{
-              display: 'flex',
-              backgroundColor: '#F1F5F9',
-              padding: '4px',
-              borderRadius: '10px',
-              border: '1px solid #E2E8F0',
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => setActiveTab('tracker')}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '8px 18px',
-                borderRadius: '8px',
-                border: 'none',
-                backgroundColor: activeTab === 'tracker' ? '#FFFFFF' : 'transparent',
-                color: activeTab === 'tracker' ? '#0F172A' : '#64748B',
-                fontWeight: activeTab === 'tracker' ? 800 : 600,
-                fontSize: '13px',
-                cursor: 'pointer',
-                boxShadow: activeTab === 'tracker' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              <FileText size={16} color={activeTab === 'tracker' ? 'var(--brand-primary)' : '#64748B'} />
-              <span>سجل ومتابعة طلبات الاستكمال</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('composer')}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '8px 18px',
-                borderRadius: '8px',
-                border: 'none',
-                backgroundColor: activeTab === 'composer' ? '#FFFFFF' : 'transparent',
-                color: activeTab === 'composer' ? '#0F172A' : '#64748B',
-                fontWeight: activeTab === 'composer' ? 800 : 600,
-                fontSize: '13px',
-                cursor: 'pointer',
-                boxShadow: activeTab === 'composer' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              <Plus size={16} color={activeTab === 'composer' ? '#D97706' : '#64748B'} />
-              <span>صياغة وإصدار طلب استكمال موجه</span>
-            </button>
-          </div>
+          <UnifiedTabs
+            size="sm"
+            activeId={activeTab}
+            onChange={setActiveTab}
+            items={[
+              {
+                id: 'tracker',
+                label: 'سجل ومتابعة طلبات الاستكمال',
+                icon: <FileText size={15} />,
+              },
+              {
+                id: 'composer',
+                label: 'صياغة وإصدار طلب استكمال موجه',
+                icon: <Plus size={15} />,
+              },
+            ]}
+          />
         </div>
       </div>
 

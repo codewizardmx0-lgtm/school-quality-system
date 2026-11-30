@@ -15,6 +15,7 @@ import { DocumentVersionsModal } from './DocumentVersionsModal';
 import { OldEvidenceVersionsView } from './OldEvidenceVersionsView';
 import { useAuth } from '../../../auth/AuthContext';
 import { extractApiErrorMessage } from '../../../../api/apiTypes';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 import type { EvidenceItem, EvaluatorScreen } from '../../api/evaluationTypes';
 import {
   FolderLock,
@@ -448,77 +449,27 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
   return (
     <div style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
             {/* View Switcher: Repository vs Inventory */}
-      <div
-        style={{
-          display: 'flex',
-          gap: '10px',
-          borderBottom: '2px solid #E2E8F0',
-          paddingBottom: '12px',
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => setActiveTab('repository')}
-          style={{
-            padding: '8px 18px',
-            borderRadius: '8px',
-            fontSize: '13.5px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            border: activeTab === 'repository' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
-            backgroundColor: activeTab === 'repository' ? 'var(--brand-soft)' : '#FFFFFF',
-            color: activeTab === 'repository' ? 'var(--brand-text)' : '#64748B',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}
-        >
-          <FolderLock size={16} />
-          مستودع وخزانة الشواهد
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('inventory')}
-          style={{
-            padding: '8px 18px',
-            borderRadius: '8px',
-            fontSize: '13.5px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            border: activeTab === 'inventory' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
-            backgroundColor: activeTab === 'inventory' ? 'var(--brand-soft)' : '#FFFFFF',
-            color: activeTab === 'inventory' ? 'var(--brand-text)' : '#64748B',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}
-        >
-          <FileText size={16} />
-          📊 جرد وحصر الشواهد (109 مؤشرات)
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('versions')}
-          style={{
-            padding: '8px 18px',
-            borderRadius: '8px',
-            fontSize: '13.5px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            border: activeTab === 'versions' ? '2px solid #D97706' : '1px solid #E2E8F0',
-            backgroundColor: activeTab === 'versions' ? '#FEF3C7' : '#FFFFFF',
-            color: activeTab === 'versions' ? '#92400E' : '#64748B',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}
-        >
-          <History size={16} />
-          🕒 الإصدارات والنسخ القديمة
-        </button>
-      </div>
+      <UnifiedTabs
+        activeId={activeTab}
+        onChange={setActiveTab}
+        items={[
+          {
+            id: 'repository',
+            label: 'مستودع وخزانة الشواهد',
+            icon: <FolderLock size={16} />,
+          },
+          {
+            id: 'inventory',
+            label: 'جرد وحصر الشواهد (109 مؤشرات)',
+            icon: <FileText size={16} />,
+          },
+          {
+            id: 'versions',
+            label: 'الإصدارات والنسخ القديمة',
+            icon: <History size={16} />,
+          },
+        ]}
+      />
 
       {isNeedsCompletionMode && (
         <div
