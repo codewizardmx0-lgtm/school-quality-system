@@ -479,9 +479,14 @@ class CompletionRequestController extends Controller
             ], 'لا يمكن إعادة تقديم التقييم لوجود بنود استكمال لم يتم معالجتها واستيفاؤها بالكامل.');
         }
 
-        // 5. التنفيذ داخل Transaction: إنشاء محاولة جديدة ونقل الحالة إلى UnderReview و Submitted
+        // 5. التنفيذ داخل Transaction: تحديث لقطة التقرير وإنشاء محاولة جديدة ونقل الحالة إلى UnderReview و Submitted
         $resubmitResult = DB::transaction(function () use ($completionRequest, $evaluation, $user) {
             $report = $completionRequest->submission->report;
+            if ($report) {
+                $report->generated_at = now();
+                $report->updated_at = now();
+                $report->save();
+            }
             $maxAttempt = EvaluationSubmission::where('report_id', $report->report_id)->max('attempt_no') ?? 1;
             $newAttemptNo = $maxAttempt + 1;
 
@@ -558,7 +563,7 @@ class CompletionRequestController extends Controller
     }
 
     /**
-     * الإغلاق النهائي لطلب الاستكمال واعتماد التقييم مكتملاً (المشرف الوزاري حصراً).
+     * الإغلاق النهائي لطلب الاستكمال وإتمام التقييم بحالة مكتمل (المشرف الوزاري حصراً).
      *
      * POST /api/v1/completion-requests/{id}/close
      */
@@ -644,7 +649,7 @@ class CompletionRequestController extends Controller
                 ],
                 'evaluationStatus' => 'Completed',
             ],
-            message: 'تم إغلاق طلب الاستكمال بنجاح واعتماد ملف التقييم نهائياً (Completed).'
+            message: 'تم إغلاق طلب الاستكمال بنجاح وإتمام المراجعة لملف التقييم بحالة مكتمل (Completed).'
         );
     }
 }

@@ -92,7 +92,7 @@ class EvaluatorSubmissionController extends Controller
                 'id'          => 'evidence_linked',
                 'title'       => 'فهرسة وربط الشواهد والوثائق الداعمة للتقديرات',
                 'description' => $evidenceLinked
-                    ? "تم فهرسة $evidenceLinksCount شاهداً مربوطاً عبر $uniqueDocsCount وثيقة معتمدة في مستودع الأدلة."
+                    ? "تم فهرسة $evidenceLinksCount شاهداً مربوطاً عبر $uniqueDocsCount وثيقة موثقة في مستودع الأدلة."
                     : 'لم يتم ربط شواهد توثيقية كافية بعد. يرجى إيداع وربط الشواهد بالمؤشرات.',
                 'passed'      => $evidenceLinked,
                 'weight'      => 25,
@@ -110,8 +110,8 @@ class EvaluatorSubmissionController extends Controller
                 'id'          => 'draft_report_generated',
                 'title'       => 'جاهزية مسودة التقرير الشامل والمراجعة الداخلية لمدير المدرسة',
                 'description' => $reportGenerated
-                    ? "مسودة التقرير الشامل ومصفوفة الـ {$totalIndicators} مؤشراً مكتملة وجاهزة للمراجعة الداخلية والختم الرقمي من مدير المدرسة."
-                    : 'متبقي استيفاء تقديرات ' . max(0, $totalIndicators - $scoredCount) . ' مؤشرات واستكمال ربط الشواهد لتوليد مسودة التقرير النهائي للاعتماد.',
+                    ? "مسودة التقرير الشامل ومصفوفة الـ {$totalIndicators} مؤشراً مكتملة وجاهزة للمراجعة والختم الرقمي."
+                    : 'متبقي استيفاء تقديرات ' . max(0, $totalIndicators - $scoredCount) . ' مؤشرات واستكمال ربط الشواهد لتوليد مسودة التقرير النهائي.',
                 'passed'      => $reportGenerated,
                 'weight'      => 20,
             ],
@@ -275,9 +275,19 @@ class EvaluatorSubmissionController extends Controller
             ->with(['indicator.subStandard.standard'])
             ->get();
 
+        $report = $completionRequest->submission?->report;
+        $attemptNo = $report
+            ? (int) (EvaluationSubmission::where('report_id', $report->report_id)->max('attempt_no') ?? 1)
+            : 1;
+        $maxAttempts = 3;
+        $remainingAttempts = max(0, $maxAttempts - $attemptNo);
+
         return ApiResponse::success([
             'requestId'              => $completionRequest->request_id,
             'status'                 => $completionRequest->status,
+            'attemptNo'              => $attemptNo,
+            'maxAttempts'            => $maxAttempts,
+            'remainingAttempts'      => $remainingAttempts,
             'supervisorName'         => $completionRequest->requestedBy?->full_name ?? 'المشرف التربوي الوزاري',
             'issuedAt'               => $completionRequest->created_at?->toDateString(),
             'completionDeadline'     => $completionRequest->completion_deadline?->toDateString(),
@@ -374,14 +384,16 @@ class EvaluatorSubmissionController extends Controller
             return ApiResponse::error("لا يمكن إعادة الرفع؛ يرجى استيفاء كافة البنود المطلوبة أولاً (متبقي {$unresolvedCount} بند معلق).", 422);
         }
 
-        $comp->status = 'Resolved';
-        $comp->resolved_at = now();
+        $comp->status = 'UnderReview';
         $comp->save();
 
         $report = $comp->submission?->report ?? Report::firstOrCreate(
             ['evaluation_id' => $evaluation->evaluation_id],
-            ['generated_at' => now(), 'status' => 'Final']
+            ['generated_at' => now(), 'status' => 'Draft']
         );
+        $report->generated_at = now();
+        $report->updated_at = now();
+        $report->save();
 
         $attemptNo = (EvaluationSubmission::where('report_id', $report->report_id)->max('attempt_no') ?? 1) + 1;
         $academicYear = $evaluation->cycle?->academic_year ? preg_replace('/[^0-9]/', '', explode('/', $evaluation->cycle->academic_year)[0]) : '2026';
@@ -419,7 +431,8 @@ class EvaluatorSubmissionController extends Controller
 
         return ApiResponse::success([
             'requestId'     => $id,
-            'status'        => 'Resolved',
+            'status'        => 'UnderReview',
+            'requestStatus' => 'UnderReview',
             'submissionId'  => $newSubmission->submission_id,
             'attemptNo'     => $attemptNo,
             'trackingCode'  => $trackingCode,

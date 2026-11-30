@@ -772,7 +772,9 @@ class EvaluatorImprovementController extends Controller
         }
 
         $evaluation = $this->getActiveEvaluation($request);
-        $planLock = EvaluationLockChecker::canModifyImprovementPlan($evaluation);
+        $areaId = $request->input('areaId');
+        $areaIndicatorId = $areaId ? ImprovementArea::where('area_id', (int) $areaId)->value('indicator_id') : null;
+        $planLock = EvaluationLockChecker::canModifyImprovementPlan($evaluation, $areaIndicatorId ? (int) $areaIndicatorId : null);
         if (!$planLock['allowed']) {
             return ApiResponse::error($planLock['message'] ?? 'لا يمكن إضافة إجراءات في تقييم مقفل أو مرفوع للمراجعة.', 422);
         }
@@ -941,7 +943,7 @@ class EvaluatorImprovementController extends Controller
         $evaluation = $this->getActiveEvaluation($request);
         $isStructuralEdit = $request->hasAny(['title', 'leader', 'startDate', 'dueDate', 'priority', 'targetScore']);
         if ($isStructuralEdit) {
-            $planLock = EvaluationLockChecker::canModifyImprovementPlan($evaluation);
+            $planLock = EvaluationLockChecker::canModifyImprovementPlan($evaluation, $action->area?->indicator_id);
             if (!$planLock['allowed']) {
                 return ApiResponse::error($planLock['message'] ?? 'غير مصرح بتعديل بنية إجراء التحسين في الحالة الحالية.', 422);
             }

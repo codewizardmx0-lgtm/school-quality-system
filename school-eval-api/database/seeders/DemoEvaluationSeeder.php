@@ -533,7 +533,7 @@ class DemoEvaluationSeeder extends Seeder
         $completionRequest = CompletionRequest::create([
             'submission_id'             => $submissionFarouq->submission_id,
             'issued_by_user_id'         => $supervisor?->user_id ?? 1,
-            'completion_deadline'       => now()->addDays(5),
+            'completion_deadline'       => now()->addDays(7),
             'deadline_extensions_count' => 0,
             'status'                    => 'Open',
             'created_at'                => now()->subDays(1),

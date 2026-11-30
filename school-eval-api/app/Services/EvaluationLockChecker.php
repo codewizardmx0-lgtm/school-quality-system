@@ -141,7 +141,7 @@ class EvaluationLockChecker
             $statusLabels = [
                 'Submitted' => 'تم الإرسال وبانتظار المراجعة الوزارية',
                 'UnderReview' => 'قيد المراجعة والتدقيق الإشرافي',
-                'Completed' => 'معتمد ومكتمل نهائياً',
+                'Completed' => 'مكتمل ومغلق نهائياً',
             ];
             $statusText = $statusLabels[$latestSubmission->status] ?? $latestSubmission->status;
 
@@ -320,7 +320,40 @@ class EvaluationLockChecker
      */
     public static function canModifyImprovementPlan(Evaluation $evaluation, ?int $indicatorId = null): array
     {
-        return self::checkCompletionItemAccess($evaluation, $indicatorId, null, 'link_improvement_plan', 'خطة التحسين');
+        $access = self::checkCompletionItemAccess($evaluation, $indicatorId, null, 'link_improvement_plan', 'خطة التحسين');
+
+        if ($access['allowed'] || ($access['errorKey'] ?? null) !== 'allowed_actions') {
+            return $access;
+        }
+
+        // إذا كان التقييم في مرحلة الاستكمال وتم فتح بند لتعديل الدرجة (review_score) وصارت الدرجة 0 أو 1،
+        // يُسمح تلقائياً بتحديث/إضافة إجراء التحسين المرتبط لتفادي تعليق شرط الجاهزية عند إعادة الرفع.
+        $general = self::checkEvaluationGeneralStatus($evaluation);
+        if ($general['isNeedsCompletion'] && $general['request']) {
+            $pendingItems = $general['request']->items()
+                ->whereIn('status', ['pending', 'Pending'])
+                ->when($indicatorId !== null, fn ($q) => $q->where('indicator_id', $indicatorId))
+                ->get();
+
+            foreach ($pendingItems as $item) {
+                $actions = is_array($item->allowed_actions) ? $item->allowed_actions : [];
+                if (in_array('review_score', $actions, true)) {
+                    $score = \App\Models\EvaluationResult::where('evaluation_id', $evaluation->evaluation_id)
+                        ->where('indicator_id', $item->indicator_id)
+                        ->value('score');
+                    if ($score !== null && (int) $score <= 1) {
+                        return [
+                            'allowed' => true,
+                            'message' => null,
+                            'errorKey' => null,
+                            'item' => $item,
+                        ];
+                    }
+                }
+            }
+        }
+
+        return $access;
     }
 }
 
