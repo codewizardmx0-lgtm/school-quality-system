@@ -159,7 +159,7 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontWeight: 800, color: 'var(--brand-primary-hover)', backgroundColor: 'var(--brand-soft-hover)', padding: '2px 8px', borderRadius: '6px' }}>
+                <span style={{ fontWeight: 800, color: 'var(--brand-primary-hover)', backgroundColor: 'var(--brand-soft-hover)', padding: '2px 8px', borderRadius: '8px' }}>
                   {action.indicatorCode || 'المؤشر المرتبط'}
                 </span>
                 <span style={{ fontWeight: 700, color: '#1E293B' }}>

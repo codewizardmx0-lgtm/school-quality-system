@@ -353,7 +353,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
                 color: 'var(--brand-primary)',
                 backgroundColor: 'var(--brand-soft)',
                 padding: '2px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
               }}
             >
               جاهزة {loading ? '...' : `${schools.length > 0 ? Math.round((schools.filter(isCompleteSchool).length / schools.length) * 100) : 0}%`}
@@ -415,7 +415,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
                 color: 'var(--brand-primary)',
                 backgroundColor: 'var(--brand-soft)',
                 padding: '2px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
               }}
             >
               {loading ? '...' : (stats?.activeUsers ?? 0)} مفعّل
@@ -480,7 +480,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
                 backgroundColor: '#FEF2F2',
                 border: '1px solid #FECACA',
                 padding: '2px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
               }}
             >
               غير مفعلة حالياً
@@ -545,7 +545,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
                 backgroundColor: stats?.infrastructureStatus === 'operational' ? 'var(--brand-soft)' : '#FEF2F2',
                 border: stats?.infrastructureStatus === 'operational' ? '1px solid var(--brand-border)' : '1px solid #FECACA',
                 padding: '2px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
               }}
             >
               {stats?.systemHealthDetails ? `${stats.systemHealthDetails.databaseLatencyMs} ms` : 'فحص حي'}

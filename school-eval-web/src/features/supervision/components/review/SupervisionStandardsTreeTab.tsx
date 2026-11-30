@@ -304,7 +304,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
               onClick={() => setFilterMode('all')}
               style={{
                 padding: '6px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 fontSize: '12px',
                 fontWeight: 600,
                 border: filterMode === 'all' ? '1px solid var(--brand-primary)' : '1px solid #E2E8F0',
@@ -320,7 +320,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
               onClick={() => setFilterMode('deficiencies')}
               style={{
                 padding: '6px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 fontSize: '12px',
                 fontWeight: 600,
                 border: filterMode === 'deficiencies' ? '1px solid #DC2626' : '1px solid #E2E8F0',
@@ -340,7 +340,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
               onClick={() => setFilterMode('low_score')}
               style={{
                 padding: '6px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 fontSize: '12px',
                 fontWeight: 600,
                 border: filterMode === 'low_score' ? '1px solid #D97706' : '1px solid #E2E8F0',
@@ -356,7 +356,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
               onClick={() => setFilterMode('unscored')}
               style={{
                 padding: '6px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 fontSize: '12px',
                 fontWeight: 600,
                 border: filterMode === 'unscored' ? '1px solid #64748B' : '1px solid #E2E8F0',
@@ -372,7 +372,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
               onClick={() => setFilterMode('needs_evidence')}
               style={{
                 padding: '6px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 fontSize: '12px',
                 fontWeight: 700,
                 border: filterMode === 'needs_evidence' ? '1px solid #EA580C' : '1px solid #E2E8F0',
@@ -516,7 +516,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                         title="متحقق (المستوى 3)"
                         style={{
                           padding: '3px 8px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           fontSize: '11px',
                           fontWeight: 700,
                           backgroundColor: '#DCFCE7',
@@ -529,7 +529,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                         title="متوسط (المستوى 2)"
                         style={{
                           padding: '3px 8px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           fontSize: '11px',
                           fontWeight: 700,
                           backgroundColor: 'var(--brand-soft-hover)',
@@ -542,7 +542,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                         title="ضعيف (المستوى 1)"
                         style={{
                           padding: '3px 8px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           fontSize: '11px',
                           fontWeight: 700,
                           backgroundColor: '#FEF3C7',
@@ -555,7 +555,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                         title="غير متوفر (المستوى 0)"
                         style={{
                           padding: '3px 8px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           fontSize: '11px',
                           fontWeight: 700,
                           backgroundColor: '#FEE2E2',
@@ -661,9 +661,9 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                   style={{
                                     padding: '10px 14px',
                                     borderRadius: '8px',
-                                    backgroundColor: '#F0F9FF',
-                                    border: '1px solid #BAE6FD',
-                                    color: '#0369A1',
+                                    backgroundColor: 'var(--brand-soft)',
+                                    border: '1px solid var(--brand-border)',
+                                    color: 'var(--brand-primary)',
                                     fontSize: '12px',
                                     lineHeight: '1.6',
                                     display: 'flex',
@@ -671,9 +671,9 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                     gap: '8px',
                                   }}
                                 >
-                                  <FileText size={16} color="#0284C7" style={{ marginTop: '2px', flexShrink: 0 }} />
+                                  <FileText size={16} color="var(--brand-primary)" style={{ marginTop: '2px', flexShrink: 0 }} />
                                   <div>
-                                    <strong style={{ color: '#0C4A6E' }}>الإطار التوجيهي للمعيار الفرعي: </strong>
+                                    <strong style={{ color: 'var(--brand-text)' }}>الإطار التوجيهي للمعيار الفرعي: </strong>
                                     {sub.guidance}
                                   </div>
                                 </div>
@@ -739,7 +739,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                             fontSize: '11px',
                                             fontWeight: 800,
                                             padding: '2px 8px',
-                                            borderRadius: '6px',
+                                            borderRadius: '8px',
                                             backgroundColor: '#0F172A',
                                             color: '#FFFFFF',
                                           }}
@@ -756,7 +756,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                         <span
                                           style={{
                                             padding: '4px 10px',
-                                            borderRadius: '6px',
+                                            borderRadius: '8px',
                                             fontSize: '12px',
                                             fontWeight: 700,
                                             backgroundColor: badgeColors.bg,
@@ -774,7 +774,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                         <span
                                           style={{
                                             padding: '4px 9px',
-                                            borderRadius: '6px',
+                                            borderRadius: '8px',
                                             fontSize: '11px',
                                             fontWeight: 700,
                                             backgroundColor:
@@ -812,7 +812,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                           <span
                                             style={{
                                               padding: '4px 8px',
-                                              borderRadius: '6px',
+                                              borderRadius: '8px',
                                               fontSize: '11px',
                                               fontWeight: 700,
                                               backgroundColor: '#FEF2F2',
@@ -1003,7 +1003,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                       key={n.noteId}
                                                       style={{
                                                         padding: '8px 10px',
-                                                        borderRadius: '6px',
+                                                        borderRadius: '8px',
                                                         backgroundColor: '#FFFFFF',
                                                         border: '1px solid #DCFCE7',
                                                       }}
@@ -1040,7 +1040,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                   style={{
                                                     fontSize: '11px',
                                                     padding: '3px 8px',
-                                                    borderRadius: '6px',
+                                                    borderRadius: '8px',
                                                     backgroundColor: '#F1F5F9',
                                                     color: '#334155',
                                                     border: '1px solid #CBD5E1',
@@ -1120,7 +1120,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                             <div
                                               style={{
                                                 padding: '10px 14px',
-                                                borderRadius: '6px',
+                                                borderRadius: '8px',
                                                 backgroundColor: '#FFFBEB',
                                                 border: '1px solid #FDE68A',
                                                 fontSize: '12px',
@@ -1222,7 +1222,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                   alignItems: 'center',
                                                   gap: '6px',
                                                   padding: '6px 12px',
-                                                  borderRadius: '6px',
+                                                  borderRadius: '8px',
                                                   fontSize: '12px',
                                                   fontWeight: 700,
                                                   backgroundColor: '#FEF2F2',
@@ -1331,7 +1331,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                     onClick={() => handleSaveDeficiency(ind)}
                                                     style={{
                                                       padding: '7px 16px',
-                                                      borderRadius: '6px',
+                                                      borderRadius: '8px',
                                                       fontSize: '12px',
                                                       fontWeight: 700,
                                                       backgroundColor: '#EA580C',
@@ -1365,7 +1365,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                       }}
                                                       style={{
                                                         padding: '7px 14px',
-                                                        borderRadius: '6px',
+                                                        borderRadius: '8px',
                                                         fontSize: '12px',
                                                         fontWeight: 700,
                                                         backgroundColor: '#FEF2F2',

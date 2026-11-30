@@ -86,16 +86,16 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
 
   const getStatusBadge = (percentage: number) => {
     if (percentage === 100) {
-      return { text: 'مستوفى بالكامل', bg: 'var(--brand-soft)', color: 'var(--brand-primary)' };
+      return { text: 'مستوفى بالكامل', bg: 'var(--sem-success-bg)', color: 'var(--sem-success-text)' };
     }
     if (percentage >= 70) {
-      return { text: 'متحقق بدرجة جيدة', bg: '#F0FDF4', color: '#16A34A' };
+      return { text: 'متحقق بدرجة جيدة', bg: 'var(--sem-success-bg)', color: 'var(--sem-success-icon)' };
     }
     if (percentage >= 50) {
-      return { text: 'متحقق بدرجة متوسطة', bg: '#FEF3C7', color: '#D97706' };
+      return { text: 'متحقق بدرجة متوسطة', bg: 'var(--sem-warning-bg)', color: 'var(--sem-warning-icon)' };
     }
     if (percentage > 0) {
-      return { text: 'يتطلب تحسيناً', bg: '#FEE2E2', color: '#DC2626' };
+      return { text: 'يتطلب تحسيناً', bg: 'var(--sem-danger-bg)', color: 'var(--sem-danger-icon)' };
     }
     return { text: 'لم يبدأ بعد', bg: '#F1F5F9', color: '#64748B' };
   };
@@ -317,7 +317,7 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
                 disabled={isSavingNote || !principalNotes.trim()}
                 style={{
                   padding: '7px 16px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   fontSize: '12px',
@@ -352,7 +352,7 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
             )}
           </div>
         ) : (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#92400E', padding: '8px 12px', backgroundColor: '#FEF3C7', borderRadius: '6px', border: '1px solid #FDE68A' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#92400E', padding: '8px 12px', backgroundColor: '#FEF3C7', borderRadius: '8px', border: '1px solid #FDE68A' }}>
             <span style={{ fontSize: '12px', fontWeight: 600 }}>
               لم يتم تدوين ملاحظات المراجعة الداخلية من قبل مدير المدرسة بعد (بانتظار المراجعة والإقرار الداخلي).
             </span>

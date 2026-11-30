@@ -28,10 +28,10 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
   const docTypeLabels: Record<string, { label: string; bg: string; text: string; border: string }> = {
     minutes: { label: 'محضر اجتماع', bg: 'var(--brand-soft)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)' },
     plan: { label: 'خطة عمل', bg: 'var(--brand-soft)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)' },
-    record: { label: 'سجل رسمي', bg: '#F5F3FF', text: 'var(--brand-text)', border: 'var(--brand-border)' },
+    record: { label: 'سجل رسمي', bg: 'var(--brand-soft)', text: 'var(--brand-text)', border: 'var(--brand-border)' },
     report: { label: 'تقرير وإحصائية', bg: '#FFFBEB', text: '#B45309', border: '#FDE68A' },
     board: { label: 'لوحة إعلانات', bg: '#FDF2F8', text: '#BE185D', border: '#FBCFE8' },
-    image: { label: 'صورة فوتوغرافية', bg: '#F0FDFA', text: '#0F766E', border: '#99F6E4' },
+    image: { label: 'صورة فوتوغرافية', bg: 'var(--brand-soft)', text: 'var(--brand-primary)', border: 'var(--brand-border)' },
     evidence: { label: 'شاهد توثيقي', bg: '#F8FAFC', text: '#334155', border: '#CBD5E1' },
     cover: { label: 'غلاف سجل (تمهيدي)', bg: '#FFFBEB', text: '#B45309', border: '#FDE68A' },
     other: { label: 'أخرى / عام', bg: '#F8FAFC', text: '#475569', border: '#E2E8F0' },
@@ -77,7 +77,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                 fontSize: '11px',
                 fontWeight: 700,
                 padding: '3px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: typeConf.bg,
                 color: typeConf.text,
                 border: `1px solid ${typeConf.border}`,
@@ -187,7 +187,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
         {/* Linked standard & indicators */}
         <div style={{ marginTop: '12px', fontSize: '12px', color: '#475569', display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 }}>
           {evidence.isUnlinked || (!evidence.indicatorId && (!evidence.linkedIndicators || evidence.linkedIndicators.length === 0)) ? (
-            <span style={{ fontSize: '11.5px', fontWeight: 700, padding: '4px 10px', borderRadius: '6px', backgroundColor: '#FFFBEB', color: '#B45309', border: '1px solid #FDE68A', width: 'fit-content' }}>
+            <span style={{ fontSize: '11.5px', fontWeight: 700, padding: '4px 10px', borderRadius: '8px', backgroundColor: '#FFFBEB', color: '#B45309', border: '1px solid #FDE68A', width: 'fit-content' }}>
               غير مرتبط بأي مؤشر (في المستودع)
             </span>
           ) : (
@@ -271,7 +271,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
               justifyContent: 'center',
               width: '30px',
               height: '30px',
-              borderRadius: '6px',
+              borderRadius: '8px',
               backgroundColor: 'var(--brand-soft)',
               border: '1px solid var(--brand-border)',
               color: 'var(--brand-primary)',
@@ -292,7 +292,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                 justifyContent: 'center',
                 width: '30px',
                 height: '30px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: 'var(--brand-soft)',
                 border: '1px solid var(--brand-border)',
                 color: 'var(--brand-primary-hover)',
@@ -314,7 +314,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                 justifyContent: 'center',
                 width: '30px',
                 height: '30px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#F8FAFC',
                 border: '1px solid #CBD5E1',
                 color: '#475569',
@@ -336,7 +336,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                 justifyContent: 'center',
                 width: '30px',
                 height: '30px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#F8FAFC',
                 border: '1px solid #CBD5E1',
                 color: '#D97706',
@@ -358,7 +358,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                 justifyContent: 'center',
                 width: '30px',
                 height: '30px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#F8FAFC',
                 border: '1px solid #CBD5E1',
                 color: 'var(--brand-primary)',
@@ -380,7 +380,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                 justifyContent: 'center',
                 width: '30px',
                 height: '30px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#FEF2F2',
                 border: '1px solid #FECACA',
                 color: '#DC2626',

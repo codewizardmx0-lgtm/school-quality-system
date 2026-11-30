@@ -170,7 +170,7 @@ export const ExtendDeadlineModal: React.FC<ExtendDeadlineModalProps> = ({
               color: '#64748B',
               cursor: 'pointer',
               padding: '6px',
-              borderRadius: '6px',
+              borderRadius: '8px',
             }}
           >
             <X size={20} />
@@ -264,7 +264,7 @@ export const ExtendDeadlineModal: React.FC<ExtendDeadlineModalProps> = ({
                 onClick={() => handleAddDays(3)}
                 style={{
                   padding: '4px 10px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   border: '1px solid #E2E8F0',
                   backgroundColor: '#F1F5F9',
                   fontSize: '11px',
@@ -279,7 +279,7 @@ export const ExtendDeadlineModal: React.FC<ExtendDeadlineModalProps> = ({
                 onClick={() => handleAddDays(7)}
                 style={{
                   padding: '4px 10px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   border: '1px solid #E2E8F0',
                   backgroundColor: '#F1F5F9',
                   fontSize: '11px',
@@ -294,7 +294,7 @@ export const ExtendDeadlineModal: React.FC<ExtendDeadlineModalProps> = ({
                 onClick={() => handleAddDays(14)}
                 style={{
                   padding: '4px 10px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   border: '1px solid #E2E8F0',
                   backgroundColor: '#F1F5F9',
                   fontSize: '11px',

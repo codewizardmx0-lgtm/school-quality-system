@@ -253,8 +253,8 @@ export const UsersManagement: React.FC<UsersManagementProps> = ({ onNavigate, ad
           value={loading ? '...' : `${ministrySupervisorsCount} مشرفاً`}
           subtitle="موزعون على المديريات"
           icon={<Building size={24} />}
-          iconBgColor="#CFFAFE"
-          iconColor="#0891B2"
+          iconBgColor="var(--brand-soft)"
+          iconColor="var(--brand-primary)"
         />
         <StatCard
           title="إدارة المرجعية والنظام"
@@ -492,7 +492,7 @@ export const UsersManagement: React.FC<UsersManagementProps> = ({ onNavigate, ad
                     <div style={{ width: '60px', height: '22px', backgroundColor: '#E5E7EB', borderRadius: '12px' }} />
                   </td>
                   <td style={{ padding: '16px', textAlign: 'center' }}>
-                    <div style={{ width: '80px', height: '28px', backgroundColor: '#E5E7EB', borderRadius: '6px', margin: '0 auto' }} />
+                    <div style={{ width: '80px', height: '28px', backgroundColor: '#E5E7EB', borderRadius: '8px', margin: '0 auto' }} />
                   </td>
                 </tr>
               ))
@@ -528,13 +528,13 @@ export const UsersManagement: React.FC<UsersManagementProps> = ({ onNavigate, ad
                               user.userType === 'school'
                                 ? 'var(--brand-soft)'
                                 : user.userType === 'ministry'
-                                ? '#CFFAFE'
+                                ? 'var(--brand-soft)'
                                 : '#FEF3C7',
                             color:
                               user.userType === 'school'
                                 ? 'var(--brand-text)'
                                 : user.userType === 'ministry'
-                                ? '#0E7490'
+                                ? 'var(--brand-text)'
                                 : '#B45309',
                             display: 'flex',
                             alignItems: 'center',

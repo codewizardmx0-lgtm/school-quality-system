@@ -336,7 +336,7 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
               color: '#94a3b8',
               cursor: 'pointer',
               padding: '6px',
-              borderRadius: '6px',
+              borderRadius: '8px',
               display: 'flex',
             }}
           >
@@ -429,7 +429,7 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
               fontWeight: 600,
               cursor: 'pointer',
               border: mode === 'multi' ? '2px solid var(--brand-primary)' : '1px solid #e2e8f0',
-              backgroundColor: mode === 'multi' ? '#f5f3ff' : '#ffffff',
+              backgroundColor: mode === 'multi' ? 'var(--brand-soft)' : '#ffffff',
               color: mode === 'multi' ? 'var(--brand-text)' : '#64748b',
               display: 'flex',
               alignItems: 'center',
@@ -514,7 +514,7 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
                         }}
                         style={{
                           padding: '8px 10px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           cursor: disabled ? 'not-allowed' : 'pointer',
                           marginBottom: '4px',
                           opacity: disabled ? 0.55 : 1,
@@ -695,10 +695,10 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
                           alignItems: 'center',
                           gap: '10px',
                           padding: '8px 10px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           cursor: 'pointer',
                           marginBottom: '4px',
-                          backgroundColor: isChecked ? '#f5f3ff' : '#ffffff',
+                          backgroundColor: isChecked ? 'var(--brand-soft)' : '#ffffff',
                           border: isChecked ? '1px solid var(--brand-primary)' : '1px solid transparent',
                         }}
                       >

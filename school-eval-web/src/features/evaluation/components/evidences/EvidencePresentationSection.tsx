@@ -39,10 +39,10 @@ interface EvidencePresentationSectionProps {
 const DOC_TYPE_STYLES: Record<string, { label: string; bg: string; text: string; border: string }> = {
   minutes: { label: 'محضر اجتماع', bg: 'var(--brand-soft)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)' },
   plan: { label: 'خطة عمل', bg: 'var(--brand-soft)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)' },
-  record: { label: 'سجل رسمي', bg: '#F5F3FF', text: 'var(--brand-text)', border: 'var(--brand-border)' },
+  record: { label: 'سجل رسمي', bg: 'var(--brand-soft)', text: 'var(--brand-text)', border: 'var(--brand-border)' },
   report: { label: 'تقرير وإحصائية', bg: '#FFFBEB', text: '#B45309', border: '#FDE68A' },
   board: { label: 'لوحة إعلانات', bg: '#FDF2F8', text: '#BE185D', border: '#FBCFE8' },
-  image: { label: 'صورة فوتوغرافية', bg: '#F0FDFA', text: '#0F766E', border: '#99F6E4' },
+  image: { label: 'صورة فوتوغرافية', bg: 'var(--brand-soft)', text: 'var(--brand-primary)', border: 'var(--brand-border)' },
   evidence: { label: 'شاهد توثيقي', bg: '#F8FAFC', text: '#334155', border: '#CBD5E1' },
   other: { label: 'أخرى / عام', bg: '#F8FAFC', text: '#475569', border: '#E2E8F0' },
 };
@@ -241,7 +241,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                           style={{
                             width: '32px',
                             height: '32px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             backgroundColor: 'var(--brand-soft)',
                             color: 'var(--brand-primary)',
                             display: 'flex',
@@ -260,7 +260,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                     </td>
                     <td style={{ padding: '14px 16px', fontSize: '12.5px', color: '#334155' }}>
                       {uniqueStds.length === 0 || ev.isUnlinked ? (
-                        <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#B45309', backgroundColor: '#FFFBEB', border: '1px solid #FDE68A', padding: '3px 8px', borderRadius: '6px' }}>
+                        <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#B45309', backgroundColor: '#FFFBEB', border: '1px solid #FDE68A', padding: '3px 8px', borderRadius: '8px' }}>
                           غير مرتبط بأي مؤشر
                         </span>
                       ) : (
@@ -338,7 +338,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                           fontSize: '11px',
                           fontWeight: 700,
                           padding: '3px 8px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           backgroundColor: docConf.bg,
                           color: docConf.text,
                           border: `1px solid ${docConf.border}`,

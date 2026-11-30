@@ -177,7 +177,7 @@ export const AddPlanModal: React.FC<AddPlanModalProps> = ({
               cursor: 'pointer',
               color: '#94A3B8',
               padding: '4px',
-              borderRadius: '6px',
+              borderRadius: '8px',
             }}
           >
             <X size={20} />
@@ -430,7 +430,7 @@ export const AddPlanModal: React.FC<AddPlanModalProps> = ({
                         style={{
                           fontSize: '11px',
                           padding: '2px 8px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           backgroundColor:
                             area.priority === 'High'
                               ? '#FEE2E2'
@@ -442,7 +442,7 @@ export const AddPlanModal: React.FC<AddPlanModalProps> = ({
                               ? '#991B1B'
                               : area.priority === 'Medium'
                               ? '#92400E'
-                              : '#3730A3',
+                              : 'var(--brand-text)',
                           fontWeight: 700,
                         }}
                       >

@@ -114,16 +114,17 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: isMobile ? '0 12px' : '0 28px',
+          padding: isMobile ? '0 12px' : '0 20px',
           backgroundColor: '#FFFFFF',
           borderBottom: '1px solid #E2E8F0',
           flexShrink: 0,
           zIndex: 40,
           boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
+          gap: '12px',
         }}
       >
         {/* 1. Breadcrumbs + Mobile Menu Button */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', minWidth: 0, flex: 1, overflow: 'hidden', whiteSpace: 'nowrap' }}>
           {isMobile && onToggleMobileMenu && (
             <button
               type="button"
@@ -162,15 +163,16 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
             منصة ارتقاء
           </button>
           <ChevronLeft size={14} color="#94A3B8" />
-          <span style={{ color: '#64748B', fontWeight: 500 }}>إدارة المعايير والمؤشرات</span>
-          <ChevronLeft size={14} color="#94A3B8" />
-          <span style={{ fontWeight: 700, color: 'var(--brand-text)' }}>{screenTitles[activeScreen]}</span>
+          <span style={{ color: '#64748B', fontWeight: 500, flexShrink: 0 }}>إدارة المعايير والمؤشرات</span>
+          <ChevronLeft size={14} color="#94A3B8" style={{ flexShrink: 0 }} />
+          <span style={{ fontWeight: 700, color: 'var(--brand-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{screenTitles[activeScreen]}</span>
         </div>
 
         {/* 2. Right Side: Official Version Pill & User Capsule */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
           {/* Active Official Version Pill */}
           <div
+            className="topbar-hide-compact"
             style={{
               display: 'inline-flex',
               alignItems: 'center',

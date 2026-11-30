@@ -491,7 +491,7 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
                     <div
                       style={{
                         padding: '4px 10px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         backgroundColor: 'var(--brand-soft)',
                         color: 'var(--brand-primary-hover)',
                         fontSize: '11px',
@@ -547,7 +547,7 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
                       onClick={() => toggleExpand(doc.documentId)}
                       style={{
                         padding: '6px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         border: '1px solid #CBD5E1',
                         backgroundColor: '#FFFFFF',
                         color: '#64748B',
@@ -591,7 +591,7 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
                                   backgroundColor: '#16A34A',
                                   color: '#FFFFFF',
                                   padding: '2px 8px',
-                                  borderRadius: '6px',
+                                  borderRadius: '8px',
                                 }}
                               >
                                 النسخة الحالية المعتمدة (v{doc.currentVersion.versionNo})
@@ -615,7 +615,7 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
                               alignItems: 'center',
                               gap: '5px',
                               padding: '6px 14px',
-                              borderRadius: '6px',
+                              borderRadius: '8px',
                               backgroundColor: '#FFFFFF',
                               color: '#15803D',
                               border: '1px solid #86EFAC',
@@ -637,7 +637,7 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
                               alignItems: 'center',
                               gap: '5px',
                               padding: '6px 14px',
-                              borderRadius: '6px',
+                              borderRadius: '8px',
                               backgroundColor: '#16A34A',
                               color: '#FFFFFF',
                               fontSize: '12px',
@@ -747,7 +747,7 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
                                           alignItems: 'center',
                                           gap: '4px',
                                           padding: '5px 10px',
-                                          borderRadius: '6px',
+                                          borderRadius: '8px',
                                           border: '1px solid #CBD5E1',
                                           backgroundColor: '#FFFFFF',
                                           color: '#475569',
@@ -770,7 +770,7 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
                                           alignItems: 'center',
                                           gap: '4px',
                                           padding: '5px 10px',
-                                          borderRadius: '6px',
+                                          borderRadius: '8px',
                                           border: '1px solid #CBD5E1',
                                           backgroundColor: ver.isFilePruned ? '#F8FAFC' : '#FFFFFF',
                                           color: ver.isFilePruned ? '#94A3B8' : 'var(--brand-primary)',
@@ -794,7 +794,7 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
                                             alignItems: 'center',
                                             gap: '4px',
                                             padding: '5px 10px',
-                                            borderRadius: '6px',
+                                            borderRadius: '8px',
                                             border: '1px solid #FECACA',
                                             backgroundColor: '#FEF2F2',
                                             color: '#DC2626',
@@ -932,7 +932,7 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
                   <div style={{ fontSize: '11px', fontWeight: 700, color: '#64748B', marginBottom: '6px' }}>المؤشرات المرتبطة بهذا الشاهد ({selectedDetails.document.linkedIndicators.length})</div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     {selectedDetails.document.linkedIndicators.map((l) => (
-                      <div key={l.indicatorId} style={{ fontSize: '12px', padding: '6px 10px', backgroundColor: '#F0FDF4', borderRadius: '6px', border: '1px solid #BBF7D0', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <div key={l.indicatorId} style={{ fontSize: '12px', padding: '6px 10px', backgroundColor: '#F0FDF4', borderRadius: '8px', border: '1px solid #BBF7D0', display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <strong style={{ color: 'var(--brand-primary-hover)' }}>{l.indicatorCode}:</strong>
                         <span style={{ color: '#166534' }}>{l.indicatorTitle}</span>
                       </div>

@@ -319,7 +319,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                             padding: '1px 6px',
                             borderRadius: '4px',
                             backgroundColor: isSelected ? 'var(--brand-border)' : '#F1F5F9',
-                            color: isSelected ? '#3730A3' : '#64748B',
+                            color: isSelected ? 'var(--brand-text)' : '#64748B',
                             fontSize: '0.68rem',
                             fontWeight: 700,
                             fontFamily: theme.typography.fontFamily.mono,

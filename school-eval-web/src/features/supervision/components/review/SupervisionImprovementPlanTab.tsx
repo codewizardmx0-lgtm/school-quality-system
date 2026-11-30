@@ -301,7 +301,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                 onClick={() => setMatrixFilter('all')}
                 style={{
                   padding: '6px 12px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   fontSize: '12px',
                   fontWeight: 600,
                   backgroundColor: matrixFilter === 'all' ? 'var(--brand-soft)' : '#FFFFFF',
@@ -317,7 +317,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                 onClick={() => setMatrixFilter('unaddressed')}
                 style={{
                   padding: '6px 12px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   fontSize: '12px',
                   fontWeight: 600,
                   backgroundColor: matrixFilter === 'unaddressed' ? '#FEF2F2' : '#FFFFFF',
@@ -337,7 +337,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                 onClick={() => setMatrixFilter('covered')}
                 style={{
                   padding: '6px 12px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   fontSize: '12px',
                   fontWeight: 600,
                   backgroundColor: matrixFilter === 'covered' ? '#F0FDF4' : '#FFFFFF',
@@ -403,7 +403,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                           <span
                             style={{
                               padding: '2px 8px',
-                              borderRadius: '6px',
+                              borderRadius: '8px',
                               backgroundColor: '#0F172A',
                               color: '#FFFFFF',
                               fontSize: '11px',
@@ -422,7 +422,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                         <span
                           style={{
                             padding: '3px 8px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             fontSize: '11px',
                             fontWeight: 700,
                             backgroundColor:
@@ -447,7 +447,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                             alignItems: 'center',
                             gap: '4px',
                             padding: '3px 8px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             fontSize: '11px',
                             fontWeight: 700,
                             backgroundColor: item.isCovered ? '#DCFCE7' : '#FEF2F2',
@@ -507,7 +507,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                           title="عرض وتفحص هذا المؤشر في شجرة المعايير لرصد نقص أو توجيه"
                           style={{
                             padding: '6px 12px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             backgroundColor: item.isCovered ? '#F1F5F9' : '#FEF2F2',
                             border: `1px solid ${item.isCovered ? '#CBD5E1' : '#FCA5A5'}`,
                             color: item.isCovered ? 'var(--brand-primary)' : '#DC2626',
@@ -565,7 +565,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                     <span
                       style={{
                         padding: '4px 10px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         fontSize: '12px',
                         fontWeight: 700,
                         backgroundColor: 'var(--brand-soft)',
@@ -697,7 +697,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                     onChange={(e) => setFilterPriority(e.target.value)}
                     style={{
                       padding: '6px 10px',
-                      borderRadius: '6px',
+                      borderRadius: '8px',
                       border: '1px solid #CBD5E1',
                       fontSize: '12px',
                       backgroundColor: '#FFFFFF',
@@ -810,7 +810,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                           fontWeight: 700,
                           backgroundColor: 'var(--brand-soft)',
                           padding: '6px 10px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           border: '1px solid var(--brand-border)',
                         }}
                       >
@@ -837,7 +837,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                     onChange={(e) => setFilterStatus(e.target.value)}
                     style={{
                       padding: '6px 10px',
-                      borderRadius: '6px',
+                      borderRadius: '8px',
                       border: '1px solid #CBD5E1',
                       fontSize: '12px',
                       backgroundColor: '#FFFFFF',
@@ -1015,7 +1015,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                             <span
                               style={{
                                 padding: '3px 8px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 fontSize: '11px',
                                 fontWeight: 700,
                                 backgroundColor:

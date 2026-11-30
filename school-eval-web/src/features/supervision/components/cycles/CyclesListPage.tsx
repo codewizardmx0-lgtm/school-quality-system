@@ -414,7 +414,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                 backgroundColor: isCentralSupervisor ? 'var(--brand-soft)' : '#FEF3C7',
                 border: isCentralSupervisor ? '1px solid var(--brand-border)' : '1px solid #FDE68A',
                 padding: '2px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
               }}
             >
               {isCentralSupervisor
@@ -568,7 +568,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                 color: 'var(--brand-text)',
                 border: '1px solid var(--brand-border)',
                 padding: '1px 6px',
-                borderRadius: '6px',
+                borderRadius: '8px',
               }}
             >
               {activeCycles.length === 1 ? 'توجد دورة نشطة' : `${activeCycles.length} دورات نشطة`}
@@ -753,7 +753,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                     onClick={() => setStatusFilter(filter.id)}
                     style={{
                       padding: '6px 12px',
-                      borderRadius: '6px',
+                      borderRadius: '8px',
                       fontSize: '12px',
                       fontWeight: 700,
                       cursor: 'pointer',
@@ -821,7 +821,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                     onClick={() => handleOpenEditCycle(activeCycle.cycleId)}
                     style={{
                       padding: '7px 14px',
-                      borderRadius: '6px',
+                      borderRadius: '8px',
                       fontSize: '12px',
                       fontWeight: 700,
                       backgroundColor: kpiStats.daysRemaining === 0 ? '#DC2626' : '#D97706',
@@ -841,7 +841,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                     onClick={() => handleRequestCloseCycle(activeCycle)}
                     style={{
                       padding: '7px 14px',
-                      borderRadius: '6px',
+                      borderRadius: '8px',
                       fontSize: '12px',
                       fontWeight: 700,
                       backgroundColor: '#FFFFFF',
@@ -978,7 +978,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                 backgroundColor: '#FEF3C7',
                                 border: '1px solid #FDE68A',
                                 padding: '3px 8px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                               }}
                               title="المهلة القصوى المسموحة لطلبات الاستكمال الموجهة للمدارس في هذه الدورة"
                             >
@@ -997,7 +997,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                 color: cycle.scopeGovernorate ? 'var(--brand-primary-hover)' : '#0F172A',
                                 backgroundColor: cycle.scopeGovernorate ? 'var(--brand-soft)' : '#F1F5F9',
                                 padding: '3px 8px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                               }}
                             >
                               {cycle.scopeGovernorate || 'عام (كافة المحافظات)'}
@@ -1014,7 +1014,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                 alignItems: 'center',
                                 gap: '6px',
                                 padding: '4px 10px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 backgroundColor: '#F8FAFC',
                                 border: '1px solid #CBD5E1',
                                 color: '#1E293B',
@@ -1068,7 +1068,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                 title="متابعة مصفوفة مدارس الدورة في لوحة المتابعة"
                                 style={{
                                   padding: '6px 10px',
-                                  borderRadius: '6px',
+                                  borderRadius: '8px',
                                   fontSize: '11.5px',
                                   fontWeight: 700,
                                   color: 'var(--brand-primary-hover)',
@@ -1087,7 +1087,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                 title="استعراض التقارير والتحليلات المركزية الخاصة بهذه الدورة"
                                 style={{
                                   padding: '6px 8px',
-                                  borderRadius: '6px',
+                                  borderRadius: '8px',
                                   backgroundColor: '#FFFFFF',
                                   border: '1px solid #CBD5E1',
                                   color: '#475569',
@@ -1105,10 +1105,10 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                   title="تعديل المحددات الزمنية والمسمى للدورة النشطة"
                                   style={{
                                     padding: '6px 8px',
-                                    borderRadius: '6px',
+                                    borderRadius: '8px',
                                     backgroundColor: '#FFFFFF',
-                                    border: '1px solid #0D9488',
-                                    color: '#0D9488',
+                                    border: '1px solid var(--brand-primary)',
+                                    color: 'var(--brand-primary)',
                                     cursor: 'pointer',
                                   }}
                                 >
@@ -1124,7 +1124,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                   title="إغلاق وأرشفة الدورة التقييمية وتجميد الرفع بالمدارس"
                                   style={{
                                     padding: '6px 8px',
-                                    borderRadius: '6px',
+                                    borderRadius: '8px',
                                     backgroundColor: '#FEF2F2',
                                     border: '1px solid #FCA5A5',
                                     color: '#DC2626',
@@ -1143,7 +1143,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                   title="تهيئة واستنساخ دورة جديدة من هذه الدورة للعام القادم"
                                   style={{
                                     padding: '6px 8px',
-                                    borderRadius: '6px',
+                                    borderRadius: '8px',
                                     backgroundColor: '#FFFFFF',
                                     border: '1px solid #CBD5E1',
                                     color: '#64748B',

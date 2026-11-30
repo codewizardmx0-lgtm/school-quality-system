@@ -296,9 +296,9 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                     <span
                       style={{
                         padding: '2px 8px',
-                        borderRadius: '6px',
-                        backgroundColor: '#E0F2FE',
-                        color: '#0369A1',
+                        borderRadius: '8px',
+                        backgroundColor: 'var(--brand-soft)',
+                        color: 'var(--brand-primary)',
                         fontSize: '11.5px',
                         fontWeight: 700,
                         fontFamily: 'monospace',
@@ -331,13 +331,13 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                           ? '#FEE2E2'
                           : selectedArea.priority === 'Medium'
                           ? '#FEF3C7'
-                          : '#E0F2FE',
+                          : 'var(--brand-soft)',
                       color:
                         selectedArea.priority === 'High'
                           ? '#B91C1C'
                           : selectedArea.priority === 'Medium'
                           ? '#B45309'
-                          : '#0369A1',
+                          : 'var(--brand-primary)',
                       flexShrink: 0,
                     }}
                   >
@@ -352,7 +352,7 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                       style={{
                         fontSize: '11px',
                         padding: '2px 7px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         backgroundColor:
                           selectedArea.status === 'completed'
                             ? 'var(--brand-soft)'
@@ -387,7 +387,7 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                       style={{
                         fontSize: '11px',
                         padding: '2px 7px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         backgroundColor: 'var(--brand-soft)',
                         color: 'var(--brand-primary-hover)',
                         fontWeight: 700,
@@ -402,7 +402,7 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                       style={{
                         fontSize: '11px',
                         padding: '2px 7px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         backgroundColor: 'var(--brand-soft)',
                         color: 'var(--brand-primary-hover)',
                         fontWeight: 700,
@@ -618,8 +618,8 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                                   style={{
                                     padding: '1px 6px',
                                     borderRadius: '4px',
-                                    backgroundColor: '#E0F2FE',
-                                    color: '#0369A1',
+                                    backgroundColor: 'var(--brand-soft)',
+                                    color: 'var(--brand-primary)',
                                     fontSize: '11px',
                                     fontWeight: 700,
                                     fontFamily: 'monospace',
@@ -710,7 +710,7 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                                 alignItems: 'center',
                                 gap: '3px',
                                 padding: '2px 7px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 backgroundColor: '#F8FAFC',
                                 border: '1px solid #E2E8F0',
                                 color: '#334155',
@@ -727,7 +727,7 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                                   alignItems: 'center',
                                   gap: '3px',
                                   padding: '2px 7px',
-                                  borderRadius: '6px',
+                                  borderRadius: '8px',
                                   backgroundColor: '#FFFBEB',
                                   border: '1px solid #FEF3C7',
                                   color: '#B45309',
@@ -750,13 +750,13 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
                                     ? '#FEE2E2'
                                     : area.priority === 'Medium'
                                     ? '#FEF3C7'
-                                    : '#E0F2FE',
+                                    : 'var(--brand-soft)',
                                 color:
                                   area.priority === 'High'
                                     ? '#B91C1C'
                                     : area.priority === 'Medium'
                                     ? '#B45309'
-                                    : '#0369A1',
+                                    : 'var(--brand-primary)',
                               }}
                             >
                               {area.priority === 'High'

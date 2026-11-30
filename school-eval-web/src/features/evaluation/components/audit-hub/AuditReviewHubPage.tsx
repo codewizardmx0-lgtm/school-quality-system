@@ -218,31 +218,31 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
     switch (score) {
       case 3:
         return (
-          <span style={{ backgroundColor: '#DCFCE7', color: '#15803D', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 700 }}>
+          <span style={{ backgroundColor: '#DCFCE7', color: '#15803D', padding: '4px 8px', borderRadius: '8px', fontSize: '11px', fontWeight: 700 }}>
             متقدم (3)
           </span>
         );
       case 2:
         return (
-          <span style={{ backgroundColor: 'var(--brand-soft-hover)', color: 'var(--brand-text)', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 700 }}>
+          <span style={{ backgroundColor: 'var(--brand-soft-hover)', color: 'var(--brand-text)', padding: '4px 8px', borderRadius: '8px', fontSize: '11px', fontWeight: 700 }}>
             كافٍ (2)
           </span>
         );
       case 1:
         return (
-          <span style={{ backgroundColor: '#FEF3C7', color: '#92400E', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 700 }}>
+          <span style={{ backgroundColor: '#FEF3C7', color: '#92400E', padding: '4px 8px', borderRadius: '8px', fontSize: '11px', fontWeight: 700 }}>
             محدود (1)
           </span>
         );
       case 0:
         return (
-          <span style={{ backgroundColor: '#FEE2E2', color: '#991B1B', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 700 }}>
+          <span style={{ backgroundColor: '#FEE2E2', color: '#991B1B', padding: '4px 8px', borderRadius: '8px', fontSize: '11px', fontWeight: 700 }}>
             غير متوفر (0)
           </span>
         );
       default:
         return (
-          <span style={{ backgroundColor: '#F1F5F9', color: '#64748B', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 600 }}>
+          <span style={{ backgroundColor: '#F1F5F9', color: '#64748B', padding: '4px 8px', borderRadius: '8px', fontSize: '11px', fontWeight: 600 }}>
             غير مرصود
           </span>
         );
@@ -252,7 +252,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
   if (isLoading) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '360px', gap: '14px' }}>
-        <RefreshCw size={36} className="animate-spin" style={{ color: '#0284C7' }} />
+        <RefreshCw size={36} className="animate-spin" style={{ color: 'var(--brand-primary)' }} />
         <p style={{ color: '#64748B', fontSize: '15px', fontWeight: 600 }}>جاري تحميل مركز التدقيق والمراجعة الشاملة...</p>
       </div>
     );
@@ -303,14 +303,14 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                 display: 'inline-flex',
               }}
             >
-              <ClipboardCheck size={24} style={{ color: isPrincipal ? '#38BDF8' : 'var(--brand-on-dark)' }} />
+              <ClipboardCheck size={24} style={{ color: isPrincipal ? 'var(--brand-on-dark)' : 'var(--brand-on-dark)' }} />
             </div>
             <h1 style={{ fontSize: '22px', fontWeight: 800, margin: 0 }}>
               {isPrincipal ? 'مركز التدقيق والمراجعة الإدارية الشاملة' : 'سجل تدقيق ومراجعات مدير المدرسة'}
             </h1>
             <span
               style={{
-                backgroundColor: isPrincipal ? '#0284C7' : 'var(--brand-primary)',
+                backgroundColor: isPrincipal ? 'var(--brand-primary)' : 'var(--brand-primary)',
                 fontSize: '11px',
                 fontWeight: 700,
                 padding: '3px 10px',
@@ -362,7 +362,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
         <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
             <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>المؤشرات الوطنية</span>
-            <BookOpen size={18} style={{ color: '#0284C7' }} />
+            <BookOpen size={18} style={{ color: 'var(--brand-primary)' }} />
           </div>
           <div style={{ fontSize: '26px', fontWeight: 800, color: '#0F172A' }}>{summary.totalIndicators}</div>
           <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>موزعة عبر 7 معايير وطنية</div>
@@ -467,8 +467,8 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            color: activeTab === 'indicators' ? '#0284C7' : '#64748B',
-            borderBottom: activeTab === 'indicators' ? '3px solid #0284C7' : '3px solid transparent',
+            color: activeTab === 'indicators' ? 'var(--brand-primary)' : '#64748B',
+            borderBottom: activeTab === 'indicators' ? '3px solid var(--brand-primary)' : '3px solid transparent',
             transition: 'all 0.15s ease',
           }}
         >
@@ -488,8 +488,8 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            color: activeTab === 'plans' ? '#0284C7' : '#64748B',
-            borderBottom: activeTab === 'plans' ? '3px solid #0284C7' : '3px solid transparent',
+            color: activeTab === 'plans' ? 'var(--brand-primary)' : '#64748B',
+            borderBottom: activeTab === 'plans' ? '3px solid var(--brand-primary)' : '3px solid transparent',
             transition: 'all 0.15s ease',
           }}
         >
@@ -509,8 +509,8 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            color: activeTab === 'completion' ? '#0284C7' : '#64748B',
-            borderBottom: activeTab === 'completion' ? '3px solid #0284C7' : '3px solid transparent',
+            color: activeTab === 'completion' ? 'var(--brand-primary)' : '#64748B',
+            borderBottom: activeTab === 'completion' ? '3px solid var(--brand-primary)' : '3px solid transparent',
             transition: 'all 0.15s ease',
           }}
         >
@@ -535,8 +535,8 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            color: activeTab === 'final-signoff' ? '#0284C7' : '#64748B',
-            borderBottom: activeTab === 'final-signoff' ? '3px solid #0284C7' : '3px solid transparent',
+            color: activeTab === 'final-signoff' ? 'var(--brand-primary)' : '#64748B',
+            borderBottom: activeTab === 'final-signoff' ? '3px solid var(--brand-primary)' : '3px solid transparent',
             transition: 'all 0.15s ease',
           }}
         >
@@ -771,7 +771,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                               backgroundColor: '#F1F5F9',
                               color: '#334155',
                               padding: '3px 8px',
-                              borderRadius: '6px',
+                              borderRadius: '8px',
                               fontSize: '12px',
                               fontWeight: 700,
                               fontFamily: 'monospace',
@@ -813,7 +813,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                                   backgroundColor: ind.isRequirementFullyCovered ? '#DCFCE7' : ind.coveredRequirementsCount > 0 ? '#FEF3C7' : '#FEE2E2',
                                   color: ind.isRequirementFullyCovered ? '#15803D' : ind.coveredRequirementsCount > 0 ? '#92400E' : '#991B1B',
                                   padding: '3px 8px',
-                                  borderRadius: '6px',
+                                  borderRadius: '8px',
                                   fontSize: '11.5px',
                                   fontWeight: 700,
                                 }}
@@ -833,7 +833,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                                 backgroundColor: ind.evidenceCount > 0 ? 'var(--brand-soft)' : '#F1F5F9',
                                 color: ind.evidenceCount > 0 ? 'var(--brand-primary-hover)' : '#94A3B8',
                                 padding: '3px 8px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 fontSize: '11px',
                                 fontWeight: 600,
                               }}
@@ -853,7 +853,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                                     backgroundColor: '#DCFCE7',
                                     color: '#15803D',
                                     padding: '2px 8px',
-                                    borderRadius: '6px',
+                                    borderRadius: '8px',
                                     fontSize: '11px',
                                     fontWeight: 700,
                                     display: 'inline-flex',
@@ -872,7 +872,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                                     color: '#475569',
                                     backgroundColor: '#F8FAFC',
                                     border: '1px dashed #CBD5E1',
-                                    borderRadius: '6px',
+                                    borderRadius: '8px',
                                     padding: '6px 8px',
                                     lineHeight: 1.4,
                                     maxWidth: '280px',
@@ -894,7 +894,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                                 backgroundColor: '#FEF3C7',
                                 color: '#92400E',
                                 padding: '2px 8px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 fontSize: '11px',
                                 fontWeight: 700,
                                 display: 'inline-flex',
@@ -919,9 +919,9 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                                 alignItems: 'center',
                                 gap: '4px',
                                 backgroundColor: '#F1F5F9',
-                                color: '#0284C7',
+                                color: 'var(--brand-primary)',
                                 border: '1px solid #CBD5E1',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 padding: '5px 10px',
                                 fontSize: '12px',
                                 fontWeight: 600,
@@ -942,10 +942,10 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   gap: '4px',
-                                  backgroundColor: ind.hasPrincipalReview ? 'var(--brand-soft)' : '#0284C7',
+                                  backgroundColor: ind.hasPrincipalReview ? 'var(--brand-soft)' : 'var(--brand-primary)',
                                   color: ind.hasPrincipalReview ? 'var(--brand-primary-hover)' : '#FFFFFF',
                                   border: ind.hasPrincipalReview ? '1px solid var(--brand-border)' : 'none',
-                                  borderRadius: '6px',
+                                  borderRadius: '8px',
                                   padding: '5px 10px',
                                   fontSize: '12px',
                                   fontWeight: 600,
@@ -996,7 +996,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                         fontSize: '11px',
                         fontWeight: 700,
                         padding: '3px 8px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         fontFamily: 'monospace',
                       }}
                     >
@@ -1019,7 +1019,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                           fontSize: '11px',
                           fontWeight: 700,
                           padding: '3px 8px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                         }}
                       >
                         {p.overdueActionsCount} متأخرة
@@ -1032,7 +1032,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                         fontSize: '11px',
                         fontWeight: 700,
                         padding: '3px 8px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                       }}
                     >
                       {p.status === 'Active' ? 'نشطة' : p.status}
@@ -1130,7 +1130,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                     fontSize: '12px',
                     fontWeight: 700,
                     padding: '4px 10px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                   }}
                 >
                   {completionRequest.status === 'Pending' ? 'بانتظار المعالجة' : 'مكتمل'}
@@ -1215,7 +1215,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <FileCheck2 size={24} style={{ color: '#0284C7' }} />
+                <FileCheck2 size={24} style={{ color: 'var(--brand-primary)' }} />
                 <div>
                   <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
                     حالة الإقرار الإداري والختم الرقمي للتقرير
@@ -1233,7 +1233,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                   fontSize: '12px',
                   fontWeight: 700,
                   padding: '4px 10px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                 }}
               >
                 {finalReview.hasPrincipalAcknowledgment ? '✓ تم الإقرار الإداري' : '⏳ بانتظار الإقرار'}
@@ -1267,7 +1267,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '8px',
-                backgroundColor: '#0284C7',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#FFFFFF',
                 border: 'none',
                 borderRadius: '8px',
@@ -1315,7 +1315,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', borderBottom: '1px solid #E2E8F0', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <PlusCircle size={20} style={{ color: '#0284C7' }} />
+                <PlusCircle size={20} style={{ color: 'var(--brand-primary)' }} />
                 <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800, color: '#0F172A' }}>
                   تدوين مراجعة إدارية سريعة
                 </h3>
@@ -1331,7 +1331,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
 
             <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '12px', marginBottom: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                <span style={{ backgroundColor: '#0284C7', color: '#FFFFFF', padding: '2px 6px', borderRadius: '4px', fontSize: '11px', fontWeight: 700 }}>
+                <span style={{ backgroundColor: 'var(--brand-primary)', color: '#FFFFFF', padding: '2px 6px', borderRadius: '4px', fontSize: '11px', fontWeight: 700 }}>
                   {selectedIndicatorForReview.indicatorCode}
                 </span>
                 <span style={{ fontSize: '13px', fontWeight: 700, color: '#1E293B' }}>
@@ -1356,7 +1356,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                       style={{
                         backgroundColor: n.isPrincipal ? '#F0FDF4' : '#F8FAFC',
                         border: n.isPrincipal ? '1px solid #BBF7D0' : '1px solid #E2E8F0',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         padding: '6px 10px',
                         fontSize: '11px',
                         color: '#334155',
@@ -1438,7 +1438,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                     padding: '8px 18px',
                     borderRadius: '8px',
                     border: 'none',
-                    backgroundColor: '#0284C7',
+                    backgroundColor: 'var(--brand-primary)',
                     color: '#FFFFFF',
                     fontSize: '13px',
                     fontWeight: 700,
@@ -1485,7 +1485,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', borderBottom: '1px solid #E2E8F0', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <MessageSquare size={20} style={{ color: '#0284C7' }} />
+                <MessageSquare size={20} style={{ color: 'var(--brand-primary)' }} />
                 <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800, color: '#0F172A' }}>
                   سجل مراجعات المؤشر [{viewingNotesIndicator.indicatorCode}]
                 </h3>

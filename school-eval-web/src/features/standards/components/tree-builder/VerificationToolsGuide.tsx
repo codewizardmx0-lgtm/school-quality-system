@@ -34,10 +34,10 @@ export const VerificationToolsGuide: React.FC = () => {
       id: 'interview',
       name: 'المقابلات الفردية والجماعية',
       code: 'INTERVIEW',
-      icon: <Users className="w-5 h-5 text-amber-600" />,
-      badgeColor: 'bg-amber-100 text-amber-800 border-amber-300',
-      bgColor: 'bg-amber-50/70',
-      borderColor: 'border-amber-200',
+      icon: <Users className="w-5 h-5 text-[var(--brand-primary)]" />,
+      badgeColor: 'bg-[var(--brand-soft)] text-[var(--brand-text)] border-[var(--brand-border)]',
+      bgColor: 'bg-[var(--brand-soft)]',
+      borderColor: 'border-[var(--brand-border)]',
       description: 'مقابلات مقننة ومخططة مع قيادة المدرسة، المعلمين، الكادر الإداري، والطلاب وأولياء الأمور.',
       examples: 'مقابلة مدير المدرسة، مقابلات المعلمين التخصصية، جلسات استماع ممثلي مجالس الطلاب',
     },
@@ -46,9 +46,9 @@ export const VerificationToolsGuide: React.FC = () => {
       name: 'الاستبانات واستطلاعات الرأي',
       code: 'SURVEY',
       icon: <BarChart3 className="w-5 h-5 text-[var(--brand-primary)]" />,
-      badgeColor: 'bg-purple-100 text-purple-800 border-purple-300',
+      badgeColor: 'bg-[var(--brand-soft)] text-[var(--brand-text)] border-[var(--brand-border)]',
       bgColor: 'bg-[var(--brand-soft)]/70',
-      borderColor: 'border-purple-200',
+      borderColor: 'border-[var(--brand-border)]',
       description: 'استبانات رقمية مقاسة إحصائياً لقياس مستويات الرضا وجودة الخدمات والمناخ المدرسي العام.',
       examples: 'استبانة رضا أولياء الأمور، استبانة البيئة التعليمية للطلاب، استبانة الرضا الوظيفي للمعلمين',
     },
@@ -59,7 +59,7 @@ export const VerificationToolsGuide: React.FC = () => {
       <div className="flex items-center justify-between border-b border-slate-200 pb-3 flex-wrap gap-2">
         <div>
           <div className="flex items-center gap-2">
-            <CheckSquare className="w-5 h-5 text-amber-600" />
+            <CheckSquare className="w-5 h-5 text-[var(--brand-primary)]" />
             <h3 className="text-sm font-extrabold text-slate-900">
               أدوات ووسائل التحقق المعتمدة (Verification Tools)
             </h3>
@@ -68,7 +68,7 @@ export const VerificationToolsGuide: React.FC = () => {
             في معايير الهيئة الوطنية، يرتبط كل مؤشر بأداة أو أكثر من أدوات التحقق المعتمدة لفحص الشواهد والأدلة
           </p>
         </div>
-        <span className="text-xs font-bold text-amber-800 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+        <span className="text-xs font-bold text-[var(--brand-text)] bg-[var(--brand-soft)] px-3 py-1 rounded-full border border-[var(--brand-border)]">
           أدوات تقييم معتمدة
         </span>
       </div>

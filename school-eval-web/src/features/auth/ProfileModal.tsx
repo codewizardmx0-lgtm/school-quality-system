@@ -763,7 +763,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   onClick={handleToggleAudio}
                   style={{
                     padding: '6px 14px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                     fontSize: '12px',
                     fontWeight: 700,
                     border: 'none',

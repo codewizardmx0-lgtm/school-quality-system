@@ -350,7 +350,7 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
                   backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   border: 'none',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   padding: '5px 14px',
                   fontSize: '12px',
                   fontWeight: 700,
@@ -397,7 +397,7 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
                   backgroundColor: '#DC2626',
                   color: '#FFFFFF',
                   border: 'none',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   padding: '6px 14px',
                   fontSize: '12px',
                   fontWeight: 700,
@@ -516,10 +516,10 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <span
                   style={{
-                    backgroundColor: isPrincipal ? '#0284C7' : 'var(--brand-primary)',
+                    backgroundColor: isPrincipal ? 'var(--brand-primary)' : 'var(--brand-primary)',
                     color: '#FFFFFF',
                     padding: '2px 8px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                     fontSize: '11px',
                     fontWeight: 700,
                   }}
@@ -540,7 +540,7 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '8px',
-                  backgroundColor: isPrincipal ? '#0284C7' : 'var(--brand-primary)',
+                  backgroundColor: isPrincipal ? 'var(--brand-primary)' : 'var(--brand-primary)',
                   color: '#FFFFFF',
                   border: 'none',
                   borderRadius: '8px',

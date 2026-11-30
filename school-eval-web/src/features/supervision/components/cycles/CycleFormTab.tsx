@@ -1264,7 +1264,7 @@ export const CycleFormTab: React.FC<CycleFormTabProps> = ({
                 isSubmitting || !isCentralSupervisor || isScopeConflict
                   ? '#94A3B8'
                   : mode === 'edit'
-                  ? '#0D9488'
+                  ? 'var(--brand-primary)'
                   : 'var(--brand-primary)',
               border: 'none',
               cursor:

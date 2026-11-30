@@ -73,7 +73,7 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
               alignItems: 'center',
               gap: '4px',
               padding: '5px 10px',
-              borderRadius: '6px',
+              borderRadius: '8px',
               backgroundColor: '#FFFFFF',
               border: '1px solid #CBD5E1',
               fontSize: '11.5px',
@@ -93,7 +93,7 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
               alignItems: 'center',
               gap: '5px',
               padding: '5px 12px',
-              borderRadius: '6px',
+              borderRadius: '8px',
               backgroundColor: isMasterTableExpanded ? '#FFFFFF' : 'var(--brand-soft)',
               border: isMasterTableExpanded ? '1px solid #CBD5E1' : '1px solid var(--brand-border)',
               fontSize: '11.5px',
@@ -172,14 +172,14 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                         <span
                           style={{
                             padding: '3px 8px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             fontSize: '11px',
                             fontWeight: 700,
                             backgroundColor:
                               p.planType === 'QualityImprovement'
                                 ? 'var(--brand-soft)'
                                 : p.planType === 'StaffProfessionalDevelopment'
-                                ? '#F5F3FF'
+                                ? 'var(--brand-soft)'
                                 : '#F0FDF4',
                             color:
                               p.planType === 'QualityImprovement'
@@ -273,7 +273,7 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                           onClick={() => onSwitchPlan(p.planType, p.planId)}
                           style={{
                             padding: '4px 10px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             border: isCurrent ? '1px solid var(--brand-primary)' : '1px solid #CBD5E1',
                             backgroundColor: isCurrent ? 'var(--brand-primary)' : '#FFFFFF',
                             color: isCurrent ? '#FFFFFF' : '#334155',
@@ -395,7 +395,7 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                 backgroundColor: 'var(--brand-soft)',
                 border: '1px solid var(--brand-border)',
                 padding: '4px 10px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 fontSize: '11.5px',
                 fontWeight: 700,
                 cursor: 'pointer',

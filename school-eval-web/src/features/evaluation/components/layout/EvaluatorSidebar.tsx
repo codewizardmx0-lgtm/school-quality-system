@@ -258,7 +258,7 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderRadius: '6px',
+                borderRadius: '8px',
               }}
             >
               <X size={20} />
@@ -279,7 +279,7 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderRadius: '6px',
+                borderRadius: '8px',
               }}
             >
               <ChevronRight size={16} />
@@ -518,7 +518,7 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                   alignItems: 'center',
                   gap: '8px',
                   padding: '6px 10px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   backgroundColor: 'rgba(30, 41, 59, 0.5)',
                   fontSize: '11px',
                   fontWeight: 600,

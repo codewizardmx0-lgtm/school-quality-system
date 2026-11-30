@@ -290,7 +290,7 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
                   gap: '5px',
                   backgroundColor: 'rgba(255, 255, 255, 0.18)',
                   padding: '2px 8px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   border: '1px solid rgba(255, 255, 255, 0.3)',
                   fontWeight: 700,
                   fontSize: '12px',

@@ -174,7 +174,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
             style={{
               alignSelf: 'flex-start',
               padding: '8px 16px',
-              borderRadius: '6px',
+              borderRadius: '8px',
               backgroundColor: '#DC2626',
               color: '#FFFFFF',
               border: 'none',
@@ -203,7 +203,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
     Completed: { label: 'مكتمل المراجعة', bg: '#DCFCE7', text: '#15803D', border: '#86EFAC' },
     NeedsCompletion: { label: 'يحتاج استكمال', bg: '#FEF3C7', text: '#B45309', border: '#FCD34D' },
     Submitted: { label: 'مرفوع جديد', bg: 'var(--brand-soft)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)' },
-    UnderReview: { label: 'قيد التدقيق الإشرافي', bg: '#F5F3FF', text: 'var(--brand-text)', border: '#C4B5FD' },
+    UnderReview: { label: 'قيد التدقيق الإشرافي', bg: 'var(--sem-info-bg)', text: 'var(--brand-text)', border: 'var(--sem-info-border)' },
     Draft: { label: 'مسودة', bg: '#F1F5F9', text: '#475569', border: '#CBD5E1' },
   }[status] || { label: status, bg: '#F1F5F9', text: '#475569', border: '#CBD5E1' };
 

@@ -117,10 +117,10 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
           <button
             type="button"
             onClick={expandAllEverything}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[var(--brand-text)] bg-[var(--brand-soft)] hover:bg-[var(--brand-soft-hover)] border border-[var(--brand-border)] rounded-lg transition-colors cursor-pointer"
             title="توسيع كافة المستويات الثلاثة وعرض كامل المؤشرات"
           >
-            <Layers className="w-3.5 h-3.5 text-amber-700" />
+            <Layers className="w-3.5 h-3.5 text-[var(--brand-text)]" />
             <span>توسيع الكل (المؤشرات والفروع)</span>
           </button>
 
@@ -143,8 +143,8 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
           </button>
 
           {!isDraft && (
-            <span className="inline-flex items-center gap-1 px-3 py-1 text-xs font-bold text-amber-900 bg-amber-100 border border-amber-300 rounded-lg">
-              <Lock className="w-3 h-3 text-amber-700" />
+            <span className="inline-flex items-center gap-1 px-3 py-1 text-xs font-bold text-[var(--brand-text)] bg-[var(--brand-soft)] border border-[var(--brand-border)] rounded-lg">
+              <Lock className="w-3 h-3 text-[var(--brand-text)]" />
               <span>إصدار مُقرّ (للقراءة فقط)</span>
             </span>
           )}
@@ -177,7 +177,7 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
               return (
                 <React.Fragment key={std.standardId}>
                   {/* Level 1: Main Standard Row */}
-                  <tr className="hover:bg-amber-50/40 transition-colors bg-white font-semibold">
+                  <tr className="hover:bg-[var(--brand-soft-hover)] transition-colors bg-white font-semibold">
                     <td className="py-3.5 px-4 text-center text-xs font-bold text-slate-400">
                       {index + 1}
                     </td>
@@ -225,7 +225,7 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
                           disabled={!isDraft}
                           value={std.weight}
                           onChange={(e) => onWeightChange(std.standardId, Number(e.target.value))}
-                          className="w-20 px-2 py-1.5 text-center text-sm font-extrabold bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 text-slate-900 disabled:bg-slate-100 disabled:text-slate-500"
+                          className="w-20 px-2 py-1.5 text-center text-sm font-extrabold bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] text-slate-900 disabled:bg-slate-100 disabled:text-slate-500"
                         />
                         <span className="text-xs font-bold text-slate-500">%</span>
                       </div>
@@ -311,7 +311,7 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
                                 onClick={() => toggleSubStandard(sub.subStandardId)}
                                 className={`text-[11px] font-bold px-2 py-0.5 rounded-full border cursor-pointer transition-all ${
                                   isSubExpanded
-                                    ? 'bg-amber-100 text-amber-900 border-amber-300'
+                                    ? 'bg-[var(--brand-soft)] text-[var(--brand-text)] border-[var(--brand-border)]'
                                     : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
                                 }`}
                                 title="انقر لطي/توسيع مؤشرات هذا المعيار الفرعي"
@@ -336,7 +336,7 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
                                       Number(e.target.value)
                                     )
                                   }
-                                  className={`w-18 px-2 py-1 text-center text-xs font-bold rounded-md focus:outline-none focus:ring-1 focus:ring-amber-500 disabled:bg-slate-100 disabled:text-slate-500 ${
+                                  className={`w-18 px-2 py-1 text-center text-xs font-bold rounded-lg focus:outline-none focus:ring-1 focus:ring-[var(--brand-ring)] disabled:bg-slate-100 disabled:text-slate-500 ${
                                     isSubUnbalanced
                                       ? 'bg-white border-2 border-rose-400 text-rose-950'
                                       : 'bg-white border border-slate-300 text-slate-800'
@@ -424,7 +424,7 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
                                             Number(e.target.value)
                                           )
                                         }
-                                        className="w-16 px-1.5 py-0.5 text-center text-xs font-bold bg-white border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-amber-500 text-slate-900 disabled:bg-slate-100 disabled:text-slate-500"
+                                        className="w-16 px-1.5 py-0.5 text-center text-xs font-bold bg-white border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[var(--brand-ring)] text-slate-900 disabled:bg-slate-100 disabled:text-slate-500"
                                       />
                                       <span className="text-[10px] font-bold text-slate-400">%</span>
                                     </div>
@@ -451,8 +451,8 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
             <tr
               className={`border-t-2 font-bold ${
                 isBalanced
-                  ? 'bg-[var(--brand-soft)]/70 border-[var(--brand-border)] text-emerald-950'
-                  : 'bg-amber-50/70 border-amber-300 text-amber-950'
+                  ? 'bg-[var(--brand-soft)]/70 border-[var(--brand-border)] text-[var(--brand-text)]'
+                  : 'bg-[var(--brand-soft)] border-[var(--brand-border)] text-[var(--brand-text)]'
               }`}
             >
               <td colSpan={3} className="py-3 px-4 text-left font-bold text-xs sm:text-sm">

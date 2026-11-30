@@ -442,7 +442,7 @@ export const StandardsTreeView: React.FC<StandardsTreeViewProps> = ({
                             color: '#64748B',
                             backgroundColor: '#F1F5F9',
                             padding: '2px 7px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             fontWeight: 600,
                           }}
                         >
@@ -681,7 +681,7 @@ export const StandardsTreeView: React.FC<StandardsTreeViewProps> = ({
                                         onClick={() => onEditSubStandard(sub, std)}
                                         style={{
                                           padding: '4px 8px',
-                                          borderRadius: '6px',
+                                          borderRadius: '8px',
                                           backgroundColor: '#F8FAFC',
                                           border: '1px solid #CBD5E1',
                                           color: '#475569',
@@ -709,7 +709,7 @@ export const StandardsTreeView: React.FC<StandardsTreeViewProps> = ({
                                         }}
                                         style={{
                                           padding: '4px 8px',
-                                          borderRadius: '6px',
+                                          borderRadius: '8px',
                                           backgroundColor: '#FFF1F2',
                                           border: '1px solid #FECDD3',
                                           color: '#BE123C',
@@ -732,7 +732,7 @@ export const StandardsTreeView: React.FC<StandardsTreeViewProps> = ({
                                       onClick={() => onAddIndicator(sub, std)}
                                       style={{
                                         padding: '5px 12px',
-                                        borderRadius: '6px',
+                                        borderRadius: '8px',
                                         backgroundColor: 'var(--brand-soft)',
                                         border: '1px solid var(--brand-border)',
                                         color: 'var(--brand-primary-hover)',
@@ -790,7 +790,7 @@ export const StandardsTreeView: React.FC<StandardsTreeViewProps> = ({
                                                 fontFamily: 'monospace',
                                                 fontWeight: 800,
                                                 padding: '2px 8px',
-                                                borderRadius: '6px',
+                                                borderRadius: '8px',
                                                 backgroundColor: isSelected ? '#D97706' : '#F1F5F9',
                                                 color: isSelected ? '#FFFFFF' : '#334155',
                                               }}

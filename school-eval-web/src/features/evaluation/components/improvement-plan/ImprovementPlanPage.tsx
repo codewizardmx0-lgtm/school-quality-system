@@ -658,7 +658,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                 alignItems: 'center',
                 gap: '5px',
                 padding: '6px 14px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: 'var(--brand-primary)',
                 color: '#FFFFFF',
                 border: 'none',
@@ -811,7 +811,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                 <span
                   style={{
                     padding: '2px 8px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                     backgroundColor: 'var(--brand-soft)',
                     color: 'var(--brand-primary-hover)',
                     fontSize: '11px',
@@ -1003,7 +1003,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                     <span
                       style={{
                         padding: '3px 8px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         backgroundColor: '#F1F5F9',
                         color: '#334155',
                         fontSize: '11px',
@@ -1033,7 +1033,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                   <span
                     style={{
                       padding: '4px 10px',
-                      borderRadius: '6px',
+                      borderRadius: '8px',
                       fontSize: '11px',
                       fontWeight: 800,
                       backgroundColor:
@@ -1066,7 +1066,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                   <span
                     style={{
                       padding: '4px 10px',
-                      borderRadius: '6px',
+                      borderRadius: '8px',
                       fontSize: '11px',
                       fontWeight: 700,
                       backgroundColor:

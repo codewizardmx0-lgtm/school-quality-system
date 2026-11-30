@@ -241,7 +241,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
               color: '#94a3b8',
               cursor: 'pointer',
               padding: '6px',
-              borderRadius: '6px',
+              borderRadius: '8px',
               display: 'flex',
             }}
           >
@@ -522,7 +522,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
                     backgroundColor: '#F8FAFC',
                     fontSize: '13px',
                     fontWeight: 600,
-                    color: '#0284C7',
+                    color: 'var(--brand-primary)',
                   }}
                 >
                   قيد التنفيذ (In Progress)

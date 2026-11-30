@@ -109,7 +109,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
             fontWeight: 700,
             cursor: 'pointer',
             border: activeView === 'ai' ? '2px solid var(--brand-primary)' : '1px solid #e2e8f0',
-            backgroundColor: activeView === 'ai' ? '#f5f3ff' : '#ffffff',
+            backgroundColor: activeView === 'ai' ? 'var(--brand-soft)' : '#ffffff',
             color: activeView === 'ai' ? 'var(--brand-text)' : '#64748b',
             display: 'flex',
             alignItems: 'center',
@@ -275,7 +275,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
               <TrendingUp size={18} />
             </div>
             <div>
-              <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#064E3B', margin: 0 }}>
+              <h3 style={{ fontSize: '15px', fontWeight: 800, color: 'var(--brand-text)', margin: 0 }}>
                 نقاط القوة التمكينية الموثقة (المستويان 2 و 3)
               </h3>
               <p style={{ fontSize: '12px', color: 'var(--brand-primary-hover)', margin: '2px 0 0 0' }}>
@@ -526,7 +526,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
                             style={{
                               display: 'inline-block',
                               padding: '3px 8px',
-                              borderRadius: '6px',
+                              borderRadius: '8px',
                               fontSize: '11px',
                               fontWeight: 800,
                               backgroundColor: init.priority === 'High' ? '#FEE2E2' : 'var(--brand-soft)',
@@ -574,7 +574,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
                         </td>
                         <td style={{ padding: '14px', fontSize: '12px', color: '#334155' }}>
                           {init.humanModifications ? (
-                            <div style={{ fontStyle: 'italic', color: '#1E293B', backgroundColor: '#F8FAFC', padding: '6px 10px', borderRadius: '6px', border: '1px solid #E2E8F0' }}>
+                            <div style={{ fontStyle: 'italic', color: '#1E293B', backgroundColor: '#F8FAFC', padding: '6px 10px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
                               "{init.humanModifications}"
                             </div>
                           ) : (
@@ -592,7 +592,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
                                 alignItems: 'center',
                                 gap: '4px',
                                 padding: '6px 12px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 backgroundColor: isAccepted ? 'var(--brand-soft)' : 'var(--brand-primary)',
                                 color: isAccepted ? 'var(--brand-text)' : '#FFFFFF',
                                 border: isAccepted ? '1px solid var(--brand-border)' : 'none',
@@ -611,7 +611,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
                                 onClick={() => updateRecommendationStatus(init.id, isIgnored ? 'PendingReview' : 'Ignored')}
                                 style={{
                                   padding: '6px 10px',
-                                  borderRadius: '6px',
+                                  borderRadius: '8px',
                                   backgroundColor: '#F1F5F9',
                                   color: '#64748B',
                                   border: '1px solid #CBD5E1',

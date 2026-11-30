@@ -125,8 +125,8 @@ export const BackupArchiveTable: React.FC<BackupArchiveTableProps> = ({
                   <span
                     style={{
                       padding: '2px 8px',
-                      borderRadius: '6px',
-                      backgroundColor: b.backupType === 'full' ? 'var(--brand-soft)' : b.backupType === 'db_only' ? '#F5F3FF' : '#FEF3C7',
+                      borderRadius: '8px',
+                      backgroundColor: b.backupType === 'full' ? 'var(--brand-soft)' : b.backupType === 'db_only' ? 'var(--brand-soft)' : '#FEF3C7',
                       color: b.backupType === 'full' ? 'var(--brand-primary-hover)' : b.backupType === 'db_only' ? 'var(--brand-text)' : '#B45309',
                       fontSize: '0.7rem',
                       fontWeight: 600,

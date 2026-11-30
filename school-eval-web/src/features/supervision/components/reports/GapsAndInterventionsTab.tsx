@@ -25,10 +25,10 @@ export const GapsAndInterventionsTab: React.FC<GapsAndInterventionsTabProps> = (
       {policySynthesisNote && (
         <div
           style={{
-            backgroundColor: '#F0FDFA',
+            backgroundColor: 'var(--brand-soft)',
             borderRadius: '12px',
-            border: '1px solid #99F6E4',
-            borderRight: '5px solid #0D9488',
+            border: '1px solid var(--brand-border)',
+            borderRight: '5px solid var(--brand-primary)',
             padding: '18px 24px',
             boxShadow: '0 1px 3px rgba(0, 0, 0, 0.03)',
             display: 'flex',
@@ -41,8 +41,8 @@ export const GapsAndInterventionsTab: React.FC<GapsAndInterventionsTabProps> = (
               width: '36px',
               height: '36px',
               borderRadius: '8px',
-              backgroundColor: '#CCFBF1',
-              color: '#0F766E',
+              backgroundColor: 'var(--brand-soft-hover)',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -53,10 +53,10 @@ export const GapsAndInterventionsTab: React.FC<GapsAndInterventionsTabProps> = (
             <Compass size={20} />
           </div>
           <div style={{ flex: 1 }}>
-            <h3 style={{ fontSize: '14px', fontWeight: 800, color: '#0F766E', margin: 0, marginBottom: '4px' }}>
+            <h3 style={{ fontSize: '14px', fontWeight: 800, color: 'var(--brand-primary)', margin: 0, marginBottom: '4px' }}>
               خلاصة الرصد والتوجيه الإشرافي الميداني (FR-SUP-14)
             </h3>
-            <p style={{ fontSize: '13px', color: '#134E4A', lineHeight: 1.6, margin: 0 }}>
+            <p style={{ fontSize: '13px', color: 'var(--brand-text)', lineHeight: 1.6, margin: 0 }}>
               {policySynthesisNote}
             </p>
           </div>
@@ -97,7 +97,7 @@ export const GapsAndInterventionsTab: React.FC<GapsAndInterventionsTabProps> = (
                 style={{
                   width: '24px',
                   height: '24px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   backgroundColor: 'var(--brand-soft)',
                   color: 'var(--brand-primary)',
                   display: 'flex',
@@ -189,7 +189,7 @@ export const GapsAndInterventionsTab: React.FC<GapsAndInterventionsTabProps> = (
                 style={{
                   width: '24px',
                   height: '24px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   backgroundColor: '#FFF1F2',
                   color: '#DC2626',
                   display: 'flex',

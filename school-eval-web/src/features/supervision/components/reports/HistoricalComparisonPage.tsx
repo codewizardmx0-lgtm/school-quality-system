@@ -186,7 +186,7 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
                     backgroundColor: '#F1F5F9',
                     border: '1px solid #E2E8F0',
                     padding: '2px 8px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                   }}
                 >
                   إصدار المعايير: v{historicalData.baseCycle.versionNo}
@@ -217,7 +217,7 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
                   color: '#0F172A',
                   backgroundColor: '#F8FAFC',
                   border: '1px solid #CBD5E1',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                 }}
               >
                 {cyclesList && cyclesList.length > 0 ? (
@@ -253,7 +253,7 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
                   color: '#0F172A',
                   backgroundColor: isSingleCycle ? '#F1F5F9' : '#F8FAFC',
                   border: isSameCycle ? '1px solid #F59E0B' : '1px solid #CBD5E1',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   cursor: isSingleCycle ? 'not-allowed' : 'pointer',
                 }}
                 disabled={isSingleCycle || cyclesList.length <= 1}
@@ -415,7 +415,7 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
                   padding: '7px 14px',
                   backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   fontSize: '12px',
                   fontWeight: 700,
                   border: 'none',
@@ -437,7 +437,7 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
                   backgroundColor: '#FFFFFF',
                   color: '#334155',
                   border: '1px solid #CBD5E1',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   fontSize: '12px',
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -628,7 +628,7 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
               backgroundColor: 'var(--brand-soft)',
               color: 'var(--brand-primary)',
               border: '1px solid var(--brand-border)',
-              borderRadius: '6px',
+              borderRadius: '8px',
               fontSize: '12px',
               fontWeight: 700,
               cursor: 'pointer',
@@ -649,7 +649,7 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
               backgroundColor: '#F8FAFC',
               color: '#475569',
               border: '1px solid #CBD5E1',
-              borderRadius: '6px',
+              borderRadius: '8px',
               fontSize: '12px',
               fontWeight: 600,
               cursor: 'pointer',

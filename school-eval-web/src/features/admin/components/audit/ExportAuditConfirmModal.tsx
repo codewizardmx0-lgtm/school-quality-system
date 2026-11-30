@@ -186,7 +186,7 @@ export const ExportAuditConfirmModal: React.FC<ExportAuditConfirmModalProps> = (
                           backgroundColor: 'var(--brand-soft)',
                           color: 'var(--brand-primary-hover)',
                           padding: '2px 8px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           border: '1px solid var(--brand-border)',
                         }}
                       >

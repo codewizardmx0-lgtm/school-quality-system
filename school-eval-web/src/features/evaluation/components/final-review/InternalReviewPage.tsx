@@ -675,7 +675,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
                         }}
                         style={{
                           padding: '4px 10px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           backgroundColor: '#FFFFFF',
                           border: '1px solid #FECACA',
                           color: '#DC2626',
@@ -700,7 +700,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
                         }}
                         style={{
                           padding: '4px 10px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           backgroundColor: '#FFFFFF',
                           border: '1px solid #FECACA',
                           color: '#DC2626',
@@ -760,7 +760,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
                             alignItems: 'center',
                             gap: '6px',
                             padding: '5px 10px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             backgroundColor: '#FFFFFF',
                             border: '1px solid #FCA5A5',
                             color: '#991B1B',
@@ -820,7 +820,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
                   fontSize: '11px',
                   fontWeight: 700,
                   padding: '3px 8px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   backgroundColor: 'var(--brand-soft)',
                   color: 'var(--brand-primary)',
                 }}
@@ -878,7 +878,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
                   fontSize: '11px',
                   fontWeight: 700,
                   padding: '3px 8px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   backgroundColor: (isLocked || submissionStatus === 'Submitted') ? 'var(--brand-soft)' : 'var(--brand-soft)',
                   color: (isLocked || submissionStatus === 'Submitted') ? 'var(--brand-primary)' : 'var(--brand-primary)',
                 }}
@@ -894,7 +894,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
                 </span>
               </div>
               <div style={{ color: '#64748B' }}>البصمة المشفرة للبيانات:</div>
-              <div style={{ fontSize: '10px', color: '#64748B', wordBreak: 'break-all', fontFamily: 'monospace', backgroundColor: '#F8FAFC', padding: '6px 8px', borderRadius: '6px', border: '1px solid #E2E8F0' }}>
+              <div style={{ fontSize: '10px', color: '#64748B', wordBreak: 'break-all', fontFamily: 'monospace', backgroundColor: '#F8FAFC', padding: '6px 8px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
                 {isLoadingCheck ? 'جاري التحقق من بصمة التشفير...' : activeDigitalHash}
               </div>
             </div>
@@ -1121,7 +1121,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
                         fontSize: '12px',
                         fontWeight: 800,
                         padding: '3px 8px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         backgroundColor: 'var(--brand-soft)',
                         color: 'var(--brand-text)',
                         border: '1px solid var(--brand-border)',

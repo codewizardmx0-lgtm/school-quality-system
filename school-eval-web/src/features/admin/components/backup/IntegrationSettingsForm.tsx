@@ -222,7 +222,7 @@ export const IntegrationSettingsForm: React.FC<IntegrationSettingsFormProps> = (
       <div style={cardStyle}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{ width: '36px', height: '36px', borderRadius: '8px', backgroundColor: '#CFFAFE', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0891B2' }}>
+            <div style={{ width: '36px', height: '36px', borderRadius: '8px', backgroundColor: 'var(--brand-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--brand-primary)' }}>
               <HardDrive size={20} />
             </div>
             <div>

@@ -125,21 +125,21 @@ export const VerificationToolsManagerModal: React.FC<VerificationToolsManagerMod
         dir="rtl"
       >
         {/* Header */}
-        <div className="bg-gradient-to-l from-amber-800 to-amber-900 px-6 py-5 text-white flex items-center justify-between">
+        <div className="bg-gradient-to-l from-[var(--brand-primary)] to-[var(--brand-primary-hover)] px-6 py-5 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-700/60 flex items-center justify-center border border-amber-500/30">
-              <FileCheck className="w-5 h-5 text-amber-200" />
+            <div className="w-10 h-10 rounded-xl bg-[var(--brand-primary)] flex items-center justify-center border border-[var(--brand-primary)]">
+              <FileCheck className="w-5 h-5 text-[var(--brand-primary)]" />
             </div>
             <div>
               <h3 className="text-lg font-bold">إدارة أدوات ووسائل التحقق المعتمدة</h3>
-              <p className="text-xs text-amber-200 mt-0.5">
+              <p className="text-xs text-[var(--brand-primary)] mt-0.5">
                 تخصيص وإضافة أدوات جمع الأدلة والشواهد وربطها بالمؤشرات المعيارية بمرونة كاملة
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg text-amber-200 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-2 rounded-lg text-[var(--brand-primary)] hover:text-white hover:bg-white/10 transition-colors"
             title="إغلاق"
           >
             <X className="w-5 h-5" />
@@ -163,9 +163,9 @@ export const VerificationToolsManagerModal: React.FC<VerificationToolsManagerMod
 
         <div className="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
           {/* Add New Tool Form */}
-          <div className="bg-amber-50/60 border border-amber-200/80 rounded-xl p-4 space-y-3">
-            <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
-              <Plus className="w-4 h-4 text-amber-700" />
+          <div className="bg-[var(--brand-soft)] border border-[var(--brand-border)] rounded-xl p-4 space-y-3">
+            <div className="flex items-center gap-2 text-[var(--brand-text)] font-bold text-sm">
+              <Plus className="w-4 h-4 text-[var(--brand-text)]" />
               <span>إضافة أداة تحقق جديدة</span>
             </div>
 
@@ -180,7 +180,7 @@ export const VerificationToolsManagerModal: React.FC<VerificationToolsManagerMod
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="مثال: فحص السجلات الأكاديمية والوثائق"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] bg-white"
                     required
                   />
                 </div>
@@ -192,7 +192,7 @@ export const VerificationToolsManagerModal: React.FC<VerificationToolsManagerMod
                   <select
                     value={toolType}
                     onChange={(e) => setToolType(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] bg-white"
                   >
                     <option value="وثائق وسجلات">وثائق وسجلات</option>
                     <option value="ميداني">ميداني / ملاحظة</option>
@@ -213,7 +213,7 @@ export const VerificationToolsManagerModal: React.FC<VerificationToolsManagerMod
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="إرشادات مختصرة لكيفية تطبيق الأداة من قبل المقيم..."
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] bg-white"
                 />
               </div>
 
@@ -221,7 +221,7 @@ export const VerificationToolsManagerModal: React.FC<VerificationToolsManagerMod
                 <button
                   type="submit"
                   disabled={isSubmitting || !name.trim()}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-amber-800 hover:bg-amber-900 text-white text-xs font-bold rounded-lg transition-colors shadow-sm disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white text-xs font-bold rounded-lg transition-colors shadow-sm disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>
@@ -243,7 +243,7 @@ export const VerificationToolsManagerModal: React.FC<VerificationToolsManagerMod
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
-                <ShieldCheck className="w-4 h-4 text-amber-700" />
+                <ShieldCheck className="w-4 h-4 text-[var(--brand-text)]" />
                 <span>قائمة الأدوات المعتمدة حالياً ({tools.length})</span>
               </div>
               <span className="text-xs text-slate-500">
@@ -253,7 +253,7 @@ export const VerificationToolsManagerModal: React.FC<VerificationToolsManagerMod
 
             {isLoading ? (
               <div className="py-12 flex flex-col items-center justify-center text-slate-500 text-sm gap-2">
-                <Loader2 className="w-6 h-6 animate-spin text-amber-700" />
+                <Loader2 className="w-6 h-6 animate-spin text-[var(--brand-text)]" />
                 <span>جاري تحميل أدوات التحقق...</span>
               </div>
             ) : tools.length === 0 ? (
@@ -269,10 +269,10 @@ export const VerificationToolsManagerModal: React.FC<VerificationToolsManagerMod
                   return (
                     <div
                       key={tool.toolId}
-                      className="p-3.5 bg-white border border-slate-200 rounded-xl hover:border-amber-300 transition-all shadow-xs flex items-center justify-between gap-4"
+                      className="p-3.5 bg-white border border-slate-200 rounded-xl hover:border-[var(--brand-primary)] transition-all shadow-xs flex items-center justify-between gap-4"
                     >
                       <div className="flex items-start gap-3 flex-1 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-amber-100/70 border border-amber-200 flex items-center justify-center flex-shrink-0 text-amber-800">
+                        <div className="w-8 h-8 rounded-lg bg-[var(--brand-soft)] border border-[var(--brand-border)] flex items-center justify-center flex-shrink-0 text-[var(--brand-text)]">
                           <Tag className="w-4 h-4" />
                         </div>
                         <div className="flex-1 min-w-0">
@@ -351,7 +351,7 @@ export const VerificationToolsManagerModal: React.FC<VerificationToolsManagerMod
         {/* Footer */}
         <div className="bg-slate-50 px-6 py-4 border-t border-slate-200 flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs text-slate-500">
-            <Info className="w-4 h-4 text-amber-700" />
+            <Info className="w-4 h-4 text-[var(--brand-text)]" />
             <span>تظهر هذه الأدوات تلقائياً في نافذة تحرير المؤشرات لاختيار ما يناسب كل مؤشر.</span>
           </div>
           <button

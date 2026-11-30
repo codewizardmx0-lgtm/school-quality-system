@@ -140,7 +140,7 @@ export const CycleSchoolsSelectorCard: React.FC<CycleSchoolsSelectorCardProps> =
                 gap: '6px',
                 backgroundColor: '#FFFFFF',
                 border: '1px solid #CBD5E1',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 padding: '6px 10px',
                 flex: 1,
                 minWidth: '200px',
@@ -174,7 +174,7 @@ export const CycleSchoolsSelectorCard: React.FC<CycleSchoolsSelectorCardProps> =
                 }}
                 style={{
                   padding: '5px 10px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   border: '1px solid #CBD5E1',
                   backgroundColor: '#FFFFFF',
                   fontSize: '11.5px',
@@ -193,7 +193,7 @@ export const CycleSchoolsSelectorCard: React.FC<CycleSchoolsSelectorCardProps> =
                 }}
                 style={{
                   padding: '5px 10px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   border: '1px solid #CBD5E1',
                   backgroundColor: '#FFFFFF',
                   fontSize: '11.5px',
@@ -212,7 +212,7 @@ export const CycleSchoolsSelectorCard: React.FC<CycleSchoolsSelectorCardProps> =
                   color: selectedSchoolIds.length > 0 ? 'var(--brand-text)' : '#94A3B8',
                   backgroundColor: selectedSchoolIds.length > 0 ? 'var(--brand-soft)' : '#F1F5F9',
                   padding: '4px 8px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                 }}
               >
                 تم تحديد {selectedSchoolIds.length} من أصل {availableSchools.length} مدرسة
@@ -251,7 +251,7 @@ export const CycleSchoolsSelectorCard: React.FC<CycleSchoolsSelectorCardProps> =
                       alignItems: 'center',
                       gap: '10px',
                       padding: '8px 12px',
-                      borderRadius: '6px',
+                      borderRadius: '8px',
                       border: isChecked ? '1px solid var(--brand-primary)' : '1px solid #E2E8F0',
                       backgroundColor: isChecked ? 'var(--brand-soft)' : '#FFFFFF',
                       cursor: 'pointer',

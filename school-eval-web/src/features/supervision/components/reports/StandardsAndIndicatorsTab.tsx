@@ -134,13 +134,13 @@ export const StandardsAndIndicatorsTab: React.FC<StandardsAndIndicatorsTabProps>
                   onClick={() => setSelectedBenchmark(pill.id)}
                   style={{
                     padding: '5px 10px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                     fontSize: '12px',
                     fontWeight: isActive ? 700 : 500,
                     cursor: 'pointer',
-                    border: `1px solid ${isActive ? (pill.border || '#0F766E') : '#E2E8F0'}`,
-                    backgroundColor: isActive ? (pill.bg || '#F0FDFA') : '#FFFFFF',
-                    color: isActive ? (pill.color || '#0F766E') : '#64748B',
+                    border: `1px solid ${isActive ? (pill.border || 'var(--brand-primary)') : '#E2E8F0'}`,
+                    backgroundColor: isActive ? (pill.bg || 'var(--brand-soft)') : '#FFFFFF',
+                    color: isActive ? (pill.color || 'var(--brand-primary)') : '#64748B',
                     transition: 'all 0.15s ease',
                   }}
                 >
@@ -161,7 +161,7 @@ export const StandardsAndIndicatorsTab: React.FC<StandardsAndIndicatorsTabProps>
               backgroundColor: '#F8FAFC',
               color: '#475569',
               border: '1px solid #E2E8F0',
-              borderRadius: '6px',
+              borderRadius: '8px',
               fontSize: '12px',
               fontWeight: 600,
               cursor: 'pointer',
@@ -177,7 +177,7 @@ export const StandardsAndIndicatorsTab: React.FC<StandardsAndIndicatorsTabProps>
               backgroundColor: '#F8FAFC',
               color: '#475569',
               border: '1px solid #E2E8F0',
-              borderRadius: '6px',
+              borderRadius: '8px',
               fontSize: '12px',
               fontWeight: 600,
               cursor: 'pointer',
@@ -229,8 +229,8 @@ export const StandardsAndIndicatorsTab: React.FC<StandardsAndIndicatorsTabProps>
                     style={{
                       width: '28px',
                       height: '28px',
-                      borderRadius: '6px',
-                      backgroundColor: isExpanded ? '#0F766E' : '#F1F5F9',
+                      borderRadius: '8px',
+                      backgroundColor: isExpanded ? 'var(--brand-primary)' : '#F1F5F9',
                       color: isExpanded ? '#FFFFFF' : '#475569',
                       display: 'flex',
                       alignItems: 'center',
@@ -247,8 +247,8 @@ export const StandardsAndIndicatorsTab: React.FC<StandardsAndIndicatorsTabProps>
                         style={{
                           fontSize: '11px',
                           fontWeight: 700,
-                          backgroundColor: '#E0F2FE',
-                          color: '#0369A1',
+                          backgroundColor: 'var(--brand-soft)',
+                          color: 'var(--brand-primary)',
                           padding: '1px 6px',
                           borderRadius: '4px',
                         }}
@@ -263,11 +263,11 @@ export const StandardsAndIndicatorsTab: React.FC<StandardsAndIndicatorsTabProps>
                           style={{
                             fontSize: '11px',
                             fontWeight: 700,
-                            color: '#0D9488',
-                            backgroundColor: '#F0FDFA',
+                            color: 'var(--brand-primary)',
+                            backgroundColor: 'var(--brand-soft)',
                             padding: '1px 6px',
                             borderRadius: '4px',
-                            border: '1px solid #CCFBF1',
+                            border: '1px solid var(--brand-soft-hover)',
                           }}
                         >
                           الوزن: {std.weight}%
@@ -295,7 +295,7 @@ export const StandardsAndIndicatorsTab: React.FC<StandardsAndIndicatorsTabProps>
                   <span
                     style={{
                       padding: '4px 10px',
-                      borderRadius: '6px',
+                      borderRadius: '8px',
                       fontSize: '12px',
                       fontWeight: 700,
                       backgroundColor:

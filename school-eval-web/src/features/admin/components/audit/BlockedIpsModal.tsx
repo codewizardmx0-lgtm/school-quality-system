@@ -134,7 +134,7 @@ export const BlockedIpsModal: React.FC<BlockedIpsModalProps> = ({
                     <span
                       style={{
                         padding: '2px 8px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         backgroundColor: '#DC2626',
                         color: '#fff',
                         fontFamily: 'monospace',

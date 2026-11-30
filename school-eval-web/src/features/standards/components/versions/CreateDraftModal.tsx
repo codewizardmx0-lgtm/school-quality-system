@@ -77,7 +77,7 @@ export const CreateDraftModal: React.FC<CreateDraftModalProps> = ({
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-300 flex items-center justify-center text-amber-700">
+            <div className="w-9 h-9 rounded-xl bg-[var(--brand-soft)] border border-[var(--brand-border)] flex items-center justify-center text-[var(--brand-text)]">
               <FilePlus2 className="w-5 h-5" />
             </div>
             <div>
@@ -116,7 +116,7 @@ export const CreateDraftModal: React.FC<CreateDraftModalProps> = ({
               value={cloneFromId || ''}
               onChange={(e) => setCloneFromId(Number(e.target.value) || undefined)}
               disabled={isSubmitting}
-              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 text-slate-800"
+              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] text-slate-800"
             >
               <option value="">بدء مسودة جديدة فارغة</option>
               {activeVersions.map((v) => (
@@ -142,7 +142,7 @@ export const CreateDraftModal: React.FC<CreateDraftModalProps> = ({
               value={versionNo}
               onChange={(e) => setVersionNo(e.target.value)}
               disabled={isSubmitting}
-              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 text-slate-800 placeholder-slate-400"
+              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] text-slate-800 placeholder-slate-400"
             />
           </div>
 
@@ -157,7 +157,7 @@ export const CreateDraftModal: React.FC<CreateDraftModalProps> = ({
               value={sourceNumber}
               onChange={(e) => setSourceNumber(e.target.value)}
               disabled={isSubmitting}
-              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 text-slate-800 placeholder-slate-400"
+              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] text-slate-800 placeholder-slate-400"
             />
           </div>
 
@@ -172,7 +172,7 @@ export const CreateDraftModal: React.FC<CreateDraftModalProps> = ({
               value={sourceDescription}
               onChange={(e) => setSourceDescription(e.target.value)}
               disabled={isSubmitting}
-              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 text-slate-800 placeholder-slate-400"
+              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] text-slate-800 placeholder-slate-400"
             />
           </div>
 
@@ -190,7 +190,7 @@ export const CreateDraftModal: React.FC<CreateDraftModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 px-5 py-2 text-sm font-bold text-white bg-amber-600 hover:bg-amber-700 active:bg-amber-800 rounded-lg shadow-sm shadow-amber-600/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2 text-sm font-bold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] active:bg-[var(--brand-primary-hover)] rounded-lg shadow-sm shadow-amber-600/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {isSubmitting ? (
                 <>

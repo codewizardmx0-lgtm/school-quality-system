@@ -194,14 +194,14 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
             padding: '18px 20px',
             backgroundColor: '#FFFFFF',
             borderRadius: '12px',
-            border: activeFilter === 'resubmitted' ? '2px solid #0284C7' : '1px solid #E2E8F0',
+            border: activeFilter === 'resubmitted' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
             boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
             cursor: 'pointer',
             transition: 'all 0.15s ease',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 700, color: '#0369A1' }}>
+            <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-primary)' }}>
               أُعيد رفعها للمراجعة
             </span>
             <div
@@ -209,20 +209,20 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
                 width: '36px',
                 height: '36px',
                 borderRadius: '8px',
-                backgroundColor: '#E0F2FE',
+                backgroundColor: 'var(--brand-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#0284C7',
+                color: 'var(--brand-primary)',
               }}
             >
               <RotateCcw size={18} />
             </div>
           </div>
-          <div style={{ fontSize: '26px', fontWeight: 900, color: '#0369A1' }}>
+          <div style={{ fontSize: '26px', fontWeight: 900, color: 'var(--brand-primary)' }}>
             {summary.resubmittedRequests}
           </div>
-          <div style={{ fontSize: '11px', color: '#0284C7', marginTop: '4px' }}>
+          <div style={{ fontSize: '11px', color: 'var(--brand-primary)', marginTop: '4px' }}>
             مخرجات محدّثة تنتظر إعادة تدقيق المشرف
           </div>
         </div>
@@ -325,9 +325,9 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
               borderRadius: '8px',
               fontSize: '12px',
               fontWeight: 700,
-              border: activeFilter === 'resubmitted' ? '1px solid #0284C7' : '1px solid #E2E8F0',
-              backgroundColor: activeFilter === 'resubmitted' ? '#E0F2FE' : '#FFFFFF',
-              color: activeFilter === 'resubmitted' ? '#0369A1' : '#64748B',
+              border: activeFilter === 'resubmitted' ? '1px solid var(--brand-primary)' : '1px solid #E2E8F0',
+              backgroundColor: activeFilter === 'resubmitted' ? 'var(--brand-soft)' : '#FFFFFF',
+              color: activeFilter === 'resubmitted' ? 'var(--brand-primary)' : '#64748B',
               cursor: 'pointer',
             }}
           >
@@ -530,7 +530,7 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
                       backgroundColor: req.isOverdue
                         ? '#FFF5F5'
                         : req.isResubmitted
-                        ? '#F0F9FF'
+                        ? 'var(--brand-soft)'
                         : idx % 2 === 0
                         ? '#FFFFFF'
                         : '#FAFAFA',
@@ -559,7 +559,7 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
                           fontSize: '11px',
                           fontWeight: 700,
                           padding: '3px 8px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           backgroundColor: '#F1F5F9',
                           color: '#334155',
                           display: 'inline-block',
@@ -581,7 +581,7 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
                           fontSize: '11px',
                           fontWeight: 700,
                           padding: '3px 8px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           backgroundColor: 'var(--brand-soft)',
                           color: 'var(--brand-primary)',
                           border: '1px solid var(--brand-soft-hover)',
@@ -658,21 +658,21 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
                           fontSize: '11px',
                           fontWeight: 800,
                           padding: '4px 10px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: '5px',
                           backgroundColor: req.isOverdue
                             ? '#FEE2E2'
                             : req.isResubmitted
-                            ? '#E0F2FE'
+                            ? 'var(--brand-soft)'
                             : req.status === 'Open'
                             ? '#FEF3C7'
                             : 'var(--brand-soft)',
                           color: req.isOverdue
                             ? '#DC2626'
                             : req.isResubmitted
-                            ? '#0284C7'
+                            ? 'var(--brand-primary)'
                             : req.status === 'Open'
                             ? '#B45309'
                             : 'var(--brand-primary)',
@@ -718,7 +718,7 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
                             padding: '6px 10px',
                             backgroundColor: '#FFFFFF',
                             border: '1px solid #CBD5E1',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             color: '#475569',
                             fontSize: '11px',
                             fontWeight: 700,
@@ -742,7 +742,7 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
                               padding: '6px 10px',
                               backgroundColor: '#FFFBEB',
                               border: '1px solid #FDE68A',
-                              borderRadius: '6px',
+                              borderRadius: '8px',
                               color: '#B45309',
                               fontSize: '11px',
                               fontWeight: 700,
@@ -765,9 +765,9 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
                             title="الانتقال لمراجعة وتدقيق المخرج المحدّث في الشاشة 4"
                             style={{
                               padding: '6px 10px',
-                              backgroundColor: '#0284C7',
+                              backgroundColor: 'var(--brand-primary)',
                               border: 'none',
-                              borderRadius: '6px',
+                              borderRadius: '8px',
                               color: '#FFFFFF',
                               fontSize: '11px',
                               fontWeight: 700,

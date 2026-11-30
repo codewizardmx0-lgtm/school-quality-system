@@ -212,7 +212,7 @@ export const AddSupervisorMemoModal: React.FC<AddSupervisorMemoModalProps> = ({
               color: '#94A3B8',
               cursor: 'pointer',
               padding: '6px',
-              borderRadius: '6px',
+              borderRadius: '8px',
             }}
           >
             <X size={20} />
@@ -442,7 +442,7 @@ export const AddSupervisorMemoModal: React.FC<AddSupervisorMemoModalProps> = ({
                   style={{
                     width: '100%',
                     padding: '8px 10px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                     border: '1px solid #CBD5E1',
                     fontSize: '12px',
                     color: '#0F172A',
@@ -478,7 +478,7 @@ export const AddSupervisorMemoModal: React.FC<AddSupervisorMemoModalProps> = ({
                   style={{
                     width: '100%',
                     padding: '8px 10px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                     border: '1px solid #CBD5E1',
                     fontSize: '12px',
                     color: '#0F172A',
@@ -514,7 +514,7 @@ export const AddSupervisorMemoModal: React.FC<AddSupervisorMemoModalProps> = ({
                   style={{
                     width: '100%',
                     padding: '8px 10px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                     border: '1px solid #CBD5E1',
                     fontSize: '12px',
                     color: '#0F172A',

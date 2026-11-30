@@ -644,7 +644,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
         style={{
           flex: '1 1 50%',
           backgroundColor: theme.colors.primary[900],
-          backgroundImage: 'radial-gradient(circle at 20% 20%, var(--brand-text) 0%, #064E3B 50%, #022C22 100%)',
+          backgroundImage: 'var(--brand-hero-gradient)',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',

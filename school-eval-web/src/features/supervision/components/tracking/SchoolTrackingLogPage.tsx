@@ -84,7 +84,7 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
   const getMemoBadgeStyle = (type: string) => {
     switch (type) {
       case 'زيارة ميدانية':
-        return { bg: '#F5F3FF', text: 'var(--brand-text)', border: 'var(--brand-border)', icon: MapPin };
+        return { bg: 'var(--brand-soft)', text: 'var(--brand-text)', border: 'var(--brand-border)', icon: MapPin };
       case 'اتصال هاتفي':
         return { bg: '#FEF3C7', text: '#92400E', border: '#FDE68A', icon: PhoneCall };
       case 'مذكرة تصحيحية / تعقيبية':
@@ -145,7 +145,7 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
                   color: 'var(--brand-primary)',
                   backgroundColor: 'var(--brand-soft)',
                   padding: '3px 10px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   border: '1px solid var(--brand-border)',
                 }}
               >
@@ -405,7 +405,7 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
               width: '42px',
               height: '42px',
               borderRadius: '10px',
-              backgroundColor: '#F5F3FF',
+              backgroundColor: 'var(--brand-soft)',
               color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
@@ -713,7 +713,7 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
                             fontSize: '11.5px',
                             fontWeight: 800,
                             padding: '3px 10px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             backgroundColor: badge.bg,
                             color: badge.text,
                             border: `1px solid ${badge.border}`,
@@ -767,7 +767,7 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
                               color: 'var(--brand-primary)',
                               backgroundColor: 'var(--brand-soft)',
                               padding: '3px 8px',
-                              borderRadius: '6px',
+                              borderRadius: '8px',
                               border: '1px solid var(--brand-border)',
                               fontWeight: 700,
                             }}
@@ -783,7 +783,7 @@ export const SchoolTrackingLogPage: React.FC<SchoolTrackingLogPageProps> = ({
                               color: '#64748B',
                               backgroundColor: '#F1F5F9',
                               padding: '3px 8px',
-                              borderRadius: '6px',
+                              borderRadius: '8px',
                               border: '1px solid #E2E8F0',
                               fontWeight: 600,
                             }}

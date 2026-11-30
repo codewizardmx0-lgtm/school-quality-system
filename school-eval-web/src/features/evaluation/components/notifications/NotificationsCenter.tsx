@@ -219,7 +219,7 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
               backdropFilter: 'blur(8px)',
             }}
           >
-            <Bell size={26} color="#38BDF8" />
+            <Bell size={26} color="var(--brand-on-dark)" />
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -233,7 +233,7 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                   padding: '2px 8px',
                   borderRadius: '12px',
                   backgroundColor: 'rgba(56, 189, 248, 0.2)',
-                  color: '#38BDF8',
+                  color: 'var(--brand-on-dark)',
                 }}
               >
                 {notifications.filter((n) => !n.isRead).length} غير مقروء
@@ -252,7 +252,7 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
             style={{
               padding: '8px 14px',
               borderRadius: '8px',
-              backgroundColor: unreadOnly ? '#38BDF8' : 'rgba(255, 255, 255, 0.12)',
+              backgroundColor: unreadOnly ? 'var(--brand-on-dark)' : 'rgba(255, 255, 255, 0.12)',
               color: unreadOnly ? '#0F172A' : '#FFFFFF',
               border: 'none',
               fontSize: '12px',
@@ -522,7 +522,7 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                 alignItems: 'center',
                 gap: '5px',
                 padding: '3px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: 'var(--brand-soft)',
                 border: '1px solid var(--brand-border)',
                 color: 'var(--brand-text)',
@@ -542,7 +542,7 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                 alignItems: 'center',
                 gap: '5px',
                 padding: '3px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: category === 'completion' ? '#FFFBEB' : category === 'improvement' ? 'var(--brand-soft)' : 'var(--brand-soft)',
                 border: `1px solid ${category === 'completion' ? '#FDE68A' : category === 'improvement' ? 'var(--brand-border)' : 'var(--brand-border)'}`,
                 color: category === 'completion' ? '#92400E' : category === 'improvement' ? 'var(--brand-text)' : 'var(--brand-text)',
@@ -564,7 +564,7 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                 alignItems: 'center',
                 gap: '5px',
                 padding: '3px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#F0FDF4',
                 border: '1px solid #BBF7D0',
                 color: '#15803D',
@@ -584,7 +584,7 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                 alignItems: 'center',
                 gap: '5px',
                 padding: '3px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#F1F5F9',
                 border: '1px solid #CBD5E1',
                 color: '#334155',
@@ -602,7 +602,7 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
             onClick={clearAllFilters}
             style={{
               padding: '3px 8px',
-              borderRadius: '6px',
+              borderRadius: '8px',
               backgroundColor: '#FEF2F2',
               border: '1px solid #FECACA',
               color: '#DC2626',
@@ -637,8 +637,8 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
             onClick={fetchNotifications}
             style={{
               padding: '6px 16px',
-              borderRadius: '6px',
-              backgroundColor: '#0F766E',
+              borderRadius: '8px',
+              backgroundColor: 'var(--brand-primary)',
               color: '#FFFFFF',
               fontWeight: 700,
               fontSize: '12px',
@@ -679,14 +679,14 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                 style={{
                   backgroundColor: '#FFFFFF',
                   borderRadius: '14px',
-                  border: isUnread ? '1.5px solid #0F766E' : '1px solid #E2E8F0',
+                  border: isUnread ? '1.5px solid var(--brand-primary)' : '1px solid #E2E8F0',
                   padding: '18px 22px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: '16px',
                   flexWrap: 'wrap',
-                  boxShadow: isUnread ? '0 4px 12px rgba(15, 118, 110, 0.08)' : '0 1px 3px rgba(0,0,0,0.02)',
+                  boxShadow: isUnread ? 'var(--brand-glow)' : '0 1px 3px rgba(0,0,0,0.02)',
                   transition: 'all 0.15s ease',
                 }}
               >
@@ -696,8 +696,8 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                       width: '40px',
                       height: '40px',
                       borderRadius: '10px',
-                      backgroundColor: isUnread ? '#F0FDFA' : '#F8FAFC',
-                      border: `1px solid ${isUnread ? '#CCFBF1' : '#E2E8F0'}`,
+                      backgroundColor: isUnread ? 'var(--brand-soft)' : '#F8FAFC',
+                      border: `1px solid ${isUnread ? 'var(--brand-soft-hover)' : '#E2E8F0'}`,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -753,9 +753,9 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                         gap: '6px',
                         padding: '8px 16px',
                         borderRadius: '8px',
-                        backgroundColor: '#F0FDFA',
-                        color: '#0F766E',
-                        border: '1px solid #CCFBF1',
+                        backgroundColor: 'var(--brand-soft)',
+                        color: 'var(--brand-primary)',
+                        border: '1px solid var(--brand-soft-hover)',
                         fontSize: '12px',
                         fontWeight: 700,
                         cursor: 'pointer',

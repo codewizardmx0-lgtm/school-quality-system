@@ -114,14 +114,14 @@ export const CompletionItemDetailsModal: React.FC<CompletionItemDetailsModalProp
                     color: request.isOverdue
                       ? '#DC2626'
                       : request.isResubmitted
-                      ? '#0284C7'
+                      ? 'var(--brand-primary)'
                       : request.status === 'Open'
                       ? '#D97706'
                       : 'var(--brand-primary)',
                     backgroundColor: request.isOverdue
                       ? '#FEE2E2'
                       : request.isResubmitted
-                      ? '#E0F2FE'
+                      ? 'var(--brand-soft)'
                       : request.status === 'Open'
                       ? '#FEF3C7'
                       : 'var(--brand-soft)',
@@ -147,7 +147,7 @@ export const CompletionItemDetailsModal: React.FC<CompletionItemDetailsModalProp
               color: '#64748B',
               cursor: 'pointer',
               padding: '6px',
-              borderRadius: '6px',
+              borderRadius: '8px',
             }}
           >
             <X size={20} />
@@ -285,7 +285,7 @@ export const CompletionItemDetailsModal: React.FC<CompletionItemDetailsModalProp
                         backgroundColor: idx % 2 === 0 ? '#FFFFFF' : '#FAFAFA',
                       }}
                     >
-                      <td style={{ padding: '10px 14px', fontFamily: 'monospace', fontWeight: 700, color: '#0F766E' }}>
+                      <td style={{ padding: '10px 14px', fontFamily: 'monospace', fontWeight: 700, color: 'var(--brand-primary)' }}>
                         {item.code}
                       </td>
                       <td style={{ padding: '10px 14px' }}>
@@ -378,7 +378,7 @@ export const CompletionItemDetailsModal: React.FC<CompletionItemDetailsModalProp
                   alignItems: 'center',
                   gap: '6px',
                   padding: '8px 16px',
-                  backgroundColor: '#0284C7',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   borderRadius: '8px',
                   border: 'none',

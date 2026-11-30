@@ -128,13 +128,13 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
               <button
                 type="button"
                 onClick={handleNavigateToVersionsSafe}
-                className="hover:text-amber-700 transition-colors flex items-center gap-1 cursor-pointer"
+                className="hover:text-[var(--brand-primary)] transition-colors flex items-center gap-1 cursor-pointer"
               >
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>سجل وثائق المعايير</span>
               </button>
               <span>/</span>
-              <span className="text-amber-800 font-bold">بيئة عمل الإصدار الموحدة</span>
+              <span className="text-[var(--brand-text)] font-bold">بيئة عمل الإصدار الموحدة</span>
             </div>
 
             <div className="flex items-center gap-3 flex-wrap">
@@ -148,7 +148,7 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
                   value={currentVersion?.versionId || ''}
                   onChange={(e) => handleSelectVersionSafe(Number(e.target.value))}
                   disabled={isVersionsLoading || versions.length === 0}
-                  className="appearance-none bg-amber-50/70 hover:bg-amber-100/70 text-amber-950 font-black text-sm px-4 py-2 pl-9 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer transition-all shadow-sm"
+                  className="appearance-none bg-[var(--brand-soft)] hover:bg-[var(--brand-soft-hover)] text-[var(--brand-text)] font-black text-sm px-4 py-2 pl-9 rounded-xl border border-[var(--brand-border)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] cursor-pointer transition-all shadow-sm"
                 >
                   {versions.map((ver) => {
                     const st = ver.status?.toLowerCase();
@@ -167,7 +167,7 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
                     );
                   })}
                 </select>
-                <ChevronDown className="w-4 h-4 text-amber-700 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-4 h-4 text-[var(--brand-text)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               {/* Status Pill Badge */}
@@ -186,8 +186,8 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
               )}
 
               {isDraft && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300">
-                  <Edit3 className="w-3.5 h-3.5 text-amber-600" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[var(--brand-soft)] text-[var(--brand-text)] border border-[var(--brand-border)]">
+                  <Edit3 className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
                   <span>مسودة قيد التعديل والتطوير</span>
                 </span>
               )}
@@ -217,7 +217,7 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
           <button
             type="button"
             onClick={() => setIsCreateDraftOpen(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-extrabold text-white bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 rounded-xl shadow-md shadow-amber-600/20 transition-all cursor-pointer transform hover:-translate-y-0.5"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-extrabold text-white bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-hover)] hover:from-[var(--brand-primary)] hover:to-[var(--brand-primary-hover)] rounded-xl shadow-md shadow-amber-600/20 transition-all cursor-pointer transform hover:-translate-y-0.5"
           >
             <PlusCircle className="w-4 h-4" />
             <span>+ إنشاء مسودة إصدار جديد</span>
@@ -234,7 +234,7 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
             onClick={() => handleTabSwitch('tree')}
             className={`flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl transition-all cursor-pointer flex-1 whitespace-nowrap ${
               activeTab === 'tree'
-                ? 'bg-amber-600 text-white font-black shadow-md shadow-amber-600/25'
+                ? 'bg-[var(--brand-primary)] text-white font-black shadow-md shadow-amber-600/25'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
@@ -248,7 +248,7 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
             onClick={() => handleTabSwitch('weights')}
             className={`flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl transition-all cursor-pointer flex-1 whitespace-nowrap ${
               activeTab === 'weights'
-                ? 'bg-amber-600 text-white font-black shadow-md shadow-amber-600/25'
+                ? 'bg-[var(--brand-primary)] text-white font-black shadow-md shadow-amber-600/25'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
@@ -265,7 +265,7 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
             onClick={() => handleTabSwitch('audit-lock')}
             className={`flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl transition-all cursor-pointer flex-1 whitespace-nowrap ${
               activeTab === 'audit-lock'
-                ? 'bg-amber-600 text-white font-black shadow-md shadow-amber-600/25'
+                ? 'bg-[var(--brand-primary)] text-white font-black shadow-md shadow-amber-600/25'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >

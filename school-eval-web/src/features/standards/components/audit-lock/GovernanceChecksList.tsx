@@ -169,7 +169,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
     const isArchivedVersion = effectiveStatus === 'Archived';
 
     return (
-      <div className="bg-gradient-to-br from-amber-50 via-white to-emerald-50 rounded-2xl border-2 border-[var(--brand-border)] shadow-md p-6 text-right space-y-5">
+      <div className="bg-gradient-to-br from-[var(--brand-primary)] via-white to-[var(--brand-primary-hover)] rounded-2xl border-2 border-[var(--brand-border)] shadow-md p-6 text-right space-y-5">
         <div className="flex items-center justify-between border-b border-[var(--brand-border)] pb-4 flex-wrap gap-2">
           <div className="flex items-center gap-3">
             <div className={`w-10 h-10 rounded-xl ${isArchivedVersion ? 'bg-slate-600' : 'bg-[var(--brand-primary)]'} text-white flex items-center justify-center shadow-sm`}>
@@ -219,7 +219,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div className="p-3 bg-white/80 rounded-xl border border-[var(--brand-border)] space-y-1">
             <span className="text-slate-500 font-semibold flex items-center gap-1">
-              <Award size={13} className="text-amber-600" />
+              <Award size={13} className="text-[var(--brand-primary)]" />
               <span>قرار الإقرار الرسمي:</span>
             </span>
             <div className="font-mono font-bold text-slate-900 text-sm">
@@ -253,11 +253,11 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
           <div className="flex items-center gap-2 overflow-hidden">
             <Hash className="w-4 h-4 text-[var(--brand-primary)] shrink-0" />
             <span className="text-slate-400 shrink-0">بصمة الإقرار الرقمية (SHA-256):</span>
-            <span className="text-emerald-300 font-bold truncate max-w-sm sm:max-w-md">
+            <span className="text-[var(--brand-primary)] font-bold truncate max-w-sm sm:max-w-md">
               {diffData?.integrityHash || preconditions?.integrityHash || '069e798b2d4b8e92a77e7f55d95c712bb1b48ee13e050820e4078bea7b2b5329'}
             </span>
           </div>
-          <span className="text-[10px] text-[var(--brand-primary)] bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800 shrink-0">
+          <span className="text-[10px] text-[var(--brand-primary)] bg-[var(--brand-primary)] px-2 py-0.5 rounded border border-[var(--brand-primary)] shrink-0">
             وثيقة مصدقة ومقفلة رسمياً ✓
           </span>
         </div>
@@ -297,10 +297,10 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
           </div>
         ) : (
           /* Approved Version: Phase 2 Scheduling */
-          <div className="p-4 bg-white/95 rounded-xl border border-amber-300 shadow-xs flex items-center justify-between flex-wrap gap-3">
+          <div className="p-4 bg-white/95 rounded-xl border border-[var(--brand-border)] shadow-xs flex items-center justify-between flex-wrap gap-3">
             <div className="space-y-1">
               <h4 className="text-xs font-black text-slate-900 flex items-center gap-1.5">
-                <CalendarCheck size={16} className="text-amber-700" />
+                <CalendarCheck size={16} className="text-[var(--brand-text)]" />
                 <span>المرحلة الثانية: جدولة الإصدار للدورة التقييمية القادمة</span>
               </h4>
               <p className="text-xs text-slate-600">
@@ -315,7 +315,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
                 type="button"
                 onClick={handleScheduleForNextCycle}
                 disabled={isScheduling}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-extrabold text-white bg-gradient-to-r from-amber-600 via-amber-700 to-amber-800 hover:from-amber-700 hover:to-amber-900 rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-extrabold text-white bg-gradient-to-r from-[var(--brand-primary)] via-[var(--brand-primary)] to-[var(--brand-primary-hover)] hover:from-[var(--brand-primary)] hover:to-[var(--brand-primary-hover)] rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-50"
                 title="تأكيد جدولة هذا الإصدار المعتمد للدورة التقييمية القادمة"
               >
                 {isScheduling ? (
@@ -360,7 +360,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
           className={`text-xs font-bold px-3 py-1 rounded-full border ${
             passesAll
               ? 'bg-[var(--brand-soft)] text-[var(--brand-text)] border-[var(--brand-border)]'
-              : 'bg-amber-50 text-amber-800 border-amber-300'
+              : 'bg-[var(--brand-soft)] text-[var(--brand-text)] border-[var(--brand-border)]'
           }`}
         >
           {passesAll ? 'جاهز للإقرار والقفل ✓' : 'بانتظار استيفاء الشروط'}
@@ -374,7 +374,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
             key={rule.id}
             className={`p-3.5 rounded-xl border transition-all ${
               rule.passed
-                ? 'bg-[var(--brand-soft)]/50 border-[var(--brand-border)]/80 text-emerald-950'
+                ? 'bg-[var(--brand-soft)]/50 border-[var(--brand-border)]/80 text-[var(--brand-text)]'
                 : 'bg-rose-50/60 border-rose-200 text-rose-950'
             }`}
           >
@@ -395,7 +395,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
                   <span
                     className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                       rule.passed
-                        ? 'bg-emerald-200/70 text-[var(--brand-text)]'
+                        ? 'bg-[var(--brand-soft)] text-[var(--brand-text)]'
                         : 'bg-rose-200 text-rose-900'
                     }`}
                   >
@@ -430,7 +430,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
             value={approvalCode}
             onChange={(e) => setApprovalCode(e.target.value)}
             disabled={isLocking}
-            className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 font-mono text-slate-800"
+            className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] font-mono text-slate-800"
           />
         </div>
 
@@ -441,7 +441,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
             checked={legalConfirmed}
             onChange={(e) => setLegalConfirmed(e.target.checked)}
             disabled={isLocking}
-            className="mt-0.5 w-4 h-4 text-amber-600 rounded border-slate-300 focus:ring-amber-500 cursor-pointer"
+            className="mt-0.5 w-4 h-4 text-[var(--brand-primary)] rounded border-slate-300 focus:ring-[var(--brand-ring)] cursor-pointer"
           />
           <span className="leading-relaxed">
             أقر بصفتي مسؤول إدارة المعايير والمؤشرات باستيفاء وثيقة المعايير لكافة الضوابط الوطنية
@@ -455,7 +455,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
             type="button"
             onClick={handleInitiateLock}
             disabled={!passesAll || !legalConfirmed || isLocking}
-            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-extrabold text-white bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 hover:from-emerald-700 hover:to-teal-800 rounded-xl shadow-lg shadow-emerald-700/25 active:scale-[0.99] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-extrabold text-white bg-gradient-to-r from-[var(--brand-primary)] via-[var(--brand-primary)] to-teal-700 hover:from-[var(--brand-primary)] hover:to-teal-800 rounded-xl shadow-lg shadow-emerald-700/25 active:scale-[0.99] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             title="المرحلة الأولى: إقرار الوثيقة وقفلها وتجميدها برمجياً بعد استيفاء الشروط وتأكيد كلمة المرور"
           >
             {isLocking ? (

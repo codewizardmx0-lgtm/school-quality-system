@@ -56,8 +56,8 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
       {/* 1. Header Banner */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #1E1B4B 0%, #312E81 50%, var(--brand-primary-hover) 100%)',
-          borderRadius: '16px',
+          background: 'var(--brand-hero-gradient)',
+          borderRadius: 'var(--radius-card)',
           padding: '24px 30px',
           color: '#FFFFFF',
           display: 'flex',
@@ -65,7 +65,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
           justifyContent: 'space-between',
           flexWrap: 'wrap',
           gap: '16px',
-          boxShadow: '0 8px 24px rgba(49, 46, 129, 0.25)',
+          boxShadow: 'var(--brand-glow)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
@@ -103,7 +103,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
             padding: '11px 22px',
             borderRadius: '10px',
             backgroundColor: '#FFFFFF',
-            color: '#312E81',
+            color: 'var(--brand-text)',
             fontWeight: 800,
             fontSize: '13.5px',
             border: 'none',
@@ -207,7 +207,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#3730A3' }}>
+            <span style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--brand-text)' }}>
               تنبيهات تكرار الشواهد
             </span>
             <FileCheck2 size={18} color="var(--brand-primary)" />
@@ -295,7 +295,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
         {cases.map((c) => {
           const isSelected = selectedCaseId === c.caseId;
           const badgeBg = c.severity === 'critical' ? '#FEE2E2' : c.severity === 'medium' ? '#FEF3C7' : 'var(--brand-soft-hover)';
-          const badgeColor = c.severity === 'critical' ? '#991B1B' : c.severity === 'medium' ? '#92400E' : '#3730A3';
+          const badgeColor = c.severity === 'critical' ? '#991B1B' : c.severity === 'medium' ? '#92400E' : 'var(--brand-text)';
 
           return (
             <button
@@ -375,7 +375,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
             const isMed = c.severity === 'medium';
             const headerBorder = isCrit ? '#FECACA' : isMed ? '#FED7AA' : 'var(--brand-soft-hover)';
             const headerBg = isCrit ? '#FEF2F2' : isMed ? '#FFFBEB' : 'var(--brand-soft)';
-            const headerTextColor = isCrit ? '#991B1B' : isMed ? '#9A3412' : '#3730A3';
+            const headerTextColor = isCrit ? '#991B1B' : isMed ? '#9A3412' : 'var(--brand-text)';
 
             if (c.count === 0 && selectedCaseId === 'all') {
               return null;

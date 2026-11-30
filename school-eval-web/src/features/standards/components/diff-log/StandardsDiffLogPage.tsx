@@ -530,7 +530,7 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
                     color: '#334155',
                     backgroundColor: '#F8FAFC',
                     padding: '6px 8px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                     border: '1px solid #E2E8F0',
                     marginTop: '8px',
                     direction: 'ltr',
@@ -824,7 +824,7 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
 
                       return (
                         <React.Fragment key={`diff-ind-${ind.code}`}>
-                          <tr className={isExpanded ? 'bg-amber-50/20' : ''}>
+                          <tr className={isExpanded ? 'bg-[var(--brand-soft)]' : ''}>
                             <td style={{ textAlign: 'center', fontWeight: 'bold', color: '#64748B' }}>{idx + 1}</td>
                             <td style={{ textAlign: 'center' }}>
                               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
@@ -834,7 +834,7 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
                                   style={{
                                     width: '22px',
                                     height: '22px',
-                                    borderRadius: '6px',
+                                    borderRadius: '8px',
                                     border: '1px solid #CBD5E1',
                                     backgroundColor: '#FFFFFF',
                                     display: 'flex',
@@ -910,7 +910,7 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
                                     backgroundColor: toolsMatch ? 'var(--brand-soft)' : '#FEF3C7',
                                     border: `1px solid ${toolsMatch ? 'var(--brand-border)' : '#FDE68A'}`,
                                     padding: '1px 6px',
-                                    borderRadius: '6px',
+                                    borderRadius: '8px',
                                     display: 'inline-flex',
                                     alignItems: 'center',
                                     gap: '3px',
@@ -927,10 +927,10 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
                                     fontSize: '10px',
                                     fontWeight: 700,
                                     color: evidenceMatch ? 'var(--brand-primary-hover)' : 'var(--brand-primary)',
-                                    backgroundColor: evidenceMatch ? 'var(--brand-soft)' : '#F5F3FF',
+                                    backgroundColor: evidenceMatch ? 'var(--brand-soft)' : 'var(--brand-soft)',
                                     border: `1px solid ${evidenceMatch ? 'var(--brand-border)' : 'var(--brand-border)'}`,
                                     padding: '1px 6px',
-                                    borderRadius: '6px',
+                                    borderRadius: '8px',
                                     display: 'inline-flex',
                                     alignItems: 'center',
                                     gap: '3px',
@@ -1029,11 +1029,11 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
                                         </strong>
                                       </div>
                                       {toolsMatch ? (
-                                        <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--brand-primary)', backgroundColor: 'var(--brand-soft)', padding: '2px 8px', borderRadius: '6px' }}>
+                                        <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--brand-primary)', backgroundColor: 'var(--brand-soft)', padding: '2px 8px', borderRadius: '8px' }}>
                                           أدوات متطابقة بالكامل ✓
                                         </span>
                                       ) : (
-                                        <span style={{ fontSize: '10px', fontWeight: 700, color: '#B45309', backgroundColor: '#FEF3C7', padding: '2px 8px', borderRadius: '6px' }}>
+                                        <span style={{ fontSize: '10px', fontWeight: 700, color: '#B45309', backgroundColor: '#FEF3C7', padding: '2px 8px', borderRadius: '8px' }}>
                                           تعديل في قائمة الأدوات ✍
                                         </span>
                                       )}
@@ -1137,11 +1137,11 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
                                         </strong>
                                       </div>
                                       {evidenceMatch ? (
-                                        <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--brand-primary)', backgroundColor: 'var(--brand-soft)', padding: '2px 8px', borderRadius: '6px' }}>
+                                        <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--brand-primary)', backgroundColor: 'var(--brand-soft)', padding: '2px 8px', borderRadius: '8px' }}>
                                           الشواهد متطابقة بالكامل ✓
                                         </span>
                                       ) : (
-                                        <span style={{ fontSize: '10px', fontWeight: 700, color: '#B45309', backgroundColor: '#FEF3C7', padding: '2px 8px', borderRadius: '6px' }}>
+                                        <span style={{ fontSize: '10px', fontWeight: 700, color: '#B45309', backgroundColor: '#FEF3C7', padding: '2px 8px', borderRadius: '8px' }}>
                                           تعديل في متطلبات الشواهد ✍
                                         </span>
                                       )}
@@ -1229,11 +1229,11 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
                                           </strong>
                                         </div>
                                         {ind.description === ind.baselineDescription ? (
-                                          <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--brand-primary)', backgroundColor: 'var(--brand-soft)', padding: '2px 8px', borderRadius: '6px' }}>
+                                          <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--brand-primary)', backgroundColor: 'var(--brand-soft)', padding: '2px 8px', borderRadius: '8px' }}>
                                             إرشادات المقيم متطابقة ✓
                                           </span>
                                         ) : (
-                                          <span style={{ fontSize: '10px', fontWeight: 700, color: '#B45309', backgroundColor: '#FEF3C7', padding: '2px 8px', borderRadius: '6px' }}>
+                                          <span style={{ fontSize: '10px', fontWeight: 700, color: '#B45309', backgroundColor: '#FEF3C7', padding: '2px 8px', borderRadius: '8px' }}>
                                             تم تحديث إرشادات المقيم ✍
                                           </span>
                                         )}

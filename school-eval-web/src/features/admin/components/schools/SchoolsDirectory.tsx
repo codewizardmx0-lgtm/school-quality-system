@@ -607,7 +607,7 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
                         <div style={{ width: '60px', height: '22px', backgroundColor: '#E5E7EB', borderRadius: '12px' }} />
                       </td>
                       <td style={{ padding: '16px', textAlign: 'center' }}>
-                        <div style={{ width: '100px', height: '26px', backgroundColor: '#E5E7EB', borderRadius: '6px', margin: '0 auto' }} />
+                        <div style={{ width: '100px', height: '26px', backgroundColor: '#E5E7EB', borderRadius: '8px', margin: '0 auto' }} />
                       </td>
                     </tr>
                   ))
@@ -684,7 +684,7 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
                               display: 'inline-flex',
                               alignItems: 'center',
                               padding: '3px 8px',
-                              borderRadius: '6px',
+                              borderRadius: '8px',
                               backgroundColor: school.schoolType === 'private' ? '#FEF3C7' : 'var(--brand-soft)',
                               color: school.schoolType === 'private' ? '#92400E' : 'var(--brand-primary-hover)',
                               fontSize: '0.75rem',

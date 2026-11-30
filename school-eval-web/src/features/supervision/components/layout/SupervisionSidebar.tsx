@@ -179,7 +179,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
             style={{
               width: '32px',
               height: '32px',
-              borderRadius: '6px',
+              borderRadius: '8px',
               backgroundColor: '#1E293B',
               color: '#94A3B8',
               display: 'flex',
@@ -201,7 +201,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
               style={{
                 width: '28px',
                 height: '28px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#1E293B',
                 color: '#94A3B8',
                 display: 'flex',
@@ -308,7 +308,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
                     padding: '2px 7px',
                     borderRadius: '999px',
                     backgroundColor: isActive ? 'rgba(255, 255, 255, 0.2)' : '#1E293B',
-                    color: isActive ? '#FFFFFF' : '#38BDF8',
+                    color: isActive ? '#FFFFFF' : 'var(--brand-on-dark)',
                   }}
                 >
                   {item.badge}
@@ -333,7 +333,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
                 padding: '5px 8px',
                 backgroundColor: '#0F172A',
                 border: '1px solid #1E293B',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 fontSize: '11px',
                 color: 'var(--brand-on-dark)',
                 overflow: 'hidden',
@@ -418,7 +418,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
                     padding: '2px 7px',
                     borderRadius: '999px',
                     backgroundColor: isActive ? 'rgba(255, 255, 255, 0.2)' : '#1E293B',
-                    color: isActive ? '#FFFFFF' : '#38BDF8',
+                    color: isActive ? '#FFFFFF' : 'var(--brand-on-dark)',
                   }}
                 >
                   {item.badge}
@@ -507,7 +507,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
               justifyContent: 'space-between',
               padding: '6px 10px',
               backgroundColor: '#1E293B',
-              borderRadius: '6px',
+              borderRadius: '8px',
               border: '1px solid #334155',
             }}
           >

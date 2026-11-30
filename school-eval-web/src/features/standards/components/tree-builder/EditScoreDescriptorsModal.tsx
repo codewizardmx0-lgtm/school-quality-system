@@ -153,7 +153,7 @@ export const EditScoreDescriptorsModal: React.FC<EditScoreDescriptorsModalProps>
                     color: '#B45309',
                     backgroundColor: '#FEF3C7',
                     padding: '2px 8px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                   }}
                 >
                   سلم التقدير اللفظي
@@ -238,7 +238,7 @@ export const EditScoreDescriptorsModal: React.FC<EditScoreDescriptorsModalProps>
                       style={{
                         width: '22px',
                         height: '22px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         backgroundColor: lvl.color,
                         color: '#FFFFFF',
                         fontSize: '12px',

@@ -694,7 +694,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
                           alignItems: 'center',
                           gap: '8px',
                           padding: '6px 8px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           cursor: 'pointer',
                           backgroundColor: isChecked ? '#F0FDF4' : 'transparent',
                           fontSize: '11.5px',
@@ -784,7 +784,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
                           alignItems: 'center',
                           gap: '8px',
                           padding: '6px 8px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           cursor: 'pointer',
                           backgroundColor: isChecked ? 'var(--brand-soft)' : 'transparent',
                           fontSize: '11.5px',
@@ -817,7 +817,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
                   padding: '7px 12px',
                   borderRadius: '8px',
                   border: `1px solid ${selectedDocumentTypes.length > 0 ? 'var(--brand-primary)' : '#CBD5E1'}`,
-                  backgroundColor: selectedDocumentTypes.length > 0 ? '#F5F3FF' : '#FFFFFF',
+                  backgroundColor: selectedDocumentTypes.length > 0 ? 'var(--brand-soft)' : '#FFFFFF',
                   color: selectedDocumentTypes.length > 0 ? 'var(--brand-text)' : '#334155',
                   fontSize: '12.5px',
                   fontWeight: selectedDocumentTypes.length > 0 ? 700 : 500,
@@ -875,9 +875,9 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
                           alignItems: 'center',
                           gap: '8px',
                           padding: '6px 8px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           cursor: 'pointer',
-                          backgroundColor: isChecked ? '#F5F3FF' : 'transparent',
+                          backgroundColor: isChecked ? 'var(--brand-soft)' : 'transparent',
                           fontSize: '11.5px',
                           color: '#334155',
                         }}
@@ -970,7 +970,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
               }}
               style={{
                 padding: '3px 9px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 fontSize: '11px',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -992,7 +992,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
               }}
               style={{
                 padding: '3px 9px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 fontSize: '11px',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -1014,7 +1014,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
               }}
               style={{
                 padding: '3px 9px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 fontSize: '11px',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -1036,7 +1036,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
               }}
               style={{
                 padding: '3px 9px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 fontSize: '11px',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -1054,37 +1054,37 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', paddingTop: '6px', borderTop: '1px dashed #E2E8F0' }}>
               <span style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>الفلاتر النشطة:</span>
               {searchTerm && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '6px', backgroundColor: '#F1F5F9', border: '1px solid #CBD5E1', fontSize: '11px', color: '#334155' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '8px', backgroundColor: '#F1F5F9', border: '1px solid #CBD5E1', fontSize: '11px', color: '#334155' }}>
                   بحث: &quot;{searchTerm}&quot;
                   <X size={11} style={{ cursor: 'pointer' }} onClick={() => setSearchTerm('')} />
                 </span>
               )}
               {selectedStandardIds.map((sid) => (
-                <span key={sid} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '6px', backgroundColor: 'var(--brand-soft)', border: '1px solid var(--brand-border)', fontSize: '11px', color: 'var(--brand-text)', fontWeight: 700 }}>
+                <span key={sid} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '8px', backgroundColor: 'var(--brand-soft)', border: '1px solid var(--brand-border)', fontSize: '11px', color: 'var(--brand-text)', fontWeight: 700 }}>
                   {STANDARD_OPTIONS.find((s) => s.id === sid)?.code || `STD-${sid}`}
                   <X size={11} style={{ cursor: 'pointer' }} onClick={() => setSelectedStandardIds((prev) => prev.filter((id) => id !== sid))} />
                 </span>
               ))}
               {selectedFormats.map((fmt) => (
-                <span key={fmt} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '6px', backgroundColor: 'var(--brand-soft)', border: '1px solid var(--brand-border)', fontSize: '11px', color: 'var(--brand-text)', fontWeight: 700 }}>
+                <span key={fmt} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '8px', backgroundColor: 'var(--brand-soft)', border: '1px solid var(--brand-border)', fontSize: '11px', color: 'var(--brand-text)', fontWeight: 700 }}>
                   {FORMAT_OPTIONS.find((f) => f.key === fmt)?.label || fmt}
                   <X size={11} style={{ cursor: 'pointer' }} onClick={() => setSelectedFormats((prev) => prev.filter((k) => k !== fmt))} />
                 </span>
               ))}
               {selectedDocumentTypes.map((type) => (
-                <span key={type} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '6px', backgroundColor: '#F5F3FF', border: '1px solid var(--brand-border)', fontSize: '11px', color: 'var(--brand-text)', fontWeight: 700 }}>
+                <span key={type} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '8px', backgroundColor: 'var(--brand-soft)', border: '1px solid var(--brand-border)', fontSize: '11px', color: 'var(--brand-text)', fontWeight: 700 }}>
                   {DOC_TYPE_OPTIONS.find((t) => t.key === type)?.label || type}
                   <X size={11} style={{ cursor: 'pointer' }} onClick={() => setSelectedDocumentTypes((prev) => prev.filter((t) => t !== type))} />
                 </span>
               ))}
               {linkFilter !== 'all' && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '6px', backgroundColor: '#FFFBEB', border: '1px solid #FDE68A', fontSize: '11px', color: '#92400E', fontWeight: 700 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '8px', backgroundColor: '#FFFBEB', border: '1px solid #FDE68A', fontSize: '11px', color: '#92400E', fontWeight: 700 }}>
                   {linkFilter === 'unlinked' ? 'غير مرتبطة' : 'مرتبطة'}
                   <X size={11} style={{ cursor: 'pointer' }} onClick={() => setLinkFilter('all')} />
                 </span>
               )}
               {needsReplacementOnly && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '6px', backgroundColor: '#FEF3C7', border: '1px solid #FDE68A', fontSize: '11px', color: '#92400E', fontWeight: 700 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '8px', backgroundColor: '#FEF3C7', border: '1px solid #FDE68A', fontSize: '11px', color: '#92400E', fontWeight: 700 }}>
                   بحاجة لتحديث
                   <X size={11} style={{ cursor: 'pointer' }} onClick={() => setNeedsReplacementOnly(false)} />
                 </span>
@@ -1104,7 +1104,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
                   alignItems: 'center',
                   gap: '3px',
                   padding: '2px 8px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   backgroundColor: '#FEF2F2',
                   border: '1px solid #FECACA',
                   color: '#DC2626',
@@ -1129,7 +1129,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
               onClick={() => setViewMode('table')}
               style={{
                 padding: '6px 10px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: viewMode === 'table' ? '#FFFFFF' : 'transparent',
                 color: viewMode === 'table' ? 'var(--brand-primary)' : '#64748B',
                 border: 'none',
@@ -1145,7 +1145,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
               onClick={() => setViewMode('grid')}
               style={{
                 padding: '6px 10px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: viewMode === 'grid' ? '#FFFFFF' : 'transparent',
                 color: viewMode === 'grid' ? 'var(--brand-primary)' : '#64748B',
                 border: 'none',

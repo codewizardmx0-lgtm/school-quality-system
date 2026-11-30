@@ -124,7 +124,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
               justifyContent: 'space-between',
               padding: '8px 12px',
               backgroundColor: '#F8FAFC',
-              borderRadius: '6px',
+              borderRadius: '8px',
               fontSize: '12px',
             }}
           >
@@ -150,7 +150,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
               justifyContent: 'space-between',
               padding: '8px 12px',
               backgroundColor: '#F8FAFC',
-              borderRadius: '6px',
+              borderRadius: '8px',
               fontSize: '12px',
             }}
           >
@@ -180,7 +180,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
               justifyContent: 'space-between',
               padding: '8px 12px',
               backgroundColor: '#F8FAFC',
-              borderRadius: '6px',
+              borderRadius: '8px',
               fontSize: '12px',
             }}
           >
@@ -203,15 +203,15 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
         style={{
           padding: '12px',
           borderRadius: '8px',
-          backgroundColor: '#F0F9FF',
-          border: '1px solid #BAE6FD',
+          backgroundColor: 'var(--brand-soft)',
+          border: '1px solid var(--brand-border)',
           fontSize: '11px',
-          color: '#0369A1',
+          color: 'var(--brand-primary)',
           lineHeight: 1.5,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 800, marginBottom: '4px' }}>
-          <Info size={14} color="#0284C7" />
+          <Info size={14} color="var(--sem-info-icon)" />
           <span>ضوابط القرار الإشرافي المعتمدة:</span>
         </div>
         <ul style={{ margin: 0, paddingRight: '18px' }}>
@@ -260,7 +260,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
                 marginTop: '6px',
                 padding: '8px 10px',
                 backgroundColor: '#FFFFFF',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 border: '1px solid var(--brand-border)',
                 fontSize: '11px',
                 color: '#1E293B',
@@ -278,7 +278,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
             <div
               style={{
                 padding: '10px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#FEF3C7',
                 border: '1px solid #FDE68A',
                 fontSize: '12px',
@@ -395,7 +395,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
             <div
               style={{
                 padding: '10px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: 'var(--brand-soft)',
                 color: 'var(--brand-text)',
                 fontSize: '12px',
@@ -411,7 +411,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
             <div
               style={{
                 padding: '10px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#FEF2F2',
                 color: '#991B1B',
                 fontSize: '12px',

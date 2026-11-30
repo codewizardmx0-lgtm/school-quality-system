@@ -194,7 +194,7 @@ export const AuditFilterBar: React.FC<AuditFilterBarProps> = ({
             gap: '8px',
             backgroundColor: selectedActions.length > 0 ? 'var(--brand-soft)' : '#FFFFFF',
             borderColor: selectedActions.length > 0 ? '#818CF8' : theme.colors.neutral[200],
-            color: selectedActions.length > 0 ? '#3730A3' : theme.colors.neutral[800],
+            color: selectedActions.length > 0 ? 'var(--brand-text)' : theme.colors.neutral[800],
             fontWeight: selectedActions.length > 0 ? 700 : 500,
           }}
           title="اختر العمليات التي ترغب في عرضها"
@@ -214,7 +214,7 @@ export const AuditFilterBar: React.FC<AuditFilterBarProps> = ({
                 height: '16px',
                 borderRadius: '50%',
                 backgroundColor: 'var(--brand-border)',
-                color: '#3730A3',
+                color: 'var(--brand-text)',
                 fontSize: '10px',
                 cursor: 'pointer',
               }}
@@ -262,7 +262,7 @@ export const AuditFilterBar: React.FC<AuditFilterBarProps> = ({
                   style={{
                     width: '100%',
                     padding: '6px 26px 6px 8px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                     border: '1px solid #CBD5E1',
                     fontSize: '11.5px',
                     backgroundColor: '#FFFFFF',
@@ -344,7 +344,7 @@ export const AuditFilterBar: React.FC<AuditFilterBarProps> = ({
                         justifyContent: 'space-between',
                         gap: '8px',
                         padding: '7px 10px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         cursor: 'pointer',
                         backgroundColor: isChecked ? 'var(--brand-soft)' : 'transparent',
                         transition: 'background-color 0.1s ease',
@@ -377,7 +377,7 @@ export const AuditFilterBar: React.FC<AuditFilterBarProps> = ({
                           style={{
                             fontSize: '12px',
                             fontWeight: isChecked ? 700 : 500,
-                            color: isChecked ? '#3730A3' : '#1E293B',
+                            color: isChecked ? 'var(--brand-text)' : '#1E293B',
                           }}
                         >
                           {opt.label}
@@ -420,7 +420,7 @@ export const AuditFilterBar: React.FC<AuditFilterBarProps> = ({
                 onClick={() => setIsDropdownOpen(false)}
                 style={{
                   padding: '4px 10px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   border: '1px solid #CBD5E1',
                   backgroundColor: '#FFFFFF',
                   color: '#334155',

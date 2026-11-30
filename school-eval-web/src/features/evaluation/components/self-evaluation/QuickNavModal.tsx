@@ -529,7 +529,7 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
                     onClick={() => toggleStandard(std.standardId)}
                     style={{
                       padding: '12px 18px',
-                      backgroundColor: isStdActive ? '#F5F3FF' : '#FFFFFF',
+                      backgroundColor: isStdActive ? 'var(--brand-soft)' : '#FFFFFF',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
@@ -546,7 +546,7 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
                           fontSize: '11px',
                           fontWeight: 800,
                           padding: '3px 8px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           backgroundColor: isStdActive ? 'var(--brand-soft)' : '#F1F5F9',
                           color: isStdActive ? '#5B21B6' : '#475569',
                           letterSpacing: '0.5px',
@@ -693,7 +693,7 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
                                           fontSize: '10.5px',
                                           fontWeight: 800,
                                           padding: '2px 6px',
-                                          borderRadius: '6px',
+                                          borderRadius: '8px',
                                           backgroundColor: '#DCFCE7',
                                           color: '#166534',
                                           display: 'flex',
@@ -710,7 +710,7 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
                                           fontSize: '10.5px',
                                           fontWeight: 700,
                                           padding: '2px 6px',
-                                          borderRadius: '6px',
+                                          borderRadius: '8px',
                                           backgroundColor: '#FEF3C7',
                                           color: '#92400E',
                                         }}
@@ -725,7 +725,7 @@ export const QuickNavModal: React.FC<QuickNavModalProps> = ({
                                     style={{
                                       fontSize: '12px',
                                       fontWeight: isCurrent ? 800 : 600,
-                                      color: isCurrent ? '#1E1B4B' : '#334155',
+                                      color: isCurrent ? 'var(--brand-text)' : '#334155',
                                       lineHeight: '1.45',
                                       display: '-webkit-box',
                                       WebkitLineClamp: 2,

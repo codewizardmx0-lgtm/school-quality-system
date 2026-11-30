@@ -153,7 +153,7 @@ export const RubricVerificationToolsCard: React.FC<RubricVerificationToolsCardPr
                       color: 'var(--brand-primary)',
                       backgroundColor: 'var(--brand-soft)',
                       padding: '4px 8px',
-                      borderRadius: '6px',
+                      borderRadius: '8px',
                       border: '1px solid var(--brand-border)',
                       display: 'flex',
                       alignItems: 'center',

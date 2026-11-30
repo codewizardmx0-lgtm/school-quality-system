@@ -31,7 +31,7 @@ export const OfficialLockSealModal: React.FC<OfficialLockSealModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm animate-fade-in text-slate-800">
       <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border-2 border-[var(--brand-primary)]/40 overflow-hidden text-right">
         {/* Seal Badge Decoration Header */}
-        <div className="bg-gradient-to-br from-emerald-600 via-emerald-700 to-emerald-900 text-white p-8 text-center relative">
+        <div className="bg-gradient-to-br from-[var(--brand-primary)] via-[var(--brand-primary)] to-[var(--brand-primary-hover)] text-white p-8 text-center relative">
           <button
             type="button"
             onClick={onClose}
@@ -41,17 +41,17 @@ export const OfficialLockSealModal: React.FC<OfficialLockSealModalProps> = ({
           </button>
 
           <div className="w-20 h-20 mx-auto rounded-full bg-white/15 border-2 border-white/40 flex items-center justify-center shadow-lg mb-4">
-            <Award className="w-10 h-10 text-amber-300" />
+            <Award className="w-10 h-10 text-[var(--brand-primary)]" />
           </div>
 
-          <span className="text-[11px] font-bold tracking-wider uppercase bg-emerald-900/60 text-emerald-200 px-3 py-1 rounded-full border border-[var(--brand-primary)]/30">
+          <span className="text-[11px] font-bold tracking-wider uppercase bg-[var(--brand-primary)] text-[var(--brand-primary)] px-3 py-1 rounded-full border border-[var(--brand-primary)]/30">
             أمانة المعايير والمؤشرات الوطنية
           </span>
 
           <h3 className="text-xl font-black mt-2">
             تم قفل وإقرار وثيقة المعايير رسمياً
           </h3>
-          <p className="text-xs text-emerald-100/90 mt-1 max-w-sm mx-auto">
+          <p className="text-xs text-[var(--brand-primary)] mt-1 max-w-sm mx-auto">
             منصة ارتقاء للتقييم الذاتي والتحسين المدرسي
           </p>
         </div>

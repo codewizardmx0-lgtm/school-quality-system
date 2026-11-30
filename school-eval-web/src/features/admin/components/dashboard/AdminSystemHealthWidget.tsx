@@ -136,7 +136,7 @@ export const AdminSystemHealthWidget: React.FC<AdminSystemHealthWidgetProps> = (
               color: aiEnabled ? 'var(--brand-primary)' : '#64748B',
               backgroundColor: aiEnabled ? 'var(--brand-soft)' : '#F1F5F9',
               padding: '3px 8px',
-              borderRadius: '6px',
+              borderRadius: '8px',
             }}
           >
             {aiEnabled ? 'متصل' : 'معطل'}
@@ -187,7 +187,7 @@ export const AdminSystemHealthWidget: React.FC<AdminSystemHealthWidgetProps> = (
                 color: 'var(--brand-primary)',
                 backgroundColor: 'var(--brand-soft)',
                 padding: '3px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
               }}
             >
               {storagePercent}%
@@ -258,7 +258,7 @@ export const AdminSystemHealthWidget: React.FC<AdminSystemHealthWidgetProps> = (
               color: smtpEnabled ? 'var(--brand-primary)' : '#DC2626',
               backgroundColor: smtpEnabled ? 'var(--brand-soft)' : '#FEF2F2',
               padding: '3px 8px',
-              borderRadius: '6px',
+              borderRadius: '8px',
             }}
           >
             {smtpEnabled ? 'مفعّل' : 'غير مفعل'}
@@ -308,7 +308,7 @@ export const AdminSystemHealthWidget: React.FC<AdminSystemHealthWidgetProps> = (
               color: dbOperational ? 'var(--brand-primary)' : '#DC2626',
               backgroundColor: dbOperational ? 'var(--brand-soft)' : '#FEF2F2',
               padding: '3px 8px',
-              borderRadius: '6px',
+              borderRadius: '8px',
             }}
           >
             {dbOperational ? 'نشط ومؤمّن' : 'متعثر'}

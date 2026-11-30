@@ -134,7 +134,7 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
         }}
       >
         {/* 1. مسار التنقل النظيف (Breadcrumb) + زر الجوال */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1, overflow: 'hidden', whiteSpace: 'nowrap' }}>
           {isMobile && onToggleMobileMenu && (
             <button
               type="button"
@@ -216,9 +216,10 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
         </div>
 
         {/* 2. الجانب الأيسر: شارة النطاق، جرس الإشعارات، وكبسولة المستخدم التفاعلية */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
           {/* شارة النطاق الإشرافي (Scope Badge) */}
           <div
+            title={`نطاق: ${scopeText}`}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -230,10 +231,15 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
               color: 'var(--brand-text)',
               fontSize: '12px',
               fontWeight: 700,
+              maxWidth: '230px',
+              overflow: 'hidden',
+              whiteSpace: 'nowrap',
             }}
           >
-            <MapPin size={14} color="var(--brand-primary)" />
-            <span>نطاق: {scopeText}</span>
+            <MapPin size={14} color="var(--brand-primary)" style={{ flexShrink: 0 }} />
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              نطاق: {scopeText}
+            </span>
           </div>
 
           {/* جرس الإشعارات مع عداد التنبيهات غير المقروءة */}

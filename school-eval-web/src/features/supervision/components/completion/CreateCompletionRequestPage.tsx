@@ -447,7 +447,7 @@ export const CreateCompletionRequestPage: React.FC<CreateCompletionRequestPagePr
                     }}
                     style={{
                       padding: '4px 8px',
-                      borderRadius: '6px',
+                      borderRadius: '8px',
                       border: '1px solid #CBD5E1',
                       fontSize: '12px',
                       fontWeight: 700,
@@ -587,7 +587,7 @@ export const CreateCompletionRequestPage: React.FC<CreateCompletionRequestPagePr
                   padding: '6px 14px',
                   backgroundColor: '#FFFFFF',
                   border: '1px solid #FCD34D',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   color: '#B45309',
                   fontSize: '12px',
                   fontWeight: 700,

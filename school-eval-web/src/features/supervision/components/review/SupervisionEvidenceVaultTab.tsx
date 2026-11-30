@@ -262,7 +262,7 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
               width: '42px',
               height: '42px',
               borderRadius: '10px',
-              backgroundColor: '#F5F3FF',
+              backgroundColor: 'var(--brand-soft)',
               color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
@@ -543,7 +543,7 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                               style={{
                                 width: '32px',
                                 height: '32px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 backgroundColor: 'var(--brand-soft)',
                                 color: 'var(--brand-primary)',
                                 display: 'flex',
@@ -582,7 +582,7 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                           <span
                             style={{
                               padding: '4px 10px',
-                              borderRadius: '6px',
+                              borderRadius: '8px',
                               fontSize: '11px',
                               fontWeight: 700,
                               backgroundColor: '#F1F5F9',
@@ -631,7 +631,7 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                                   fontSize: '11px',
                                   fontWeight: 600,
                                   padding: '3px 8px',
-                                  borderRadius: '6px',
+                                  borderRadius: '8px',
                                   backgroundColor: 'var(--brand-soft)',
                                   color: 'var(--brand-primary-hover)',
                                   border: '1px solid var(--brand-soft-hover)',
@@ -666,7 +666,7 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                               title="معاينة الوثيقة في نافذة جديدة"
                               style={{
                                 padding: '6px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 backgroundColor: '#F8FAFC',
                                 border: '1px solid #CBD5E1',
                                 color: '#475569',
@@ -684,7 +684,7 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                               title="تحميل الملف الأصلي"
                               style={{
                                 padding: '6px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 backgroundColor: 'var(--brand-soft)',
                                 border: '1px solid var(--brand-border)',
                                 color: 'var(--brand-primary)',
@@ -768,7 +768,7 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                 alignItems: 'center',
                 gap: '6px',
                 padding: '6px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#F1F5F9',
                 border: '1px solid #CBD5E1',
                 fontSize: '12px',
@@ -820,7 +820,7 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                     <span
                       style={{
                         padding: '2px 8px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         backgroundColor: 'var(--brand-soft)',
                         color: 'var(--brand-primary)',
                         fontWeight: 800,
@@ -894,7 +894,7 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                                   alignItems: 'center',
                                   gap: '4px',
                                   padding: '2px 8px',
-                                  borderRadius: '6px',
+                                  borderRadius: '8px',
                                   fontSize: '11px',
                                   fontWeight: 700,
                                   backgroundColor: isSufficient ? '#DCFCE7' : '#FEF2F2',

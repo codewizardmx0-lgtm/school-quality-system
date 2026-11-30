@@ -92,10 +92,10 @@ export const theme = {
       primaryHover: 'var(--brand-primary-hover)',
       
       // تدريج خلفية البانر الأيمن في شاشة الدخول
-      darkBanner: 'linear-gradient(135deg, #041813 0%, #09231D 45%, #0F2E27 85%, #0A1C24 100%)',
-      
+      darkBanner: 'var(--brand-hero-gradient)',
+
       // تدريج بطاقة الخطوات/المزايا في الشاشات
-      cardGlow: 'linear-gradient(180deg, rgba(20, 57, 48, 0.75) 0%, rgba(14, 39, 33, 0.85) 100%)',
+      cardGlow: 'var(--brand-hero-card)',
     },
   },
 

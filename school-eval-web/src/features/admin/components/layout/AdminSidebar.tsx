@@ -158,7 +158,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               justifyContent: 'center',
               width: '28px',
               height: '28px',
-              borderRadius: '6px',
+              borderRadius: '8px',
               border: '1px solid #1E293B',
               backgroundColor: 'transparent',
               color: '#64748B',

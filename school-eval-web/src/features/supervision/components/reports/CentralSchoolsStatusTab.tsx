@@ -127,13 +127,13 @@ export const CentralSchoolsStatusTab: React.FC<CentralSchoolsStatusTabProps> = (
                 onClick={() => setSelectedStatusFilter(pill.id)}
                 style={{
                   padding: '5px 10px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   fontSize: '12px',
                   fontWeight: isActive ? 700 : 500,
                   cursor: 'pointer',
-                  border: `1px solid ${isActive ? (pill.border || '#0F766E') : '#E2E8F0'}`,
-                  backgroundColor: isActive ? (pill.bg || '#F0FDFA') : '#FFFFFF',
-                  color: isActive ? (pill.color || '#0F766E') : '#64748B',
+                  border: `1px solid ${isActive ? (pill.border || 'var(--brand-primary)') : '#E2E8F0'}`,
+                  backgroundColor: isActive ? (pill.bg || 'var(--brand-soft)') : '#FFFFFF',
+                  color: isActive ? (pill.color || 'var(--brand-primary)') : '#64748B',
                   transition: 'all 0.15s ease',
                 }}
               >
@@ -322,7 +322,7 @@ export const CentralSchoolsStatusTab: React.FC<CentralSchoolsStatusTabProps> = (
                               style={{
                                 width: `${sch.completionPercentage}%`,
                                 height: '100%',
-                                backgroundColor: sch.completionPercentage === 100 ? 'var(--brand-primary)' : '#0D9488',
+                                backgroundColor: sch.completionPercentage === 100 ? 'var(--brand-primary)' : 'var(--brand-primary)',
                                 borderRadius: '999px',
                               }}
                             />
@@ -361,7 +361,7 @@ export const CentralSchoolsStatusTab: React.FC<CentralSchoolsStatusTabProps> = (
                               backgroundColor: 'var(--brand-soft)',
                               color: 'var(--brand-primary-hover)',
                               border: '1px solid var(--brand-border)',
-                              borderRadius: '6px',
+                              borderRadius: '8px',
                               fontSize: '11px',
                               fontWeight: 700,
                               cursor: 'pointer',
@@ -382,10 +382,10 @@ export const CentralSchoolsStatusTab: React.FC<CentralSchoolsStatusTabProps> = (
                               alignItems: 'center',
                               gap: '3px',
                               padding: '5px 8px',
-                              backgroundColor: '#F0FDFA',
-                              color: '#0F766E',
-                              border: '1px solid #99F6E4',
-                              borderRadius: '6px',
+                              backgroundColor: 'var(--brand-soft)',
+                              color: 'var(--brand-primary)',
+                              border: '1px solid var(--brand-border)',
+                              borderRadius: '8px',
                               fontSize: '11px',
                               fontWeight: 700,
                               cursor: 'pointer',

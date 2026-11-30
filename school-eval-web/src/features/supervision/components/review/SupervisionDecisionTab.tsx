@@ -360,7 +360,7 @@ export const SupervisionDecisionTab: React.FC<SupervisionDecisionTabProps> = ({
                         <span
                           style={{
                             padding: '3px 8px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             fontSize: '11px',
                             fontWeight: 700,
                             backgroundColor: '#FEF2F2',
@@ -400,7 +400,7 @@ export const SupervisionDecisionTab: React.FC<SupervisionDecisionTabProps> = ({
           gap: '12px',
         }}
       >
-        <Info size={20} color="#0D9488" style={{ flexShrink: 0, marginTop: '2px' }} />
+        <Info size={20} color="var(--brand-primary)" style={{ flexShrink: 0, marginTop: '2px' }} />
         <div style={{ fontSize: '12px', lineHeight: '1.6', color: '#334155' }}>
           <strong>ضوابط الحوكمة الوزارية (المادة 14 & BR-MIN-03):</strong>
           <br />
@@ -719,7 +719,7 @@ export const SupervisionDecisionTab: React.FC<SupervisionDecisionTabProps> = ({
             </div>
 
             {closureError && (
-              <div style={{ padding: '10px', borderRadius: '6px', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#DC2626', fontSize: '12px' }}>
+              <div style={{ padding: '10px', borderRadius: '8px', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#DC2626', fontSize: '12px' }}>
                 {closureError}
               </div>
             )}

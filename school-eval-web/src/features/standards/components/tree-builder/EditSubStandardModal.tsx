@@ -71,14 +71,14 @@ export const EditSubStandardModal: React.FC<EditSubStandardModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in text-slate-800">
       <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden text-right">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-amber-50/80 border-b border-amber-200">
+        <div className="flex items-center justify-between px-6 py-4 bg-[var(--brand-soft)] border-b border-[var(--brand-border)]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-700">
+            <div className="w-9 h-9 rounded-xl bg-[var(--brand-soft)] border border-[var(--brand-border)] flex items-center justify-center text-[var(--brand-text)]">
               <FolderTree className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-base font-extrabold text-slate-900">تعديل المعيار الفرعي</h3>
-              <p className="text-xs text-amber-800/80">
+              <p className="text-xs text-[var(--brand-text)]">
                 {standardName ? `تابع للمعيار: ${standardName}` : `رمز المعيار الفرعي: ${subStandard.code}`}
               </p>
             </div>
@@ -115,7 +115,7 @@ export const EditSubStandardModal: React.FC<EditSubStandardModalProps> = ({
                 onChange={(e) => setCode(e.target.value)}
                 required
                 placeholder="مثال: STD-1-1"
-                className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white text-left font-mono"
+                className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:bg-white text-left font-mono"
                 dir="ltr"
               />
             </div>
@@ -132,7 +132,7 @@ export const EditSubStandardModal: React.FC<EditSubStandardModalProps> = ({
                 value={weight}
                 onChange={(e) => setWeight(e.target.value === '' ? '' : parseFloat(e.target.value))}
                 placeholder="اختياري أو محدد"
-                className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white text-left font-mono"
+                className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:bg-white text-left font-mono"
                 dir="ltr"
               />
             </div>
@@ -149,7 +149,7 @@ export const EditSubStandardModal: React.FC<EditSubStandardModalProps> = ({
               onChange={(e) => setName(e.target.value)}
               required
               placeholder="مثال: التخطيط المدرسي والتطوير المؤسسي"
-              className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white"
+              className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:bg-white"
             />
           </div>
 
@@ -163,7 +163,7 @@ export const EditSubStandardModal: React.FC<EditSubStandardModalProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="وصف مختصر لمجال المعيار وأهدافه..."
-              className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white resize-none"
+              className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:bg-white resize-none"
             />
           </div>
 
@@ -180,7 +180,7 @@ export const EditSubStandardModal: React.FC<EditSubStandardModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 rounded-xl shadow-md shadow-amber-600/20 transition-all cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-hover)] hover:from-[var(--brand-primary)] hover:to-[var(--brand-primary-hover)] rounded-xl shadow-md shadow-amber-600/20 transition-all cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

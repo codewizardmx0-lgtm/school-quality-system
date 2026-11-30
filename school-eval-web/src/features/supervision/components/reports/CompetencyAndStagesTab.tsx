@@ -211,7 +211,7 @@ export const CompetencyAndStagesTab: React.FC<CompetencyAndStagesTabProps> = ({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
-          <Layers size={18} color="#0F766E" />
+          <Layers size={18} color="var(--brand-primary)" />
           <h2 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
             مقارنة أداء المراحل الدراسية (FR-SUP-14)
           </h2>

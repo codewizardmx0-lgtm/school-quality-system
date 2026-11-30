@@ -182,7 +182,7 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
         }}
       >
         {/* Right (RTL Start): Mobile Hamburger + Breadcrumb & Title */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1, overflow: 'hidden' }}>
           {/* Mobile Hamburger Drawer Button */}
           {isMobile && onOpenMobile && (
             <button
@@ -250,7 +250,7 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
 
               {/* Standard Version Badge (Separate & Isolated) */}
               <div
-                className="hidden lg:inline-flex"
+                className="hidden xl:inline-flex topbar-hide-compact"
                 style={{
                   padding: '3px 9px',
                   borderRadius: '14px',
@@ -263,6 +263,7 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
                   alignItems: 'center',
                   gap: '4px',
                   whiteSpace: 'nowrap',
+                  flexShrink: 0,
                 }}
                 title={`المرجعية المعيارية المعتمدة: ${schoolInfo?.standardVersion?.title || 'المعايير الوطنية'} (${schoolInfo?.standardVersion?.status || 'Active'})`}
               >
@@ -305,6 +306,9 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
                   outline: 'none',
                   cursor: 'pointer',
                   paddingLeft: '4px',
+                  maxWidth: '200px',
+                  textOverflow: 'ellipsis',
+                  overflow: 'hidden',
                 }}
               >
                 <option value="">
@@ -427,7 +431,7 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
                   fontWeight: 700,
                   fontSize: '12px',
                   boxShadow: isPrincipal
-                    ? '0 2px 6px rgba(2, 132, 199, 0.25)'
+                    ? 'var(--brand-glow)'
                     : 'var(--brand-glow)',
                   flexShrink: 0,
                 }}

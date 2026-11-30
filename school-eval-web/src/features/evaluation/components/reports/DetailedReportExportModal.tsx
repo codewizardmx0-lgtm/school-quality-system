@@ -106,10 +106,10 @@ export const DetailedReportExportModal: React.FC<DetailedReportExportModalProps>
     >
       <div
         style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: '18px',
-          boxShadow: '0 24px 48px rgba(15, 23, 42, 0.25)',
-          border: '1px solid #E2E8F0',
+          backgroundColor: 'var(--surface-elevated)',
+          borderRadius: 'var(--radius-modal)',
+          boxShadow: 'var(--shadow-modal)',
+          border: '1px solid var(--surface-border)',
           maxWidth: '720px',
           width: '100%',
           maxHeight: '92vh',
@@ -122,7 +122,7 @@ export const DetailedReportExportModal: React.FC<DetailedReportExportModalProps>
         <div
           style={{
             padding: '18px 24px',
-            background: 'linear-gradient(135deg, var(--brand-text) 0%, #0F766E 100%)',
+            background: 'var(--brand-gradient)',
             color: '#FFFFFF',
             display: 'flex',
             alignItems: 'center',
@@ -142,13 +142,13 @@ export const DetailedReportExportModal: React.FC<DetailedReportExportModalProps>
                 justifyContent: 'center',
               }}
             >
-              <FileText size={20} color="#CCFBF1" />
+              <FileText size={20} color="rgba(255, 255, 255, 0.92)" />
             </div>
             <div>
               <h2 style={{ margin: 0, fontSize: '17px', fontWeight: 800 }}>
                 استمارة التقرير المفصلة لتقويم المدرسة
               </h2>
-              <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#CCFBF1' }}>
+              <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: 'rgba(255, 255, 255, 0.85)' }}>
                 معاينة المحتوى قبل التصدير الرسمي (Detailed Dossier Report)
               </p>
             </div>
@@ -202,7 +202,7 @@ export const DetailedReportExportModal: React.FC<DetailedReportExportModalProps>
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Building2 size={16} color="#0F766E" />
+              <Building2 size={16} color="var(--brand-primary)" />
               <span style={{ fontWeight: 800, color: '#0F172A' }}>{schoolName}</span>
               <span style={{ color: '#CBD5E1' }}>|</span>
               <span style={{ fontFamily: 'monospace', color: '#64748B', fontWeight: 600 }}>{schoolCode}</span>
@@ -216,8 +216,8 @@ export const DetailedReportExportModal: React.FC<DetailedReportExportModalProps>
           {/* محتويات الاستمارة المفصلة */}
           <div
             style={{
-              backgroundColor: '#F0FDFA',
-              border: '1px solid #99F6E4',
+              backgroundColor: 'var(--brand-soft)',
+              border: '1px solid var(--brand-border)',
               borderRadius: '12px',
               padding: '16px',
             }}
@@ -228,15 +228,15 @@ export const DetailedReportExportModal: React.FC<DetailedReportExportModalProps>
                 alignItems: 'center',
                 gap: '8px',
                 marginBottom: '8px',
-                color: '#115E59',
+                color: 'var(--brand-text)',
                 fontWeight: 800,
                 fontSize: '14px',
               }}
             >
-              <Sparkles size={16} color="#0D9488" />
+              <Sparkles size={16} color="var(--brand-primary)" />
               <span>ماذا تتضمن استمارة التقرير المفصلة؟</span>
             </div>
-            <p style={{ margin: '0 0 12px 0', fontSize: '12.5px', color: '#134E4A', lineHeight: 1.6 }}>
+            <p style={{ margin: '0 0 12px 0', fontSize: '12.5px', color: 'var(--brand-text)', lineHeight: 1.6 }}>
               سيتم إنشاء تقرير رسمي شامل يحتوي على كافة نتائج الرصد والشواهد والمراجعات الميدانية:
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '12.5px', color: '#1E293B' }}>
@@ -259,7 +259,7 @@ export const DetailedReportExportModal: React.FC<DetailedReportExportModalProps>
                 </span>
               </div>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-                <ShieldCheck size={16} color="#0F766E" style={{ flexShrink: 0, marginTop: '2px' }} />
+                <ShieldCheck size={16} color="var(--brand-primary)" style={{ flexShrink: 0, marginTop: '2px' }} />
                 <span>
                   <strong>توقيعات لجنة المراجعة والإقرار الرسمية:</strong> مقيم المدرسة، مدير المدرسة، والمشرف الوزاري.
                 </span>
@@ -277,7 +277,7 @@ export const DetailedReportExportModal: React.FC<DetailedReportExportModalProps>
                 backgroundColor: '#FFFFFF',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', color: '#0F766E', fontWeight: 800, fontSize: '13px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', color: 'var(--brand-primary)', fontWeight: 800, fontSize: '13px' }}>
                 <FileText size={16} />
                 <span>نسخة PDF المفصلة (للطباعة والمراجعة الرسمية)</span>
               </div>
@@ -317,7 +317,7 @@ export const DetailedReportExportModal: React.FC<DetailedReportExportModalProps>
                 }}
               >
                 <div style={{ fontSize: '11px', color: '#64748B', marginBottom: '2px' }}>نسبة اكتمال الرصد</div>
-                <div style={{ fontSize: '16px', fontWeight: 900, color: '#0F766E' }}>
+                <div style={{ fontSize: '16px', fontWeight: 900, color: 'var(--brand-primary)' }}>
                   {Math.round(stats.completionRate || 0)}%
                 </div>
               </div>
@@ -331,7 +331,7 @@ export const DetailedReportExportModal: React.FC<DetailedReportExportModalProps>
                 }}
               >
                 <div style={{ fontSize: '11px', color: '#64748B', marginBottom: '2px' }}>المؤشرات المرصودة</div>
-                <div style={{ fontSize: '16px', fontWeight: 900, color: '#0369A1' }}>
+                <div style={{ fontSize: '16px', fontWeight: 900, color: 'var(--brand-primary)' }}>
                   {stats.scoredIndicatorsCount || 0} / {stats.totalIndicatorsCount || 109}
                 </div>
               </div>
@@ -452,15 +452,15 @@ export const DetailedReportExportModal: React.FC<DetailedReportExportModalProps>
                 alignItems: 'center',
                 gap: '8px',
                 padding: '10px 20px',
-                borderRadius: '10px',
-                backgroundColor: '#0F766E',
+                borderRadius: 'var(--radius-control)',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#FFFFFF',
                 fontSize: '13px',
                 fontWeight: 700,
                 border: 'none',
                 cursor: downloadingType !== null ? 'not-allowed' : 'pointer',
                 opacity: downloadingType !== null ? 0.65 : 1,
-                boxShadow: '0 2px 6px rgba(15, 118, 110, 0.25)',
+                boxShadow: 'var(--brand-glow)',
               }}
             >
               {downloadingType === 'pdf' ? (

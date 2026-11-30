@@ -234,7 +234,7 @@ export const ParticipatingSchoolsModal: React.FC<ParticipatingSchoolsModalProps>
                 disabled={selectedSchoolIdsToEnroll.length === 0 || isSubmittingEnrollment}
                 style={{
                   padding: '6px 14px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   fontSize: '12px',
                   fontWeight: 700,
                   backgroundColor: selectedSchoolIdsToEnroll.length === 0 ? '#94A3B8' : 'var(--brand-primary)',
@@ -273,7 +273,7 @@ export const ParticipatingSchoolsModal: React.FC<ParticipatingSchoolsModalProps>
                         gap: '10px',
                         padding: '6px 10px',
                         backgroundColor: '#FFFFFF',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         border: isChecked ? '1px solid var(--brand-primary)' : '1px solid #E2E8F0',
                         fontSize: '12px',
                         cursor: 'pointer',
@@ -354,7 +354,7 @@ export const ParticipatingSchoolsModal: React.FC<ParticipatingSchoolsModalProps>
             onClick={onClose}
             style={{
               padding: '7px 18px',
-              borderRadius: '6px',
+              borderRadius: '8px',
               backgroundColor: '#FFFFFF',
               border: '1px solid #CBD5E1',
               color: '#475569',

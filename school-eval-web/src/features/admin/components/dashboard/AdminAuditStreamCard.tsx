@@ -159,7 +159,7 @@ export const AdminAuditStreamCard: React.FC<AdminAuditStreamCardProps> = ({
                     color: '#64748B',
                     backgroundColor: '#fff',
                     padding: '4px 10px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                     border: '1px solid #E2E8F0',
                     letterSpacing: '0.02em',
                   }}
@@ -177,7 +177,7 @@ export const AdminAuditStreamCard: React.FC<AdminAuditStreamCardProps> = ({
                     color: badgeColor,
                     border: `1px solid ${badgeBorder}`,
                     padding: '3px 10px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                   }}
                 >
                   {badgeLabel}

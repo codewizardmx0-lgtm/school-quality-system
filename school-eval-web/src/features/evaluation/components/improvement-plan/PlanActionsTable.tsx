@@ -320,7 +320,7 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                             alignItems: 'center',
                             gap: '3px',
                             padding: '2px 7px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             backgroundColor: '#FEF3C7',
                             color: '#92400E',
                             border: '1px solid #FDE68A',
@@ -346,7 +346,7 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                       style={{
                         display: 'inline-block',
                         padding: '3px 8px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         fontSize: '11px',
                         fontWeight: 800,
                         backgroundColor: isHigh ? '#FEE2E2' : isMedium ? '#FEF3C7' : '#F1F5F9',
@@ -416,7 +416,7 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                   {/* 7. تاريخ البدء (مع اسم اليوم) */}
                   <td style={{ padding: '14px 12px', fontSize: '12px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#334155' }}>
-                      <Calendar size={13} style={{ color: '#0284C7', flexShrink: 0 }} />
+                      <Calendar size={13} style={{ color: 'var(--brand-primary)', flexShrink: 0 }} />
                       <span style={{ fontWeight: 600 }}>{formatArabicDateWithDay(action.startDate)}</span>
                     </div>
                   </td>
@@ -551,7 +551,7 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                         alignItems: 'center',
                         gap: '4px',
                         padding: '5px 12px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         backgroundColor: '#F1F5F9',
                         color: '#334155',
                         border: '1px solid #CBD5E1',

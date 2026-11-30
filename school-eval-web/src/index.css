@@ -22,6 +22,9 @@
   --brand-on-dark-bg: rgba(16, 185, 129, 0.16);
   --brand-on-dark-border: rgba(52, 211, 153, 0.35);
   --brand-gradient: linear-gradient(135deg, #0F5C4D 0%, #157F6B 100%);
+  --brand-hero-gradient: linear-gradient(135deg, #041813 0%, #09231D 48%, #0F3A2F 100%);
+  --brand-hero-card: linear-gradient(180deg, rgba(20, 57, 48, 0.75) 0%, rgba(14, 39, 33, 0.85) 100%);
+  --brand-hero-border: rgba(52, 211, 153, 0.25);
   --brand-glow: 0 4px 16px rgba(15, 92, 77, 0.24);
 }
 
@@ -38,6 +41,9 @@
   --brand-on-dark-bg: rgba(59, 130, 246, 0.18);
   --brand-on-dark-border: rgba(96, 165, 250, 0.35);
   --brand-gradient: linear-gradient(135deg, #163A6B 0%, #1E4E8C 100%);
+  --brand-hero-gradient: linear-gradient(135deg, #091326 0%, #102447 48%, #163A6B 100%);
+  --brand-hero-card: linear-gradient(180deg, rgba(22, 58, 107, 0.72) 0%, rgba(12, 28, 58, 0.86) 100%);
+  --brand-hero-border: rgba(96, 165, 250, 0.28);
   --brand-glow: 0 4px 16px rgba(22, 58, 107, 0.24);
 }
 
@@ -54,6 +60,9 @@
   --brand-on-dark-bg: rgba(245, 158, 11, 0.14);
   --brand-on-dark-border: rgba(245, 158, 11, 0.35);
   --brand-gradient: linear-gradient(135deg, #6B4423 0%, #8A5A32 100%);
+  --brand-hero-gradient: linear-gradient(135deg, #1C1008 0%, #331D0E 48%, #543419 100%);
+  --brand-hero-card: linear-gradient(180deg, rgba(84, 52, 25, 0.72) 0%, rgba(36, 20, 10, 0.88) 100%);
+  --brand-hero-border: rgba(245, 158, 11, 0.28);
   --brand-glow: 0 4px 16px rgba(107, 68, 35, 0.24);
 }
 
@@ -219,6 +228,13 @@ a:focus-visible {
 
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Responsive TopBar helper: hide secondary pills on 1280px when sidebar is expanded */
+@media (max-width: 1380px) {
+  .topbar-hide-compact {
+    display: none !important;
+  }
 }
 
 /* Mobile Responsive Helpers */

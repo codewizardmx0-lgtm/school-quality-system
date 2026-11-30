@@ -246,7 +246,7 @@ export const DirectorateTopSection: React.FC<DirectorateTopSectionProps> = ({
                     padding: '1px 6px',
                     borderRadius: '9999px',
                     backgroundColor: selectedDirectorateId === null ? 'var(--brand-border)' : '#E2E8F0',
-                    color: selectedDirectorateId === null ? '#312E81' : '#475569',
+                    color: selectedDirectorateId === null ? 'var(--brand-text)' : '#475569',
                     fontSize: '0.7rem',
                     fontWeight: 700,
                   }}
@@ -291,7 +291,7 @@ export const DirectorateTopSection: React.FC<DirectorateTopSectionProps> = ({
                         padding: '1px 6px',
                         borderRadius: '9999px',
                         backgroundColor: isSelected ? 'var(--brand-border)' : '#F1F5F9',
-                        color: isSelected ? '#312E81' : '#64748B',
+                        color: isSelected ? 'var(--brand-text)' : '#64748B',
                         fontSize: '0.7rem',
                         fontWeight: 700,
                         cursor: 'pointer',

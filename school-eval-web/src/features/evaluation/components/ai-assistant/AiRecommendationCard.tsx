@@ -50,7 +50,7 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
               fontSize: '11px',
               fontWeight: 700,
               padding: '2px 8px',
-              borderRadius: '6px',
+              borderRadius: '8px',
               backgroundColor: initiative.priority === 'High' ? '#FEF2F2' : 'var(--brand-soft)',
               color: initiative.priority === 'High' ? '#EF4444' : 'var(--brand-primary)',
               border: `1px solid ${initiative.priority === 'High' ? '#FECACA' : 'var(--brand-border)'}`,
@@ -113,13 +113,13 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
             <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
               <button
                 onClick={() => setIsEditing(false)}
-                style={{ padding: '4px 10px', borderRadius: '6px', backgroundColor: '#F1F5F9', border: 'none', cursor: 'pointer', fontSize: '11px' }}
+                style={{ padding: '4px 10px', borderRadius: '8px', backgroundColor: '#F1F5F9', border: 'none', cursor: 'pointer', fontSize: '11px' }}
               >
                 إلغاء
               </button>
               <button
                 onClick={handleSaveModification}
-                style={{ padding: '4px 12px', borderRadius: '6px', backgroundColor: 'var(--brand-primary)', color: '#FFF', border: 'none', cursor: 'pointer', fontSize: '11px', fontWeight: 700 }}
+                style={{ padding: '4px 12px', borderRadius: '8px', backgroundColor: 'var(--brand-primary)', color: '#FFF', border: 'none', cursor: 'pointer', fontSize: '11px', fontWeight: 700 }}
               >
                 حفظ التعديل
               </button>
@@ -159,7 +159,7 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
                 alignItems: 'center',
                 gap: '4px',
                 padding: '6px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#F8FAFC',
                 color: '#475569',
                 border: '1px solid #CBD5E1',
@@ -180,7 +180,7 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
                 alignItems: 'center',
                 gap: '4px',
                 padding: '6px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#F8FAFC',
                 color: '#64748B',
                 border: '1px solid #E2E8F0',

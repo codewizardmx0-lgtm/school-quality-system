@@ -189,7 +189,7 @@ export const HistoricalPerformancePage: React.FC<HistoricalPerformancePageProps>
             style={{
               padding: '10px 22px',
               borderRadius: '8px',
-              backgroundColor: '#0F766E',
+              backgroundColor: 'var(--brand-primary)',
               color: '#FFFFFF',
               fontWeight: 700,
               fontSize: '13px',
@@ -250,7 +250,7 @@ export const HistoricalPerformancePage: React.FC<HistoricalPerformancePageProps>
               backdropFilter: 'blur(8px)',
             }}
           >
-            <BarChart3 size={28} color="#38BDF8" />
+            <BarChart3 size={28} color="var(--brand-on-dark)" />
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -264,7 +264,7 @@ export const HistoricalPerformancePage: React.FC<HistoricalPerformancePageProps>
                   padding: '3px 10px',
                   borderRadius: '20px',
                   backgroundColor: 'rgba(56, 189, 248, 0.2)',
-                  color: '#38BDF8',
+                  color: 'var(--brand-on-dark)',
                   border: '1px solid rgba(56, 189, 248, 0.3)',
                 }}
               >
@@ -315,14 +315,14 @@ export const HistoricalPerformancePage: React.FC<HistoricalPerformancePageProps>
               gap: '6px',
               padding: '9px 18px',
               borderRadius: '8px',
-              backgroundColor: '#0284C7',
+              backgroundColor: 'var(--brand-primary)',
               color: '#FFFFFF',
               border: 'none',
               fontSize: '12.5px',
               fontWeight: 700,
               cursor: isExportingPdf || isFoundational ? 'not-allowed' : 'pointer',
               opacity: isFoundational ? 0.5 : 1,
-              boxShadow: '0 2px 8px rgba(2, 132, 199, 0.3)',
+              boxShadow: 'var(--brand-glow)',
               transition: 'background-color 0.15s ease',
             }}
             title="تصدير تقرير المقارنة التاريخية الرسمي بصيغة PDF"
@@ -373,7 +373,7 @@ export const HistoricalPerformancePage: React.FC<HistoricalPerformancePageProps>
           {/* Base Cycle Selector */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <label style={{ fontSize: '12.5px', fontWeight: 700, color: '#475569', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Calendar size={14} color="#0284C7" />
+              <Calendar size={14} color="var(--brand-primary)" />
               <span>الدورة الأساس (الحالية):</span>
             </label>
             <select
@@ -646,9 +646,9 @@ export const HistoricalPerformancePage: React.FC<HistoricalPerformancePageProps>
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>مؤشرات مستقرة</span>
-                <Minus size={18} color="#0284C7" />
+                <Minus size={18} color="var(--brand-primary)" />
               </div>
-              <div style={{ fontSize: '26px', fontWeight: 900, color: '#0284C7' }}>
+              <div style={{ fontSize: '26px', fontWeight: 900, color: 'var(--brand-primary)' }}>
                 {trajectory?.maintainedCount ?? 0}
               </div>
               <div style={{ fontSize: '11px', color: '#64748B' }}>

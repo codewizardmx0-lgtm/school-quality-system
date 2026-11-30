@@ -535,7 +535,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
             width: '340px',
             height: '340px',
             borderRadius: '50%',
-            backgroundColor: '#0284C7',
+            backgroundColor: 'var(--brand-primary)',
             opacity: 0.1,
             filter: 'blur(70px)',
             pointerEvents: 'none',

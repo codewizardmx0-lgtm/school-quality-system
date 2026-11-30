@@ -98,7 +98,7 @@ export const StandardsProgressBar: React.FC<StandardsProgressBarProps> = ({
                         fontSize: '11px',
                         fontWeight: 700,
                         padding: '2px 8px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         backgroundColor:
                           (std.coveredRequirements ?? 0) >= std.totalMandatoryRequirements ? 'var(--brand-soft)' : '#FFFBEB',
                         color:

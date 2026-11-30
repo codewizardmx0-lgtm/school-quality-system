@@ -404,7 +404,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
               onClick={() => handleToggleTargetScore(3)}
               style={{
                 padding: '5px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 border: 'none',
                 fontSize: '12px',
                 fontWeight: 700,
@@ -421,7 +421,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
               onClick={() => handleToggleTargetScore(2)}
               style={{
                 padding: '5px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 border: 'none',
                 fontSize: '12px',
                 fontWeight: 700,
@@ -438,7 +438,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
               onClick={() => handleToggleTargetScore(1)}
               style={{
                 padding: '5px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 border: 'none',
                 fontSize: '12px',
                 fontWeight: 700,
@@ -742,7 +742,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                 alignItems: 'center',
                 gap: '5px',
                 padding: '3px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: 'var(--brand-soft)',
                 border: '1px solid var(--brand-border)',
                 color: 'var(--brand-text)',
@@ -762,7 +762,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                 alignItems: 'center',
                 gap: '5px',
                 padding: '3px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#FFFBEB',
                 border: '1px solid #FDE68A',
                 color: '#92400E',
@@ -790,7 +790,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                 alignItems: 'center',
                 gap: '5px',
                 padding: '3px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: 'var(--brand-soft)',
                 border: '1px solid var(--brand-border)',
                 color: 'var(--brand-text)',
@@ -810,7 +810,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                 alignItems: 'center',
                 gap: '5px',
                 padding: '3px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#FEF2F2',
                 border: '1px solid #FECACA',
                 color: '#991B1B',
@@ -830,7 +830,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                 alignItems: 'center',
                 gap: '5px',
                 padding: '3px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#F1F5F9',
                 border: '1px solid #CBD5E1',
                 color: '#334155',
@@ -851,7 +851,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                 alignItems: 'center',
                 gap: '5px',
                 padding: '3px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#F1F5F9',
                 border: '1px solid #CBD5E1',
                 color: '#334155',
@@ -875,8 +875,8 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                 alignItems: 'center',
                 gap: '5px',
                 padding: '3px 8px',
-                borderRadius: '6px',
-                backgroundColor: '#F5F3FF',
+                borderRadius: '8px',
+                backgroundColor: 'var(--brand-soft)',
                 border: '1px solid var(--brand-border)',
                 color: 'var(--brand-text)',
                 fontSize: '11.5px',
@@ -895,7 +895,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
             onClick={clearAllFilters}
             style={{
               padding: '3px 8px',
-              borderRadius: '6px',
+              borderRadius: '8px',
               backgroundColor: '#FEF2F2',
               border: '1px solid #FECACA',
               color: '#DC2626',
@@ -1080,7 +1080,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                                 display: 'inline-block',
                                 minWidth: '30px',
                                 padding: '2px 8px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 backgroundColor: scoreTheme.bg,
                                 color: scoreTheme.primary,
                                 border: `1px solid ${scoreTheme.border}`,
@@ -1113,7 +1113,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                           }}
                           style={{
                             padding: '4px 6px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             border: '1px solid #cbd5e1',
                             fontSize: '11.5px',
                             fontWeight: 700,
@@ -1151,7 +1151,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                           }}
                           style={{
                             padding: '4px 8px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             fontSize: '11.5px',
                             fontWeight: 700,
                             backgroundColor:
@@ -1213,7 +1213,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                               style={{
                                 fontSize: '11px',
                                 padding: '3px 8px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 backgroundColor: '#F0FDF4',
                                 border: '1px solid #BBF7D0',
                                 color: '#15803D',
@@ -1278,7 +1278,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                               style={{
                                 fontSize: '11px',
                                 padding: '3px 8px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 backgroundColor: '#FFFBEB',
                                 border: '1px solid #FDE68A',
                                 color: '#B45309',
@@ -1331,7 +1331,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                                 onClick={() => handleOpenAdopt(sugg)}
                                 style={{
                                   padding: '5px 10px',
-                                  borderRadius: '6px',
+                                  borderRadius: '8px',
                                   backgroundColor: sugg.isPreviouslyAdopted ? 'var(--brand-primary)' : 'var(--brand-primary)',
                                   color: '#ffffff',
                                   border: 'none',
@@ -1362,7 +1362,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                                   onClick={() => handleExclude(sugg)}
                                   style={{
                                     padding: '5px 8px',
-                                    borderRadius: '6px',
+                                    borderRadius: '8px',
                                     backgroundColor: '#FFFFFF',
                                     color: '#64748B',
                                     border: '1px solid #CBD5E1',
@@ -1385,7 +1385,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                                   onClick={() => handleRestore(sugg)}
                                   style={{
                                     padding: '5px 8px',
-                                    borderRadius: '6px',
+                                    borderRadius: '8px',
                                     backgroundColor: 'var(--brand-soft)',
                                     color: 'var(--brand-primary-hover)',
                                     border: '1px solid var(--brand-border)',
@@ -1410,7 +1410,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                               onClick={() => handleUnadopt(sugg)}
                               style={{
                                 padding: '5px 10px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 backgroundColor: '#FEF2F2',
                                 color: '#DC2626',
                                 border: '1px solid #FECACA',

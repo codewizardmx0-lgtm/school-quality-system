@@ -86,7 +86,7 @@ export const DirectorateSidebar: React.FC<DirectorateSidebarProps> = ({
               padding: '2px 8px',
               borderRadius: '9999px',
               backgroundColor: selectedDirectorateId === null ? 'var(--brand-border)' : theme.colors.neutral[100],
-              color: selectedDirectorateId === null ? '#3730A3' : theme.colors.neutral[600],
+              color: selectedDirectorateId === null ? 'var(--brand-text)' : theme.colors.neutral[600],
               fontSize: '0.7rem',
               fontWeight: 600,
             }}
@@ -131,7 +131,7 @@ export const DirectorateSidebar: React.FC<DirectorateSidebarProps> = ({
                     padding: '2px 6px',
                     borderRadius: '9999px',
                     backgroundColor: isSelected ? 'var(--brand-border)' : theme.colors.neutral[100],
-                    color: isSelected ? '#3730A3' : theme.colors.neutral[600],
+                    color: isSelected ? 'var(--brand-text)' : theme.colors.neutral[600],
                     fontSize: '0.65rem',
                     fontWeight: 600,
                   }}

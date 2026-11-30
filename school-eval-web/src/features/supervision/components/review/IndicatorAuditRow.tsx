@@ -80,7 +80,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
           alignItems: 'center',
           gap: '4px',
           padding: '3px 8px',
-          borderRadius: '6px',
+          borderRadius: '8px',
           backgroundColor: config.bg,
           color: config.text,
           border: `1px solid ${config.border}`,
@@ -220,7 +220,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
                 margin: '0 0 8px 0',
                 backgroundColor: '#F8FAFC',
                 padding: '6px 10px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 border: '1px solid #F1F5F9',
               }}
             >
@@ -246,7 +246,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
                       alignItems: 'center',
                       gap: '4px',
                       padding: '5px 8px',
-                      borderRadius: '6px',
+                      borderRadius: '8px',
                       fontSize: '11px',
                       fontWeight: 700,
                       cursor: 'pointer',
@@ -268,7 +268,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
                       alignItems: 'center',
                       gap: '4px',
                       padding: '5px 8px',
-                      borderRadius: '6px',
+                      borderRadius: '8px',
                       fontSize: '11px',
                       fontWeight: 700,
                       cursor: isSaving ? 'wait' : 'pointer',
@@ -290,7 +290,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
                     alignItems: 'center',
                     gap: '5px',
                     padding: '6px 10px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                     fontSize: '11px',
                     fontWeight: 700,
                     cursor: 'pointer',
@@ -399,7 +399,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
               style={{
                 width: '100%',
                 padding: '6px 10px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 border: '1px solid #FCD34D',
                 backgroundColor: '#FFFFFF',
                 fontSize: '12px',
@@ -427,7 +427,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
               style={{
                 width: '100%',
                 padding: '6px 10px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 border: '1px solid #FCD34D',
                 backgroundColor: '#FFFFFF',
                 fontSize: '12px',
@@ -451,7 +451,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
               style={{
                 width: '100%',
                 padding: '6px 10px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 border: '1px solid #FCD34D',
                 backgroundColor: '#FFFFFF',
                 fontSize: '12px',
@@ -469,7 +469,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
               disabled={isSaving}
               style={{
                 padding: '5px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 border: '1px solid #CBD5E1',
                 backgroundColor: '#FFFFFF',
                 fontSize: '12px',
@@ -488,7 +488,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
                 alignItems: 'center',
                 gap: '5px',
                 padding: '5px 14px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 border: 'none',
                 backgroundColor: '#D97706',
                 color: '#FFFFFF',
@@ -599,7 +599,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
                       alignItems: 'center',
                       gap: '6px',
                       padding: '6px 10px',
-                      borderRadius: '6px',
+                      borderRadius: '8px',
                       backgroundColor: '#F8FAFC',
                       border: '1px solid #CBD5E1',
                       color: 'var(--brand-primary)',
@@ -628,7 +628,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
               <div
                 style={{
                   padding: '8px 12px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   backgroundColor: '#FEF2F2',
                   border: '1px solid #FECACA',
                   fontSize: '11px',
@@ -690,7 +690,7 @@ export const IndicatorAuditRow: React.FC<IndicatorAuditRowProps> = ({
                       key={desc.score}
                       style={{
                         padding: '8px 10px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         border: isSelected ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
                         backgroundColor: isSelected ? 'var(--brand-soft)' : '#F8FAFC',
                         display: 'flex',
