@@ -6,14 +6,11 @@ import {
   ArrowRight,
   RefreshCw,
   Trash2,
-  Search,
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
   EyeOff,
   RotateCcw,
-  X,
-  Filter,
 } from 'lucide-react';
 import { evaluatorApi } from '../../api/evaluatorApi';
 import type { ImprovementSuggestion, PriorityLevel } from '../../api/evaluationTypes';
@@ -21,6 +18,7 @@ import { AdoptSuggestionModal } from './AdoptSuggestionModal';
 import { getRecommendedPlanType } from '../../utils/planRecommendation';
 import { extractApiErrorMessage } from '../../../../api/apiTypes';
 import { getScoreLevelColor } from '../../../../styles/designTokens';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 
 interface FormulaSuggestionsSectionProps {
   readOnly?: boolean;
@@ -38,21 +36,19 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
   const [customTargetScores, setCustomTargetScores] = useState<Record<number, number>>({});
   const [customPriorities, setCustomPriorities] = useState<Record<number, PriorityLevel>>({});
   
-  // Unified Filters (replaces old scattered cards)
-  const [scorePriorityFilter, setScorePriorityFilter] = useState<'all' | 'score_0' | 'score_1' | 'score_2' | 'score_3'>('all');
-  const [adoptionFilter, setAdoptionFilter] = useState<'all' | 'unadopted' | 'adopted'>('all');
+  // Unified Multi-Select Filters
+  const [selectedScoreLevels, setSelectedScoreLevels] = useState<string[]>([]);
+  const [selectedAdoptions, setSelectedAdoptions] = useState<string[]>([]);
   const [exclusionFilter, setExclusionFilter] = useState<'active' | 'excluded' | 'all'>('active');
-  const [planTypeFilter, setPlanTypeFilter] = useState<'all' | 'QualityImprovement' | 'StaffProfessionalDevelopment' | 'AnnualOperational'>('all');
-  
+  const [selectedPlanTypes, setSelectedPlanTypes] = useState<string[]>([]);
+
   type SortField = 'gap' | 'code' | 'title' | 'standard' | 'score' | 'target' | 'priority' | 'adopted';
   type SortDirection = 'asc' | 'desc';
   const [sortField, setSortField] = useState<SortField>('gap');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
   const [selectedStandards, setSelectedStandards] = useState<string[]>([]);
-  
+
   const [searchTerm, setSearchTerm] = useState<string>('');
-  const [standardFilter, setStandardFilter] = useState<string>('all');
-  const [sortBy, setSortBy] = useState<'gap_desc' | 'gap_asc' | 'code' | 'priority'>('gap_desc');
   const [isLoading, setIsLoading] = useState(true);
   const [selectedSuggestion, setSelectedSuggestion] = useState<ImprovementSuggestion | null>(null);
   const [isAdoptModalOpen, setIsAdoptModalOpen] = useState(false);
@@ -122,7 +118,6 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
   const unadoptedCount = suggestions.filter((s) => !s.isAdopted).length;
 
   const excludedCount = suggestions.filter((s) => s.isExcluded).length;
-  const activeCount = suggestions.filter((s) => !s.isExcluded).length;
 
   const standardsList = Array.from(new Set(suggestions.map((s) => s.standardName).filter(Boolean))) as string[];
 
@@ -133,31 +128,27 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
       if (exclusionFilter === 'excluded') return Boolean(s.isExcluded);
       return true; // 'all'
     })
-    // 2. Score / Priority Level filter
+    // 2. Score / Priority Level filter (Multi-select)
     .filter((s) => {
-      if (scorePriorityFilter === 'score_0') return s.score === 0;
-      if (scorePriorityFilter === 'score_1') return s.score === 1;
-      if (scorePriorityFilter === 'score_2') return s.score === 2;
-      if (scorePriorityFilter === 'score_3') return s.score === 3;
-      return true;
+      if (selectedScoreLevels.length === 0) return true;
+      return selectedScoreLevels.includes(String(s.score));
     })
-    // 3. Adoption status filter
+    // 3. Adoption status filter (Multi-select)
     .filter((s) => {
-      if (adoptionFilter === 'unadopted') return !s.isAdopted;
-      if (adoptionFilter === 'adopted') return s.isAdopted;
-      return true;
+      if (selectedAdoptions.length === 0) return true;
+      const key = s.isAdopted ? 'adopted' : 'unadopted';
+      return selectedAdoptions.includes(key);
     })
-    // 4. Standard filter (support single & multi-select)
+    // 4. Standard filter (Multi-select)
     .filter((s) => {
-      if (selectedStandards.length > 0 && !selectedStandards.includes(s.standardName || '')) return false;
-      if (standardFilter !== 'all' && s.standardName !== standardFilter) return false;
-      return true;
+      if (selectedStandards.length === 0) return true;
+      return selectedStandards.includes(s.standardName || '');
     })
-    // 5. Recommended Plan Type filter
+    // 5. Recommended Plan Type filter (Multi-select)
     .filter((s) => {
-      if (planTypeFilter === 'all') return true;
+      if (selectedPlanTypes.length === 0) return true;
       const rec = getRecommendedPlanType(s);
-      return rec.type === planTypeFilter;
+      return selectedPlanTypes.includes(rec.type);
     })
     // 6. Search query
     .filter((s) => {
@@ -237,25 +228,13 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
       return compareCodesNumeric(a.indicatorCode, b.indicatorCode);
     });
 
-  const hasActiveFilters = Boolean(
-    searchTerm.trim() ||
-    scorePriorityFilter !== 'all' ||
-    adoptionFilter !== 'all' ||
-    exclusionFilter !== 'active' ||
-    standardFilter !== 'all' ||
-    selectedStandards.length > 0 ||
-    planTypeFilter !== 'all'
-  );
-
   const clearAllFilters = () => {
     setSearchTerm('');
-    setScorePriorityFilter('all');
-    setAdoptionFilter('all');
+    setSelectedScoreLevels([]);
+    setSelectedAdoptions([]);
     setExclusionFilter('active');
-    setStandardFilter('all');
     setSelectedStandards([]);
-    setPlanTypeFilter('all');
-    setSortBy('gap_desc');
+    setSelectedPlanTypes([]);
     setSortField('gap');
     setSortDirection('desc');
   };
@@ -332,39 +311,6 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', direction: 'rtl' }}>
-      {/* Workflow Guidance Banner */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          backgroundColor: '#f8fafc',
-          borderRadius: '10px',
-          padding: '12px 20px',
-          border: '1px solid #e2e8f0',
-          fontSize: '12.5px',
-          fontWeight: 700,
-          color: '#475569',
-          flexWrap: 'wrap',
-          gap: '8px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', borderRadius: '50%', backgroundColor: 'var(--brand-soft-hover)', color: 'var(--brand-primary-hover)', fontSize: '11px' }}>1</span>
-          <span style={{ color: '#1e293b' }}>رصد الفجوة المعيارية</span>
-        </div>
-        <span style={{ color: '#94a3b8' }}>←</span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', borderRadius: '50%', backgroundColor: '#fef3c7', color: '#b45309', fontSize: '11px' }}>2</span>
-          <span style={{ color: '#1e293b' }}>تبني المؤشر كإجراء تحسين</span>
-        </div>
-        <span style={{ color: '#94a3b8' }}>←</span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', borderRadius: '50%', backgroundColor: '#dcfce7', color: '#15803d', fontSize: '11px' }}>3</span>
-          <span style={{ color: '#1e293b' }}>صياغة الأهداف والإجراءات التنفيذية</span>
-        </div>
-      </div>
-
       {/* Description & Navigation Header */}
       <div
         style={{
@@ -497,422 +443,86 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
         </div>
       </div>
 
-      {/* Unified Search, Filter & Sort Controls (Replaces old scattered boxes) */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '12px',
-          backgroundColor: '#FFFFFF',
-          borderRadius: '12px',
-          padding: '14px 18px',
-          border: '1px solid #E2E8F0',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
+      {/* Unified Search, Filter & Sort Controls */}
+      <UnifiedFilterSortBar
+        searchValue={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="ابحث برمز المؤشر أو اسمه أو المعيار..."
+        totalResultsCount={filteredSuggestions.length}
+        onResetAll={clearAllFilters}
+        filterSections={[
+          {
+            id: 'score',
+            label: 'مستوى الدرجة',
+            mode: 'multi',
+            selectedValues: selectedScoreLevels,
+            onChange: setSelectedScoreLevels,
+            options: [
+              { value: '0', label: 'أولوية حرجة — درجة 0', count: count0 },
+              { value: '1', label: 'أولوية عالية — درجة 1', count: count1 },
+              { value: '2', label: 'أولوية متوسطة — درجة 2', count: count2 },
+              { value: '3', label: 'فجوات التميز — درجة 3', count: count3 },
+            ],
+          },
+          {
+            id: 'adoption',
+            label: 'حالة التبني',
+            mode: 'multi',
+            selectedValues: selectedAdoptions,
+            onChange: setSelectedAdoptions,
+            options: [
+              { value: 'unadopted', label: 'لم يتم تبنيها بعد', count: unadoptedCount },
+              { value: 'adopted', label: 'تم تبنيها مسبقاً', count: adoptedCount },
+            ],
+          },
+          {
+            id: 'exclusion',
+            label: 'حالة الاستبعاد',
+            mode: 'single',
+            selectedValues: exclusionFilter === 'active' ? [] : [exclusionFilter],
+            onChange: (vals) => setExclusionFilter((vals[0] as 'active' | 'excluded' | 'all') || 'active'),
+            options: [
+              { value: 'excluded', label: 'المستبعدة فقط', count: excludedCount },
+              { value: 'all', label: 'عرض الكل مع المستبعدة', count: totalCount },
+            ],
+          },
+          {
+            id: 'standard',
+            label: 'المعيار الرئيسي',
+            mode: 'multi',
+            searchable: true,
+            selectedValues: selectedStandards,
+            onChange: setSelectedStandards,
+            options: standardsList.map((std) => ({ value: std, label: std })),
+          },
+          {
+            id: 'planType',
+            label: 'مسار الخطة الموصى به',
+            mode: 'multi',
+            selectedValues: selectedPlanTypes,
+            onChange: setSelectedPlanTypes,
+            options: [
+              { value: 'QualityImprovement', label: 'خطة تحسين الجودة المدرسية' },
+              { value: 'StaffProfessionalDevelopment', label: 'خطة التطوير المهني للكوادر' },
+              { value: 'AnnualOperational', label: 'الخطة التشغيلية السنوية' },
+            ],
+          },
+        ]}
+        sortKey={sortField}
+        sortDirection={sortDirection}
+        onSortChange={(key, dir) => {
+          setSortField(key as SortField);
+          setSortDirection(dir);
         }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: '300px', flexWrap: 'wrap' }}>
-          {/* Search box */}
-          <div style={{ position: 'relative', flex: 1, minWidth: '200px', maxWidth: '300px' }}>
-            <Search size={15} color="#94A3B8" style={{ position: 'absolute', right: '12px', top: '10px' }} />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="ابحث برمز المؤشر أو اسمه أو المعيار..."
-              style={{
-                width: '100%',
-                padding: '8px 36px 8px 12px',
-                borderRadius: '8px',
-                border: '1px solid #CBD5E1',
-                fontSize: '12.5px',
-                outline: 'none',
-                boxSizing: 'border-box',
-              }}
-            />
-          </div>
-
-          {/* Unified Filter 1: Score & Priority Breakdown */}
-          <select
-            value={scorePriorityFilter}
-            onChange={(e) => setScorePriorityFilter(e.target.value as 'all' | 'score_0' | 'score_1' | 'score_2' | 'score_3')}
-            style={{
-              padding: '8px 12px',
-              borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              fontSize: '12.5px',
-              fontWeight: 600,
-              backgroundColor: '#FFFFFF',
-              color: '#1E293B',
-              cursor: 'pointer',
-              outline: 'none',
-            }}
-          >
-            <option value="all">كافة مستويات الفجوة ({totalCount})</option>
-            <option value="score_0">أولوية حرجة — درجة 0 ({count0})</option>
-            <option value="score_1">أولوية عالية — درجة 1 ({count1})</option>
-            <option value="score_2">أولوية متوسطة — درجة 2 ({count2})</option>
-            <option value="score_3">فجوات التميز — درجة 3 ({count3})</option>
-          </select>
-
-          {/* Unified Filter 2: Adoption Status */}
-          <select
-            value={adoptionFilter}
-            onChange={(e) => setAdoptionFilter(e.target.value as 'all' | 'unadopted' | 'adopted')}
-            style={{
-              padding: '8px 12px',
-              borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              fontSize: '12.5px',
-              fontWeight: 600,
-              backgroundColor: '#FFFFFF',
-              color: '#1E293B',
-              cursor: 'pointer',
-              outline: 'none',
-            }}
-          >
-            <option value="all">حالة التبني: الكل</option>
-            <option value="unadopted">لم يتم تبنيها بعد ({unadoptedCount})</option>
-            <option value="adopted">تم تبنيها مسبقاً ({adoptedCount})</option>
-          </select>
-
-          {/* Unified Filter 3: Exclusion Filter */}
-          <select
-            value={exclusionFilter}
-            onChange={(e) => setExclusionFilter(e.target.value as 'active' | 'excluded' | 'all')}
-            style={{
-              padding: '8px 12px',
-              borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              fontSize: '12.5px',
-              fontWeight: 600,
-              backgroundColor: '#FFFFFF',
-              color: exclusionFilter === 'excluded' ? '#DC2626' : '#1E293B',
-              cursor: 'pointer',
-              outline: 'none',
-            }}
-          >
-            <option value="active">غير المستبعدة ({activeCount})</option>
-            <option value="excluded">المستبعدة فقط ({excludedCount})</option>
-            <option value="all">عرض الكل ({totalCount})</option>
-          </select>
-
-          {/* Standard Filter */}
-          <select
-            value={standardFilter}
-            onChange={(e) => setStandardFilter(e.target.value)}
-            style={{
-              padding: '8px 12px',
-              borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              fontSize: '12.5px',
-              backgroundColor: '#FFFFFF',
-              color: '#334155',
-              cursor: 'pointer',
-              outline: 'none',
-            }}
-          >
-            <option value="all">كافة المعايير الرئيسية</option>
-            {standardsList.map((std) => (
-              <option key={std} value={std}>
-                {std}
-              </option>
-            ))}
-          </select>
-
-          {/* Recommended Plan Type Filter */}
-          <select
-            value={planTypeFilter}
-            onChange={(e) =>
-              setPlanTypeFilter(
-                e.target.value as 'all' | 'QualityImprovement' | 'StaffProfessionalDevelopment' | 'AnnualOperational'
-              )
-            }
-            style={{
-              padding: '8px 12px',
-              borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              fontSize: '12.5px',
-              backgroundColor: '#FFFFFF',
-              color: '#334155',
-              cursor: 'pointer',
-              outline: 'none',
-              fontWeight: planTypeFilter !== 'all' ? 700 : 500,
-            }}
-          >
-            <option value="all">كافة مسارات الخطط الموصى بها</option>
-            <option value="QualityImprovement">خطة تحسين الجودة المدرسية</option>
-            <option value="StaffProfessionalDevelopment">خطة التطوير المهني للكوادر</option>
-            <option value="AnnualOperational">الخطة التشغيلية السنوية</option>
-          </select>
-        </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <ArrowUpDown size={15} color="#64748B" />
-            <span style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>ترتيب حسب:</span>
-            <select
-              value={sortBy}
-              onChange={(e) => {
-                const val = e.target.value as 'gap_desc' | 'gap_asc' | 'code' | 'priority';
-                setSortBy(val);
-                if (val === 'gap_desc') {
-                  setSortField('gap');
-                  setSortDirection('desc');
-                } else if (val === 'gap_asc') {
-                  setSortField('gap');
-                  setSortDirection('asc');
-                } else if (val === 'code') {
-                  setSortField('code');
-                  setSortDirection('asc');
-                } else if (val === 'priority') {
-                  setSortField('priority');
-                  setSortDirection('desc');
-                }
-              }}
-              style={{
-                padding: '8px 12px',
-                borderRadius: '8px',
-                border: '1px solid #CBD5E1',
-                fontSize: '12.5px',
-                backgroundColor: '#FFFFFF',
-                color: '#334155',
-                cursor: 'pointer',
-                outline: 'none',
-              }}
-            >
-              <option value="gap_desc">حجم الفجوة (من الأكبر للأصغر)</option>
-              <option value="gap_asc">حجم الفجوة (من الأصغر للأكبر)</option>
-              <option value="code">رمز المؤشر</option>
-              <option value="priority">الأولوية المحددة</option>
-            </select>
-
-            {/* زر إعادة ضبط الفلاتر */}
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={clearAllFilters}
-                style={{
-                  padding: '7px 12px',
-                  borderRadius: '8px',
-                  backgroundColor: '#FEF2F2',
-                  border: '1px solid #FECACA',
-                  color: '#DC2626',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  transition: 'all 0.15s ease',
-                }}
-                title="إعادة ضبط كافة الفلاتر والبحث"
-              >
-                <RotateCcw size={13} />
-                <span>إعادة ضبط الفلاتر</span>
-              </button>
-            )}
-          </div>
-      </div>
-
-      {/* Active Filter Chips Bar */}
-      {hasActiveFilters && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            flexWrap: 'wrap',
-            padding: '10px 14px',
-            backgroundColor: '#F8FAFC',
-            borderRadius: '10px',
-            border: '1px solid #E2E8F0',
-            marginBottom: '14px',
-          }}
-        >
-          <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748B', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <Filter size={12} />
-            الفلاتر النشطة:
-          </span>
-
-          {searchTerm.trim() && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '8px',
-                backgroundColor: 'var(--brand-soft)',
-                border: '1px solid var(--brand-border)',
-                color: 'var(--brand-text)',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>البحث: &quot;{searchTerm}&quot;</span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => setSearchTerm('')} />
-            </span>
-          )}
-
-          {scorePriorityFilter !== 'all' && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '8px',
-                backgroundColor: '#FFFBEB',
-                border: '1px solid #FDE68A',
-                color: '#92400E',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>
-                {scorePriorityFilter === 'score_0'
-                  ? 'الدرجة: 0 (حرجة)'
-                  : scorePriorityFilter === 'score_1'
-                  ? 'الدرجة: 1 (عالية)'
-                  : scorePriorityFilter === 'score_2'
-                  ? 'الدرجة: 2 (متوسطة)'
-                  : 'الدرجة: 3 (تميز)'}
-              </span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => setScorePriorityFilter('all')} />
-            </span>
-          )}
-
-          {adoptionFilter !== 'all' && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '8px',
-                backgroundColor: 'var(--brand-soft)',
-                border: '1px solid var(--brand-border)',
-                color: 'var(--brand-text)',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>{adoptionFilter === 'unadopted' ? 'لم يتم تبنيها بعد' : 'تم تبنيها مسبقاً'}</span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => setAdoptionFilter('all')} />
-            </span>
-          )}
-
-          {exclusionFilter !== 'active' && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '8px',
-                backgroundColor: '#FEF2F2',
-                border: '1px solid #FECACA',
-                color: '#991B1B',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>{exclusionFilter === 'excluded' ? 'المستبعدة فقط' : 'عرض الكل مع المستبعدة'}</span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => setExclusionFilter('active')} />
-            </span>
-          )}
-
-          {standardFilter !== 'all' && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '8px',
-                backgroundColor: '#F1F5F9',
-                border: '1px solid #CBD5E1',
-                color: '#334155',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>معيار: {standardFilter}</span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => setStandardFilter('all')} />
-            </span>
-          )}
-
-          {selectedStandards.map((std) => (
-            <span
-              key={std}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '8px',
-                backgroundColor: '#F1F5F9',
-                border: '1px solid #CBD5E1',
-                color: '#334155',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>معيار: {std}</span>
-              <X
-                size={12}
-                style={{ cursor: 'pointer' }}
-                onClick={() => setSelectedStandards((prev) => prev.filter((s) => s !== std))}
-              />
-            </span>
-          ))}
-
-          {planTypeFilter !== 'all' && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '8px',
-                backgroundColor: 'var(--brand-soft)',
-                border: '1px solid var(--brand-border)',
-                color: 'var(--brand-text)',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>
-                مسار: {planTypeFilter === 'QualityImprovement' ? 'تحسين الجودة' : planTypeFilter === 'StaffProfessionalDevelopment' ? 'تطوير الكوادر' : 'تشغيلية سنوية'}
-              </span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => setPlanTypeFilter('all')} />
-            </span>
-          )}
-
-          <button
-            type="button"
-            onClick={clearAllFilters}
-            style={{
-              padding: '3px 8px',
-              borderRadius: '8px',
-              backgroundColor: '#FEF2F2',
-              border: '1px solid #FECACA',
-              color: '#DC2626',
-              fontSize: '11px',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-              marginRight: 'auto',
-            }}
-          >
-            <RotateCcw size={11} />
-            <span>مسح كافة الفلاتر</span>
-          </button>
-        </div>
-      )}
+        sortOptions={[
+          { key: 'gap', label: 'حجم الفجوة', defaultDirection: 'desc' },
+          { key: 'priority', label: 'الأولوية المحددة', defaultDirection: 'desc' },
+          { key: 'score', label: 'الدرجة الحالية', defaultDirection: 'asc' },
+          { key: 'code', label: 'رمز المؤشر', defaultDirection: 'asc' },
+          { key: 'standard', label: 'المعيار الرئيسي', defaultDirection: 'asc' },
+          { key: 'adopted', label: 'حالة التبني', defaultDirection: 'desc' },
+        ]}
+      />
 
       {/* Suggestions Table */}
       <div

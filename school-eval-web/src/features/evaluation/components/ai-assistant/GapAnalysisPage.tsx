@@ -6,6 +6,9 @@ import { FormulaSuggestionsSection } from './FormulaSuggestionsSection';
 import { AiDiscrepancyReviewTab } from './AiDiscrepancyReviewTab';
 import { useToast } from '../../../admin/components/common/useToast';
 import { ToastNotification } from '../../../admin/components/common/ToastNotification';
+import { PageHeader } from '../../../../components/ui/PageHeader';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
+import { WorkflowStepper } from '../../../../components/ui/WorkflowStepper';
 import type { AiInitiative, EvaluatorScreen } from '../../api/evaluationTypes';
 import {
   Sparkles,
@@ -67,80 +70,74 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
   };
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+    <div style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <PageHeader
+        title="تحليل الفجوات ومقترحات التحسين"
+        subtitle="رصد الفجوات المعيارية، تبني الإجراءات المقترحة، ومراجعة التناقضات قبل الإدراج في خطة التحسين."
+      />
+
+      <WorkflowStepper
+        steps={[
+          {
+            id: 'detect',
+            stepNumber: 1,
+            title: 'رصد الفجوة المعيارية',
+            meta: 'شجرة المعايير',
+            status: 'completed',
+            onClick: () => onNavigate('standards-tree'),
+          },
+          {
+            id: 'adopt',
+            stepNumber: 2,
+            title: 'تبني التوصية / المؤشر',
+            meta: 'المرحلة الحالية',
+            status: 'active',
+          },
+          {
+            id: 'plan',
+            stepNumber: 3,
+            title: 'إدراجها في خطة التحسين',
+            meta: 'الانتقال للخطط',
+            status: 'pending',
+            onClick: () => onNavigate('improvement-plan'),
+          },
+          {
+            id: 'execute',
+            stepNumber: 4,
+            title: 'صياغة الأهداف والإجراءات',
+            status: 'pending',
+          },
+          {
+            id: 'impact',
+            stepNumber: 5,
+            title: 'المتابعة وقياس الأثر',
+            status: 'pending',
+          },
+        ]}
+      />
+
       {/* Tab Switcher: Formula Suggestions (FR-SCH-16) vs AI Qualitative Analysis vs Discrepancy Auditor */}
-      <div
-        style={{
-          display: 'flex',
-          gap: '10px',
-          borderBottom: '2px solid #e2e8f0',
-          paddingBottom: '12px',
-          flexWrap: 'wrap',
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => setActiveView('suggestions')}
-          style={{
-            padding: '8px 18px',
-            borderRadius: '8px',
-            fontSize: '13.5px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            border: activeView === 'suggestions' ? '2px solid var(--brand-primary)' : '1px solid #e2e8f0',
-            backgroundColor: activeView === 'suggestions' ? 'var(--brand-soft)' : '#ffffff',
-            color: activeView === 'suggestions' ? 'var(--brand-text)' : '#64748b',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}
-        >
-          <Lightbulb size={16} />
-          💡 مقترحات إجراءات التحسين (تبني الإجراءات والفجوات)
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveView('ai')}
-          style={{
-            padding: '8px 18px',
-            borderRadius: '8px',
-            fontSize: '13.5px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            border: activeView === 'ai' ? '2px solid var(--brand-primary)' : '1px solid #e2e8f0',
-            backgroundColor: activeView === 'ai' ? 'var(--brand-soft)' : '#ffffff',
-            color: activeView === 'ai' ? 'var(--brand-text)' : '#64748b',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}
-        >
-          <Sparkles size={16} />
-          ✨ المساعد الذكي والتحليل النوعي (AI Analysis)
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveView('audit')}
-          style={{
-            padding: '8px 18px',
-            borderRadius: '8px',
-            fontSize: '13.5px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            border: activeView === 'audit' ? '2px solid var(--brand-primary-hover)' : '1px solid #e2e8f0',
-            backgroundColor: activeView === 'audit' ? 'var(--brand-soft)' : '#ffffff',
-            color: activeView === 'audit' ? 'var(--brand-primary-hover)' : '#64748b',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}
-        >
-          <ShieldAlert size={16} />
-          🛡️ مراجعة وتدقيق الإدخالات (AI Audit)
-        </button>
-      </div>
+      <UnifiedTabs
+        activeId={activeView}
+        onChange={setActiveView}
+        items={[
+          {
+            id: 'suggestions',
+            label: 'مقترحات إجراءات التحسين',
+            icon: <Lightbulb size={16} />,
+          },
+          {
+            id: 'ai',
+            label: 'المساعد الذكي والتحليل النوعي',
+            icon: <Sparkles size={16} />,
+          },
+          {
+            id: 'audit',
+            label: 'مراجعة وتدقيق الإدخالات',
+            icon: <ShieldAlert size={16} />,
+          },
+        ]}
+      />
 
       {activeView === 'suggestions' ? (
         <FormulaSuggestionsSection

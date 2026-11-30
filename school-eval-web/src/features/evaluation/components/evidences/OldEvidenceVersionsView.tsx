@@ -5,7 +5,6 @@ import {
   Download,
   Trash2,
   FileText,
-  Search,
   Layers,
   HardDrive,
   ChevronDown,
@@ -19,6 +18,7 @@ import {
   ChevronsUp,
 } from 'lucide-react';
 import { evaluatorApi } from '../../api/evaluatorApi';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 
 interface OldEvidenceVersionsViewProps {
   archiveData: VersionsArchiveData | null;
@@ -36,8 +36,11 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
   readOnly = false,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterType, setFilterType] = useState<string>('all');
-  const [versionCountFilter, setVersionCountFilter] = useState<'all' | '1' | '2' | '3' | '4+'>('all');
+  const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+  const [selectedVersionCounts, setSelectedVersionCounts] = useState<string[]>([]);
+  const [selectedPruneStates, setSelectedPruneStates] = useState<string[]>([]);
+  const [sortKey, setSortKey] = useState<'code' | 'title' | 'versions' | 'date'>('code');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [pruningId, setPruningId] = useState<number | null>(null);
   const [expandedDocIds, setExpandedDocIds] = useState<Record<number, boolean>>({});
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
@@ -111,17 +114,24 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
       doc.currentVersion?.fileName.toLowerCase().includes(term) ||
       doc.historicalVersions.some((v) => v.fileName.toLowerCase().includes(term));
 
-    const matchesType = filterType === 'all' || doc.documentType === filterType;
+    const matchesType = selectedTypes.length === 0 || selectedTypes.includes(doc.documentType);
 
     const totalVersions = 1 + doc.historicalVersions.length;
     const matchesCount =
-      versionCountFilter === 'all' ||
-      (versionCountFilter === '1' && totalVersions === 1) ||
-      (versionCountFilter === '2' && totalVersions === 2) ||
-      (versionCountFilter === '3' && totalVersions === 3) ||
-      (versionCountFilter === '4+' && totalVersions >= 4);
+      selectedVersionCounts.length === 0 ||
+      selectedVersionCounts.some((c) => {
+        if (c === '4+') return totalVersions >= 4;
+        return String(totalVersions) === c;
+      });
 
-    return matchesSearch && matchesType && matchesCount;
+    const hasPruned = Boolean(doc.currentVersion?.isFilePruned) || doc.historicalVersions.some((v) => v.isFilePruned);
+    const hasAvailable = Boolean(doc.currentVersion && !doc.currentVersion.isFilePruned) || doc.historicalVersions.some((v) => !v.isFilePruned);
+    const matchesPrune =
+      selectedPruneStates.length === 0 ||
+      (selectedPruneStates.includes('available') && hasAvailable) ||
+      (selectedPruneStates.includes('pruned') && hasPruned);
+
+    return matchesSearch && matchesType && matchesCount && matchesPrune;
   });
 
   const parseCodeNumeric = (code?: string): [number, number, number] => {
@@ -134,14 +144,26 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
   };
 
   const sortedDocs = [...filteredDocs].sort((a, b) => {
-    const codeA = a.linkedIndicators?.[0]?.indicatorCode;
-    const codeB = b.linkedIndicators?.[0]?.indicatorCode;
-    const [sA, subA, iA] = parseCodeNumeric(codeA);
-    const [sB, subB, iB] = parseCodeNumeric(codeB);
-    if (sA !== sB) return sA - sB;
-    if (subA !== subB) return subA - subB;
-    if (iA !== iB) return iA - iB;
-    return a.documentId - b.documentId;
+    let diff = 0;
+    if (sortKey === 'title') {
+      diff = (a.title || '').localeCompare(b.title || '', 'ar');
+    } else if (sortKey === 'versions') {
+      diff = (1 + a.historicalVersions.length) - (1 + b.historicalVersions.length);
+    } else if (sortKey === 'date') {
+      const dateA = a.currentVersion?.createdAt ? new Date(a.currentVersion.createdAt).getTime() : 0;
+      const dateB = b.currentVersion?.createdAt ? new Date(b.currentVersion.createdAt).getTime() : 0;
+      diff = dateA - dateB;
+    } else {
+      const codeA = a.linkedIndicators?.[0]?.indicatorCode;
+      const codeB = b.linkedIndicators?.[0]?.indicatorCode;
+      const [sA, subA, iA] = parseCodeNumeric(codeA);
+      const [sB, subB, iB] = parseCodeNumeric(codeB);
+      if (sA !== sB) diff = sA - sB;
+      else if (subA !== subB) diff = subA - subB;
+      else if (iA !== iB) diff = iA - iB;
+      else diff = a.documentId - b.documentId;
+    }
+    return sortDirection === 'asc' ? diff : -diff;
   });
 
   return (
@@ -283,156 +305,145 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
         </div>
       </div>
 
-      {/* 2. Toolbar & Filters */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px',
-          flexWrap: 'wrap',
-          backgroundColor: '#FFFFFF',
-          padding: '14px 18px',
-          borderRadius: '12px',
-          border: '1px solid #E2E8F0',
+      {/* 2. Unified Search, Filter & Sort Toolbar */}
+      <UnifiedFilterSortBar
+        searchValue={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="ابحث باسم الشاهد أو اسم الملف أو الملاحظات..."
+        totalResultsCount={sortedDocs.length}
+        onResetAll={() => {
+          setSearchTerm('');
+          setSelectedTypes([]);
+          setSelectedVersionCounts([]);
+          setSelectedPruneStates([]);
+          setSortKey('code');
+          setSortDirection('asc');
         }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: '280px' }}>
-          <div style={{ position: 'relative', flex: 1 }}>
-            <Search size={15} color="#94A3B8" style={{ position: 'absolute', right: '12px', top: '11px' }} />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="ابحث باسم الشاهد أو اسم الملف أو الملاحظات..."
+        filterSections={[
+          {
+            id: 'docType',
+            label: 'نوع الوثيقة',
+            mode: 'multi',
+            selectedValues: selectedTypes,
+            onChange: setSelectedTypes,
+            options: [
+              { value: 'minutes', label: 'محاضر اجتماعات' },
+              { value: 'plan', label: 'خطط تشغيلية' },
+              { value: 'record', label: 'سجلات توثيقية' },
+              { value: 'report', label: 'تقارير إنجاز' },
+              { value: 'board', label: 'لوحات بيانية' },
+              { value: 'image', label: 'صور ميدانية' },
+              { value: 'evidence', label: 'شواهد داعمة' },
+              { value: 'other', label: 'أخرى' },
+            ],
+          },
+          {
+            id: 'versionCount',
+            label: 'عدد الإصدارات',
+            mode: 'multi',
+            selectedValues: selectedVersionCounts,
+            onChange: setSelectedVersionCounts,
+            options: [
+              { value: '1', label: 'إصدار واحد فقط (الحالي)' },
+              { value: '2', label: 'إصداران (v1 + v2)' },
+              { value: '3', label: '3 إصدارات' },
+              { value: '4+', label: '4 إصدارات فأكثر' },
+            ],
+          },
+          {
+            id: 'physicalState',
+            label: 'حالة الملف الفيزيائي',
+            mode: 'multi',
+            selectedValues: selectedPruneStates,
+            onChange: setSelectedPruneStates,
+            options: [
+              { value: 'available', label: 'متاح للتحميل' },
+              { value: 'pruned', label: 'تم شطبه لتوفير المساحة' },
+            ],
+          },
+        ]}
+        sortKey={sortKey}
+        sortDirection={sortDirection}
+        onSortChange={(key, dir) => {
+          setSortKey(key as 'code' | 'title' | 'versions' | 'date');
+          setSortDirection(dir);
+        }}
+        sortOptions={[
+          { key: 'code', label: 'رمز المؤشر', defaultDirection: 'asc' },
+          { key: 'title', label: 'عنوان الوثيقة', defaultDirection: 'asc' },
+          { key: 'versions', label: 'عدد الإصدارات', defaultDirection: 'desc' },
+          { key: 'date', label: 'تاريخ آخر إصدار', defaultDirection: 'desc' },
+        ]}
+        extraActions={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <button
+              type="button"
+              onClick={handleExpandAll}
               style={{
-                width: '100%',
-                padding: '9px 36px 9px 12px',
-                borderRadius: '8px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                padding: '7px 11px',
+                borderRadius: '10px',
                 border: '1px solid #CBD5E1',
-                fontSize: '13px',
-                outline: 'none',
-                boxSizing: 'border-box',
+                backgroundColor: '#FFFFFF',
+                color: '#475569',
+                fontSize: '12px',
+                fontWeight: 700,
+                cursor: 'pointer',
               }}
-            />
+              title="توسيع كافة الوثائق لعرض تفاصيل الإصدارات"
+            >
+              <ChevronsDown size={14} />
+              <span>توسيع الكل</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCollapseAll}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                padding: '7px 11px',
+                borderRadius: '10px',
+                border: '1px solid #CBD5E1',
+                backgroundColor: '#FFFFFF',
+                color: '#475569',
+                fontSize: '12px',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+              title="طي كافة الوثائق"
+            >
+              <ChevronsUp size={14} />
+              <span>طي الكل</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={isLoading}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '7px 12px',
+                borderRadius: '10px',
+                border: '1px solid #CBD5E1',
+                backgroundColor: '#F8FAFC',
+                color: '#475569',
+                fontSize: '12px',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              <RefreshCw size={13} className={isLoading ? 'animate-spin' : ''} />
+              <span>تحديث</span>
+            </button>
           </div>
-
-          <select
-            value={filterType}
-            onChange={(e) => setFilterType(e.target.value)}
-            style={{
-              padding: '9px 14px',
-              borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              backgroundColor: '#FFFFFF',
-              fontSize: '12.5px',
-              fontWeight: 600,
-              color: '#334155',
-              outline: 'none',
-              cursor: 'pointer',
-            }}
-          >
-            <option value="all">كافة أنواع الوثائق</option>
-            <option value="minutes">محاضر اجتماعات</option>
-            <option value="plan">خطط تشغيلية</option>
-            <option value="record">سجلات توثيقية</option>
-            <option value="report">تقارير إنجاز</option>
-            <option value="board">لوحات بيانية</option>
-            <option value="image">صور ميدانية</option>
-          </select>
-
-          {/* Filter by versions count */}
-          <select
-            value={versionCountFilter}
-            onChange={(e) => setVersionCountFilter(e.target.value as '1' | '2' | '3' | 'all' | '4+')}
-            style={{
-              padding: '9px 14px',
-              borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              backgroundColor: '#FFFFFF',
-              fontSize: '12.5px',
-              fontWeight: 600,
-              color: '#334155',
-              outline: 'none',
-              cursor: 'pointer',
-            }}
-          >
-            <option value="all">كافة الوثائق (أي عدد إصدارات)</option>
-            <option value="1">إصدار واحد فقط (الحالي)</option>
-            <option value="2">إصداران (v1 + v2)</option>
-            <option value="3">3 إصدارات</option>
-            <option value="4+">4 إصدارات فأكثر</option>
-          </select>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <button
-            type="button"
-            onClick={handleExpandAll}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-              padding: '8px 12px',
-              borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              backgroundColor: '#FFFFFF',
-              color: '#475569',
-              fontSize: '12px',
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
-            title="توسيع كافة الوثائق لعرض تفاصيل الإصدارات"
-          >
-            <ChevronsDown size={14} />
-            <span>توسيع الكل</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleCollapseAll}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-              padding: '8px 12px',
-              borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              backgroundColor: '#FFFFFF',
-              color: '#475569',
-              fontSize: '12px',
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
-            title="طي كافة الوثائق"
-          >
-            <ChevronsUp size={14} />
-            <span>طي الكل</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onRefresh}
-            disabled={isLoading}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '9px 16px',
-              borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              backgroundColor: '#F8FAFC',
-              color: '#475569',
-              fontSize: '12.5px',
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
-          >
-            <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
-            <span>تحديث السجل</span>
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* 3. Document Versions List */}
       {isLoading && documents.length === 0 ? (

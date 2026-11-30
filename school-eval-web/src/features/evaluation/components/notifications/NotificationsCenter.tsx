@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import type { EvaluatorScreen, EvaluatorNotificationItem } from '../../api/evaluationTypes';
 import { evaluatorApi } from '../../api/evaluatorApi';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 import {
   Bell,
   CheckCircle2,
@@ -285,135 +286,18 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
         </div>
       </div>
 
-      {/* 5 Category Filter Tabs (Matching Figma) */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          overflowX: 'auto',
-          paddingBottom: '4px',
-        }}
-      >
-        <button
-          onClick={() => setCategory('all')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '9px 16px',
-            borderRadius: '10px',
-            backgroundColor: category === 'all' ? 'var(--brand-primary)' : '#FFFFFF',
-            color: category === 'all' ? '#FFFFFF' : '#334155',
-            border: `1px solid ${category === 'all' ? 'var(--brand-primary)' : '#E2E8F0'}`,
-            fontSize: '12.5px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          <span>الكل</span>
-          <span style={{ fontSize: '11px', padding: '1px 6px', borderRadius: '10px', backgroundColor: category === 'all' ? 'rgba(255,255,255,0.25)' : '#F1F5F9' }}>
-            {counts.all}
-          </span>
-        </button>
-
-        <button
-          onClick={() => setCategory('completion')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '9px 16px',
-            borderRadius: '10px',
-            backgroundColor: category === 'completion' ? '#D97706' : '#FFFFFF',
-            color: category === 'completion' ? '#FFFFFF' : '#334155',
-            border: `1px solid ${category === 'completion' ? '#D97706' : '#E2E8F0'}`,
-            fontSize: '12.5px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          <AlertTriangle size={14} />
-          <span>طلبات استكمال وملاحظات المشرف</span>
-          <span style={{ fontSize: '11px', padding: '1px 6px', borderRadius: '10px', backgroundColor: category === 'completion' ? 'rgba(255,255,255,0.25)' : '#F1F5F9' }}>
-            {counts.completion}
-          </span>
-        </button>
-
-        <button
-          onClick={() => setCategory('improvement')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '9px 16px',
-            borderRadius: '10px',
-            backgroundColor: category === 'improvement' ? 'var(--brand-primary)' : '#FFFFFF',
-            color: category === 'improvement' ? '#FFFFFF' : '#334155',
-            border: `1px solid ${category === 'improvement' ? 'var(--brand-primary)' : '#E2E8F0'}`,
-            fontSize: '12.5px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          <Target size={14} />
-          <span>مواعيد خطة التحسين</span>
-          <span style={{ fontSize: '11px', padding: '1px 6px', borderRadius: '10px', backgroundColor: category === 'improvement' ? 'rgba(255,255,255,0.25)' : '#F1F5F9' }}>
-            {counts.improvement}
-          </span>
-        </button>
-
-        <button
-          onClick={() => setCategory('procedural')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '9px 16px',
-            borderRadius: '10px',
-            backgroundColor: category === 'procedural' ? 'var(--brand-primary)' : '#FFFFFF',
-            color: category === 'procedural' ? '#FFFFFF' : '#334155',
-            border: `1px solid ${category === 'procedural' ? 'var(--brand-primary)' : '#E2E8F0'}`,
-            fontSize: '12.5px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          <ShieldAlert size={14} />
-          <span>تنبيهات إجرائية وقانونية</span>
-          <span style={{ fontSize: '11px', padding: '1px 6px', borderRadius: '10px', backgroundColor: category === 'procedural' ? 'rgba(255,255,255,0.25)' : '#F1F5F9' }}>
-            {counts.procedural}
-          </span>
-        </button>
-
-        <button
-          onClick={() => setCategory('general')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '9px 16px',
-            borderRadius: '10px',
-            backgroundColor: category === 'general' ? '#475569' : '#FFFFFF',
-            color: category === 'general' ? '#FFFFFF' : '#334155',
-            border: `1px solid ${category === 'general' ? '#475569' : '#E2E8F0'}`,
-            fontSize: '12.5px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          <BookOpen size={14} />
-          <span>إشعارات النظام العامة</span>
-          <span style={{ fontSize: '11px', padding: '1px 6px', borderRadius: '10px', backgroundColor: category === 'general' ? 'rgba(255,255,255,0.25)' : '#F1F5F9' }}>
-            {counts.general}
-          </span>
-        </button>
-      </div>
+      {/* 5 Category Filter Tabs (UnifiedTabs) */}
+      <UnifiedTabs
+        activeId={category}
+        onChange={(id) => setCategory(id as NotificationCategory)}
+        items={[
+          { id: 'all', label: 'الكل', badge: counts.all },
+          { id: 'completion', label: 'طلبات الاستكمال والمشرف', icon: <AlertTriangle size={14} />, badge: counts.completion, badgeVariant: 'warning' },
+          { id: 'improvement', label: 'مواعيد خطة التحسين', icon: <Target size={14} />, badge: counts.improvement },
+          { id: 'procedural', label: 'تنبيهات إجرائية', icon: <ShieldAlert size={14} />, badge: counts.procedural },
+          { id: 'general', label: 'إشعارات النظام العامة', icon: <BookOpen size={14} />, badge: counts.general },
+        ]}
+      />
 
       {/* Search and Sort Toolbar */}
       <div

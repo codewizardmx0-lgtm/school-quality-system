@@ -5,14 +5,11 @@ import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
-  Search,
-  Filter,
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
-  X,
-  RotateCcw,
 } from 'lucide-react';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 
 interface PendingIndicatorsTableProps {
   indicators: PendingIndicatorItem[];
@@ -26,11 +23,16 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
   const { user } = useAuth();
   const isPrincipal = user?.roles?.some((r) => r.roleName === 'school_principal');
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterType, setFilterType] = useState<'all' | 'unscored' | 'missing-evidence'>('all');
+  const [selectedReasons, setSelectedReasons] = useState<string[]>([]);
+  const [selectedStandards, setSelectedStandards] = useState<string[]>([]);
   type SortKey = 'code' | 'name' | 'standard' | 'score' | 'evidence';
   type SortDirection = 'asc' | 'desc';
   const [sortKey, setSortKey] = useState<SortKey>('code');
   const [sortDir, setSortDir] = useState<SortDirection>('asc');
+
+  const availableStandards = Array.from(
+    new Set(indicators.map((i) => i.standardName).filter(Boolean))
+  ) as string[];
 
   const handleHeaderSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -48,11 +50,10 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
     return sortDir === 'asc' ? <ArrowUp size={12} color="var(--brand-primary)" /> : <ArrowDown size={12} color="var(--brand-primary)" />;
   };
 
-  const hasActiveFilters = Boolean(searchQuery.trim() || filterType !== 'all');
-
   const clearAllFilters = () => {
     setSearchQuery('');
-    setFilterType('all');
+    setSelectedReasons([]);
+    setSelectedStandards([]);
     setSortKey('code');
     setSortDir('asc');
   };
@@ -66,11 +67,17 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
 
       if (!matchesSearch) return false;
 
-      if (filterType === 'unscored') {
-        return item.scoreStatus === 'unscored' || item.score === null || item.score === undefined;
+      if (selectedStandards.length > 0 && !selectedStandards.includes(item.standardName)) {
+        return false;
       }
-      if (filterType === 'missing-evidence') {
-        return (item.evidenceCount ?? 0) === 0 || item.evidenceStatus === 'missing';
+
+      if (selectedReasons.length > 0) {
+        const isUnscored = item.scoreStatus === 'unscored' || item.score === null || item.score === undefined;
+        const isMissingEv = (item.evidenceCount ?? 0) === 0 || item.evidenceStatus === 'missing';
+        const matchReason =
+          (selectedReasons.includes('unscored') && isUnscored) ||
+          (selectedReasons.includes('missing-evidence') && isMissingEv);
+        if (!matchReason) return false;
       }
       return true;
     })
@@ -270,147 +277,54 @@ export const PendingIndicatorsTable: React.FC<PendingIndicatorsTableProps> = ({
             </p>
           </div>
         </div>
-
-        {/* Search & Filter Controls */}
-        {indicators.length > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                backgroundColor: '#F8FAFC',
-                border: '1px solid #CBD5E1',
-                borderRadius: '8px',
-                padding: '6px 12px',
-              }}
-            >
-              <Search size={14} color="#64748B" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="بحث بالرمز أو العنوان..."
-                style={{
-                  border: 'none',
-                  backgroundColor: 'transparent',
-                  outline: 'none',
-                  fontSize: '12px',
-                  color: '#0F172A',
-                  width: '150px',
-                  fontFamily: 'inherit',
-                }}
-              />
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Filter size={14} color="#64748B" />
-              <select
-                value={filterType}
-                onChange={(e) => setFilterType(e.target.value as 'all' | 'unscored' | 'missing-evidence')}
-                style={{
-                  padding: '6px 10px',
-                  borderRadius: '8px',
-                  border: '1px solid #CBD5E1',
-                  backgroundColor: '#FFFFFF',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  color: '#334155',
-                  outline: 'none',
-                  cursor: 'pointer',
-                  fontFamily: 'inherit',
-                }}
-              >
-                <option value="all">عرض الكل ({indicators.length})</option>
-                <option value="unscored">غير مقيم فقط</option>
-                <option value="missing-evidence">شواهد ناقصة فقط</option>
-              </select>
-            </div>
-          </div>
-        )}
       </div>
 
-      {/* Active Filter Chips Bar */}
-      {hasActiveFilters && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            flexWrap: 'wrap',
-            padding: '8px 14px',
-            backgroundColor: '#F8FAFC',
-            borderRadius: '8px',
-            border: '1px solid #E2E8F0',
-            marginBottom: '14px',
-          }}
-        >
-          <span style={{ fontSize: '11px', fontWeight: 700, color: '#64748B', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <Filter size={12} />
-            الفلاتر النشطة:
-          </span>
-
-          {searchQuery.trim() && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '2px 8px',
-                borderRadius: '8px',
-                backgroundColor: 'var(--brand-soft)',
-                border: '1px solid var(--brand-border)',
-                color: 'var(--brand-text)',
-                fontSize: '11px',
-                fontWeight: 600,
-              }}
-            >
-              <span>البحث: &quot;{searchQuery}&quot;</span>
-              <X size={11} style={{ cursor: 'pointer' }} onClick={() => setSearchQuery('')} />
-            </span>
-          )}
-
-          {filterType !== 'all' && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '2px 8px',
-                borderRadius: '8px',
-                backgroundColor: '#FFFBEB',
-                border: '1px solid #FDE68A',
-                color: '#92400E',
-                fontSize: '11px',
-                fontWeight: 600,
-              }}
-            >
-              <span>{filterType === 'unscored' ? 'غير مقيم فقط' : 'شواهد ناقصة فقط'}</span>
-              <X size={11} style={{ cursor: 'pointer' }} onClick={() => setFilterType('all')} />
-            </span>
-          )}
-
-          <button
-            type="button"
-            onClick={clearAllFilters}
-            style={{
-              padding: '2px 8px',
-              borderRadius: '8px',
-              backgroundColor: '#FEF2F2',
-              border: '1px solid #FECACA',
-              color: '#DC2626',
-              fontSize: '10.5px',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-              marginRight: 'auto',
+      {/* Unified Search, Filter & Sort Controls */}
+      {indicators.length > 0 && (
+        <div style={{ marginBottom: '16px' }}>
+          <UnifiedFilterSortBar
+            compact
+            searchValue={searchQuery}
+            onSearchChange={setSearchQuery}
+            searchPlaceholder="بحث بالرمز أو العنوان أو المعيار..."
+            totalResultsCount={filteredIndicators.length}
+            onResetAll={clearAllFilters}
+            filterSections={[
+              {
+                id: 'reason',
+                label: 'سبب الاستكمال',
+                mode: 'multi',
+                selectedValues: selectedReasons,
+                onChange: setSelectedReasons,
+                options: [
+                  { value: 'unscored', label: 'غير مرصود التقدير' },
+                  { value: 'missing-evidence', label: 'شواهد ناقصة' },
+                ],
+              },
+              {
+                id: 'standard',
+                label: 'المعيار الرئيسي',
+                mode: 'multi',
+                searchable: true,
+                selectedValues: selectedStandards,
+                onChange: setSelectedStandards,
+                options: availableStandards.map((s) => ({ value: s, label: s })),
+              },
+            ]}
+            sortKey={sortKey}
+            sortDirection={sortDir}
+            onSortChange={(key, dir) => {
+              setSortKey(key as SortKey);
+              setSortDir(dir);
             }}
-          >
-            <RotateCcw size={10} />
-            <span>مسح الفلاتر</span>
-          </button>
+            sortOptions={[
+              { key: 'code', label: 'رمز المؤشر', defaultDirection: 'asc' },
+              { key: 'name', label: 'اسم المؤشر', defaultDirection: 'asc' },
+              { key: 'standard', label: 'المعيار الرئيسي', defaultDirection: 'asc' },
+              { key: 'score', label: 'التقدير', defaultDirection: 'desc' },
+              { key: 'evidence', label: 'عدد الشواهد', defaultDirection: 'desc' },
+            ]}
+          />
         </div>
       )}
 

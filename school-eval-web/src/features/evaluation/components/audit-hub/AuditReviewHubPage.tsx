@@ -1,13 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  ClipboardCheck,
   CheckCircle2,
   Clock,
   AlertCircle,
   AlertTriangle,
   FileCheck2,
   Target,
-  Search,
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
@@ -23,6 +21,8 @@ import {
 import { evaluatorApi } from '../../api/evaluatorApi';
 import { extractApiErrorMessage } from '../../../../api/apiTypes';
 import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
+import { PageHeader } from '../../../../components/ui/PageHeader';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 import type {
   AuditHubData,
   AuditHubIndicator,
@@ -48,11 +48,12 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
   // Active Tab
   const [activeTab, setActiveTab] = useState<'indicators' | 'plans' | 'completion' | 'final-signoff'>('indicators');
 
-  // Filters state
+  // Multi-select Filters state
   const [searchTerm, setSearchTerm] = useState<string>('');
-  const [selectedStandard, setSelectedStandard] = useState<string>('all');
-  const [selectedReviewStatus, setSelectedReviewStatus] = useState<'all' | 'reviewed' | 'pending'>('all');
-  const [selectedScore, setSelectedScore] = useState<string>('all');
+  const [selectedStandards, setSelectedStandards] = useState<string[]>([]);
+  const [selectedReviewStatuses, setSelectedReviewStatuses] = useState<string[]>([]);
+  const [selectedScores, setSelectedScores] = useState<string[]>([]);
+  const [selectedCoverages, setSelectedCoverages] = useState<string[]>([]);
 
   // Sorting state
   const [sortKey, setSortKey] = useState<IndicatorSortKey>('code');
@@ -85,6 +86,20 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
     void Promise.resolve().then(() => fetchHubData());
   }, []);
 
+  const availableStandards = useMemo(() => {
+    if (!data?.indicators) return [];
+    const map = new Map<string, string>();
+    data.indicators.forEach((ind) => {
+      if (ind.standardCode && !map.has(ind.standardCode)) {
+        map.set(ind.standardCode, ind.standardName || ind.standardCode);
+      }
+    });
+    return Array.from(map.entries()).map(([code, name]) => ({
+      value: code,
+      label: `${name} (${code})`,
+    }));
+  }, [data]);
+
   // Filter and Sort Indicators
   const filteredAndSortedIndicators = useMemo(() => {
     if (!data?.indicators) return [];
@@ -103,26 +118,39 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
       );
     }
 
-    // Standard filter
-    if (selectedStandard !== 'all') {
-      list = list.filter((ind) => ind.standardCode === selectedStandard);
+    // Standard filter (Multi-select)
+    if (selectedStandards.length > 0) {
+      list = list.filter((ind) => selectedStandards.includes(ind.standardCode));
     }
 
-    // Review status filter
-    if (selectedReviewStatus === 'reviewed') {
-      list = list.filter((ind) => ind.hasPrincipalReview);
-    } else if (selectedReviewStatus === 'pending') {
-      list = list.filter((ind) => !ind.hasPrincipalReview);
+    // Review status filter (Multi-select)
+    if (selectedReviewStatuses.length > 0) {
+      list = list.filter((ind) => {
+        const status = ind.hasPrincipalReview ? 'reviewed' : 'pending';
+        return selectedReviewStatuses.includes(status);
+      });
     }
 
-    // Score filter
-    if (selectedScore !== 'all') {
-      if (selectedScore === 'unscored') {
-        list = list.filter((ind) => ind.score === null || ind.score === undefined);
-      } else {
-        const targetScore = parseInt(selectedScore, 10);
-        list = list.filter((ind) => ind.score === targetScore);
-      }
+    // Score filter (Multi-select)
+    if (selectedScores.length > 0) {
+      list = list.filter((ind) => {
+        const scoreKey = ind.score === null || ind.score === undefined ? 'unscored' : String(ind.score);
+        return selectedScores.includes(scoreKey);
+      });
+    }
+
+    // Evidence coverage filter (Multi-select)
+    if (selectedCoverages.length > 0) {
+      list = list.filter((ind) => {
+        const ratio =
+          ind.mandatoryRequirementsCount > 0
+            ? ind.coveredRequirementsCount / ind.mandatoryRequirementsCount
+            : ind.evidenceCount > 0
+              ? 1
+              : 0;
+        const covKey = ratio >= 1 ? 'complete' : ratio > 0 ? 'partial' : 'missing';
+        return selectedCoverages.includes(covKey);
+      });
     }
 
     // Sorting
@@ -160,7 +188,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
     });
 
     return list;
-  }, [data, searchTerm, selectedStandard, selectedReviewStatus, selectedScore, sortKey, sortDirection]);
+  }, [data, searchTerm, selectedStandards, selectedReviewStatuses, selectedScores, selectedCoverages, sortKey, sortDirection]);
 
   const handleSort = (key: IndicatorSortKey) => {
     if (sortKey === key) {
@@ -278,80 +306,55 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
   const { summary, indicators, plans, completionRequest, finalReview } = data;
 
   return (
-    <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '24px', direction: 'rtl' }}>
-      {/* Header Banner */}
-      <div
-        style={{
-          background: 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)',
-          borderRadius: '16px',
-          padding: '24px',
-          color: '#FFFFFF',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '16px',
-          boxShadow: '0 4px 16px rgba(15, 23, 42, 0.15)',
-        }}
-      >
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-            <div
-              style={{
-                backgroundColor: isPrincipal ? 'rgba(2, 132, 199, 0.3)' : 'var(--brand-soft)',
-                padding: '8px',
-                borderRadius: '10px',
-                display: 'inline-flex',
-              }}
-            >
-              <ClipboardCheck size={24} style={{ color: isPrincipal ? 'var(--brand-on-dark)' : 'var(--brand-on-dark)' }} />
-            </div>
-            <h1 style={{ fontSize: '22px', fontWeight: 800, margin: 0 }}>
-              {isPrincipal ? 'مركز التدقيق والمراجعة الإدارية الشاملة' : 'سجل تدقيق ومراجعات مدير المدرسة'}
-            </h1>
-            <span
-              style={{
-                backgroundColor: isPrincipal ? 'var(--brand-primary)' : 'var(--brand-primary)',
-                fontSize: '11px',
-                fontWeight: 700,
-                padding: '3px 10px',
-                borderRadius: '999px',
-              }}
-            >
-              {isPrincipal ? 'صلاحيات الإشراف الإداري' : 'سجل المراجعة والإقرار الداخلي'}
-            </span>
-          </div>
-          <p style={{ color: '#94A3B8', fontSize: '13px', margin: 0, maxWidth: '780px', lineHeight: 1.6 }}>
-            {isPrincipal
-              ? 'نافذة القيادة الموحدة لمراجعة وتدقيق كافة مؤشرات الأداء المدرسي الـ 109، ومتابعة خطط التحسين المدرسية، وطلبات الاستكمال، والإقرار الإداري الشامل.'
-              : 'استعراض تدقيقات وملاحظات الإدارة المدرسية على مؤشرات التقييم الذاتي وخطط التطوير المدرسية قبل الإقرار والختم النهائي.'}
-          </p>
-        </div>
+    <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '20px', direction: 'rtl' }}>
+      <PageHeader
+        title={isPrincipal ? 'مركز التدقيق والمراجعة الإدارية الشاملة' : 'سجل تدقيق ومراجعات مدير المدرسة'}
+        subtitle={
+          isPrincipal
+            ? 'نافذة القيادة الموحدة لمراجعة وتدقيق مؤشرات الأداء المدرسي، ومتابعة خطط التحسين، وطلبات الاستكمال، والإقرار الإداري.'
+            : 'استعراض تدقيقات وملاحظات الإدارة المدرسية على مؤشرات التقييم الذاتي وخطط التطوير قبل الإقرار النهائي.'
+        }
+        badge={
+          <span
+            style={{
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-text)',
+              border: '1px solid var(--brand-border)',
+              fontSize: '11.5px',
+              fontWeight: 700,
+              padding: '3px 10px',
+              borderRadius: '999px',
+            }}
+          >
+            {isPrincipal ? 'صلاحيات الإشراف الإداري' : 'سجل المراجعة والإقرار الداخلي'}
+          </span>
+        }
+        actions={
+          <button
+            type="button"
+            onClick={fetchHubData}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
+              backgroundColor: '#FFFFFF',
+              color: '#334155',
+              border: '1px solid #CBD5E1',
+              borderRadius: '10px',
+              padding: '8px 14px',
+              fontSize: '12.5px',
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+            title="تحديث البيانات فورياً"
+          >
+            <RefreshCw size={14} />
+            <span>تحديث السجل</span>
+          </button>
+        }
+      />
 
-        <button
-          onClick={fetchHubData}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            backgroundColor: 'rgba(255, 255, 255, 0.1)',
-            color: '#FFFFFF',
-            border: '1px solid rgba(255, 255, 255, 0.2)',
-            borderRadius: '10px',
-            padding: '10px 18px',
-            fontSize: '13px',
-            fontWeight: 600,
-            cursor: 'pointer',
-            transition: 'background-color 0.15s ease',
-          }}
-          title="تحديث البيانات فورياً"
-        >
-          <RefreshCw size={15} />
-          <span>تحديث السجل</span>
-        </button>
-      </div>
-
-      {/* KPI Summary Cards */}
+      {/* KPI Summary Cards (Interactive Toggle Synced with Filters & Tabs) */}
       <div
         style={{
           display: 'grid',
@@ -360,7 +363,20 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
         }}
       >
         {/* Card 1: Total Indicators */}
-        <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+        <div
+          onClick={() => {
+            setActiveTab('indicators');
+            setSelectedReviewStatuses([]);
+          }}
+          style={{
+            backgroundColor: '#FFFFFF',
+            border: activeTab === 'indicators' && selectedReviewStatuses.length === 0 ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
+            borderRadius: '12px',
+            padding: '16px',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+            cursor: 'pointer',
+          }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
             <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>المؤشرات الوطنية</span>
             <BookOpen size={18} style={{ color: 'var(--brand-primary)' }} />
@@ -369,8 +385,26 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
           <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>موزعة عبر 7 معايير وطنية</div>
         </div>
 
-        {/* Card 2: Reviewed Indicators */}
-        <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+        {/* Card 2: Reviewed Indicators (Toggle) */}
+        <div
+          onClick={() => {
+            setActiveTab('indicators');
+            setSelectedReviewStatuses((prev) =>
+              prev.length === 1 && prev[0] === 'reviewed' ? [] : ['reviewed']
+            );
+          }}
+          style={{
+            backgroundColor: '#FFFFFF',
+            border:
+              selectedReviewStatuses.length === 1 && selectedReviewStatuses[0] === 'reviewed'
+                ? '2px solid var(--brand-primary)'
+                : '1px solid #E2E8F0',
+            borderRadius: '12px',
+            padding: '16px',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+            cursor: 'pointer',
+          }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
             <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>تمت مراجعتها</span>
             <CheckCircle2 size={18} style={{ color: 'var(--brand-primary)' }} />
@@ -384,8 +418,26 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
           <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>تحتوي على ملاحظات مراجعة إدارية</div>
         </div>
 
-        {/* Card 3: Pending Review */}
-        <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+        {/* Card 3: Pending Review (Toggle) */}
+        <div
+          onClick={() => {
+            setActiveTab('indicators');
+            setSelectedReviewStatuses((prev) =>
+              prev.length === 1 && prev[0] === 'pending' ? [] : ['pending']
+            );
+          }}
+          style={{
+            backgroundColor: '#FFFFFF',
+            border:
+              selectedReviewStatuses.length === 1 && selectedReviewStatuses[0] === 'pending'
+                ? '2px solid #D97706'
+                : '1px solid #E2E8F0',
+            borderRadius: '12px',
+            padding: '16px',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+            cursor: 'pointer',
+          }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
             <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>بانتظار المراجعة</span>
             <Clock size={18} style={{ color: '#F59E0B' }} />
@@ -397,7 +449,17 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
         </div>
 
         {/* Card 4: Plans Status */}
-        <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+        <div
+          onClick={() => setActiveTab('plans')}
+          style={{
+            backgroundColor: '#FFFFFF',
+            border: activeTab === 'plans' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
+            borderRadius: '12px',
+            padding: '16px',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+            cursor: 'pointer',
+          }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
             <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>خطط التحسين</span>
             <Target size={18} style={{ color: 'var(--brand-primary)' }} />
@@ -412,7 +474,17 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
         </div>
 
         {/* Card 5: Overdue Actions (FR-SCH-24) */}
-        <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+        <div
+          onClick={() => setActiveTab('plans')}
+          style={{
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #E2E8F0',
+            borderRadius: '12px',
+            padding: '16px',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+            cursor: 'pointer',
+          }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
             <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>الإجراءات المتأخرة</span>
             <AlertTriangle size={18} style={{ color: (summary.overdueActionsCount || 0) > 0 ? '#EF4444' : 'var(--brand-primary)' }} />
@@ -426,7 +498,17 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
         </div>
 
         {/* Card 6: Completion Requests */}
-        <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+        <div
+          onClick={() => setActiveTab('completion')}
+          style={{
+            backgroundColor: '#FFFFFF',
+            border: activeTab === 'completion' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
+            borderRadius: '12px',
+            padding: '16px',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+            cursor: 'pointer',
+          }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
             <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>طلبات الاستكمال</span>
             <AlertCircle size={18} style={{ color: summary.hasOpenCompletionRequest ? '#EF4444' : 'var(--brand-primary)' }} />
@@ -440,7 +522,17 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
         </div>
 
         {/* Card 7: Final Signoff */}
-        <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+        <div
+          onClick={() => setActiveTab('final-signoff')}
+          style={{
+            backgroundColor: '#FFFFFF',
+            border: activeTab === 'final-signoff' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
+            borderRadius: '12px',
+            padding: '16px',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+            cursor: 'pointer',
+          }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
             <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>الإقرار الإداري</span>
             <FileCheck2 size={18} style={{ color: summary.finalReviewAcknowledged ? 'var(--brand-primary)' : '#F59E0B' }} />
@@ -487,147 +579,81 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
       {/* TAB 1: INDICATORS TABLE WITH FILTERS & SORT */}
       {activeTab === 'indicators' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          {/* Filter Bar */}
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #E2E8F0',
-              borderRadius: '12px',
-              padding: '16px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '12px',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
+          {/* Unified Filter & Sort Bar */}
+          <UnifiedFilterSortBar
+            searchValue={searchTerm}
+            onSearchChange={setSearchTerm}
+            searchPlaceholder="ابحث بالرمز أو اسم المؤشر أو المعيار..."
+            totalResultsCount={filteredAndSortedIndicators.length}
+            onResetAll={() => {
+              setSearchTerm('');
+              setSelectedStandards([]);
+              setSelectedReviewStatuses([]);
+              setSelectedScores([]);
+              setSelectedCoverages([]);
             }}
-          >
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
-              {/* Search */}
-              <div style={{ position: 'relative', flex: '1 1 240px', minWidth: '220px' }}>
-                <Search size={16} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
-                <input
-                  type="text"
-                  placeholder="ابحث بالرمز أو اسم المؤشر أو المعيار..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '8px 36px 8px 12px',
-                    borderRadius: '8px',
-                    border: '1px solid #CBD5E1',
-                    fontSize: '13px',
-                    outline: 'none',
-                  }}
-                />
-                {searchTerm && (
-                  <button
-                    onClick={() => setSearchTerm('')}
-                    style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', border: 'none', background: 'none', cursor: 'pointer', color: '#94A3B8' }}
-                  >
-                    <X size={14} />
-                  </button>
-                )}
-              </div>
-
-              {/* Standard Filter */}
-              <select
-                value={selectedStandard}
-                onChange={(e) => setSelectedStandard(e.target.value)}
-                style={{
-                  padding: '8px 12px',
-                  borderRadius: '8px',
-                  border: '1px solid #CBD5E1',
-                  fontSize: '13px',
-                  backgroundColor: '#FFFFFF',
-                  cursor: 'pointer',
-                  color: '#1E293B',
-                  fontWeight: 600,
-                }}
-              >
-                <option value="all">كافة المعايير (7)</option>
-                <option value="STD-01">القيادة والإدارة المدرسية (STD-01)</option>
-                <option value="STD-02">التعليم والتعلم (STD-02)</option>
-                <option value="STD-03">نواتج التعلم (STD-03)</option>
-                <option value="STD-04">البيئة المدرسية (STD-04)</option>
-                <option value="STD-05">الشراكة المجتمعية (STD-05)</option>
-                <option value="STD-06">الأمن والسلامة (STD-06)</option>
-                <option value="STD-07">التطوير المهني (STD-07)</option>
-              </select>
-
-              {/* Review Status Filter */}
-              <select
-                value={selectedReviewStatus}
-                onChange={(e) => setSelectedReviewStatus(e.target.value as 'all' | 'reviewed' | 'pending')}
-                style={{
-                  padding: '8px 12px',
-                  borderRadius: '8px',
-                  border: '1px solid #CBD5E1',
-                  fontSize: '13px',
-                  backgroundColor: '#FFFFFF',
-                  cursor: 'pointer',
-                  color: '#1E293B',
-                  fontWeight: 600,
-                }}
-              >
-                <option value="all">كافة حالات المراجعة</option>
-                <option value="reviewed">✓ تمت مراجعته فقط</option>
-                <option value="pending">⏳ بانتظار المراجعة فقط</option>
-              </select>
-
-              {/* Score Filter */}
-              <select
-                value={selectedScore}
-                onChange={(e) => setSelectedScore(e.target.value)}
-                style={{
-                  padding: '8px 12px',
-                  borderRadius: '8px',
-                  border: '1px solid #CBD5E1',
-                  fontSize: '13px',
-                  backgroundColor: '#FFFFFF',
-                  cursor: 'pointer',
-                  color: '#1E293B',
-                  fontWeight: 600,
-                }}
-              >
-                <option value="all">كافة التقديرات</option>
-                <option value="3">متقدم (3)</option>
-                <option value="2">كافٍ (2)</option>
-                <option value="1">محدود (1)</option>
-                <option value="0">غير متوفر (0)</option>
-                <option value="unscored">غير مرصود</option>
-              </select>
-
-              {/* Reset button */}
-              {(searchTerm || selectedStandard !== 'all' || selectedReviewStatus !== 'all' || selectedScore !== 'all') && (
-                <button
-                  onClick={() => {
-                    setSearchTerm('');
-                    setSelectedStandard('all');
-                    setSelectedReviewStatus('all');
-                    setSelectedScore('all');
-                  }}
-                  style={{
-                    backgroundColor: '#F1F5F9',
-                    border: 'none',
-                    borderRadius: '8px',
-                    padding: '8px 12px',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    color: '#64748B',
-                    cursor: 'pointer',
-                  }}
-                >
-                  إلغاء الفلاتر
-                </button>
-              )}
-            </div>
-
-            {/* Filter Count & Active Chips */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px', color: '#64748B', paddingTop: '4px' }}>
-              <span>
-                عرض <strong>{filteredAndSortedIndicators.length}</strong> من إجمالي <strong>{indicators.length}</strong> مؤشراً
-              </span>
-            </div>
-          </div>
+            filterSections={[
+              {
+                id: 'standard',
+                label: 'المعيار الرئيسي',
+                mode: 'multi',
+                searchable: true,
+                selectedValues: selectedStandards,
+                onChange: setSelectedStandards,
+                options: availableStandards,
+              },
+              {
+                id: 'reviewStatus',
+                label: 'حالة المراجعة',
+                mode: 'multi',
+                selectedValues: selectedReviewStatuses,
+                onChange: setSelectedReviewStatuses,
+                options: [
+                  { value: 'reviewed', label: 'تمت مراجعته' },
+                  { value: 'pending', label: 'بانتظار المراجعة' },
+                ],
+              },
+              {
+                id: 'score',
+                label: 'التقدير',
+                mode: 'multi',
+                selectedValues: selectedScores,
+                onChange: setSelectedScores,
+                options: [
+                  { value: '3', label: 'متقدم (3)' },
+                  { value: '2', label: 'كافٍ (2)' },
+                  { value: '1', label: 'محدود (1)' },
+                  { value: '0', label: 'غير متوفر (0)' },
+                  { value: 'unscored', label: 'غير مرصود' },
+                ],
+              },
+              {
+                id: 'coverage',
+                label: 'تغطية الشواهد',
+                mode: 'multi',
+                selectedValues: selectedCoverages,
+                onChange: setSelectedCoverages,
+                options: [
+                  { value: 'complete', label: 'مستوفٍ' },
+                  { value: 'partial', label: 'جزئي' },
+                  { value: 'missing', label: 'غير مستوفٍ' },
+                ],
+              },
+            ]}
+            sortKey={sortKey}
+            sortDirection={sortDirection}
+            onSortChange={(key, dir) => {
+              setSortKey(key as IndicatorSortKey);
+              setSortDirection(dir);
+            }}
+            sortOptions={[
+              { key: 'code', label: 'رمز المؤشر', defaultDirection: 'asc' },
+              { key: 'standard', label: 'المعيار الرئيسي', defaultDirection: 'asc' },
+              { key: 'score', label: 'التقدير', defaultDirection: 'desc' },
+              { key: 'requirementsCoverage', label: 'تغطية الشواهد', defaultDirection: 'desc' },
+              { key: 'reviewStatus', label: 'حالة المراجعة', defaultDirection: 'desc' },
+            ]}
+          />
 
           {/* Indicators Table */}
           <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>

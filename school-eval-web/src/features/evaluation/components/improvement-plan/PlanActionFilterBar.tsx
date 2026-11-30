@@ -240,7 +240,7 @@ export const PlanActionFilterBar: React.FC<PlanActionFilterBarProps> = ({
             <option value="ALL">كافة الحالات ({actions.length})</option>
             <option value="InProgress">قيد التنفيذ ({actions.filter((a) => a.status === 'InProgress').length})</option>
             <option value="Done">مكتمل ({actions.filter((a) => a.status === 'Done').length})</option>
-            <option value="Pending">معلق ({actions.filter((a) => a.status === 'Pending').length})</option>
+            <option value="Pending">لم يبدأ / معلق ({actions.filter((a) => a.status === 'Pending').length})</option>
           </select>
 
           {/* الفرز */}
@@ -405,7 +405,14 @@ export const PlanActionFilterBar: React.FC<PlanActionFilterBarProps> = ({
               }}
             >
               <span>
-                الفجوة: {filterGap === 'critical' ? 'حرجة (3)' : filterGap === 'large' ? 'كبيرة (2)' : 'طفيفة (1)'}
+                الفجوة:{' '}
+                {filterGap === 'has_gap'
+                  ? 'بها فجوة (1 فأكثر)'
+                  : filterGap === 'gap_3'
+                  ? 'حرجة (3)'
+                  : filterGap === 'gap_2'
+                  ? 'كبيرة (2)'
+                  : 'طفيفة (1)'}
               </span>
               <X size={12} style={{ cursor: 'pointer' }} onClick={() => onFilterGapChange('ALL')} />
             </span>
@@ -458,7 +465,12 @@ export const PlanActionFilterBar: React.FC<PlanActionFilterBarProps> = ({
               }}
             >
               <span>
-                الحالة: {filterStatus === 'InProgress' ? 'قيد التنفيذ' : filterStatus === 'Done' ? 'مكتمل' : 'معلق'}
+                الحالة:{' '}
+                {filterStatus === 'InProgress'
+                  ? 'قيد التنفيذ'
+                  : filterStatus === 'Done'
+                  ? 'مكتمل'
+                  : 'لم يبدأ / معلق'}
               </span>
               <X size={12} style={{ cursor: 'pointer' }} onClick={() => onFilterStatusChange('ALL')} />
             </span>

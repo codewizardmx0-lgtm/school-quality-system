@@ -3,18 +3,15 @@ import {
   CheckCircle2,
   AlertTriangle,
   RefreshCw,
-  Search,
   ChevronDown,
   ChevronUp,
   Link2,
   ExternalLink,
-  RotateCcw,
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
-  Filter,
-  X,
 } from 'lucide-react';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 import { evaluatorApi } from '../../api/evaluatorApi';
 import type {
   EvidenceInventoryData,
@@ -49,7 +46,8 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
 }) => {
   const [data, setData] = useState<EvidenceInventoryData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [filterType, setFilterType] = useState<'all' | 'missing' | 'sufficient'>('all');
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
+  const [selectedStandardIds, setSelectedStandardIds] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [expandedStandards, setExpandedStandards] = useState<Record<number, boolean>>({});
   const [selectedEvidenceForLinking, setSelectedEvidenceForLinking] = useState<EvidenceItem | null>(null);
@@ -180,13 +178,22 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
         </div>
 
         <div
+          onClick={() =>
+            setSelectedStatuses((prev) =>
+              prev.length === 1 && prev[0] === 'sufficient' ? [] : ['sufficient']
+            )
+          }
           style={{
             backgroundColor: '#ffffff',
             borderRadius: '12px',
             padding: '16px',
-            border: '1px solid #e2e8f0',
+            border:
+              selectedStatuses.length === 1 && selectedStatuses[0] === 'sufficient'
+                ? '2px solid var(--brand-primary)'
+                : '1px solid #e2e8f0',
             borderRight: '4px solid var(--brand-primary)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+            cursor: 'pointer',
           }}
         >
           <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600, marginBottom: '6px' }}>
@@ -199,18 +206,27 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
             </span>
           </div>
           <div style={{ fontSize: '11px', color: '#64748b', marginTop: '4px' }}>
-            حسب متطلبات التقييم الإلزامية
+            انقر للتصفية حسب المستوفية
           </div>
         </div>
 
         <div
+          onClick={() =>
+            setSelectedStatuses((prev) =>
+              prev.length === 1 && prev[0] === 'missing' ? [] : ['missing']
+            )
+          }
           style={{
             backgroundColor: '#ffffff',
             borderRadius: '12px',
             padding: '16px',
-            border: '1px solid #e2e8f0',
+            border:
+              selectedStatuses.length === 1 && selectedStatuses[0] === 'missing'
+                ? '2px solid #ef4444'
+                : '1px solid #e2e8f0',
             borderRight: '4px solid #ef4444',
             boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+            cursor: 'pointer',
           }}
         >
           <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600, marginBottom: '6px' }}>
@@ -220,7 +236,7 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
             {summary.indicatorsMissingEvidence}
           </div>
           <div style={{ fontSize: '11px', color: '#dc2626', marginTop: '4px' }}>
-            مؤشرات تفتقر للحد الأدنى الإلزامي
+            انقر للتصفية حسب الناقصة
           </div>
         </div>
 
@@ -246,241 +262,94 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div
-        style={{
-          backgroundColor: '#ffffff',
-          borderRadius: '12px',
-          padding: '14px 18px',
-          border: '1px solid #e2e8f0',
-          marginBottom: '20px',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px',
-        }}
-      >
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            onClick={() => setFilterType('all')}
-            style={{
-              padding: '6px 14px',
-              borderRadius: '8px',
-              fontSize: '12.5px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              border: filterType === 'all' ? '1px solid var(--brand-primary)' : '1px solid #e2e8f0',
-              backgroundColor: filterType === 'all' ? 'var(--brand-soft)' : '#ffffff',
-              color: filterType === 'all' ? 'var(--brand-primary-hover)' : '#64748b',
-            }}
-          >
-            كافة المؤشرات ({summary.totalIndicators})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setFilterType('missing')}
-            style={{
-              padding: '6px 14px',
-              borderRadius: '8px',
-              fontSize: '12.5px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              border: filterType === 'missing' ? '1px solid #ef4444' : '1px solid #e2e8f0',
-              backgroundColor: filterType === 'missing' ? '#fef2f2' : '#ffffff',
-              color: filterType === 'missing' ? '#b91c1c' : '#64748b',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            <AlertTriangle size={14} />
-            المؤشرات الناقصة الشواهد ({summary.indicatorsMissingEvidence})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setFilterType('sufficient')}
-            style={{
-              padding: '6px 14px',
-              borderRadius: '8px',
-              fontSize: '12.5px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              border: filterType === 'sufficient' ? '1px solid var(--brand-primary)' : '1px solid #e2e8f0',
-              backgroundColor: filterType === 'sufficient' ? 'var(--brand-soft)' : '#ffffff',
-              color: filterType === 'sufficient' ? 'var(--brand-primary-hover)' : '#64748b',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            <CheckCircle2 size={14} />
-            المؤشرات المستوفية ({summary.indicatorsWithSufficientEvidence})
-          </button>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '240px', flex: 1, maxWidth: '360px' }}>
-          <div style={{ position: 'relative', width: '100%' }}>
-            <Search size={15} style={{ position: 'absolute', right: '10px', top: '9px', color: '#94a3b8' }} />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="ابحث برمز المؤشر أو الاسم..."
-              style={{
-                width: '100%',
-                padding: '6px 32px 6px 10px',
-                borderRadius: '8px',
-                border: '1px solid #cbd5e1',
-                fontSize: '12.5px',
-                outline: 'none',
-              }}
-            />
-          </div>
-          {/* زر إعادة ضبط الفلاتر */}
-          {(filterType !== 'all' || searchTerm.trim()) && (
+      {/* Unified Filter & Sort Bar */}
+      <div style={{ marginBottom: '20px' }}>
+        <UnifiedFilterSortBar
+          searchValue={searchTerm}
+          onSearchChange={setSearchTerm}
+          searchPlaceholder="ابحث برمز المؤشر أو الاسم..."
+          onResetAll={() => {
+            setSelectedStatuses([]);
+            setSelectedStandardIds([]);
+            setSearchTerm('');
+            setSortKey('code');
+            setSortDir('asc');
+          }}
+          filterSections={[
+            {
+              id: 'status',
+              label: 'حالة استيفاء الشواهد',
+              mode: 'multi',
+              selectedValues: selectedStatuses,
+              onChange: setSelectedStatuses,
+              options: [
+                { value: 'missing', label: 'مؤشرات ناقصة الشواهد', count: summary.indicatorsMissingEvidence },
+                { value: 'sufficient', label: 'مؤشرات مستوفية الشواهد', count: summary.indicatorsWithSufficientEvidence },
+              ],
+            },
+            {
+              id: 'standard',
+              label: 'المعيار الرئيسي',
+              mode: 'multi',
+              searchable: true,
+              selectedValues: selectedStandardIds,
+              onChange: setSelectedStandardIds,
+              options: data.standards.map((s) => ({
+                value: String(s.standardId),
+                label: s.standardName,
+              })),
+            },
+          ]}
+          sortKey={sortKey}
+          sortDirection={sortDir}
+          onSortChange={(key, dir) => {
+            setSortKey(key as InvSortKey);
+            setSortDir(dir);
+          }}
+          sortOptions={[
+            { key: 'code', label: 'رمز المؤشر', defaultDirection: 'asc' },
+            { key: 'title', label: 'اسم المؤشر', defaultDirection: 'asc' },
+            { key: 'coverage', label: 'نسبة التغطية', defaultDirection: 'desc' },
+            { key: 'status', label: 'حالة الاستيفاء', defaultDirection: 'desc' },
+            { key: 'evidences_count', label: 'عدد الشواهد', defaultDirection: 'desc' },
+          ]}
+          extraActions={
             <button
               type="button"
-              onClick={() => {
-                setFilterType('all');
-                setSearchTerm('');
-              }}
+              onClick={fetchInventory}
+              title="تحديث البيانات"
               style={{
-                padding: '6px 12px',
-                borderRadius: '8px',
-                backgroundColor: '#FEF2F2',
-                border: '1px solid #FECACA',
-                color: '#DC2626',
+                padding: '7px 11px',
+                borderRadius: '10px',
+                border: '1px solid #cbd5e1',
+                backgroundColor: '#ffffff',
+                color: '#475569',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
                 fontSize: '12px',
                 fontWeight: 700,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px',
-                whiteSpace: 'nowrap',
               }}
-              title="إعادة ضبط الفلاتر والبحث"
             >
-              <RotateCcw size={13} />
-              <span>إعادة ضبط الفلاتر</span>
+              <RefreshCw size={13} />
+              <span>تحديث</span>
             </button>
-          )}
-
-          <button
-            type="button"
-            onClick={fetchInventory}
-            title="تحديث البيانات"
-            style={{
-              padding: '7px 10px',
-              borderRadius: '8px',
-              border: '1px solid #cbd5e1',
-              backgroundColor: '#ffffff',
-              color: '#64748b',
-              cursor: 'pointer',
-            }}
-          >
-            <RefreshCw size={15} />
-          </button>
-        </div>
+          }
+        />
       </div>
-
-      {/* Active Filter Chips Bar */}
-      {(filterType !== 'all' || searchTerm.trim()) && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            flexWrap: 'wrap',
-            padding: '10px 16px',
-            backgroundColor: '#F8FAFC',
-            borderRadius: '10px',
-            border: '1px solid #E2E8F0',
-            marginBottom: '16px',
-          }}
-        >
-          <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748B', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <Filter size={12} />
-            الفلاتر النشطة:
-          </span>
-
-          {searchTerm.trim() && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '8px',
-                backgroundColor: 'var(--brand-soft)',
-                border: '1px solid var(--brand-border)',
-                color: 'var(--brand-text)',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>البحث: &quot;{searchTerm}&quot;</span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => setSearchTerm('')} />
-            </span>
-          )}
-
-          {filterType !== 'all' && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '8px',
-                backgroundColor: filterType === 'missing' ? '#FEF2F2' : 'var(--brand-soft)',
-                border: `1px solid ${filterType === 'missing' ? '#FECACA' : 'var(--brand-border)'}`,
-                color: filterType === 'missing' ? '#DC2626' : 'var(--brand-primary)',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>{filterType === 'missing' ? 'المؤشرات الناقصة الشواهد' : 'المؤشرات المستوفية'}</span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => setFilterType('all')} />
-            </span>
-          )}
-
-          <button
-            type="button"
-            onClick={() => {
-              setFilterType('all');
-              setSearchTerm('');
-            }}
-            style={{
-              padding: '3px 8px',
-              borderRadius: '8px',
-              backgroundColor: '#FEF2F2',
-              border: '1px solid #FECACA',
-              color: '#DC2626',
-              fontSize: '11px',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-              marginRight: 'auto',
-            }}
-          >
-            <RotateCcw size={11} />
-            <span>مسح كافة الفلاتر</span>
-          </button>
-        </div>
-      )}
 
       {/* Standards & Indicators List */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        {data.standards.map((std) => {
+        {data.standards
+          .filter((std) => selectedStandardIds.length === 0 || selectedStandardIds.includes(String(std.standardId)))
+          .map((std) => {
           // Filter indicators based on active filter and search
           const filteredIndicators = std.indicators.filter((ind) => {
-            if (filterType === 'missing' && ind.isSufficient) return false;
-            if (filterType === 'sufficient' && !ind.isSufficient) return false;
+            if (selectedStatuses.length > 0) {
+              const statusKey = ind.isSufficient ? 'sufficient' : 'missing';
+              if (!selectedStatuses.includes(statusKey)) return false;
+            }
             if (searchTerm.trim()) {
               const term = searchTerm.toLowerCase();
               return (

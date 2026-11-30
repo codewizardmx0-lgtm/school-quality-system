@@ -12,6 +12,7 @@ import { PlanActionsTable } from './PlanActionsTable';
 import { PlanReviewNotesSection } from './PlanReviewNotesSection';
 import { useToast } from '../../../admin/components/common/useToast';
 import { ToastNotification } from '../../../admin/components/common/ToastNotification';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 import { extractApiErrorMessage } from '../../../../api/apiTypes';
 import type {
   ImprovementPlanAction,
@@ -686,38 +687,14 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
           paddingBottom: '14px',
         }}
       >
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-          {planTypeTabs.map((tab) => {
-            const active = selectedPlanType === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => switchPlan(tab.id, null)}
-                style={{
-                  padding: '10px 18px',
-                  borderRadius: '10px',
-                  border: active ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
-                  backgroundColor: active ? 'var(--brand-soft)' : '#FFFFFF',
-                  color: active ? 'var(--brand-text)' : '#475569',
-                  fontWeight: active ? 800 : 600,
-                  fontSize: '13px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'flex-start',
-                  gap: '2px',
-                  transition: 'all 0.15s',
-                }}
-              >
-                <span>{tab.label}</span>
-                <span style={{ fontSize: '11px', fontWeight: 500, color: active ? 'var(--brand-primary-hover)' : '#94A3B8' }}>
-                  {tab.desc}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <UnifiedTabs
+          activeId={selectedPlanType}
+          onChange={(tabId) => switchPlan(tabId as PlanType, null)}
+          items={planTypeTabs.map((tab) => ({
+            id: tab.id,
+            label: tab.label,
+          }))}
+        />
 
         <button
           type="button"
