@@ -59,6 +59,21 @@ export const SecurityAudit: React.FC<SecurityAuditProps> = ({ onNavigate, addToa
   } = useAdminAudit();
   const [isExporting, setIsExporting] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'action' | 'actor'>('newest');
+
+  const sortedLogs = React.useMemo(() => {
+    const list = [...filteredLogs];
+    if (sortOrder === 'oldest') {
+      return list.sort((a, b) => (a.timestamp || '').localeCompare(b.timestamp || ''));
+    }
+    if (sortOrder === 'action') {
+      return list.sort((a, b) => (a.eventType || '').localeCompare(b.eventType || '', 'ar'));
+    }
+    if (sortOrder === 'actor') {
+      return list.sort((a, b) => (a.actorName || '').localeCompare(b.actorName || '', 'ar'));
+    }
+    return list;
+  }, [filteredLogs, sortOrder]);
 
   // Modals
   const [isBlockedIpsOpen, setIsBlockedIpsOpen] = useState(false);
@@ -224,7 +239,28 @@ export const SecurityAudit: React.FC<SecurityAuditProps> = ({ onNavigate, addToa
         />
       </div>
 
-      {/* Filter Bar */}
+      {/* Sort Control & Filter Bar */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '8px' }}>
+        <select
+          value={sortOrder}
+          onChange={(e) => setSortOrder(e.target.value as 'newest' | 'oldest' | 'action' | 'actor')}
+          style={{
+            padding: '7px 12px',
+            borderRadius: '10px',
+            border: '1px solid #CBD5E1',
+            backgroundColor: '#FFFFFF',
+            fontSize: '12px',
+            fontWeight: 700,
+            color: '#334155',
+            cursor: 'pointer',
+          }}
+        >
+          <option value="newest">الفرز: الأحدث أولاً</option>
+          <option value="oldest">الفرز: الأقدم أولاً</option>
+          <option value="action">الفرز: نوع الحدث</option>
+          <option value="actor">الفرز: المنفّذ</option>
+        </select>
+      </div>
       <AuditFilterBar
         selectedActions={selectedActions}
         onSelectedActionsChange={setSelectedActions}
@@ -354,14 +390,14 @@ export const SecurityAudit: React.FC<SecurityAuditProps> = ({ onNavigate, addToa
                   </td>
                 </tr>
               ))
-            ) : filteredLogs.length === 0 ? (
+            ) : sortedLogs.length === 0 ? (
               <tr>
                 <td colSpan={7} style={{ padding: '40px', textAlign: 'center', color: theme.colors.neutral[400] }}>
                   لا توجد سجلات تدقيق مطابقة لمعايير التصفية المحددة
                 </td>
               </tr>
             ) : (
-              filteredLogs.map((log, idx) => (
+              sortedLogs.map((log, idx) => (
                 <tr
                   key={log.logId}
                   style={{

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { EvaluationWorkflowStepper } from '../common/EvaluationWorkflowStepper';
 import {
   CheckCircle2,
   Clock,
@@ -306,7 +307,8 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
   const { summary, indicators, plans, completionRequest, finalReview } = data;
 
   return (
-    <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '20px', direction: 'rtl' }}>
+    <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '18px', direction: 'rtl' }}>
+      <EvaluationWorkflowStepper currentStage="audit-review" onNavigate={(screen) => onNavigate(screen)} />
       <PageHeader
         title={isPrincipal ? 'مركز التدقيق والمراجعة الإدارية الشاملة' : 'سجل تدقيق ومراجعات مدير المدرسة'}
         subtitle={
@@ -352,6 +354,36 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
             <span>تحديث السجل</span>
           </button>
         }
+      />
+
+      {/* Tabs Navigation (Directly below Header) */}
+      <UnifiedTabs
+        activeId={activeTab}
+        onChange={setActiveTab}
+        items={[
+          {
+            id: 'indicators',
+            label: `مؤشرات التقييم الذاتي (${indicators.length})`,
+            icon: <BookOpen size={16} />,
+          },
+          {
+            id: 'plans',
+            label: `متابعة خطط التحسين (${plans.length})`,
+            icon: <Target size={16} />,
+          },
+          {
+            id: 'completion',
+            label: 'طلبات الاستكمال الوزارية',
+            icon: <AlertCircle size={16} />,
+            badge: completionRequest && completionRequest.status === 'Pending' ? 'مفتوح' : undefined,
+            badgeVariant: 'danger',
+          },
+          {
+            id: 'final-signoff',
+            label: 'المراجعة والإقرار الإداري',
+            icon: <FileCheck2 size={16} />,
+          },
+        ]}
       />
 
       {/* KPI Summary Cards (Interactive Toggle Synced with Filters & Tabs) */}
@@ -545,36 +577,6 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
           </div>
         </div>
       </div>
-
-      {/* Tabs Navigation */}
-      <UnifiedTabs
-        activeId={activeTab}
-        onChange={setActiveTab}
-        items={[
-          {
-            id: 'indicators',
-            label: `مؤشرات التقييم الذاتي (${indicators.length})`,
-            icon: <BookOpen size={16} />,
-          },
-          {
-            id: 'plans',
-            label: `متابعة خطط التحسين (${plans.length})`,
-            icon: <Target size={16} />,
-          },
-          {
-            id: 'completion',
-            label: 'طلبات الاستكمال الوزارية',
-            icon: <AlertCircle size={16} />,
-            badge: completionRequest && completionRequest.status === 'Pending' ? 'مفتوح' : undefined,
-            badgeVariant: 'danger',
-          },
-          {
-            id: 'final-signoff',
-            label: 'المراجعة والإقرار الإداري',
-            icon: <FileCheck2 size={16} />,
-          },
-        ]}
-      />
 
       {/* TAB 1: INDICATORS TABLE WITH FILTERS & SORT */}
       {activeTab === 'indicators' && (

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import type { LinkedEvidenceBrief, EvidenceRequirementItem } from '../../api/evaluationTypes';
 import { UploadCloud, File, RefreshCw, AlertCircle, FileCheck, Link2, Download, Pencil, FileDown, Eye, X, Copy, Check } from 'lucide-react';
 import { evaluatorApi } from '../../api/evaluatorApi';
+import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog';
 import {
   findEvidenceTemplate,
   getTemplatesForStandard,
@@ -154,20 +155,20 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
     }
   };
 
-  const handleUnlink = async (linkId: number) => {
+  const [pendingUnlinkId, setPendingUnlinkId] = useState<number | null>(null);
+
+  const handleUnlink = (linkId: number) => {
     if (readOnly || !onUnlinkEvidence) return;
-    const targetLink = evidenceLinks.find((l) => l.linkId === linkId);
-    const coveredReqs = targetLink?.coveredRequirements || [];
-    let confirmMsg = 'هل أنت متأكد من فك ارتباط هذا الشاهد بالمؤشر؟ لن يتم حذف الملف الأصلي من المستودع.';
-    if (coveredReqs.length > 0) {
-      confirmMsg = `تنبيه: هذا الشاهد يغطي (${coveredReqs.length}) متطلب(ات) إلزامي(ة) للمؤشر. سيؤدي فك الارتباط إلى نقص في تغطية هذه المتطلبات ما لم تكن مغطاة بشاهد آخر.\n\nهل تريد المتابعة وفك الارتباط؟`;
-    }
-    if (!window.confirm(confirmMsg)) {
-      return;
-    }
+    setPendingUnlinkId(linkId);
+  };
+
+  const confirmUnlink = async () => {
+    if (pendingUnlinkId === null || !onUnlinkEvidence) return;
+    const linkId = pendingUnlinkId;
     setUnlinkingId(linkId);
     try {
       await onUnlinkEvidence(linkId);
+      setPendingUnlinkId(null);
     } catch (err: unknown) {
       const apiErr = err as { response?: { data?: { message?: string } } };
       setErrorMessage(apiErr?.response?.data?.message || 'تعذر فك ارتباط الشاهد.');
@@ -1030,6 +1031,23 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
           </div>
         </div>
       )}
+      <ConfirmationDialog
+        isOpen={pendingUnlinkId !== null}
+        title="فك ارتباط الشاهد"
+        message={(() => {
+          if (pendingUnlinkId === null) return '';
+          const targetLink = evidenceLinks.find((l) => l.linkId === pendingUnlinkId);
+          const coveredReqs = targetLink?.coveredRequirements || [];
+          return coveredReqs.length > 0
+            ? `تنبيه: هذا الشاهد يغطي (${coveredReqs.length}) متطلب(ات) إلزامي(ة) للمؤشر. سيؤدي فك الارتباط إلى نقص في تغطية هذه المتطلبات ما لم تكن مغطاة بشاهد آخر.\n\nهل تريد المتابعة وفك الارتباط؟`
+            : 'هل أنت متأكد من فك ارتباط هذا الشاهد بالمؤشر؟ لن يتم حذف الملف الأصلي من المستودع.';
+        })()}
+        confirmLabel="تأكيد فك الارتباط"
+        variant="warning"
+        isLoading={unlinkingId !== null}
+        onConfirm={confirmUnlink}
+        onCancel={() => setPendingUnlinkId(null)}
+      />
     </div>
   );
 };

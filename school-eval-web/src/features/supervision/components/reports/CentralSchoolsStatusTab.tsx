@@ -7,7 +7,6 @@
 
 import React, { useState, useMemo } from 'react';
 import {
-  Search,
   AlertCircle,
   CheckCircle2,
   Clock,
@@ -15,6 +14,7 @@ import {
   FileText,
   ClipboardList,
 } from 'lucide-react';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 import type { CentralSchoolsReportItem, SupervisionScreenKey } from '../../api/supervisionTypes';
 
 interface CentralSchoolsStatusTabProps {
@@ -28,9 +28,11 @@ export const CentralSchoolsStatusTab: React.FC<CentralSchoolsStatusTabProps> = (
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<string>('all');
+  const [sortKey, setSortKey] = useState<'default' | 'schoolName' | 'progress'>('default');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
   const filteredSchools = useMemo(() => {
-    return schoolsReport.filter((school) => {
+    const filtered = schoolsReport.filter((school) => {
       // فلتر الحالة
       if (selectedStatusFilter === 'overdue' && !school.isDelayed && school.status !== 'Overdue') {
         return false;
@@ -57,7 +59,16 @@ export const CentralSchoolsStatusTab: React.FC<CentralSchoolsStatusTabProps> = (
         school.directorate.toLowerCase().includes(q)
       );
     });
-  }, [schoolsReport, selectedStatusFilter, searchQuery]);
+
+    if (sortKey === 'default') return filtered;
+    return [...filtered].sort((a, b) => {
+      const mul = sortDirection === 'asc' ? 1 : -1;
+      if (sortKey === 'schoolName') {
+        return (a.schoolName || '').localeCompare(b.schoolName || '', 'ar') * mul;
+      }
+      return ((a.completionPercentage ?? 0) - (b.completionPercentage ?? 0)) * mul;
+    });
+  }, [schoolsReport, selectedStatusFilter, searchQuery, sortKey, sortDirection]);
 
   // إحصائيات سريعة للتبويب
   const stats = useMemo(() => {
@@ -73,76 +84,45 @@ export const CentralSchoolsStatusTab: React.FC<CentralSchoolsStatusTabProps> = (
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      {/* 1. شريط الفلاتر والإحصائيات السريعة */}
-      <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: '12px',
-          border: '1px solid #E2E8F0',
-          padding: '16px 20px',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px',
-          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.03)',
+      {/* 1. شريط الفلاتر والفرز الموحد */}
+      <UnifiedFilterSortBar
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="بحث باسم المدرسة أو الكود أو المديرية..."
+        filterSections={[
+          {
+            id: 'status',
+            label: 'الحالة الإشرافية',
+            mode: 'single',
+            selectedValues: selectedStatusFilter === 'all' ? [] : [selectedStatusFilter],
+            onChange: (vals) => setSelectedStatusFilter(vals[0] ?? 'all'),
+            options: [
+              { value: 'overdue', label: 'متأخرة عن التسليم', count: stats.overdue },
+              { value: 'needs_completion', label: 'تحتاج استكمال', count: stats.needsCompletion },
+              { value: 'under_review', label: 'قيد المراجعة والتدقيق', count: stats.underReview },
+              { value: 'completed', label: 'مكتملة المراجعة', count: stats.completed },
+              { value: 'draft', label: 'مسودة', count: stats.draft },
+            ],
+          },
+        ]}
+        sortOptions={[
+          { key: 'default', label: 'الترتيب الافتراضي', defaultDirection: 'desc' },
+          { key: 'schoolName', label: 'اسم المدرسة', defaultDirection: 'asc' },
+          { key: 'progress', label: 'نسبة الإنجاز', defaultDirection: 'desc' },
+        ]}
+        sortKey={sortKey}
+        sortDirection={sortDirection}
+        onSortChange={(k, dir) => {
+          setSortKey(k as 'default' | 'schoolName' | 'progress');
+          setSortDirection(dir);
         }}
-      >
-        {/* شريط البحث */}
-        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', minWidth: '240px' }}>
-          <Search size={15} color="#94A3B8" style={{ position: 'absolute', right: '10px' }} />
-          <input
-            type="text"
-            placeholder="بحث باسم المدرسة أو الكود أو المديرية..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '7px 32px 7px 12px',
-              borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              backgroundColor: '#F8FAFC',
-              fontSize: '12.5px',
-              color: '#0F172A',
-              outline: 'none',
-            }}
-          />
-        </div>
-
-        {/* فلاتر الحالة الإشرافية */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}>
-          {[
-            { id: 'all', label: `كافة المدارس (${stats.total})` },
-            { id: 'overdue', label: `متأخرة عن التسليم 🔴 (${stats.overdue})`, color: '#991B1B', bg: '#FEF2F2', border: '#F87171' },
-            { id: 'needs_completion', label: `تحتاج استكمال (${stats.needsCompletion})`, color: '#B45309', bg: '#FFFBEB', border: '#FDE68A' },
-            { id: 'under_review', label: `قيد المراجعة والتدقيق (${stats.underReview})`, color: 'var(--brand-primary-hover)', bg: 'var(--brand-soft)', border: 'var(--brand-border)' },
-            { id: 'completed', label: `مكتملة الإقرار (${stats.completed})`, color: '#15803D', bg: '#F0FDF4', border: '#86EFAC' },
-            { id: 'draft', label: `مسودة (${stats.draft})`, color: '#475569', bg: '#F1F5F9', border: '#CBD5E1' },
-          ].map((pill) => {
-            const isActive = selectedStatusFilter === pill.id;
-            return (
-              <button
-                key={pill.id}
-                type="button"
-                onClick={() => setSelectedStatusFilter(pill.id)}
-                style={{
-                  padding: '5px 10px',
-                  borderRadius: '8px',
-                  fontSize: '12px',
-                  fontWeight: isActive ? 700 : 500,
-                  cursor: 'pointer',
-                  border: `1px solid ${isActive ? (pill.border || 'var(--brand-primary)') : '#E2E8F0'}`,
-                  backgroundColor: isActive ? (pill.bg || 'var(--brand-soft)') : '#FFFFFF',
-                  color: isActive ? (pill.color || 'var(--brand-primary)') : '#64748B',
-                  transition: 'all 0.15s ease',
-                }}
-              >
-                {pill.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+        totalResultsCount={filteredSchools.length}
+        onResetAll={() => {
+          setSearchQuery('');
+          setSelectedStatusFilter('all');
+          setSortKey('default');
+        }}
+      />
 
       {/* 2. جدول التقرير المركزي لحالة المدارس ومخرجاتها */}
       <div

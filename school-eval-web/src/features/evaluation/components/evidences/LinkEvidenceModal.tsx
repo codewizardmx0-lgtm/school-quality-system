@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { X, Link2, Check, AlertTriangle, ArrowRightLeft, Unlink, Search, FileCheck } from 'lucide-react';
 import { evaluatorApi } from '../../api/evaluatorApi';
+import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog';
 import type { EvidenceItem, StandardsTreeData, EvidenceRequirementItem } from '../../api/evaluationTypes';
 
 interface LinkEvidenceModalProps {
@@ -30,6 +31,8 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
   const [selectedCoveredReqIds, setSelectedCoveredReqIds] = useState<number[]>([]);
   const [justification, setJustification] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [showUnlinkConfirm, setShowUnlinkConfirm] = useState(false);
 
   // Compute initially linked indicator IDs
   const initiallyLinkedIds: number[] = useMemo(() => {
@@ -239,19 +242,9 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
           setIsSubmitting(false);
           return;
         }
-
-        if (
-          !window.confirm(
-            `هل أنت متأكد من فك ارتباط الشاهد «${evidence.title}» من هذا المؤشر؟ سيبقى الملف محفوظاً في مستودع المدرسة بحالة «غير مرتبط بأي مؤشر».`
-          )
-        ) {
-          setIsSubmitting(false);
-          return;
-        }
-
-        await evaluatorApi.unlinkEvidence(evidence.linkId);
-        onSuccess(`تم فك ارتباط الشاهد "${evidence.title}" من هذا المؤشر وبقي محفوظاً في مستودع المدرسة.`);
-        onClose();
+        setIsSubmitting(false);
+        setShowUnlinkConfirm(true);
+        return;
       }
     } catch (err: unknown) {
       const apiErr = err as { response?: { data?: { message?: string } } };
@@ -907,6 +900,30 @@ export const LinkEvidenceModal: React.FC<LinkEvidenceModalProps> = ({
           </div>
         </form>
       </div>
+      <ConfirmationDialog
+        isOpen={showUnlinkConfirm}
+        title="فك ارتباط الشاهد"
+        message={`هل أنت متأكد من فك ارتباط الشاهد «${evidence?.title || ''}» من هذا المؤشر؟ سيبقى الملف محفوظاً في مستودع المدرسة بحالة «غير مرتبط بأي مؤشر».`}
+        confirmLabel="تأكيد فك الارتباط"
+        variant="warning"
+        isLoading={isSubmitting}
+        onCancel={() => setShowUnlinkConfirm(false)}
+        onConfirm={async () => {
+          if (!evidence?.linkId) return;
+          setIsSubmitting(true);
+          try {
+            await evaluatorApi.unlinkEvidence(evidence.linkId);
+            setShowUnlinkConfirm(false);
+            onSuccess(`تم فك ارتباط الشاهد "${evidence.title}" من هذا المؤشر وبقي محفوظاً في مستودع المدرسة.`);
+            onClose();
+          } catch (err: unknown) {
+            const apiErr = err as { response?: { data?: { message?: string } } };
+            onError(apiErr?.response?.data?.message || (err as Error)?.message || 'فشلت عملية تحديث ارتباط الشاهد.');
+          } finally {
+            setIsSubmitting(false);
+          }
+        }}
+      />
     </div>
   );
 };

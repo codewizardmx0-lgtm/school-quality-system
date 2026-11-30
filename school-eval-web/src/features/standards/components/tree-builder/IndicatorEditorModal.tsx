@@ -8,6 +8,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog';
 import {
   X,
   Save,
@@ -127,6 +128,8 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
   const [editingReqTitle, setEditingReqTitle] = useState('');
   const [editingReqRequired, setEditingReqRequired] = useState(true);
 
+  const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
+
   // حماية التعديلات غير المحفوظة في بيانات المؤشر (الملاحظة 8)
   const handleRequestClose = () => {
     const isFormDirty =
@@ -136,10 +139,8 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
       String(weight) !== String(indicator?.weight !== undefined && indicator?.weight !== null ? indicator.weight : '');
 
     if (isFormDirty && isDraft) {
-      const proceed = window.confirm(
-        'تنبيه: لديك تعديلات غير محفوظة في بيانات المؤشر المعياري.\nهل تريد المتابعة دون حفظ وإغلاق النافذة؟\n\n(موافق = المتابعة دون حفظ، إلغاء = البقاء لحفظ التعديلات)'
-      );
-      if (!proceed) return;
+      setShowDiscardConfirm(true);
+      return;
     }
     onClose();
   };
@@ -369,7 +370,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
         )}
 
         {/* Modal Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-6">
           {/* TAB 1: DETAILS */}
           {activeTab === 'details' && (
             <div className="space-y-4">
@@ -816,6 +817,19 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
           onToolsUpdated={fetchDynamicTools}
         />
       )}
+      <ConfirmationDialog
+        isOpen={showDiscardConfirm}
+        title="تجاهل التعديلات غير المحفوظة"
+        message={'لديك تعديلات غير محفوظة في بيانات المؤشر المعياري.\nهل تريد المتابعة دون حفظ وإغلاق النافذة؟'}
+        confirmLabel="إغلاق دون حفظ"
+        cancelLabel="البقاء للحفظ"
+        variant="warning"
+        onConfirm={() => {
+          setShowDiscardConfirm(false);
+          onClose();
+        }}
+        onCancel={() => setShowDiscardConfirm(false)}
+      />
     </div>
   );
 };

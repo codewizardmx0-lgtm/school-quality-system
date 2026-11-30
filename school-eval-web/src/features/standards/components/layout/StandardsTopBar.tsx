@@ -148,23 +148,28 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={onNavigateHome}
-            style={{
-              fontWeight: 700,
-              color: '#1E293B',
-              cursor: 'pointer',
-              border: 'none',
-              background: 'none',
-              padding: 0,
-            }}
-          >
-            منصة ارتقاء
-          </button>
-          <ChevronLeft size={14} color="#94A3B8" className="topbar-hide-compact" style={{ flexShrink: 0 }} />
-          <span className="topbar-hide-compact" style={{ color: '#64748B', fontWeight: 500, flexShrink: 0 }}>إدارة المعايير والمؤشرات</span>
-          <ChevronLeft size={14} color="#94A3B8" style={{ flexShrink: 0 }} />
+          {!isMobile && (
+            <>
+              <button
+                type="button"
+                onClick={onNavigateHome}
+                style={{
+                  fontWeight: 700,
+                  color: '#1E293B',
+                  cursor: 'pointer',
+                  border: 'none',
+                  background: 'none',
+                  padding: 0,
+                  flexShrink: 0,
+                }}
+              >
+                منصة ارتقاء
+              </button>
+              <ChevronLeft size={14} color="#94A3B8" className="topbar-hide-compact" style={{ flexShrink: 0 }} />
+              <span className="topbar-hide-compact" style={{ color: '#64748B', fontWeight: 500, flexShrink: 0 }}>إدارة المعايير والمؤشرات</span>
+              <ChevronLeft size={14} color="#94A3B8" style={{ flexShrink: 0 }} />
+            </>
+          )}
           <span style={{ fontWeight: 700, color: 'var(--brand-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{screenTitles[activeScreen]}</span>
         </div>
 
@@ -296,14 +301,16 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
               >
                 {initials}
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'right', maxWidth: '150px', overflow: 'hidden' }}>
-                <span style={{ fontSize: '12px', fontWeight: 700, color: '#1E293B', lineHeight: 1.25, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {displayName}
-                </span>
-                <span title={roleName} style={{ fontSize: '10px', fontWeight: 500, color: '#64748B', lineHeight: 1.25, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {roleName}
-                </span>
-              </div>
+              {!isMobile && (
+                <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'right', maxWidth: '150px', overflow: 'hidden' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: '#1E293B', lineHeight: 1.25, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {displayName}
+                  </span>
+                  <span title={roleName} style={{ fontSize: '10px', fontWeight: 500, color: '#64748B', lineHeight: 1.25, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {roleName}
+                  </span>
+                </div>
+              )}
               <ChevronDown
                 size={14}
                 style={{

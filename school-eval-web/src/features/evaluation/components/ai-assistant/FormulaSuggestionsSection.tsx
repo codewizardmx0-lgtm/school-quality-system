@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog';
 import {
   Target,
   CheckCircle2,
@@ -97,14 +98,16 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
     void Promise.resolve().then(() => fetchSuggestions(targetScore));
   }, [fetchSuggestions, targetScore]);
 
+  const [pendingAction, setPendingAction] = useState<
+    | { type: 'targetScore'; newScore: 1 | 2 | 3 }
+    | { type: 'unadopt'; sugg: ImprovementSuggestion }
+    | { type: 'exclude'; sugg: ImprovementSuggestion }
+    | null
+  >(null);
+
   const handleToggleTargetScore = (newScore: 1 | 2 | 3) => {
     if (newScore === targetScore) return;
-    const confirmed = window.confirm(
-      'تغيير التقدير المستهدف الجماعي سيؤدي إلى إعادة احتساب كافة فجوات المؤشرات وفق المستهدف الجديد. هل تريد الاستمرار؟'
-    );
-    if (!confirmed) return;
-    setCustomTargetScores({});
-    setTargetScore(newScore);
+    setPendingAction({ type: 'targetScore', newScore });
   };
 
   // Dynamic counts for dropdown filters
@@ -239,19 +242,22 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
     setSortDirection('desc');
   };
 
-  const handleUnadopt = async (sugg: ImprovementSuggestion) => {
+  const handleUnadopt = (sugg: ImprovementSuggestion) => {
     if (readOnly) return;
     if (!sugg.adoptedAreaId) {
       onToast('error', 'تعذر تحديد معرف إجراء التحسين المتبنى.');
       return;
     }
-    if (!window.confirm(`هل أنت متأكد من إلغاء تبني مؤشر «${sugg.indicatorName}» وحذفه من إجراءات التحسين؟`)) {
-      return;
-    }
+    setPendingAction({ type: 'unadopt', sugg });
+  };
+
+  const executeUnadopt = async (sugg: ImprovementSuggestion) => {
+    if (!sugg.adoptedAreaId) return;
     setIsUnadopting(sugg.resultId);
     try {
       await evaluatorApi.deleteImprovementArea(sugg.adoptedAreaId);
       onToast('success', 'تم إلغاء تبني المقترح وحذفه من إجراءات التحسين بنجاح.');
+      setPendingAction(null);
       await fetchSuggestions(targetScore);
     } catch (err: unknown) {
       onToast('error', extractApiErrorMessage(err, 'تعذر إلغاء تبني إجراء التحسين.'));
@@ -274,19 +280,21 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
     setIsAdoptModalOpen(true);
   };
 
-  const handleExclude = async (sugg: ImprovementSuggestion) => {
+  const handleExclude = (sugg: ImprovementSuggestion) => {
     if (readOnly) return;
     if (sugg.isAdopted) {
       onToast('error', 'لا يمكن استبعاد مقترح تم تبنيه كإجراء تحسين مسبقاً.');
       return;
     }
-    if (!window.confirm(`هل أنت متأكد من استبعاد مقترح المؤشر «${sugg.indicatorName}» من خطة العمل الحالية؟`)) {
-      return;
-    }
+    setPendingAction({ type: 'exclude', sugg });
+  };
+
+  const executeExclude = async (sugg: ImprovementSuggestion) => {
     setIsExcluding(sugg.resultId);
     try {
       await evaluatorApi.excludeSuggestion(sugg.resultId);
       onToast('success', 'تم استبعاد المقترح من قائمة العمل بنجاح.');
+      setPendingAction(null);
       await fetchSuggestions(targetScore);
     } catch (err: unknown) {
       onToast('error', extractApiErrorMessage(err, 'تعذر استبعاد المقترح.'));
@@ -1073,6 +1081,41 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
         onSuccess={(msg) => {
           onToast('success', msg);
           fetchSuggestions();
+        }}
+      />
+      <ConfirmationDialog
+        isOpen={pendingAction !== null}
+        title={
+          pendingAction?.type === 'targetScore'
+            ? 'تغيير التقدير المستهدف الجماعي'
+            : pendingAction?.type === 'unadopt'
+            ? 'إلغاء تبني المقترح'
+            : 'استبعاد مقترح المؤشر'
+        }
+        message={
+          pendingAction?.type === 'targetScore'
+            ? 'تغيير التقدير المستهدف الجماعي سيؤدي إلى إعادة احتساب كافة فجوات المؤشرات وفق المستهدف الجديد. هل تريد الاستمرار؟'
+            : pendingAction?.type === 'unadopt'
+            ? `هل أنت متأكد من إلغاء تبني مؤشر «${pendingAction.sugg.indicatorName}» وحذفه من إجراءات التحسين؟`
+            : pendingAction?.type === 'exclude'
+            ? `هل أنت متأكد من استبعاد مقترح المؤشر «${pendingAction.sugg.indicatorName}» من خطة العمل الحالية؟`
+            : ''
+        }
+        confirmLabel={pendingAction?.type === 'targetScore' ? 'تأكيد التغيير' : 'تأكيد'}
+        variant={pendingAction?.type === 'unadopt' ? 'danger' : 'warning'}
+        isLoading={Boolean(isUnadopting || isExcluding)}
+        onCancel={() => setPendingAction(null)}
+        onConfirm={async () => {
+          if (!pendingAction) return;
+          if (pendingAction.type === 'targetScore') {
+            setCustomTargetScores({});
+            setTargetScore(pendingAction.newScore);
+            setPendingAction(null);
+          } else if (pendingAction.type === 'unadopt') {
+            await executeUnadopt(pendingAction.sugg);
+          } else if (pendingAction.type === 'exclude') {
+            await executeExclude(pendingAction.sugg);
+          }
         }}
       />
     </div>

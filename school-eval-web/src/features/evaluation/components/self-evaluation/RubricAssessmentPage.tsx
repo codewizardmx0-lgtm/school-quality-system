@@ -425,7 +425,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
   };
 
   return (
-    <div data-testid="rubric-assessment-root" data-needs-completion={isNeedsCompletionMode ? 'true' : 'false'} style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
+    <div data-testid="rubric-assessment-root" data-needs-completion={isNeedsCompletionMode ? 'true' : 'false'} style={{ padding: '24px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '22px' }}>
       <style>{`
         @media (max-width: 1024px) {
           .rubric-split-layout {
@@ -691,30 +691,6 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
 
           <button
             type="button"
-            onClick={() => setIsQuickNavOpen(true)}
-            disabled={!treeData || treeData.standards.length === 0}
-            style={{
-              padding: '0 16px',
-              borderRadius: '12px',
-              border: '1.5px solid var(--brand-primary)',
-              backgroundColor: 'var(--brand-soft)',
-              color: 'var(--brand-primary-hover)',
-              fontSize: '12.5px',
-              fontWeight: 800,
-              cursor: !treeData ? 'default' : 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              whiteSpace: 'nowrap',
-            }}
-            title="دليل التنقل السريع بين كافة المعايير والمؤشرات الـ 109"
-          >
-            <Compass size={15} />
-            تصفح المعايير والمؤشرات (109)
-          </button>
-
-          <button
-            type="button"
             onClick={async () => {
               await reloadIndicatorResult();
               await reloadTree();
@@ -742,13 +718,11 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
         </div>
       </div>
 
-      {/* Single-Column Centered Horizontal Flow (maxWidth: 920px) */}
+      {/* Full-Width Responsive Workspace Flow */}
       <div
         className="rubric-single-column-flow"
         style={{
-          maxWidth: '920px',
           width: '100%',
-          margin: '0 auto',
           display: 'flex',
           flexDirection: 'column',
           gap: '20px',

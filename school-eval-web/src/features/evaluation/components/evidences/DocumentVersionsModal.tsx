@@ -86,7 +86,7 @@ export const DocumentVersionsModal: React.FC<DocumentVersionsModalProps> = ({
       setDownloadingId(version.versionId);
       await evaluatorApi.downloadEvidence(version.versionId, version.fileName);
     } catch {
-      alert('تعذر تحميل نسخة المستند من وحدة التخزين.');
+      setError('تعذر تحميل نسخة المستند من وحدة التخزين.');
     } finally {
       setDownloadingId(null);
     }

@@ -158,89 +158,113 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={() => onNavigate('dashboard')}
-            style={{
-              fontSize: '13px',
-              fontWeight: 600,
-              color: '#64748B',
-              cursor: 'pointer',
-              padding: 0,
-              border: 'none',
-              background: 'none',
-              transition: 'color 0.15s ease',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--brand-primary)')}
-            onMouseLeave={(e) => (e.currentTarget.style.color = '#64748B')}
-          >
-            منصة ارتقاء
-          </button>
-
-          <ChevronLeft size={14} color="#94A3B8" />
-
-          <button
-            type="button"
-            onClick={() => onNavigate('dashboard')}
-            style={{
-              fontSize: '13px',
-              fontWeight: 600,
-              color: '#64748B',
-              cursor: 'pointer',
-              padding: 0,
-              border: 'none',
-              background: 'none',
-              transition: 'color 0.15s ease',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--brand-primary)')}
-            onMouseLeave={(e) => (e.currentTarget.style.color = '#64748B')}
-          >
-            بوابة الإشراف الوزاري
-          </button>
-
-          {activeScreen !== 'dashboard' && (
+          {!isMobile ? (
             <>
-              <ChevronLeft size={14} color="#94A3B8" />
-              <span
+              <button
+                type="button"
+                onClick={() => onNavigate('dashboard')}
                 style={{
                   fontSize: '13px',
-                  fontWeight: 700,
-                  color: '#0F172A',
-                  whiteSpace: 'nowrap',
+                  fontWeight: 600,
+                  color: '#64748B',
+                  cursor: 'pointer',
+                  padding: 0,
+                  border: 'none',
+                  background: 'none',
+                  transition: 'color 0.15s ease',
+                  flexShrink: 0,
                 }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--brand-primary)')}
+                onMouseLeave={(e) => (e.currentTarget.style.color = '#64748B')}
               >
-                {screenTitleMap[activeScreen]}
-              </span>
+                منصة ارتقاء
+              </button>
+
+              <ChevronLeft size={14} color="#94A3B8" className="topbar-hide-compact" style={{ flexShrink: 0 }} />
+
+              <button
+                type="button"
+                className="topbar-hide-compact"
+                onClick={() => onNavigate('dashboard')}
+                style={{
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  color: '#64748B',
+                  cursor: 'pointer',
+                  padding: 0,
+                  border: 'none',
+                  background: 'none',
+                  transition: 'color 0.15s ease',
+                  flexShrink: 0,
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--brand-primary)')}
+                onMouseLeave={(e) => (e.currentTarget.style.color = '#64748B')}
+              >
+                بوابة الإشراف الوزاري
+              </button>
+
+              {activeScreen !== 'dashboard' && (
+                <>
+                  <ChevronLeft size={14} color="#94A3B8" style={{ flexShrink: 0 }} />
+                  <span
+                    style={{
+                      fontSize: '13px',
+                      fontWeight: 700,
+                      color: '#0F172A',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                  >
+                    {screenTitleMap[activeScreen]}
+                  </span>
+                </>
+              )}
             </>
+          ) : (
+            <span
+              style={{
+                fontSize: '13px',
+                fontWeight: 700,
+                color: '#0F172A',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {screenTitleMap[activeScreen]}
+            </span>
           )}
         </div>
 
         {/* 2. الجانب الأيسر: شارة النطاق، جرس الإشعارات، وكبسولة المستخدم التفاعلية */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '6px' : '10px', flexShrink: 0 }}>
           {/* شارة النطاق الإشرافي (Scope Badge) */}
-          <div
-            title={`نطاق: ${scopeText}`}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '6px 12px',
-              borderRadius: '999px',
-              backgroundColor: 'var(--brand-soft)',
-              border: '1px solid var(--brand-border)',
-              color: 'var(--brand-text)',
-              fontSize: '12px',
-              fontWeight: 700,
-              maxWidth: '230px',
-              overflow: 'hidden',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <MapPin size={14} color="var(--brand-primary)" style={{ flexShrink: 0 }} />
-            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              نطاق: {scopeText}
-            </span>
-          </div>
+          {!isMobile && (
+            <div
+              title={`نطاق: ${scopeText}`}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '6px 12px',
+                borderRadius: '999px',
+                backgroundColor: 'var(--brand-soft)',
+                border: '1px solid var(--brand-border)',
+                color: 'var(--brand-text)',
+                fontSize: '12px',
+                fontWeight: 700,
+                maxWidth: '230px',
+                overflow: 'hidden',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <MapPin size={14} color="var(--brand-primary)" style={{ flexShrink: 0 }} />
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                نطاق: {scopeText}
+              </span>
+            </div>
+          )}
 
           {/* جرس الإشعارات مع عداد التنبيهات غير المقروءة */}
           <button
@@ -301,7 +325,7 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
           </button>
 
           {/* خط فاصل أنيق */}
-          <div style={{ width: '1px', height: '26px', backgroundColor: '#E2E8F0' }} />
+          {!isMobile && <div style={{ width: '1px', height: '26px', backgroundColor: '#E2E8F0' }} />}
 
           {/* كبسولة المستخدم التفاعلية مع القائمة المنسدلة */}
           <div ref={menuRef} style={{ position: 'relative' }}>
@@ -311,8 +335,8 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '10px',
-                padding: '4px 12px 4px 6px',
+                gap: isMobile ? '6px' : '10px',
+                padding: isMobile ? '4px 6px' : '4px 12px 4px 6px',
                 borderRadius: '10px',
                 backgroundColor: isMenuOpen ? '#F1F5F9' : '#F8FAFC',
                 border: '1px solid #E2E8F0',
@@ -341,30 +365,32 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
                 {initials}
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'right' }}>
-                <span
-                  style={{
-                    fontSize: '13px',
-                    fontWeight: 700,
-                    color: '#0F172A',
+              {!isMobile && (
+                <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'right' }}>
+                  <span
+                    style={{
+                      fontSize: '13px',
+                      fontWeight: 700,
+                      color: '#0F172A',
+                      lineHeight: 1.25,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {effectiveName}
+                  </span>
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: 500,
+                      color: '#64748B',
                     lineHeight: 1.25,
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {effectiveName}
-                </span>
-                <span
-                  style={{
-                    fontSize: '11px',
-                    fontWeight: 500,
-                    color: '#64748B',
-                    lineHeight: 1.25,
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {effectiveRole}
-                </span>
-              </div>
+                    {effectiveRole}
+                  </span>
+                </div>
+              )}
 
               <ChevronDown
                 size={14}

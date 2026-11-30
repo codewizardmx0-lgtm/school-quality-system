@@ -143,9 +143,9 @@ export function useCompletionRequest() {
 
       try {
         const res = await evaluatorApi.resubmitCompletionRequest(completionData.requestId, schoolNotes);
-        setCompletionData((prev) => (prev ? { ...prev, status: 'Resolved' } : null));
+        setCompletionData((prev) => (prev ? { ...prev, status: 'UnderReview' } : null));
         setResubmitResult(res);
-        setSuccessMessage('تمت إعادة الرفع النهائي بنجاح وتم توليد رمز تتبع معتمد جديد للمحاولة.');
+        setSuccessMessage('تمت إعادة الرفع للمراجعة الإشرافية بنجاح وتوليد رمز تتبع جديد للمحاولة.');
         return res;
       } catch (err) {
         console.error('Failed to resubmit completion request:', err);

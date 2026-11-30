@@ -27,7 +27,6 @@ export { SupervisionDashboardPage } from './components/dashboard/SupervisionDash
 export { SupervisorKpiGrid } from './components/dashboard/SupervisorKpiGrid';
 export { SchoolsStatusMatrixTable } from './components/dashboard/SchoolsStatusMatrixTable';
 
-export { LaunchCyclePage } from './components/cycles/LaunchCyclePage';
 export { ActiveVersionBadge } from './components/cycles/ActiveVersionBadge';
 
 export { ReviewSubmissionPage } from './components/review/ReviewSubmissionPage';

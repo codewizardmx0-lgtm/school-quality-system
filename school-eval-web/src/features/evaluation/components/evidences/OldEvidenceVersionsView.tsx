@@ -1,4 +1,7 @@
 import React, { useState } from 'react';
+import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog';
+import { useToast } from '../../../admin/components/common/useToast';
+import { ToastNotification } from '../../../admin/components/common/ToastNotification';
 import type { VersionsArchiveData, ArchivedDocumentItem, ArchivedVersionItem } from '../../api/evaluationTypes';
 import {
   History,
@@ -66,6 +69,9 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
     setExpandedDocIds(all);
   };
 
+  const { toasts, addToast, dismissToast } = useToast();
+  const [pendingPrune, setPendingPrune] = useState<{ doc: ArchivedDocumentItem; ver: ArchivedVersionItem } | null>(null);
+
   const handleDownload = async (version: ArchivedVersionItem) => {
     if (version.isFilePruned) return;
     try {
@@ -73,24 +79,28 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
       await evaluatorApi.downloadEvidence(version.versionId, version.fileName);
     } catch (err) {
       console.error('Failed to download version:', err);
-      alert('تعذر تنزيل ملف الإصدار من الخادم.');
+      addToast('error', 'تعذر تنزيل ملف الإصدار من الخادم.');
     } finally {
       setDownloadingId(null);
     }
   };
 
-  const handlePrune = async (doc: ArchivedDocumentItem, ver: ArchivedVersionItem) => {
+  const handlePrune = (doc: ArchivedDocumentItem, ver: ArchivedVersionItem) => {
     if (readOnly) return;
-    const confirmMsg = `هل أنت متأكد من حذف الملف الفيزيائي للنسخة (الإصدار ${ver.versionNo}) للشاهد «${doc.title}» من الخادم؟\n\nتنبيه: سيتم مسح الملف الفعلي لتوفير مساحة التخزين مع الإبقاء التام على اسم الملف وسجل الإصدار وتاريخه وملاحظاته في الأرشيف للتوثيق المعتمد.`;
-    if (!window.confirm(confirmMsg)) return;
+    setPendingPrune({ doc, ver });
+  };
 
+  const confirmPrune = async () => {
+    if (!pendingPrune) return;
+    const { ver } = pendingPrune;
     try {
       setPruningId(ver.versionId);
       await onPruneFile(ver.versionId);
+      setPendingPrune(null);
     } catch (err: unknown) {
       const apiErr = err as { response?: { data?: { message?: string } } };
       console.error('Failed to prune version file:', err);
-      alert(apiErr?.response?.data?.message || 'تعذر شطب الملف الفيزيائي.');
+      addToast('error', apiErr?.response?.data?.message || 'تعذر شطب الملف الفيزيائي.');
     } finally {
       setPruningId(null);
     }
@@ -996,6 +1006,21 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
           </div>
         </div>
       )}
+      <ConfirmationDialog
+        isOpen={pendingPrune !== null}
+        title="شطب الملف الفيزيائي للإصدار"
+        message={
+          pendingPrune
+            ? `هل أنت متأكد من حذف الملف الفيزيائي للنسخة (الإصدار ${pendingPrune.ver.versionNo}) للشاهد «${pendingPrune.doc.title}» من الخادم؟\n\nتنبيه: سيتم مسح الملف الفعلي لتوفير مساحة التخزين مع الإبقاء التام على اسم الملف وسجل الإصدار وتاريخه وملاحظاته في الأرشيف.`
+            : ''
+        }
+        confirmLabel="تأكيد الشطب"
+        variant="danger"
+        isLoading={pruningId !== null}
+        onConfirm={confirmPrune}
+        onCancel={() => setPendingPrune(null)}
+      />
+      <ToastNotification toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 };

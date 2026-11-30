@@ -7,6 +7,9 @@ import { FinalSubmissionLockModal } from './FinalSubmissionLockModal';
 import { StandardsProgressBar } from '../dashboard/StandardsProgressBar';
 import { InteractiveDonutChart } from '../../../../components/ui/InteractiveDonutChart';
 import { InteractiveBarChart } from '../../../../components/ui/InteractiveBarChart';
+import { EvaluationWorkflowStepper } from '../common/EvaluationWorkflowStepper';
+import { useToast } from '../../../admin/components/common/useToast';
+import { ToastNotification } from '../../../admin/components/common/ToastNotification';
 import type { EvaluatorScreen, EvaluatorDashboardData, StandardNode } from '../../api/evaluationTypes';
 import {
   CheckCircle2,
@@ -123,6 +126,8 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
     setExpandedCriteria((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const { toasts, addToast, dismissToast } = useToast();
+
   const handleExportPdfReport = async () => {
     if (isExporting) return;
     setIsExporting(true);
@@ -130,7 +135,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
       await evaluatorApi.exportReportPdf();
     } catch (err: unknown) {
       console.error('Failed to export PDF report:', err);
-      alert((err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'تعذر تصدير إشعار الختم / تقرير التقييم PDF.');
+      addToast('error', (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'تعذر تصدير إشعار الختم / تقرير التقييم PDF.');
     } finally {
       setIsExporting(false);
     }
@@ -207,7 +212,8 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
   }));
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+    <div style={{ padding: '24px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <EvaluationWorkflowStepper currentStage="audit-review" onNavigate={onNavigate} />
       {/* 1. Legal Status Banner */}
       {submissionStatus === 'NeedsCompletion' ? (
         <div
@@ -1155,6 +1161,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
         trackingCode={activeTrackingCode}
         digitalHash={activeDigitalHash}
       />
+      <ToastNotification toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 };

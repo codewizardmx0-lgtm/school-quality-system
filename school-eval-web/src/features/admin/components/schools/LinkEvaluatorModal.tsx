@@ -4,6 +4,7 @@ import { theme } from '../../theme';
 import { schoolsApi } from '../../api/schoolsApi';
 import { usersApi } from '../../api/usersApi';
 import { SearchableSelect } from '../common/SearchableSelect';
+import { ConfirmationDialog } from '../common/ConfirmationDialog';
 import type { School, User } from '../../types/admin.types';
 
 interface LinkEvaluatorModalProps {
@@ -109,14 +110,20 @@ export const LinkEvaluatorModal: React.FC<LinkEvaluatorModalProps> = ({
     }
   };
 
-  const handleUnassign = async (evaluatorUserId: number, evaluatorName: string) => {
-    if (!window.confirm(`هل أنت متأكد من فك ارتباط المقيّم "${evaluatorName}" عن مدرسة "${school.schoolName}"؟`)) {
-      return;
-    }
+  const [pendingUnassign, setPendingUnassign] = useState<{ userId: number; name: string } | null>(null);
+
+  const handleUnassign = (evaluatorUserId: number, evaluatorName: string) => {
+    setPendingUnassign({ userId: evaluatorUserId, name: evaluatorName });
+  };
+
+  const confirmUnassign = async () => {
+    if (!pendingUnassign) return;
+    const { userId: evaluatorUserId, name: evaluatorName } = pendingUnassign;
     setLoading(true);
     try {
       const res = await schoolsApi.unassignEvaluator(school.schoolId, evaluatorUserId);
       addToast('info', res.message || `تم فك ارتباط المقيّم "${evaluatorName}" بنجاح`);
+      setPendingUnassign(null);
       loadUsers();
       onSuccess();
     } catch (err: unknown) {
@@ -375,6 +382,16 @@ export const LinkEvaluatorModal: React.FC<LinkEvaluatorModalProps> = ({
           </button>
         </div>
       </div>
+      <ConfirmationDialog
+        isOpen={pendingUnassign !== null}
+        title="فك ارتباط مقيّم المدرسة"
+        message={pendingUnassign ? `هل أنت متأكد من فك ارتباط المقيّم "${pendingUnassign.name}" عن مدرسة "${school.schoolName}"؟` : ''}
+        confirmLabel="تأكيد الفك"
+        variant="danger"
+        isLoading={loading}
+        onConfirm={confirmUnassign}
+        onCancel={() => setPendingUnassign(null)}
+      />
     </div>
   );
 };

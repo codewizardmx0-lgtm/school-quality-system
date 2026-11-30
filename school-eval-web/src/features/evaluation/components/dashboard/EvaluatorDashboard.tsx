@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useEvaluatorDashboard } from '../../hooks/useEvaluatorDashboard';
-import { CycleProgressTracker } from './CycleProgressTracker';
+import { UnifiedCycleLifecycleTracker } from '../../../../components/ui/UnifiedCycleLifecycleTracker';
 import { StandardsProgressBar } from './StandardsProgressBar';
 import { PendingIndicatorsTable } from './PendingIndicatorsTable';
 import { InteractiveDonutChart } from '../../../../components/ui/InteractiveDonutChart';
@@ -23,6 +23,8 @@ import {
 import { evaluatorApi } from '../../api/evaluatorApi';
 import { useAuth } from '../../../auth/AuthContext';
 import { DetailedReportExportModal } from '../reports/DetailedReportExportModal';
+import { useToast } from '../../../admin/components/common/useToast';
+import { ToastNotification } from '../../../admin/components/common/ToastNotification';
 
 interface EvaluatorDashboardProps {
   onNavigate: (screen: EvaluatorScreen, param?: number) => void;
@@ -40,6 +42,7 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
   const [selectedStandardIds, setSelectedStandardIds] = useState<number[]>([]);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [isDetailedModalOpen, setIsDetailedModalOpen] = useState(false);
+  const { toasts, addToast, dismissToast } = useToast();
 
   const handleExportPdf = async () => {
     if (isExportingPdf) return;
@@ -49,7 +52,7 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
     } catch (err: unknown) {
       const apiErr = err as { response?: { data?: { message?: string } } };
       console.error('Failed to export PDF:', err);
-      alert(apiErr?.response?.data?.message || 'تعذر تصدير تقرير التقييم PDF.');
+      addToast('error', apiErr?.response?.data?.message || 'تعذر تصدير تقرير التقييم PDF.');
     } finally {
       setIsExportingPdf(false);
     }
@@ -81,7 +84,7 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
   }
   if (isLoading && !dashboardData) {
     return (
-      <div style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+      <div style={{ padding: '24px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '24px' }}>
         <div style={{ height: '110px', borderRadius: '16px', backgroundColor: '#E2E8F0' }} className="animate-pulse" />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
           {[1, 2, 3, 4].map((i) => (
@@ -205,7 +208,7 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
   }));
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+    <div style={{ padding: '24px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '24px' }}>
       {/* 1. School Banner & Evaluator Identity */}
       <div
         style={{
@@ -719,8 +722,17 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
         </div>
       </div>
 
-      {/* 4. Core Widget: مسار دورة التقييم الحالية */}
-      <CycleProgressTracker steps={dashboardData?.cycleSteps || []} />
+      {/* 4. Core Widget: رحلة دورة الجودة الوطنية (8 محطات) */}
+      <UnifiedCycleLifecycleTracker
+        steps={dashboardData?.lifecycleSteps || dashboardData?.cycleSteps || []}
+        portalRole={isPrincipal ? 'principal' : 'evaluator'}
+        onStepClick={(step) => {
+          if (step.targetScreen) {
+            onNavigate(step.targetScreen as EvaluatorScreen);
+          }
+        }}
+        onCompletionActionClick={() => onNavigate('completion-request')}
+      />
 
       {/* 5. المستوى الأول: توزيع مستويات أداء المؤشرات (0 - 3) مع تصفية متعددة ودليل المستويات */}
       <div
@@ -919,6 +931,7 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
         schoolName={school?.schoolName || user?.school?.schoolName}
         schoolCode={school?.schoolCode || user?.school?.schoolCode || (school?.schoolId ? `SCH-${school.schoolId}` : 'SCH-001')}
       />
+      <ToastNotification toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 };

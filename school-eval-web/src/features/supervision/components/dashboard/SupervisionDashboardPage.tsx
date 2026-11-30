@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Component: SupervisionDashboardPage
  * الشاشة 1: لوحة المتابعة المركزية لحالة المدارس الميدانية ومصفوفة الحالات
  * منصة ارتقاء للتقييم الذاتي والتحسين المدرسي
@@ -19,6 +19,8 @@ import { SchoolsStatusMatrixTable } from './SchoolsStatusMatrixTable';
 import { EmptySupervisionState } from '../common/EmptySupervisionState';
 import { exportSchoolsStatusMatrixToExcel } from '../../utils/supervisionExportUtils';
 import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
+import { UnifiedCycleLifecycleTracker } from '../../../../components/ui/UnifiedCycleLifecycleTracker';
+import type { CycleStep } from '../../../evaluation/api/evaluationTypes';
 import type { SupervisionScreenKey } from '../../api/supervisionTypes';
 
 interface SupervisionDashboardPageProps {
@@ -129,7 +131,7 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
   const activeKpiFilter = selectedStatuses.length === 1 ? selectedStatuses[0] : 'all';
 
   return (
-    <div style={{ padding: '24px 32px', maxWidth: '1440px', margin: '0 auto' }}>
+    <div style={{ padding: '24px 32px', width: '100%', boxSizing: 'border-box' }}>
       {/* 1. الترويسة الرئيسية والإجراء البارز */}
       <div
         style={{
@@ -372,7 +374,33 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
         )}
       </div>
 
-      {/* 3. بطاقات المؤشرات الرئيسية الأربعة (تدعم Toggle والتزامن مع الفلاتر) */}
+      {/* 3. رحلة دورة الجودة الوطنية (المنظور الإشرافي التجميعي) */}
+      <UnifiedCycleLifecycleTracker
+        portalRole="supervision"
+        title="رحلة دورة الجودة الوطنية (المنظور الإشرافي)"
+        subtitle={`متابعة حية لـ ${dashboardData?.schools?.length ?? 0} مدرسة في النطاق الإشرافي`}
+        steps={[
+          { id: 1, stepKey: 'standards_approved', label: 'إقرار المعايير', status: 'completed', date: 'مُقرّة', description: 'وثيقة المعايير الوطنية المُقرّة.', actorRole: 'إدارة المعايير' },
+          { id: 2, stepKey: 'schools_readiness', label: 'تهيئة المدارس والكوادر', status: 'completed', date: `${dashboardData?.schools?.length ?? 0} مدرسة`, description: 'المدارس المشاركة في الدورة.', actorRole: 'إدارة النظام' },
+          { id: 3, stepKey: 'cycle_launch', label: 'إطلاق الدورة', status: 'completed', date: 'نشطة', description: 'الدورة التقييمية مفتوحة.', actorRole: 'المشرف الوزاري', targetScreen: 'cycles-list' },
+          { id: 4, stepKey: 'self_evaluation_evidence', label: 'التقييم الذاتي والشواهد (109)', status: statusCounts.Draft > 0 ? 'current' : 'completed', date: `${statusCounts.Draft} قيد الإدخال`, description: 'المدارس في مرحلة الرصد وتوثيق الشواهد.', actorRole: 'مقيّم المدرسة', targetScreen: 'filter:Draft' },
+          { id: 5, stepKey: 'gaps_improvement_plan', label: 'الفجوات وخطة التحسين', status: statusCounts.Draft > 0 ? 'current' : 'completed', date: 'بالتوازي مع الرصد', description: 'تغطية الفجوات وإجراءات التحسين.', actorRole: 'مقيّم المدرسة' },
+          { id: 6, stepKey: 'ministry_submission', label: 'الرفع والتسليم للوزارة', status: statusCounts.Submitted > 0 ? 'current' : (statusCounts.Completed > 0 ? 'completed' : 'pending'), date: `${statusCounts.Submitted} مرفوعة`, description: 'مراجعة المدير اختيارية وغير حاجبة للرفع.', actorRole: 'مقيّم المدرسة', targetScreen: 'filter:Submitted', isOptional: true },
+          { id: 7, stepKey: 'supervision_audit', label: 'التدقيق الإشرافي والاستكمال', status: (statusCounts.Submitted > 0 || statusCounts.NeedsCompletion > 0) ? 'current' : (statusCounts.Completed > 0 ? 'completed' : 'pending'), date: `${statusCounts.NeedsCompletion} استكمال`, description: 'تدقيق المخرجات وطلبات الاستكمال.', actorRole: 'المشرف الوزاري', targetScreen: 'filter:NeedsCompletion' },
+          { id: 8, stepKey: 'review_completed_reports', label: 'إتمام المراجعة والتقارير الختامية', status: statusCounts.Completed > 0 && statusCounts.Completed === (dashboardData?.schools?.length ?? 0) ? 'completed' : (statusCounts.Completed > 0 ? 'current' : 'pending'), date: `${statusCounts.Completed} مكتملة`, description: 'إغلاق المراجعة بحالة مكتمل وإصدار التقارير.', actorRole: 'المشرف الوزاري', targetScreen: 'filter:Completed' },
+        ] satisfies CycleStep[]}
+        onStepClick={(step) => {
+          if (step.targetScreen === 'cycles-list') {
+            onNavigate('cycles-list');
+          } else if (step.targetScreen?.startsWith('filter:')) {
+            const st = step.targetScreen.replace('filter:', '');
+            setSelectedStatuses([st]);
+            document.getElementById('schools-status-matrix-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }}
+      />
+
+      {/* 4. بطاقات المؤشرات الرئيسية الأربعة (تدعم Toggle والتزامن مع الفلاتر) */}
       <SupervisorKpiGrid
         kpis={kpis}
         isLoading={isLoading}

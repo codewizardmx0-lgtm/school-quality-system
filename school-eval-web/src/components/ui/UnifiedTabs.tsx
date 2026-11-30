@@ -15,12 +15,12 @@ interface UnifiedTabsProps<T extends string = string> {
   onChange: (id: T) => void;
   size?: 'sm' | 'md';
   fullWidth?: boolean;
-  variant?: 'pill' | 'solid';
+  variant?: 'underline' | 'pill' | 'solid';
 }
 
 /**
- * مكوّن التبويبات الموحد (Unified Pill Tabs) عبر جميع البوابات الخمس.
- * يمنع التفاف التبويبات إلى سطرين عبر تمرير أفقي ناعم (overflow-x: auto + hide-scrollbar).
+ * مكوّن التبويبات الموحد عبر جميع البوابات الخمس.
+ * النمط القياسي الافتراضي: Underline Tabs واضحة ومتميزة بصرياً عن شريط الرحلة.
  */
 export function UnifiedTabs<T extends string = string>({
   items,
@@ -28,9 +28,10 @@ export function UnifiedTabs<T extends string = string>({
   onChange,
   size = 'md',
   fullWidth = false,
-  variant = 'pill',
+  variant = 'underline',
 }: UnifiedTabsProps<T>) {
   const isSm = size === 'sm';
+  const isUnderline = variant === 'underline';
 
   const getBadgeColors = (badgeVariant: UnifiedTabItem['badgeVariant'], isActive: boolean) => {
     if (badgeVariant === 'danger') {
@@ -63,30 +64,46 @@ export function UnifiedTabs<T extends string = string>({
     <div
       className="hide-scrollbar"
       role="tablist"
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '4px',
-        padding: isSm ? '4px' : '5px',
-        backgroundColor: '#F1F5F9',
-        border: '1px solid #E2E8F0',
-        borderRadius: '9999px',
-        overflowX: 'auto',
-        overflowY: 'hidden',
-        WebkitOverflowScrolling: 'touch',
-        width: fullWidth ? '100%' : 'fit-content',
-        maxWidth: '100%',
-        boxSizing: 'border-box',
-      }}
+      style={
+        isUnderline
+          ? {
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              borderBottom: '2px solid #E2E8F0',
+              overflowX: 'auto',
+              overflowY: 'hidden',
+              WebkitOverflowScrolling: 'touch',
+              width: '100%',
+              maxWidth: '100%',
+              boxSizing: 'border-box',
+              backgroundColor: 'transparent',
+            }
+          : {
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              padding: isSm ? '4px' : '5px',
+              backgroundColor: '#F1F5F9',
+              border: '1px solid #E2E8F0',
+              borderRadius: '9999px',
+              overflowX: 'auto',
+              overflowY: 'hidden',
+              WebkitOverflowScrolling: 'touch',
+              width: fullWidth ? '100%' : 'fit-content',
+              maxWidth: '100%',
+              boxSizing: 'border-box',
+            }
+      }
     >
       {items.map((item) => {
         const isActive = item.id === activeId;
         const badgeStyle = item.badge !== undefined ? getBadgeColors(item.badgeVariant, isActive) : null;
 
-        const activeBg = variant === 'solid' ? 'var(--brand-primary)' : '#FFFFFF';
+        const activeBg = variant === 'solid' ? 'var(--brand-primary)' : isUnderline ? 'transparent' : '#FFFFFF';
         const activeColor = variant === 'solid' ? '#FFFFFF' : 'var(--brand-text)';
         const activeBorder = variant === 'solid' ? '1px solid var(--brand-primary)' : '1px solid var(--brand-border)';
-        const activeShadow = variant === 'solid' ? 'var(--brand-glow)' : '0 2px 6px rgba(15, 23, 42, 0.08)';
+        const activeShadow = variant === 'solid' ? 'var(--brand-glow)' : isUnderline ? 'none' : '0 2px 6px rgba(15, 23, 42, 0.08)';
 
         return (
           <button
@@ -96,26 +113,51 @@ export function UnifiedTabs<T extends string = string>({
             aria-selected={isActive}
             disabled={item.disabled}
             onClick={() => !item.disabled && onChange(item.id)}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: isSm ? '5px' : '6px',
-              padding: isSm ? '6px 12px' : '8px 14px',
-              borderRadius: '9999px',
-              border: isActive ? activeBorder : '1px solid transparent',
-              backgroundColor: isActive ? activeBg : 'transparent',
-              color: isActive ? activeColor : '#64748B',
-              fontSize: isSm ? '12px' : '12.5px',
-              fontWeight: isActive ? 800 : 600,
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
-              flex: fullWidth ? '1 0 auto' : undefined,
-              cursor: item.disabled ? 'not-allowed' : 'pointer',
-              opacity: item.disabled ? 0.5 : 1,
-              boxShadow: isActive ? activeShadow : 'none',
-              transition: 'all 0.16s ease',
-            }}
+            style={
+              isUnderline
+                ? {
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: isSm ? '5px' : '7px',
+                    padding: isSm ? '8px 14px' : '10px 18px',
+                    borderTop: 'none',
+                    borderLeft: 'none',
+                    borderRight: 'none',
+                    borderBottom: isActive ? '2.5px solid var(--brand-primary)' : '2.5px solid transparent',
+                    marginBottom: '-2px',
+                    backgroundColor: 'transparent',
+                    color: isActive ? 'var(--brand-text)' : '#64748B',
+                    fontSize: isSm ? '12.5px' : '13px',
+                    fontWeight: isActive ? 800 : 600,
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0,
+                    flex: fullWidth ? '1 0 auto' : undefined,
+                    cursor: item.disabled ? 'not-allowed' : 'pointer',
+                    opacity: item.disabled ? 0.5 : 1,
+                    transition: 'all 0.15s ease',
+                  }
+                : {
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: isSm ? '5px' : '6px',
+                    padding: isSm ? '6px 12px' : '8px 14px',
+                    borderRadius: '9999px',
+                    border: isActive ? activeBorder : '1px solid transparent',
+                    backgroundColor: isActive ? activeBg : 'transparent',
+                    color: isActive ? activeColor : '#64748B',
+                    fontSize: isSm ? '12px' : '12.5px',
+                    fontWeight: isActive ? 800 : 600,
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0,
+                    flex: fullWidth ? '1 0 auto' : undefined,
+                    cursor: item.disabled ? 'not-allowed' : 'pointer',
+                    opacity: item.disabled ? 0.5 : 1,
+                    boxShadow: isActive ? activeShadow : 'none',
+                    transition: 'all 0.16s ease',
+                  }
+            }
           >
             {item.icon && (
               <span

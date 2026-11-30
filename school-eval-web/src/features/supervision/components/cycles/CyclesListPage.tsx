@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Component: CyclesListPage
  * الشاشة المدمجة: إدارة الدورات التقييمية المركزية (التبويب 1: سجل الدورات + التبويب 2: إطلاق وتعديل دورة)
  * منصة ارتقاء للتقييم الذاتي والتحسين المدرسي
@@ -363,7 +363,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
   };
 
   return (
-    <div style={{ padding: '24px 32px', maxWidth: '1440px', margin: '0 auto' }}>
+    <div style={{ padding: '24px 32px', width: '100%', boxSizing: 'border-box' }}>
       {/* 1. الترويسة الرئيسية وشريط التبويبات */}
       <div
         style={{

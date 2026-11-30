@@ -4,6 +4,8 @@ import { AdminTopBar } from './AdminTopBar';
 import { ToastNotification } from '../common/ToastNotification';
 import { useToast } from '../common/useToast';
 import { PortalLoader } from '../../../../components/ui/PortalLoader';
+import { PortalErrorBoundary } from '../../../../components/ui/PortalErrorBoundary';
+import { PORTAL_SCREEN_KEYS, getSavedPortalScreen, savePortalScreen } from '../../../../utils/portalScreenStorage';
 import { backupApi } from '../../api/backupApi';
 import type { AdminScreen } from '../../types/admin.types';
 
@@ -23,7 +25,12 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   initialScreen = 'dashboard',
   onLogout,
 }) => {
-  const [activeScreen, setActiveScreen] = useState<AdminScreen>(initialScreen);
+  const [activeScreen, setActiveScreen] = useState<AdminScreen>(() =>
+    getSavedPortalScreen<AdminScreen>(PORTAL_SCREEN_KEYS.admin, initialScreen)
+  );
+  useEffect(() => {
+    savePortalScreen(PORTAL_SCREEN_KEYS.admin, activeScreen);
+  }, [activeScreen]);
   const [isMaintenanceMode, setIsMaintenanceMode] = useState(false);
   const [isTogglingMaintenance, setIsTogglingMaintenance] = useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
@@ -179,9 +186,15 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             maxWidth: '100%',
           }}
         >
-          <Suspense fallback={<PortalLoader inline />}>
-            {renderScreen()}
-          </Suspense>
+          <PortalErrorBoundary
+            key={activeScreen}
+            homeLabel="لوحة الإدارة"
+            onNavigateHome={() => setActiveScreen('dashboard')}
+          >
+            <Suspense fallback={<PortalLoader inline />}>
+              {renderScreen()}
+            </Suspense>
+          </PortalErrorBoundary>
         </main>
       </div>
 

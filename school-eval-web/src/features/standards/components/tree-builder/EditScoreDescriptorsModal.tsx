@@ -111,7 +111,8 @@ export const EditScoreDescriptorsModal: React.FC<EditScoreDescriptorsModalProps>
           boxShadow: '0 25px 30px -5px rgba(0, 0, 0, 0.15)',
           width: '100%',
           maxWidth: '820px',
-          maxHeight: '90vh',
+          height: '88vh',
+          maxHeight: '780px',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -121,6 +122,7 @@ export const EditScoreDescriptorsModal: React.FC<EditScoreDescriptorsModalProps>
         {/* Header */}
         <div
           style={{
+            flexShrink: 0,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -192,8 +194,8 @@ export const EditScoreDescriptorsModal: React.FC<EditScoreDescriptorsModalProps>
         </div>
 
         {/* Scrollable Form Body */}
-        <form onSubmit={handleSubmit} style={{ flex: '1 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-          <div style={{ flex: '1 1 auto', overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <form onSubmit={handleSubmit} style={{ flex: '1 1 0', minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <div style={{ flex: '1 1 0', minHeight: 0, overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {error && (
               <div
                 style={{
@@ -220,7 +222,7 @@ export const EditScoreDescriptorsModal: React.FC<EditScoreDescriptorsModalProps>
                   borderRadius: '12px',
                   border: `1px solid ${lvl.border}`,
                   backgroundColor: '#FFFFFF',
-                  overflow: 'hidden',
+                  overflow: 'visible',
                 }}
               >
                 <div

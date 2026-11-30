@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Screen 1: Standards Versions Registry
  * إدارة إصدارات وثيقة معايير التقييم والاعتماد المدرسي
  * متوافقة مع كافة بنود UI_STANDARDS.md وتصميم Figma المعتمد
@@ -28,6 +28,7 @@ import {
 import type { StandardVersionSummary, CreateDraftPayload } from '../../api/standardsTypes';
 import { extractApiErrorMessage } from '../../../../api/apiTypes';
 import { standardsApi } from '../../api/standardsApi';
+import { UnifiedCycleLifecycleTracker } from '../../../../components/ui/UnifiedCycleLifecycleTracker';
 import { CreateDraftModal } from './CreateDraftModal';
 import { VersionRuleCallout } from './VersionRuleCallout';
 import { EmptyStandardsState } from '../common/EmptyStandardsState';
@@ -210,7 +211,7 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
 
   if (error && versions.length === 0) {
     return (
-      <div style={{ padding: '32px', maxWidth: '1200px', margin: '0 auto' }}>
+      <div style={{ padding: '32px', width: '100%', boxSizing: 'border-box' }}>
         <EmptyStandardsState
           title="تعذر تحميل سجل الإصدارات"
           description={error}
@@ -316,7 +317,7 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
   };
 
   return (
-    <div style={{ maxWidth: '1280px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '28px' }}>
+    <div style={{ width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '28px' }}>
       {/* 1. Top Header */}
       <div
         style={{
@@ -364,10 +365,10 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
             </div>
           </div>
           <h1 style={{ fontSize: '24px', fontWeight: 900, color: '#0F172A', letterSpacing: '-0.02em', margin: 0 }}>
-            إدارة إصدارات وثيقة معايير التقييم والاعتماد المدرسي
+            إدارة إصدارات وثيقة معايير التقييم وضمان الجودة
           </h1>
           <p style={{ fontSize: '13px', color: '#64748B', marginTop: '4px', margin: 0 }}>
-            السجل المركزي المعتمد لإصدارات الإطار الوطني المرجعي للتقويم المدرسي وضمان الجودة
+            السجل المركزي المُقرّ لإصدارات الإطار الوطني المرجعي للتقويم المدرسي وضمان الجودة
           </p>
         </div>
 
@@ -397,6 +398,23 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
           </button>
         </div>
       </div>
+
+      {/* 1.5 رحلة دورة الجودة الوطنية — موقع إدارة المعايير (المحطة 1) */}
+      <UnifiedCycleLifecycleTracker
+        mode="compact"
+        portalRole="standards"
+        title="موقع وثيقة المعايير في دورة الجودة الوطنية"
+        steps={[
+          { id: 1, label: 'إقرار المعايير', status: activeVersion ? 'completed' : 'current', date: activeVersion ? `${activeVersion.versionNo} مُقرّة` : 'قيد الإعداد' },
+          { id: 2, label: 'تهيئة المدارس', status: 'completed', date: `${activeVersion?.uniqueSchoolsCount ?? 0} مدرسة` },
+          { id: 3, label: 'إطلاق الدورة', status: (activeVersion?.evaluationCyclesCount ?? 0) > 0 ? 'completed' : 'pending', date: `${activeVersion?.evaluationCyclesCount ?? 0} دورة` },
+          { id: 4, label: 'التقييم والشواهد (109)', status: 'pending', date: 'بوابة المقيّم' },
+          { id: 5, label: 'الفجوات والتحسين', status: 'pending', date: 'بوابة المقيّم' },
+          { id: 6, label: 'الرفع للوزارة', status: 'pending', date: 'المدير اختياري' },
+          { id: 7, label: 'التدقيق والاستكمال', status: 'pending', date: 'بوابة الإشراف' },
+          { id: 8, label: 'إتمام المراجعة والتقارير الختامية', status: 'pending', date: 'ختامي' },
+        ]}
+      />
 
       {/* 2. Three KPI Stat Cards Grid */}
       <div className="std-kpi-grid">

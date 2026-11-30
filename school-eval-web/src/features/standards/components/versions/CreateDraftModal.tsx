@@ -83,7 +83,7 @@ export const CreateDraftModal: React.FC<CreateDraftModalProps> = ({
             <div>
               <h3 className="text-base font-bold text-slate-800">إنشاء مسودة إصدار جديد</h3>
               <p className="text-xs text-slate-500">
-                تطوير إطار معايير التقييم والاعتماد المدرسي ضمن بيئة تجريبية معزولة
+                تطوير إطار معايير التقييم وضمان الجودة المدرسي ضمن بيئة تجريبية معزولة
               </p>
             </div>
           </div>
@@ -110,7 +110,7 @@ export const CreateDraftModal: React.FC<CreateDraftModalProps> = ({
           {/* Option: Clone from existing */}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5">
-              استنساخ الشجرة الهرمية والأوزان من إصدار معتمد:
+              استنساخ الشجرة الهرمية والأوزان من إصدار مُقرّ:
             </label>
             <select
               value={cloneFromId || ''}
@@ -121,7 +121,7 @@ export const CreateDraftModal: React.FC<CreateDraftModalProps> = ({
               <option value="">بدء مسودة جديدة فارغة</option>
               {activeVersions.map((v) => (
                 <option key={v.versionId} value={v.versionId}>
-                  استنساخ من: {v.versionNo} ({v.status === 'Active' ? 'الإصدار المعتمد الحاكم' : v.status})
+                  استنساخ من: {v.versionNo} ({v.status === 'Active' ? 'الإصدار المُقرّ الحاكم' : v.status})
                 </option>
               ))}
             </select>

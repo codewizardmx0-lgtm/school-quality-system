@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { evaluatorApi } from '../../api/evaluatorApi';
 import type { EvaluatorScreen, EvaluatorDashboardData } from '../../api/evaluationTypes';
 import {
@@ -59,7 +59,7 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
   };
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '26px' }}>
+    <div style={{ padding: '24px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '26px' }}>
       {/* 1. Header Banner */}
       <div
         style={{

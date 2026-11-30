@@ -127,12 +127,12 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
         {
           id: 'final-review',
           label: isArchiveMode
-            ? 'ملخص الختم والاعتماد'
+            ? 'ملخص الختم والنتائج'
             : isPrincipal
-            ? 'المراجعة والإقرار الداخلي'
+            ? 'المراجعة الداخلية (اختياري)'
             : 'المراجعة والختم',
           icon: <FileCheck2 size={19} />,
-          badge: !isArchiveMode ? (isLocked ? 'مختوم' : isPrincipal ? 'مطلوب إقرارك' : undefined) : undefined,
+          badge: !isArchiveMode ? (isLocked ? 'مختوم' : isPrincipal ? 'اختياري' : undefined) : undefined,
           badgeColor: isLocked ? 'var(--brand-primary)' : '#D97706',
         },
         {

@@ -20,7 +20,7 @@
   color: #1E293B !important;
 }
 
-/* 2. Fixed Sidebar (ثابت 100% على اليمين بكامل الارتفاع) */
+/* 2. Fixed Sidebar (ثابت 100% على اليمين بكامل الارتفاع على الشاشات الكبيرة، ودرج منزلق على الجوال) */
 .std-sidebar-fixed {
   width: 260px !important;
   min-width: 260px !important;
@@ -34,7 +34,7 @@
   flex-shrink: 0 !important;
   z-index: 50 !important;
   position: relative !important;
-  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), min-width 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), min-width 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
   user-select: none !important;
 }
 
@@ -42,6 +42,27 @@
   width: 76px !important;
   min-width: 76px !important;
   max-width: 76px !important;
+}
+
+@media (max-width: 1023px) {
+  .std-sidebar-fixed {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: min(280px, 85vw) !important;
+    min-width: min(280px, 85vw) !important;
+    max-width: min(280px, 85vw) !important;
+    z-index: 9999 !important;
+  }
+
+  .std-topbar-fixed {
+    padding: 0 12px !important;
+  }
+
+  .std-scrollable-content {
+    padding: 16px 14px 48px !important;
+  }
 }
 
 /* 3. Main Workspace Area (مستقل التمرير) */

@@ -16,8 +16,10 @@
 
 import React, { useState, useEffect } from 'react';
 import type { PreloadedCompletionItem } from '../../api/supervisionTypes';
+import { WorkflowStepper } from '../../../../components/ui/WorkflowStepper';
+import { useToast } from '../../../admin/components/common/useToast';
+import { ToastNotification } from '../../../admin/components/common/ToastNotification';
 import {
-  Building2,
   ChevronRight,
   RefreshCw,
   FileText,
@@ -77,6 +79,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
   const [targetIndicatorId, setTargetIndicatorId] = useState<number | null>(null);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [isExportingExcel, setIsExportingExcel] = useState(false);
+  const { toasts, addToast, dismissToast } = useToast();
 
   // الانتقال المباشر للمؤشر في شجرة المعايير
   const handleNavigateToIndicator = (indicatorId: number) => {
@@ -91,7 +94,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
     try {
       await supervisionApi.exportEvaluationPdf(reviewData.evaluationId, reviewData.school?.schoolName);
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : 'تعذر تصدير تقرير التقييم PDF.');
+      addToast('error', e instanceof Error ? e.message : 'تعذر تصدير تقرير التقييم PDF.');
     } finally {
       setIsExportingPdf(false);
     }
@@ -104,7 +107,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
     try {
       await supervisionApi.exportEvaluationExcel(reviewData.evaluationId, reviewData.school?.schoolName);
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : 'تعذر تصدير سجل التقييم Excel.');
+      addToast('error', e instanceof Error ? e.message : 'تعذر تصدير سجل التقييم Excel.');
     } finally {
       setIsExportingExcel(false);
     }
@@ -207,8 +210,18 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
   }[status] || { label: status, bg: '#F1F5F9', text: '#475569', border: '#CBD5E1' };
 
   return (
-    <div style={{ padding: '24px 32px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {/* 1. مسار التصفح (Breadcrumb) وأدوات التصدير */}
+    <div style={{ padding: '24px 28px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      {/* 1. مسار التدقيق الإشرافي للمدرسة (موحد دائماً في الأعلى) */}
+      <WorkflowStepper
+        steps={[
+          { id: 'review', stepNumber: 1, title: 'استلام ومراجعة المخرج', status: 'active' },
+          { id: 'completion', stepNumber: 2, title: 'طلب استكمال (عند النقص)', status: status === 'NeedsCompletion' ? 'active' : 'pending', onClick: () => onNavigate('completion-requests', { schoolId: school?.schoolId, submissionId }) },
+          { id: 'tracking', stepNumber: 3, title: 'سجل المتابعة الميدانية', status: 'pending', onClick: () => onNavigate('tracking-log', { schoolId: school?.schoolId }) },
+          { id: 'close', stepNumber: 4, title: 'إتمام المراجعة (مكتمل)', status: status === 'Completed' ? 'completed' : 'pending' },
+        ]}
+      />
+
+      {/* 2. مسار التصفح + الحالة المختصرة للمحاولة + أزرار التصدير */}
       <div
         style={{
           display: 'flex',
@@ -218,7 +231,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
           gap: '12px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#64748B' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', fontSize: '13px', color: '#64748B' }}>
           <button
             type="button"
             onClick={() => onNavigate('dashboard')}
@@ -234,9 +247,28 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
             لوحة المتابعة المركزية
           </button>
           <ChevronRight size={14} />
-          <span style={{ color: '#1E293B', fontWeight: 700 }}>
+          <span style={{ color: '#1E293B', fontWeight: 800 }}>
             مركز استلام ومراجعة المخرجات
           </span>
+          {isReReview && (
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                padding: '3px 10px',
+                borderRadius: '999px',
+                fontSize: '11.5px',
+                fontWeight: 800,
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-text)',
+                border: '1px solid var(--brand-border)',
+              }}
+            >
+              <RefreshCw size={12} />
+              المحاولة {attemptNo}/3 (متبقي {Math.max(0, 3 - attemptNo)})
+            </span>
+          )}
         </div>
 
         {/* أزرار التصدير وتحديث البيانات */}
@@ -319,92 +351,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
         </div>
       </div>
 
-      {/* 2. شريط السياق المقتضب للمدرسة (تمت إزالة محول المدرسة المكرر للاكتفاء بـ SchoolContextBar) */}
-      <div
-        style={{
-          padding: '14px 20px',
-          borderRadius: '14px',
-          backgroundColor: '#FFFFFF',
-          border: '1px solid #E2E8F0',
-          boxShadow: 'var(--shadow-card)',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '14px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: '240px' }}>
-          <div
-            style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '10px',
-              backgroundColor: 'var(--brand-soft)',
-              color: 'var(--brand-primary)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <Building2 size={20} />
-          </div>
-          <div>
-            <h1 style={{ margin: 0, fontSize: '16px', fontWeight: 800, color: '#0F172A' }}>
-              {school.schoolName}
-            </h1>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '2px', fontSize: '12px', color: '#64748B' }}>
-              <span>{school.schoolCode}</span>
-              <span>•</span>
-              <span>{school.educationalStage}</span>
-              <span>•</span>
-              <span>{school.directorate} ({school.governorate})</span>
-            </div>
-          </div>
-        </div>
-
-        {/* الشارات والحالة */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          {/* شارة إعادة المراجعة إن كانت المحاولة > 1 */}
-          {isReReview && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '5px 12px',
-                borderRadius: '8px',
-                fontSize: '12px',
-                fontWeight: 800,
-                backgroundColor: 'var(--brand-soft)',
-                color: 'var(--brand-primary-hover)',
-                border: '1.5px solid var(--brand-border)',
-              }}
-            >
-              <RefreshCw size={13} />
-              إعادة مراجعة (المحاولة {attemptNo})
-            </span>
-          )}
-
-          {/* شارة الحالة الرسمية للمخرج */}
-          <span
-            style={{
-              padding: '6px 14px',
-              borderRadius: '8px',
-              fontSize: '13px',
-              fontWeight: 800,
-              backgroundColor: statusConfig.bg,
-              color: statusConfig.text,
-              border: `1px solid ${statusConfig.border}`,
-            }}
-          >
-            {statusConfig.label}
-          </span>
-        </div>
-      </div>
-
-      {/* 3. شريط التبويبات الأربعة الرئيسية الموحد */}
+      {/* 3. شريط التبويبات الأربعة الرئيسية الموحد مباشرة تحت الترويسة */}
       <UnifiedTabs
         fullWidth
         activeId={activeTab}
@@ -494,6 +441,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
           />
         )}
       </div>
+      <ToastNotification toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 };

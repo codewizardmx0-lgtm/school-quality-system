@@ -4,6 +4,7 @@ import { theme } from '../../theme';
 import { schoolsApi } from '../../api/schoolsApi';
 import { usersApi } from '../../api/usersApi';
 import { SearchableSelect } from '../common/SearchableSelect';
+import { ConfirmationDialog } from '../common/ConfirmationDialog';
 import type { School, User } from '../../types/admin.types';
 
 interface AssignPrincipalModalProps {
@@ -107,14 +108,18 @@ export const AssignPrincipalModal: React.FC<AssignPrincipalModalProps> = ({
     }
   };
 
+  const [showUnassignConfirm, setShowUnassignConfirm] = useState(false);
+
   const handleUnassign = async () => {
-    if (!window.confirm(`هل أنت متأكد من فك ارتباط مدير المدرسة الحالي عن "${school.schoolName}"؟`)) {
-      return;
-    }
+    setShowUnassignConfirm(true);
+  };
+
+  const confirmUnassign = async () => {
     setLoading(true);
     try {
       const res = await schoolsApi.unassignPrincipal(school.schoolId);
       addToast('info', res.message || 'تم فك ارتباط مدير المدرسة بنجاح');
+      setShowUnassignConfirm(false);
       onSuccess();
       onClose();
     } catch (err: unknown) {
@@ -329,6 +334,16 @@ export const AssignPrincipalModal: React.FC<AssignPrincipalModalProps> = ({
           </div>
         </form>
       </div>
+      <ConfirmationDialog
+        isOpen={showUnassignConfirm}
+        title="فك ارتباط مدير المدرسة"
+        message={`هل أنت متأكد من فك ارتباط مدير المدرسة الحالي عن "${school.schoolName}"؟`}
+        confirmLabel="تأكيد الفك"
+        variant="danger"
+        isLoading={loading}
+        onConfirm={confirmUnassign}
+        onCancel={() => setShowUnassignConfirm(false)}
+      />
     </div>
   );
 };

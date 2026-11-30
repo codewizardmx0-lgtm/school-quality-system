@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo } from 'react';
 import {
   School as SchoolIcon,
   Users,
@@ -18,6 +18,7 @@ import type { AdminScreen, School, BackupRecord } from '../../types/admin.types'
 import { AdminUrgentSchoolsWidget } from './AdminUrgentSchoolsWidget';
 import { AdminSystemHealthWidget } from './AdminSystemHealthWidget';
 import { AdminAuditStreamCard } from './AdminAuditStreamCard';
+import { UnifiedCycleLifecycleTracker } from '../../../../components/ui/UnifiedCycleLifecycleTracker';
 
 // Modals for Zero Dead Buttons
 import { TriggerBackupModal } from '../backup/TriggerBackupModal';
@@ -131,7 +132,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
   };
 
   return (
-    <div style={{ padding: '24px 20px', maxWidth: '1600px', margin: '0 auto', boxSizing: 'border-box' }}>
+    <div style={{ padding: '24px 20px', width: '100%', boxSizing: 'border-box', boxSizing: 'border-box' }}>
       {/* 1. Dashboard Header */}
       <div
         style={{
@@ -254,6 +255,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
           </button>
         </div>
       </div>
+
+      {/* 1.5 رحلة دورة الجودة الوطنية — موقع إدارة النظام (المحطة 2: تهيئة المدارس والكوادر) */}
+      <UnifiedCycleLifecycleTracker
+        mode="compact"
+        portalRole="admin"
+        title="موقع إدارة النظام في دورة الجودة الوطنية"
+        steps={[
+          { id: 1, label: 'إقرار المعايير', status: 'completed', date: 'مُقرّة' },
+          { id: 2, label: 'تهيئة المدارس والكوادر', status: incompleteSchools.length === 0 ? 'completed' : 'current', date: `${schools.length - incompleteSchools.length}/${schools.length} جاهزة`, targetScreen: 'schools' },
+          { id: 3, label: 'إطلاق الدورة', status: 'pending', date: 'بوابة الإشراف' },
+          { id: 4, label: 'التقييم والشواهد (109)', status: 'pending', date: 'بوابة المقيّم' },
+          { id: 5, label: 'الفجوات والتحسين', status: 'pending', date: 'بوابة المقيّم' },
+          { id: 6, label: 'الرفع للوزارة', status: 'pending', date: 'المدير اختياري' },
+          { id: 7, label: 'التدقيق والاستكمال', status: 'pending', date: 'بوابة الإشراف' },
+          { id: 8, label: 'إتمام المراجعة والتقارير الختامية', status: 'pending', date: 'ختامي' },
+        ]}
+        onStepClick={(step) => {
+          if (step.targetScreen === 'schools') onNavigate('schools');
+        }}
+      />
 
       {/* Error Fallback Prompt */}
       {error && (

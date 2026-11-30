@@ -16,6 +16,7 @@ import { SupervisionTopBar } from './SupervisionTopBar';
 import { SchoolContextBar } from './SchoolContextBar';
 import { SupervisionErrorBoundary } from '../common/SupervisionErrorBoundary';
 import { PortalLoader } from '../../../../components/ui/PortalLoader';
+import { PORTAL_SCREEN_KEYS, getSavedPortalScreen, savePortalScreen } from '../../../../utils/portalScreenStorage';
 import { useAuth } from '../../../../features/auth/AuthContext';
 import { supervisionApi } from '../../api/supervisionApi';
 
@@ -42,7 +43,12 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
   onLogout,
 }) => {
   const { user } = useAuth();
-  const [activeScreen, setActiveScreen] = useState<SupervisionScreenKey>(initialScreen);
+  const [activeScreen, setActiveScreen] = useState<SupervisionScreenKey>(() =>
+    getSavedPortalScreen<SupervisionScreenKey>(PORTAL_SCREEN_KEYS.supervision, initialScreen)
+  );
+  useEffect(() => {
+    savePortalScreen(PORTAL_SCREEN_KEYS.supervision, activeScreen);
+  }, [activeScreen]);
 
   // سياق الانتقال بين الشاشات
   const [selectedSubmissionId, setSelectedSubmissionId] = useState<number | undefined>(undefined);
@@ -358,7 +364,11 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
             paddingBottom: '40px',
           }}
         >
-          <SupervisionErrorBoundary onNavigateHome={() => navigateToScreen('dashboard')}>
+          <SupervisionErrorBoundary
+            key={activeScreen}
+            homeLabel="لوحة المتابعة"
+            onNavigateHome={() => navigateToScreen('dashboard')}
+          >
             <Suspense fallback={<PortalLoader inline />}>
               {renderCurrentScreen()}
             </Suspense>

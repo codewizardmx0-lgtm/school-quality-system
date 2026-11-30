@@ -11,6 +11,7 @@
 import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient, TOKEN_STORAGE_KEY } from '../../api/client';
+import { clearAllPortalScreens } from '../../utils/portalScreenStorage';
 import type { User, LoginResponseData, ApiResponse } from './types';
 
 interface AuthContextValue {
@@ -82,6 +83,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return res.data;
     },
     onSuccess: (data) => {
+      clearAllPortalScreens();
       sessionStorage.setItem(TOKEN_STORAGE_KEY, data.token);
       localStorage.setItem(TOKEN_STORAGE_KEY, data.token);
       setToken(data.token);
@@ -103,6 +105,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           await apiClient<null>('/auth/logout', { method: 'POST' });
         }
       } finally {
+        clearAllPortalScreens();
         sessionStorage.removeItem(TOKEN_STORAGE_KEY);
         localStorage.removeItem(TOKEN_STORAGE_KEY);
         localStorage.removeItem('auth_token');
@@ -111,6 +114,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     },
     onSuccess: () => {
+      clearAllPortalScreens();
       sessionStorage.removeItem(TOKEN_STORAGE_KEY);
       localStorage.removeItem(TOKEN_STORAGE_KEY);
       localStorage.removeItem('auth_token');

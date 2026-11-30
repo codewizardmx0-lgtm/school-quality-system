@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useAiAnalysis } from '../../hooks/useAiAnalysis';
 import { AiRecommendationCard } from './AiRecommendationCard';
 import { AdoptSuggestionModal } from './AdoptSuggestionModal';
@@ -8,7 +8,7 @@ import { useToast } from '../../../admin/components/common/useToast';
 import { ToastNotification } from '../../../admin/components/common/ToastNotification';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
-import { WorkflowStepper } from '../../../../components/ui/WorkflowStepper';
+import { EvaluationWorkflowStepper } from '../common/EvaluationWorkflowStepper';
 import type { AiInitiative, EvaluatorScreen } from '../../api/evaluationTypes';
 import {
   Sparkles,
@@ -70,50 +70,11 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
   };
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div style={{ padding: '24px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+      <EvaluationWorkflowStepper currentStage="gap-analysis" onNavigate={onNavigate} />
       <PageHeader
         title="تحليل الفجوات ومقترحات التحسين"
         subtitle="رصد الفجوات المعيارية، تبني الإجراءات المقترحة، ومراجعة التناقضات قبل الإدراج في خطة التحسين."
-      />
-
-      <WorkflowStepper
-        steps={[
-          {
-            id: 'detect',
-            stepNumber: 1,
-            title: 'رصد الفجوة المعيارية',
-            meta: 'شجرة المعايير',
-            status: 'completed',
-            onClick: () => onNavigate('standards-tree'),
-          },
-          {
-            id: 'adopt',
-            stepNumber: 2,
-            title: 'تبني التوصية / المؤشر',
-            meta: 'المرحلة الحالية',
-            status: 'active',
-          },
-          {
-            id: 'plan',
-            stepNumber: 3,
-            title: 'إدراجها في خطة التحسين',
-            meta: 'الانتقال للخطط',
-            status: 'pending',
-            onClick: () => onNavigate('improvement-plan'),
-          },
-          {
-            id: 'execute',
-            stepNumber: 4,
-            title: 'صياغة الأهداف والإجراءات',
-            status: 'pending',
-          },
-          {
-            id: 'impact',
-            stepNumber: 5,
-            title: 'المتابعة وقياس الأثر',
-            status: 'pending',
-          },
-        ]}
       />
 
       {/* Tab Switcher: Formula Suggestions (FR-SCH-16) vs AI Qualitative Analysis vs Discrepancy Auditor */}

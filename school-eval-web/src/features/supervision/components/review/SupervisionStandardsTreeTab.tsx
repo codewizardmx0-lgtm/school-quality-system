@@ -24,6 +24,9 @@ import {
 } from '../../api/supervisionTypes';
 import { supervisionApi } from '../../api/supervisionApi';
 import { SharedDeficiencyFormFields } from '../common/SharedDeficiencyFormFields';
+import { useToast } from '../../../admin/components/common/useToast';
+import { ToastNotification } from '../../../admin/components/common/ToastNotification';
+import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog';
 
 interface SupervisionStandardsTreeTabProps {
   standards: SupervisionStandardItem[];
@@ -42,6 +45,8 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
   onDeficiencyUpdated,
   targetIndicatorId,
 }) => {
+  const { toasts, addToast, dismissToast } = useToast();
+  const [confirmDeleteDefectIndId, setConfirmDeleteDefectIndId] = useState<number | null>(null);
   // حالات البحث والفلترة
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<'all' | 'deficiencies' | 'low_score' | 'unscored' | 'needs_evidence'>('all');
@@ -195,7 +200,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
           : ['upload_replace_evidence']);
 
     if (!note.trim()) {
-      alert('يرجى تدوين الملاحظة الإشرافية حول النقص المرصود قبل الحفظ.');
+      addToast('warning', 'يرجى تدوين الملاحظة الإشرافية حول النقص المرصود قبل الحفظ.');
       return;
     }
 
@@ -217,7 +222,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
 
       onDeficiencyUpdated?.();
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : 'تعذر حفظ رصد النقص. يرجى المحاولة لاحقاً.');
+      addToast('error', e instanceof Error ? e.message : 'تعذر حفظ رصد النقص. يرجى المحاولة لاحقاً.');
     } finally {
       setSavingDeficiency((prev) => ({ ...prev, [indId]: false }));
     }
@@ -1351,18 +1356,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                     <button
                                                       type="button"
                                                       disabled={isSaving}
-                                                      onClick={async () => {
-                                                        if (!confirm('هل أنت متأكد من إلغاء رصد النقص عن هذا المؤشر؟')) return;
-                                                        setSavingDeficiency((prev) => ({ ...prev, [ind.indicatorId]: true }));
-                                                        try {
-                                                          await supervisionApi.deleteDeficiencyNote(submissionId || evaluationId, ind.indicatorId);
-                                                          onDeficiencyUpdated?.();
-                                                        } catch (e: unknown) {
-                                                          alert(e instanceof Error ? e.message : 'تعذر إلغاء رصد النقص.');
-                                                        } finally {
-                                                          setSavingDeficiency((prev) => ({ ...prev, [ind.indicatorId]: false }));
-                                                        }
-                                                      }}
+                                                      onClick={() => setConfirmDeleteDefectIndId(ind.indicatorId)}
                                                       style={{
                                                         padding: '7px 14px',
                                                         borderRadius: '8px',
@@ -1415,6 +1409,30 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
           })}
         </div>
       )}
+      <ConfirmationDialog
+        isOpen={confirmDeleteDefectIndId !== null}
+        title="إلغاء رصد النقص"
+        message="هل أنت متأكد من إلغاء رصد النقص عن هذا المؤشر؟"
+        confirmLabel="تأكيد الإلغاء"
+        variant="danger"
+        isLoading={confirmDeleteDefectIndId !== null && Boolean(savingDeficiency[confirmDeleteDefectIndId])}
+        onCancel={() => setConfirmDeleteDefectIndId(null)}
+        onConfirm={async () => {
+          if (confirmDeleteDefectIndId === null) return;
+          const targetId = confirmDeleteDefectIndId;
+          setSavingDeficiency((prev) => ({ ...prev, [targetId]: true }));
+          try {
+            await supervisionApi.deleteDeficiencyNote(submissionId || evaluationId, targetId);
+            setConfirmDeleteDefectIndId(null);
+            onDeficiencyUpdated?.();
+          } catch (e: unknown) {
+            addToast('error', e instanceof Error ? e.message : 'تعذر إلغاء رصد النقص.');
+          } finally {
+            setSavingDeficiency((prev) => ({ ...prev, [targetId]: false }));
+          }
+        }}
+      />
+      <ToastNotification toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 };

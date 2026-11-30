@@ -229,7 +229,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
                 تبني مقترح وإدراجه في خطة التحسين المدرسي
               </h3>
               <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>
-                تحويل المقترح الميداني إلى إجراء تنفيذي رسمي معتمد بالخطة المستهدفة
+                تحويل المقترح الميداني إلى إجراء تنفيذي رسمي بالخطة المستهدفة
               </p>
             </div>
           </div>
@@ -318,7 +318,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
             >
               <Lightbulb size={18} style={{ color: '#D97706', flexShrink: 0, marginTop: '2px' }} />
               <div style={{ fontSize: '12px', color: '#92400E', lineHeight: '1.5' }}>
-                <strong style={{ color: '#78350F' }}>توجيه نظام الجودة والاعتماد: </strong>
+                <strong style={{ color: '#78350F' }}>توجيه نظام الجودة والتحسين: </strong>
                 {recommendation.reason}. يُفضل إدراج هذا الإجراء ضمن <strong>{recommendation.label}</strong>.
               </div>
             </div>

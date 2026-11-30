@@ -1,5 +1,9 @@
 import React from 'react';
-import { ArrowUpDown, Filter, RotateCcw, Search, X } from 'lucide-react';
+import {
+  UnifiedFilterSortBar,
+  type FilterSectionConfig,
+  type ActiveChipItem,
+} from '../../../../components/ui/UnifiedFilterSortBar';
 import type { ImprovementAreaBrief, ImprovementPlanAction } from '../../api/evaluationTypes';
 
 export interface PlanFilterAreaOption {
@@ -32,7 +36,7 @@ interface PlanActionFilterBarProps {
 }
 
 /**
- * شريط البحث والفلاتر المتعددة وشارات التصفية النشطة لجدول الإجراءات التنفيذية.
+ * شريط البحث والفلاتر الموحد لجدول الإجراءات التنفيذية (UnifiedFilterSortBar).
  */
 export const PlanActionFilterBar: React.FC<PlanActionFilterBarProps> = ({
   actions,
@@ -55,450 +59,126 @@ export const PlanActionFilterBar: React.FC<PlanActionFilterBarProps> = ({
   onSortByChange,
   onResetAll,
 }) => {
-  const hasAnyFilter =
-    Boolean(searchActionTerm) ||
-    filterAreaId !== 'ALL' ||
-    filterPriority !== 'ALL' ||
-    filterGap !== 'ALL' ||
-    filterTimeRemaining !== 'ALL' ||
-    filterStatus !== 'ALL';
+  const filterSections: FilterSectionConfig[] = [
+    {
+      id: 'status',
+      label: 'حالة التنفيذ',
+      mode: 'single',
+      selectedValues: filterStatus === 'ALL' ? [] : [filterStatus],
+      onChange: (vals) => onFilterStatusChange(vals[0] ?? 'ALL'),
+      options: [
+        { value: 'InProgress', label: 'قيد التنفيذ', count: actions.filter((a) => a.status === 'InProgress').length },
+        { value: 'Done', label: 'مكتمل', count: actions.filter((a) => a.status === 'Done').length },
+        { value: 'Pending', label: 'لم يبدأ / معلق', count: actions.filter((a) => a.status === 'Pending').length },
+        { value: 'Cancelled', label: 'ملغي / مؤجل', count: actions.filter((a) => a.status === 'Cancelled').length },
+      ],
+    },
+    {
+      id: 'priority',
+      label: 'الأولوية',
+      mode: 'single',
+      selectedValues: filterPriority === 'ALL' ? [] : [filterPriority],
+      onChange: (vals) => onFilterPriorityChange(vals[0] ?? 'ALL'),
+      options: [
+        { value: 'High', label: 'عالية', count: actions.filter((a) => a.priority === 'High').length },
+        { value: 'Medium', label: 'متوسطة', count: actions.filter((a) => a.priority === 'Medium').length },
+        { value: 'Low', label: 'منخفضة', count: actions.filter((a) => a.priority === 'Low').length },
+      ],
+    },
+    {
+      id: 'area',
+      label: 'المجال والمؤشر',
+      mode: 'single',
+      searchable: true,
+      selectedValues: filterAreaId === 'ALL' ? [] : [filterAreaId],
+      onChange: (vals) => onFilterAreaIdChange(vals[0] ?? 'ALL'),
+      options: availableAreasForFilter.map((ar) => ({
+        value: String(ar.areaId),
+        label: ar.indicatorCode ? `${ar.indicatorCode}: ${ar.name}` : ar.name,
+      })),
+    },
+    {
+      id: 'gap',
+      label: 'الفجوة',
+      mode: 'single',
+      selectedValues: filterGap === 'ALL' ? [] : [filterGap],
+      onChange: (vals) => onFilterGapChange(vals[0] ?? 'ALL'),
+      options: [
+        { value: 'HAS_GAP', label: 'توجد فجوة (1+)' },
+        { value: 'HIGH_GAP', label: 'فجوة عالية (2–3)' },
+        { value: 'ZERO_GAP', label: 'بدون فجوة' },
+      ],
+    },
+    {
+      id: 'timeRemaining',
+      label: 'المهلة الزمنية',
+      mode: 'single',
+      selectedValues: filterTimeRemaining === 'ALL' ? [] : [filterTimeRemaining],
+      onChange: (vals) => onFilterTimeRemainingChange(vals[0] ?? 'ALL'),
+      options: [
+        { value: 'OVERDUE', label: 'متأخر عن الموعد' },
+        { value: 'URGENT', label: 'عاجل (خلال 7 أيام)' },
+        { value: 'ON_TRACK', label: 'ضمن الجدول' },
+      ],
+    },
+  ];
+
+  const [sortKey, sortDirection] = (() => {
+    if (sortBy === 'default') return ['default', 'desc' as const];
+    const parts = sortBy.split('_');
+    const dir = parts[parts.length - 1] === 'asc' ? ('asc' as const) : ('desc' as const);
+    return [parts.slice(0, -1).join('_'), dir];
+  })();
+
+  const activeChips: ActiveChipItem[] = [];
+  if (filterStatus !== 'ALL') {
+    const lbl = filterSections[0].options.find((o) => o.value === filterStatus)?.label || filterStatus;
+    activeChips.push({ id: 'status', label: `الحالة: ${lbl}`, onRemove: () => onFilterStatusChange('ALL') });
+  }
+  if (filterPriority !== 'ALL') {
+    const lbl = filterSections[1].options.find((o) => o.value === filterPriority)?.label || filterPriority;
+    activeChips.push({ id: 'priority', label: `الأولوية: ${lbl}`, onRemove: () => onFilterPriorityChange('ALL') });
+  }
+  if (filterAreaId !== 'ALL') {
+    const areaObj = planAreas?.find((a) => String(a.areaId) === filterAreaId);
+    activeChips.push({
+      id: 'area',
+      label: `المجال: ${areaObj?.name || filterAreaId}`,
+      onRemove: () => onFilterAreaIdChange('ALL'),
+    });
+  }
+  if (filterGap !== 'ALL') {
+    const lbl = filterSections[3].options.find((o) => o.value === filterGap)?.label || filterGap;
+    activeChips.push({ id: 'gap', label: `الفجوة: ${lbl}`, onRemove: () => onFilterGapChange('ALL') });
+  }
+  if (filterTimeRemaining !== 'ALL') {
+    const lbl = filterSections[4].options.find((o) => o.value === filterTimeRemaining)?.label || filterTimeRemaining;
+    activeChips.push({ id: 'time', label: `المهلة: ${lbl}`, onRemove: () => onFilterTimeRemainingChange('ALL') });
+  }
 
   return (
-    <>
-      {/* شريط أدوات البحث وتصفية الإجراءات */}
-      <div
-        style={{
-          padding: '12px 20px',
-          backgroundColor: '#F8FAFC',
-          borderBottom: '1px solid #E2E8F0',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '12px',
+    <div style={{ padding: '12px 16px', backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
+      <UnifiedFilterSortBar
+        searchValue={searchActionTerm}
+        onSearchChange={onSearchActionTermChange}
+        searchPlaceholder="بحث في الإجراءات، المسؤولين، المعايير..."
+        filterSections={filterSections}
+        sortOptions={[
+          { key: 'default', label: 'الترتيب الافتراضي', defaultDirection: 'desc' },
+          { key: 'priority', label: 'الأولوية', defaultDirection: 'desc' },
+          { key: 'gap', label: 'الفجوة', defaultDirection: 'desc' },
+          { key: 'start_date', label: 'تاريخ البدء', defaultDirection: 'asc' },
+          { key: 'time_remaining', label: 'المهلة المتبقية', defaultDirection: 'asc' },
+        ]}
+        sortKey={sortKey}
+        sortDirection={sortDirection}
+        onSortChange={(key, dir) => {
+          onSortByChange(key === 'default' ? 'default' : `${key}_${dir}`);
         }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', flex: 1 }}>
-          {/* حقل البحث النصي */}
-          <div style={{ position: 'relative', minWidth: '220px', flex: '1 1 240px' }}>
-            <Search
-              size={14}
-              style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }}
-            />
-            <input
-              type="text"
-              placeholder="بحث في الإجراءات، المسؤولين، المعايير..."
-              value={searchActionTerm}
-              onChange={(e) => onSearchActionTermChange(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '7px 32px 7px 28px',
-                borderRadius: '8px',
-                border: '1px solid #CBD5E1',
-                fontSize: '12.5px',
-                outline: 'none',
-                backgroundColor: '#FFFFFF',
-              }}
-            />
-            {searchActionTerm && (
-              <button
-                type="button"
-                onClick={() => onSearchActionTermChange('')}
-                style={{
-                  position: 'absolute',
-                  left: '8px',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  background: 'none',
-                  border: 'none',
-                  color: '#94A3B8',
-                  cursor: 'pointer',
-                  padding: '2px',
-                }}
-                title="مسح البحث"
-              >
-                <X size={13} />
-              </button>
-            )}
-          </div>
-
-          {/* فلتر المجال */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <Filter size={13} style={{ color: '#64748B' }} />
-            <select
-              value={filterAreaId}
-              onChange={(e) => onFilterAreaIdChange(e.target.value)}
-              style={{
-                padding: '7px 12px',
-                borderRadius: '8px',
-                border: '1px solid #CBD5E1',
-                fontSize: '12px',
-                backgroundColor: '#FFFFFF',
-                color: '#334155',
-                cursor: 'pointer',
-                outline: 'none',
-                fontWeight: filterAreaId !== 'ALL' ? 700 : 500,
-                maxWidth: '240px',
-              }}
-            >
-              <option value="ALL">كافة المؤشرات والمجالات ({actions.length})</option>
-              {availableAreasForFilter.map((area) => (
-                <option key={area.areaId} value={String(area.areaId)}>
-                  {area.indicatorCode ? `[${area.indicatorCode}] ` : ''}
-                  {area.name}
-                  {area.standardCode ? ` — (${area.standardCode})` : ''}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* فلتر الأولوية */}
-          <select
-            value={filterPriority}
-            onChange={(e) => onFilterPriorityChange(e.target.value)}
-            style={{
-              padding: '7px 10px',
-              borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              fontSize: '12px',
-              backgroundColor: '#FFFFFF',
-              color: '#334155',
-              cursor: 'pointer',
-              outline: 'none',
-              fontWeight: filterPriority !== 'ALL' ? 700 : 500,
-            }}
-          >
-            <option value="ALL">كافة الأولويات</option>
-            <option value="High">أولوية عالية</option>
-            <option value="Medium">أولوية متوسطة</option>
-            <option value="Low">أولوية منخفضة</option>
-          </select>
-
-          {/* فلتر الفجوة */}
-          <select
-            value={filterGap}
-            onChange={(e) => onFilterGapChange(e.target.value)}
-            style={{
-              padding: '7px 10px',
-              borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              fontSize: '12px',
-              backgroundColor: '#FFFFFF',
-              color: '#334155',
-              cursor: 'pointer',
-              outline: 'none',
-              fontWeight: filterGap !== 'ALL' ? 700 : 500,
-            }}
-          >
-            <option value="ALL">كافة الفجوات</option>
-            <option value="has_gap">توجد فجوة (&gt;0)</option>
-            <option value="gap_1">فجوة بمقدار 1</option>
-            <option value="gap_2">فجوة بمقدار 2</option>
-            <option value="gap_3">فجوة بمقدار 3★</option>
-          </select>
-
-          {/* فلتر المهلة المتبقية */}
-          <select
-            value={filterTimeRemaining}
-            onChange={(e) => onFilterTimeRemainingChange(e.target.value)}
-            style={{
-              padding: '7px 10px',
-              borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              fontSize: '12px',
-              backgroundColor: '#FFFFFF',
-              color: '#334155',
-              cursor: 'pointer',
-              outline: 'none',
-              fontWeight: filterTimeRemaining !== 'ALL' ? 700 : 500,
-            }}
-          >
-            <option value="ALL">كافة المهل والآجال</option>
-            <option value="overdue">متأخر عن الموعد</option>
-            <option value="today">يستحق اليوم</option>
-            <option value="this_week">خلال أسبوع (≤ 7 أيام)</option>
-            <option value="this_month">خلال شهر (≤ 30 يوم)</option>
-            <option value="more">أكثر من شهر (&gt; 30 يوم)</option>
-          </select>
-
-          {/* فلتر الحالة */}
-          <select
-            value={filterStatus}
-            onChange={(e) => onFilterStatusChange(e.target.value)}
-            style={{
-              padding: '7px 10px',
-              borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              fontSize: '12px',
-              backgroundColor: '#FFFFFF',
-              color: '#334155',
-              cursor: 'pointer',
-              outline: 'none',
-              fontWeight: filterStatus !== 'ALL' ? 700 : 500,
-            }}
-          >
-            <option value="ALL">كافة الحالات ({actions.length})</option>
-            <option value="InProgress">قيد التنفيذ ({actions.filter((a) => a.status === 'InProgress').length})</option>
-            <option value="Done">مكتمل ({actions.filter((a) => a.status === 'Done').length})</option>
-            <option value="Pending">لم يبدأ / معلق ({actions.filter((a) => a.status === 'Pending').length})</option>
-          </select>
-
-          {/* الفرز */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <ArrowUpDown size={13} style={{ color: '#64748B' }} />
-            <select
-              value={sortBy}
-              onChange={(e) => onSortByChange(e.target.value)}
-              style={{
-                padding: '7px 10px',
-                borderRadius: '8px',
-                border: '1px solid #CBD5E1',
-                fontSize: '12px',
-                backgroundColor: '#FFFFFF',
-                color: '#334155',
-                cursor: 'pointer',
-                outline: 'none',
-                fontWeight: sortBy !== 'default' ? 700 : 500,
-              }}
-            >
-              <option value="default">الترتيب الافتراضي</option>
-              <option value="priority_desc">الأولوية (الأعلى أولاً)</option>
-              <option value="priority_asc">الأولوية (الأقل أولاً)</option>
-              <option value="gap_desc">الفجوة (الأكبر أولاً)</option>
-              <option value="gap_asc">الفجوة (الأصغر أولاً)</option>
-              <option value="start_date_asc">تاريخ البدء (الأقدم أولاً)</option>
-              <option value="start_date_desc">تاريخ البدء (الأحدث أولاً)</option>
-              <option value="time_remaining_asc">المهلة المتبقية (الأقرب استحقاقاً)</option>
-              <option value="time_remaining_desc">المهلة المتبقية (الأبعد)</option>
-            </select>
-          </div>
-
-          {/* زر تفريغ الفلاتر إن كانت نشطة */}
-          {(hasAnyFilter || sortBy !== 'default') && (
-            <button
-              type="button"
-              onClick={onResetAll}
-              style={{
-                padding: '6px 10px',
-                borderRadius: '8px',
-                backgroundColor: '#FEF2F2',
-                border: '1px solid #FECACA',
-                color: '#DC2626',
-                fontSize: '11.5px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-              }}
-            >
-              <RotateCcw size={12} />
-              <span>إعادة ضبط الفلاتر</span>
-            </button>
-          )}
-        </div>
-
-        <div style={{ fontSize: '12px', color: '#64748B' }}>
-          عرض <strong>{sortedCount}</strong> من إجمالي <strong>{actions.length}</strong> إجراء
-        </div>
-      </div>
-
-      {/* Active Filter Chips Bar */}
-      {hasAnyFilter && (
-        <div
-          style={{
-            padding: '10px 16px',
-            backgroundColor: '#F8FAFC',
-            borderBottom: '1px solid #E2E8F0',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            flexWrap: 'wrap',
-          }}
-        >
-          <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748B', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <Filter size={12} />
-            الفلاتر النشطة:
-          </span>
-
-          {searchActionTerm.trim() && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '8px',
-                backgroundColor: 'var(--brand-soft)',
-                border: '1px solid var(--brand-border)',
-                color: 'var(--brand-text)',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>البحث: &quot;{searchActionTerm}&quot;</span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => onSearchActionTermChange('')} />
-            </span>
-          )}
-
-          {filterAreaId !== 'ALL' && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '8px',
-                backgroundColor: 'var(--brand-soft)',
-                border: '1px solid var(--brand-border)',
-                color: 'var(--brand-text)',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>
-                المجال:{' '}
-                {(() => {
-                  const found = planAreas?.find((a) => a.areaId === Number(filterAreaId));
-                  return found ? `${found.indicatorCode || ''} ${found.name}` : filterAreaId;
-                })()}
-              </span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => onFilterAreaIdChange('ALL')} />
-            </span>
-          )}
-
-          {filterPriority !== 'ALL' && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '8px',
-                backgroundColor: '#FFFBEB',
-                border: '1px solid #FDE68A',
-                color: '#92400E',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>
-                الأولوية: {filterPriority === 'High' ? 'عالية' : filterPriority === 'Medium' ? 'متوسطة' : 'منخفضة'}
-              </span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => onFilterPriorityChange('ALL')} />
-            </span>
-          )}
-
-          {filterGap !== 'ALL' && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '8px',
-                backgroundColor: '#FEF2F2',
-                border: '1px solid #FECACA',
-                color: '#991B1B',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>
-                الفجوة:{' '}
-                {filterGap === 'has_gap'
-                  ? 'بها فجوة (1 فأكثر)'
-                  : filterGap === 'gap_3'
-                  ? 'حرجة (3)'
-                  : filterGap === 'gap_2'
-                  ? 'كبيرة (2)'
-                  : 'طفيفة (1)'}
-              </span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => onFilterGapChange('ALL')} />
-            </span>
-          )}
-
-          {filterTimeRemaining !== 'ALL' && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '8px',
-                backgroundColor: '#F1F5F9',
-                border: '1px solid #CBD5E1',
-                color: '#334155',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>
-                المهلة:{' '}
-                {filterTimeRemaining === 'overdue'
-                  ? 'متأخر'
-                  : filterTimeRemaining === 'today'
-                  ? 'اليوم'
-                  : filterTimeRemaining === 'this_week'
-                  ? 'خلال أسبوع'
-                  : filterTimeRemaining === 'this_month'
-                  ? 'خلال شهر'
-                  : 'أكثر من شهر'}
-              </span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => onFilterTimeRemainingChange('ALL')} />
-            </span>
-          )}
-
-          {filterStatus !== 'ALL' && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '8px',
-                backgroundColor: 'var(--brand-soft)',
-                border: '1px solid var(--brand-border)',
-                color: 'var(--brand-text)',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>
-                الحالة:{' '}
-                {filterStatus === 'InProgress'
-                  ? 'قيد التنفيذ'
-                  : filterStatus === 'Done'
-                  ? 'مكتمل'
-                  : 'لم يبدأ / معلق'}
-              </span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => onFilterStatusChange('ALL')} />
-            </span>
-          )}
-
-          <button
-            type="button"
-            onClick={onResetAll}
-            style={{
-              padding: '3px 8px',
-              borderRadius: '8px',
-              backgroundColor: '#FEF2F2',
-              border: '1px solid #FECACA',
-              color: '#DC2626',
-              fontSize: '11px',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-              marginRight: 'auto',
-            }}
-          >
-            <RotateCcw size={11} />
-            <span>مسح كافة الفلاتر</span>
-          </button>
-        </div>
-      )}
-    </>
+        activeChips={activeChips}
+        totalResultsCount={sortedCount}
+        onResetAll={onResetAll}
+      />
+    </div>
   );
 };

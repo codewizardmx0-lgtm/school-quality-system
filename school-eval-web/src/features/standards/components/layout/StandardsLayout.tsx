@@ -13,6 +13,8 @@ import { StandardsSidebar, type StandardsScreenKey } from './StandardsSidebar';
 import { StandardsTopBar } from './StandardsTopBar';
 import type { WorkspaceTabKey } from '../workspace/StandardVersionWorkspacePage';
 import { PortalLoader } from '../../../../components/ui/PortalLoader';
+import { PortalErrorBoundary } from '../../../../components/ui/PortalErrorBoundary';
+import { PORTAL_SCREEN_KEYS, getSavedPortalScreen, savePortalScreen } from '../../../../utils/portalScreenStorage';
 import { useStandardsVersions } from '../../hooks/useStandardsVersions';
 
 const StandardsVersionsPage = lazy(() => import('../versions/StandardsVersionsPage').then((m) => ({ default: m.StandardsVersionsPage })));
@@ -28,7 +30,12 @@ export const StandardsLayout: React.FC<StandardsLayoutProps> = ({
   initialScreen = 'versions',
   onLogout,
 }) => {
-  const [activeScreen, setActiveScreen] = useState<StandardsScreenKey>(initialScreen);
+  const [activeScreen, setActiveScreen] = useState<StandardsScreenKey>(() =>
+    getSavedPortalScreen<StandardsScreenKey>(PORTAL_SCREEN_KEYS.standards, initialScreen)
+  );
+  useEffect(() => {
+    savePortalScreen(PORTAL_SCREEN_KEYS.standards, activeScreen);
+  }, [activeScreen]);
   const [selectedVersionId, setSelectedVersionId] = useState<number | undefined>(undefined);
 
   // Responsive & Sidebar Collapse state (UI_STANDARDS.md §2 & §7)
@@ -216,9 +223,15 @@ export const StandardsLayout: React.FC<StandardsLayoutProps> = ({
             padding: '28px 36px 64px',
           }}
         >
-          <Suspense fallback={<PortalLoader inline />}>
-            {renderScreen()}
-          </Suspense>
+          <PortalErrorBoundary
+            key={activeScreen}
+            homeLabel="سجل المعايير"
+            onNavigateHome={() => navigateToScreen('versions')}
+          >
+            <Suspense fallback={<PortalLoader inline />}>
+              {renderScreen()}
+            </Suspense>
+          </PortalErrorBoundary>
         </main>
       </div>
     </div>

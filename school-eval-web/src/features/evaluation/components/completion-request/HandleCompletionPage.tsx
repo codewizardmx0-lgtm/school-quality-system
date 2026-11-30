@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useCompletionRequest } from '../../hooks/useCompletionRequest';
 import { useEvidences } from '../../hooks/useEvidences';
+import { WorkflowStepper } from '../../../../components/ui/WorkflowStepper';
 import type { EvaluatorScreen, FlaggedCompletionItem } from '../../api/evaluationTypes';
 import {
   AlertTriangle,
@@ -329,8 +330,36 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
     }
   };
 
+  const currentAttemptNo = completionData?.attemptNo ?? 1;
+  const maxAttempts = completionData?.maxAttempts ?? 3;
+  const remainingAttempts = completionData?.remainingAttempts ?? Math.max(0, maxAttempts - currentAttemptNo);
+
   return (
-    <div style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
+    <div style={{ padding: '24px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '22px' }}>
+      <WorkflowStepper
+        steps={[
+          { id: 'notes', stepNumber: 1, title: 'ملاحظات المشرف والمهلة', status: 'completed', meta: 'مستلم' },
+          {
+            id: 'resolve',
+            stepNumber: 2,
+            title: 'استيفاء البنود المفتوحة',
+            status: (completionData?.flaggedItems?.every((i) => i.status.toLowerCase() === 'resolved') ? 'completed' : 'active'),
+            meta: 'أنت هنا',
+          },
+          {
+            id: 'resubmit',
+            stepNumber: 3,
+            title: `إعادة الرفع (${currentAttemptNo}/${maxAttempts} • متبقي ${remainingAttempts})`,
+            status: completionData?.status === 'UnderReview' ? 'completed' : (completionData?.flaggedItems?.every((i) => i.status.toLowerCase() === 'resolved') ? 'active' : 'pending'),
+          },
+          {
+            id: 'close',
+            stepNumber: 4,
+            title: 'التحقق الإشرافي والإغلاق',
+            status: completionData?.status === 'Resolved' ? 'completed' : 'pending',
+          },
+        ]}
+      />
       {/* 1. Header & Partial Unlock Countdown Notice */}
       <div
         style={{
@@ -370,12 +399,12 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
                 style={{
                   fontSize: '11px',
                   fontWeight: 700,
-                  padding: '3px 8px',
+                  padding: '3px 10px',
                   borderRadius: '20px',
                   backgroundColor: 'rgba(255, 255, 255, 0.2)',
                 }}
               >
-                فتح تعديل جزئي (Partial Unlock)
+                المحاولة {currentAttemptNo} من {maxAttempts} • متبقي {remainingAttempts} إعادة رفع
               </span>
             </div>
             <p style={{ fontSize: '13px', color: '#FEF3C7', margin: '4px 0 0 0' }}>

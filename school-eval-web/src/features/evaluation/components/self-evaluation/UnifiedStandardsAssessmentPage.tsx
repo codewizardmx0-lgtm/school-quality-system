@@ -1,7 +1,8 @@
-import React, { Suspense, lazy, useState, useEffect } from 'react';
+﻿import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { useEvaluatorDashboard } from '../../hooks/useEvaluatorDashboard';
 import { PortalLoader } from '../../../../components/ui/PortalLoader';
 import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
+import { EvaluationWorkflowStepper } from '../common/EvaluationWorkflowStepper';
 import type { EvaluatorScreen } from '../../api/evaluationTypes';
 
 const StandardsTreePage = lazy(() => import('./StandardsTreePage').then((m) => ({ default: m.StandardsTreePage })));
@@ -77,6 +78,11 @@ export const UnifiedStandardsAssessmentPage: React.FC<UnifiedStandardsAssessment
 
   return (
     <div style={{ minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
+      {/* Unified Parent-Level Stepper (Visible across ALL 3 tabs) */}
+      <div style={{ padding: '16px 24px 0', backgroundColor: '#FFFFFF' }}>
+        <EvaluationWorkflowStepper currentStage="standards-tree" onNavigate={onNavigate} />
+      </div>
+
       {/* Top Navigation Tabs Header */}
       <div
         style={{
@@ -197,7 +203,7 @@ export const UnifiedStandardsAssessmentPage: React.FC<UnifiedStandardsAssessment
           )}
 
           {activeTab === 'pending' && (
-            <div style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto' }}>
+            <div style={{ padding: '24px', width: '100%', boxSizing: 'border-box' }}>
               <PendingIndicatorsTable
                 indicators={dashboardData?.pendingIndicators || []}
                 onOpenIndicator={handleIndicatorSelect}

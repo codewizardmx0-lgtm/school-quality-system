@@ -1,7 +1,8 @@
-import { exportMultiSheetExcel, formatExportFilename } from '../../../admin/utils/exportUtils';
+﻿import { exportMultiSheetExcel, formatExportFilename } from '../../../admin/utils/exportUtils';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useEvidences } from '../../hooks/useEvidences';
 import { useCompletionRequest } from '../../hooks/useCompletionRequest';
+import { EvaluationWorkflowStepper } from '../common/EvaluationWorkflowStepper';
 import { evaluatorApi } from '../../api/evaluatorApi';
 import { EvidencePresentationSection } from './EvidencePresentationSection';
 import { EvidenceVaultStatsCards } from './EvidenceVaultStatsCards';
@@ -10,6 +11,7 @@ import { EditEvidenceMetadataModal } from './EditEvidenceMetadataModal';
 import { EvidenceInventoryPage } from './EvidenceInventoryPage';
 import { useToast } from '../../../admin/components/common/useToast';
 import { ToastNotification } from '../../../admin/components/common/ToastNotification';
+import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog';
 import { UploadEvidenceModal } from './UploadEvidenceModal';
 import { DocumentVersionsModal } from './DocumentVersionsModal';
 import { OldEvidenceVersionsView } from './OldEvidenceVersionsView';
@@ -351,20 +353,27 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
     }
   };
 
-  const handleDeleteUnlinked = async (evidence: EvidenceItem) => {
-    if (effectiveReadOnly) return;
-    const confirmed = window.confirm(
-      `هل أنت متأكد من حذف الشاهد غير المرتبط «${evidence.title}» نهائياً من مستودع المدرسة؟\nلا يمكن التراجع عن هذا الإجراء.`
-    );
-    if (!confirmed) return;
+  const [pendingDeleteEvidence, setPendingDeleteEvidence] = useState<EvidenceItem | null>(null);
+  const [isDeletingUnlinked, setIsDeletingUnlinked] = useState(false);
 
+  const handleDeleteUnlinked = (evidence: EvidenceItem) => {
+    if (effectiveReadOnly) return;
+    setPendingDeleteEvidence(evidence);
+  };
+
+  const confirmDeleteUnlinked = async () => {
+    if (!pendingDeleteEvidence) return;
+    setIsDeletingUnlinked(true);
     try {
-      await evaluatorApi.deleteUnlinkedDocument(evidence.documentId);
-      addToast('success', `تم حذف الشاهد «${evidence.title}» نهائياً بنجاح.`);
+      await evaluatorApi.deleteUnlinkedDocument(pendingDeleteEvidence.documentId);
+      addToast('success', `تم حذف الشاهد «${pendingDeleteEvidence.title}» نهائياً بنجاح.`);
+      setPendingDeleteEvidence(null);
       await fetchEvidences();
     } catch (err: unknown) {
       console.error('Failed to delete unlinked evidence:', err);
       addToast('error', extractApiErrorMessage(err, 'فشل حذف الشاهد.'));
+    } finally {
+      setIsDeletingUnlinked(false);
     }
   };
 
@@ -447,8 +456,9 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
   };
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
-            {/* View Switcher: Repository vs Inventory */}
+    <div style={{ padding: '24px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '22px' }}>
+      <EvaluationWorkflowStepper currentStage="evidences" onNavigate={onNavigate} />
+      {/* View Switcher: Repository vs Inventory */}
       <UnifiedTabs
         activeId={activeTab}
         onChange={setActiveTab}
@@ -1259,6 +1269,20 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
         documentIdToReplace={replaceDocId}
         isUploading={isUploading}
         uploadProgress={uploadProgress}
+      />
+      <ConfirmationDialog
+        isOpen={pendingDeleteEvidence !== null}
+        title="حذف شاهد غير مرتبط"
+        message={
+          pendingDeleteEvidence
+            ? `هل أنت متأكد من حذف الشاهد غير المرتبط «${pendingDeleteEvidence.title}» نهائياً من مستودع المدرسة؟\nلا يمكن التراجع عن هذا الإجراء.`
+            : ''
+        }
+        confirmLabel="حذف نهائي"
+        variant="danger"
+        isLoading={isDeletingUnlinked}
+        onConfirm={confirmDeleteUnlinked}
+        onCancel={() => setPendingDeleteEvidence(null)}
       />
     </div>
   );

@@ -1,9 +1,10 @@
-/**
+﻿/**
  * Screen 3: Standards Weights Calibration & Rubrics (0-3)
  * معايرة توزيع الأوزان النسبية وفرض شرط التوازن الحتمي 100.0%
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog';
 import {
   Save,
   ArrowRight,
@@ -76,18 +77,18 @@ export const StandardsWeightsRubricsPage: React.FC<StandardsWeightsRubricsPagePr
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [isDirty, onDirtyChange]);
 
+  const [pendingNavCallback, setPendingNavCallback] = useState<(() => void) | null>(null);
+
   const confirmNavigation = (navigateCallback: () => void) => {
     if (isDirty) {
-      const proceed = window.confirm(
-        'تنبيه: لديك تعديلات غير محفوظة في أوزان المعايير والمؤشرات.\nهل تريد المتابعة دون حفظ؟\n\n(موافق = المتابعة دون حفظ، إلغاء = البقاء لحفظ التعديلات)'
-      );
-      if (!proceed) return;
+      setPendingNavCallback(() => navigateCallback);
+      return;
     }
     navigateCallback();
   };
 
   return (
-    <div style={{ maxWidth: '1280px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+    <div style={{ width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '24px' }}>
       {/* Top Header */}
       <div
         style={{
@@ -401,6 +402,20 @@ export const StandardsWeightsRubricsPage: React.FC<StandardsWeightsRubricsPagePr
           </button>
         </div>
       )}
+      <ConfirmationDialog
+        isOpen={pendingNavCallback !== null}
+        title="تعديلات غير محفوظة"
+        message={'لديك تعديلات غير محفوظة في أوزان المعايير والمؤشرات.\nهل تريد المتابعة دون حفظ؟'}
+        confirmLabel="المتابعة دون حفظ"
+        cancelLabel="البقاء للحفظ"
+        variant="warning"
+        onConfirm={() => {
+          const cb = pendingNavCallback;
+          setPendingNavCallback(null);
+          cb?.();
+        }}
+        onCancel={() => setPendingNavCallback(null)}
+      />
     </div>
   );
 };

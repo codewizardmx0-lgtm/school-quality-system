@@ -5,6 +5,8 @@ import { useAuth } from '../../../auth/AuthContext';
 import { ToastNotification } from '../../../admin/components/common/ToastNotification';
 import { useToast } from '../../../admin/components/common/useToast';
 import { PortalLoader } from '../../../../components/ui/PortalLoader';
+import { PortalErrorBoundary } from '../../../../components/ui/PortalErrorBoundary';
+import { PORTAL_SCREEN_KEYS, getSavedPortalScreen, savePortalScreen } from '../../../../utils/portalScreenStorage';
 import type { EvaluatorScreen, EvaluatorSchoolInfo, EvaluationCycleArchiveItem } from '../../api/evaluationTypes';
 import { evaluatorApi } from '../../api/evaluatorApi';
 import { AlertTriangle, ArrowLeft, History } from 'lucide-react';
@@ -33,7 +35,12 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
   onLogout,
 }) => {
   const { user, hasPermission } = useAuth();
-  const [activeScreen, setActiveScreen] = useState<EvaluatorScreen>(initialScreen);
+  const [activeScreen, setActiveScreen] = useState<EvaluatorScreen>(() =>
+    getSavedPortalScreen<EvaluatorScreen>(PORTAL_SCREEN_KEYS.evaluator, initialScreen)
+  );
+  useEffect(() => {
+    savePortalScreen(PORTAL_SCREEN_KEYS.evaluator, activeScreen);
+  }, [activeScreen]);
   const [selectedIndicatorId, setSelectedIndicatorId] = useState<number | null>(null);
   const [isLocked, setIsLocked] = useState<boolean>(false);
   const [hasOpenCompletionRequest, setHasOpenCompletionRequest] = useState<boolean>(false);
@@ -492,9 +499,15 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
           )}
 
           <div key={selectedArchiveEvalId ?? 'current'}>
-            <Suspense fallback={<PortalLoader inline />}>
-              {renderScreenContent()}
-            </Suspense>
+            <PortalErrorBoundary
+              key={activeScreen}
+              homeLabel="لوحة التقييم"
+              onNavigateHome={() => setActiveScreen('dashboard')}
+            >
+              <Suspense fallback={<PortalLoader inline />}>
+                {renderScreenContent()}
+              </Suspense>
+            </PortalErrorBoundary>
           </div>
         </main>
       </div>

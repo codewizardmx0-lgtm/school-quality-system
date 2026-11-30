@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Screen: StandardsDiffLogPage
  * شاشة رئيسية مستقلة لسجل الفروقات والتدقيق المنهجي بين الإصدارات المعيارية
  * تتيح المقارنة الثنائية بين أي إصدارين معتمدين أو مسودة معيارية
@@ -213,7 +213,7 @@ export const StandardsDiffLogPage: React.FC<StandardsDiffLogPageProps> = ({
   const baselineVerName = diffData?.baselineVersionNo ? `وثيقة ${diffData.baselineVersionNo}` : 'خط الأساس';
 
   return (
-    <div style={{ maxWidth: '1280px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+    <div style={{ width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '24px' }}>
       {/* 1. Header & Version Selection Bar */}
       <div
         style={{

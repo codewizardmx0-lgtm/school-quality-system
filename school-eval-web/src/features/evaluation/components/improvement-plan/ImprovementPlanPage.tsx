@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { evaluatorApi } from '../../api/evaluatorApi';
 import { useImprovementPlan } from '../../hooks/useImprovementPlan';
+import { EvaluationWorkflowStepper } from '../common/EvaluationWorkflowStepper';
+import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog';
 import { AddActionModal } from './AddActionModal';
 import { AddPlanModal } from './AddPlanModal';
 import { ActionProgressModal } from './ActionProgressModal';
@@ -96,6 +98,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
   const [showExplanations, setShowExplanations] = useState(false);
   const [completionRequest, setCompletionRequest] = useState<CompletionRequestData | null>(null);
   const [preselectedAreaId, setPreselectedAreaId] = useState<number | null>(null);
+  const [showCloneConfirm, setShowCloneConfirm] = useState(false);
 
   // مجالات التحسين المتبناة بالخطة الحالية التي لا تزال بحالة pending_action أو ليس لها أي إجراءات تنفيذية بعد
   const areasWithoutActions = React.useMemo(() => {
@@ -409,17 +412,18 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
   };
 
   // استنساخ ذكي لإصدار جديد (v1 -> v2) عند طلب الاستكمال
-  const handleCloneVersion = async () => {
+  const handleCloneVersion = () => {
+    if (!planData?.planId) return;
+    setShowCloneConfirm(true);
+  };
+
+  const confirmCloneVersion = async () => {
     if (!planData?.planId) return;
     const nextVer = (planData.versionNumber || 1) + 1;
-    const confirmed = window.confirm(
-      `هل أنت متأكد من إنشاء النسخة الجديدة (v${nextVer})؟\nسيتم استنساخ كافة المجالات والإجراءات الحالية تلقائياً، وتفعيل الإصدار الجديد للتعديل، مع أرشفة الإصدار الحالي (v${planData.versionNumber || 1}) للقراءة فقط كمرجع تاريخي.`
-    );
-    if (!confirmed) return;
-
     setIsCloningVersion(true);
     try {
       await cloneVersion(planData.planId);
+      setShowCloneConfirm(false);
       addToast('success', `تم إنشاء الإصدار الجديد (v${nextVer}) بنجاح وأرشفة الإصدار السابق.`);
     } catch (err: unknown) {
       addToast('error', extractApiErrorMessage(err, 'تعذر استنساخ إصدار الخطة.'));
@@ -429,7 +433,8 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
   };
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '22px', direction: 'rtl' }}>
+    <div style={{ padding: '24px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '22px', direction: 'rtl' }}>
+      <EvaluationWorkflowStepper currentStage="improvement-plan" onNavigate={onNavigate} />
       
       {/* Supervisor Completion Request / Plan Version Status Banner */}
       {completionRequest && (
@@ -1237,6 +1242,16 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
 
       {/* Toasts */}
       <ToastNotification toasts={toasts} onDismiss={dismissToast} />
+      <ConfirmationDialog
+        isOpen={showCloneConfirm}
+        title="إنشاء نسخة جديدة من خطة التحسين"
+        message={`هل أنت متأكد من إنشاء النسخة الجديدة (v${(planData?.versionNumber || 1) + 1})؟\nسيتم استنساخ كافة المجالات والإجراءات الحالية تلقائياً، وتفعيل الإصدار الجديد للتعديل، مع أرشفة الإصدار الحالي (v${planData?.versionNumber || 1}) للقراءة فقط كمرجع تاريخي.`}
+        confirmLabel="إنشاء النسخة الجديدة"
+        variant="info"
+        isLoading={isCloningVersion}
+        onConfirm={confirmCloneVersion}
+        onCancel={() => setShowCloneConfirm(false)}
+      />
     </div>
   );
 };

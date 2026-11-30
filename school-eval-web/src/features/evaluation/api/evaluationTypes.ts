@@ -8,7 +8,7 @@ export type CompletionStatus = 'Pending' | 'Completed';
 export type PriorityLevel = 'Low' | 'Medium' | 'High';
 export type PlanStatus = 'Draft' | 'Active' | 'Submitted' | 'Archived' | 'Completed' | 'Cancelled';
 export type ActionStatus = 'Pending' | 'InProgress' | 'Done' | 'Cancelled';
-export type RequestStatus = 'Open' | 'Resolved';
+export type RequestStatus = 'Open' | 'UnderReview' | 'Resolved';
 export type ItemStatus = 'Pending' | 'Resolved';
 export type AiAnalysisStatus = 'Pending' | 'Completed' | 'Failed';
 export type AiRecommendationStatus = 'PendingReview' | 'Accepted' | 'Modified' | 'Ignored';
@@ -69,12 +69,30 @@ export interface EvaluatorKpis {
   firstUnscoredIndicatorId?: number | null;
 }
 
+export interface CompletionBranchInfo {
+  active: boolean;
+  status: 'Open' | 'UnderReview' | 'Resolved' | string;
+  isExpired: boolean;
+  pendingItemsCount: number;
+  totalItemsCount: number;
+  attemptNo: number;
+  remainingAttempts?: number;
+  deadline?: string | null;
+  summary: string;
+}
+
 export interface CycleStep {
   id: number;
+  stepKey?: string;
   label: string;
   status: 'completed' | 'current' | 'pending';
   date: string;
   description?: string;
+  actorRole?: string;
+  targetScreen?: string;
+  badgeText?: string;
+  isOptional?: boolean;
+  completionBranch?: CompletionBranchInfo | null;
 }
 
 export interface StandardProgressItem {
@@ -124,6 +142,7 @@ export interface EvaluatorDashboardData {
   schoolInfo: EvaluatorSchoolInfo;
   kpis: EvaluatorKpis;
   cycleSteps: CycleStep[];
+  lifecycleSteps?: CycleStep[];
   standardsProgress: StandardProgressItem[];
   pendingIndicators: PendingIndicatorItem[];
   completionAlert: CompletionAlert | null;
@@ -647,6 +666,9 @@ export interface ResubmitCompletionResponse {
 export interface CompletionRequestData {
   requestId: number;
   status: RequestStatus;
+  attemptNo?: number;
+  maxAttempts?: number;
+  remainingAttempts?: number;
   supervisorName: string;
   issuedAt: string;
   completionDeadline: string;

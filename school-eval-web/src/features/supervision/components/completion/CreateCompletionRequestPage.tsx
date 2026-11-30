@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Component: CreateCompletionRequestPage
  * الشاشة 5: مركز إدارة ومتابعة طلبات الاستكمال والفك الجزئي للمؤشرات (Partial Unlock Hub)
  * منصة ارتقاء للتقييم والتحسين المدرسي
@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useCompletionManagement } from '../../hooks/useCompletionManagement';
 import { useSubmissionsReview } from '../../hooks/useSubmissionsReview';
+import { WorkflowStepper } from '../../../../components/ui/WorkflowStepper';
 import { supervisionApi } from '../../api/supervisionApi';
 import { CompletionGovernanceBox } from './CompletionGovernanceBox';
 import { CompletionItemsSelector } from './CompletionItemsSelector';
@@ -181,8 +182,20 @@ export const CreateCompletionRequestPage: React.FC<CreateCompletionRequestPagePr
   };
 
   return (
-    <div style={{ padding: '24px 32px', maxWidth: '1360px', margin: '0 auto' }}>
-      {/* 1. الترويسة الرئيسية والتبويبات العليا */}
+    <div style={{ padding: '24px 32px', width: '100%', boxSizing: 'border-box' }}>
+      {/* 1. مسار العمل الخطي في الأعلى */}
+      <div style={{ marginBottom: '16px' }}>
+        <WorkflowStepper
+          steps={[
+            { id: 'review', stepNumber: 1, title: 'استلام ومراجعة المخرج', status: 'completed', onClick: () => onNavigate('submissions', { schoolId: currentSchoolId, submissionId: currentSubmissionId }) },
+            { id: 'completion', stepNumber: 2, title: 'طلب استكمال (عند النقص)', status: 'active', meta: 'أنت هنا' },
+            { id: 'tracking', stepNumber: 3, title: 'سجل المتابعة الميدانية', status: 'pending', onClick: () => onNavigate('tracking-log', { schoolId: currentSchoolId }) },
+            { id: 'close', stepNumber: 4, title: 'إتمام المراجعة (مكتمل)', status: 'pending' },
+          ]}
+        />
+      </div>
+
+      {/* 2. الترويسة الرئيسية والتبويبات */}
       <div style={{ marginBottom: '24px' }}>
         <div
           style={{
@@ -216,26 +229,26 @@ export const CreateCompletionRequestPage: React.FC<CreateCompletionRequestPagePr
               طلبات الاستكمال والفك الجزئي للمؤشرات
             </h1>
           </div>
-
-          {/* التبديل بين التبويبين */}
-          <UnifiedTabs
-            size="sm"
-            activeId={activeTab}
-            onChange={setActiveTab}
-            items={[
-              {
-                id: 'tracker',
-                label: 'سجل ومتابعة طلبات الاستكمال',
-                icon: <FileText size={15} />,
-              },
-              {
-                id: 'composer',
-                label: 'صياغة وإصدار طلب استكمال موجه',
-                icon: <Plus size={15} />,
-              },
-            ]}
-          />
         </div>
+
+        {/* 3. التبديل بين التبويبين */}
+        <UnifiedTabs
+          size="sm"
+          activeId={activeTab}
+          onChange={setActiveTab}
+          items={[
+            {
+              id: 'tracker',
+              label: 'سجل ومتابعة طلبات الاستكمال',
+              icon: <FileText size={15} />,
+            },
+            {
+              id: 'composer',
+              label: 'صياغة وإصدار طلب استكمال موجه',
+              icon: <Plus size={15} />,
+            },
+          ]}
+        />
       </div>
 
       {/* 2. محتوى التبويب الأول: سجل ومتابعة طلبات الاستكمال */}

@@ -11,6 +11,7 @@ import {
   Info,
 } from 'lucide-react';
 import { evaluatorApi } from '../../api/evaluatorApi';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 import type { DiscrepancyAuditResponse, DiscrepancyCase } from '../../api/evaluationTypes';
 
 interface AiDiscrepancyReviewTabProps {
@@ -25,6 +26,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
   const [auditData, setAuditData] = useState<DiscrepancyAuditResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectedCaseId, setSelectedCaseId] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
 
   const fetchAudit = async () => {
     setIsLoading(true);
@@ -47,9 +49,18 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
   const summary = auditData?.summary;
   const cases = auditData?.cases || [];
 
-  const filteredCases = selectedCaseId === 'all'
+  const filteredCases = (selectedCaseId === 'all'
     ? cases
-    : cases.filter((c) => c.caseId === selectedCaseId);
+    : cases.filter((c) => c.caseId === selectedCaseId)
+  ).filter((c) => {
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.trim().toLowerCase();
+    return (
+      c.title.toLowerCase().includes(q) ||
+      c.description.toLowerCase().includes(q) ||
+      c.items.some((item) => Object.values(item).some((v) => String(v ?? '').toLowerCase().includes(q)))
+    );
+  });
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -88,7 +99,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
               محرك التدقيق المنطقي الحتمي للمفارقات (Deterministic Logic Auditor)
             </h2>
             <p style={{ fontSize: '13px', color: 'var(--brand-border)', margin: '4px 0 0 0' }}>
-              كشف استباقي فوري لـ 5 حالات تناقض بين التقديرات والشواهد ومتطلبات الاعتماد قبل الإغلاق النهائي
+              كشف استباقي فوري لـ 5 حالات تناقض بين التقديرات والشواهد ومتطلبات الجودة قبل الإغلاق النهائي
             </p>
           </div>
         </div>
@@ -258,82 +269,36 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
           >
             {summary?.auditPassed
               ? 'كافة التقديرات مدعومة بشواهد وتبريرات متناسقة مع متطلبات الجودة.'
-              : 'ينصح بمعالجة المفارقات الحرجة قبل الانتقال للاعتماد النهائي.'}
+              : 'ينصح بمعالجة المفارقات الحرجة قبل الانتقال للإغلاق النهائي.'}
           </p>
         </div>
       </div>
 
-      {/* 3. Filter Tabs */}
-      <div
-        style={{
-          display: 'flex',
-          gap: '8px',
-          flexWrap: 'wrap',
-          backgroundColor: '#F1F5F9',
-          padding: '6px',
-          borderRadius: '10px',
+      {/* 3. Unified Filter Bar */}
+      <UnifiedFilterSortBar
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="بحث في حالات المفارقة أو رمز المؤشر..."
+        filterSections={[
+          {
+            id: 'caseType',
+            label: 'تصنيف المفارقة',
+            mode: 'single',
+            selectedValues: selectedCaseId === 'all' ? [] : [selectedCaseId],
+            onChange: (vals) => setSelectedCaseId(vals[0] ?? 'all'),
+            options: cases.map((c) => ({
+              value: c.caseId,
+              label: c.title,
+              count: c.count,
+            })),
+          },
+        ]}
+        totalResultsCount={filteredCases.length}
+        onResetAll={() => {
+          setSearchQuery('');
+          setSelectedCaseId('all');
         }}
-      >
-        <button
-          type="button"
-          onClick={() => setSelectedCaseId('all')}
-          style={{
-            padding: '7px 14px',
-            borderRadius: '8px',
-            fontSize: '12.5px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            border: 'none',
-            backgroundColor: selectedCaseId === 'all' ? '#FFFFFF' : 'transparent',
-            color: selectedCaseId === 'all' ? '#0F172A' : '#64748B',
-            boxShadow: selectedCaseId === 'all' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-          }}
-        >
-          كافة الحالات ({summary?.totalDiscrepancies ?? 0})
-        </button>
-
-        {cases.map((c) => {
-          const isSelected = selectedCaseId === c.caseId;
-          const badgeBg = c.severity === 'critical' ? '#FEE2E2' : c.severity === 'medium' ? '#FEF3C7' : 'var(--brand-soft-hover)';
-          const badgeColor = c.severity === 'critical' ? '#991B1B' : c.severity === 'medium' ? '#92400E' : 'var(--brand-text)';
-
-          return (
-            <button
-              key={c.caseId}
-              type="button"
-              onClick={() => setSelectedCaseId(c.caseId)}
-              style={{
-                padding: '7px 14px',
-                borderRadius: '8px',
-                fontSize: '12.5px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                border: 'none',
-                backgroundColor: isSelected ? '#FFFFFF' : 'transparent',
-                color: isSelected ? '#0F172A' : '#64748B',
-                boxShadow: isSelected ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-              }}
-            >
-              <span>{c.title}</span>
-              <span
-                style={{
-                  fontSize: '11px',
-                  fontWeight: 800,
-                  padding: '1px 6px',
-                  borderRadius: '10px',
-                  backgroundColor: badgeBg,
-                  color: badgeColor,
-                }}
-              >
-                {c.count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      />
 
       {/* 4. Discrepancy Cases List */}
       {summary?.auditPassed ? (

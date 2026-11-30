@@ -1,5 +1,6 @@
-import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo } from 'react';
 import { useSelfEvaluation } from '../../hooks/useSelfEvaluation';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 import type { EvaluatorScreen } from '../../api/evaluationTypes';
 import {
   ChevronDown,
@@ -76,6 +77,8 @@ export const StandardsTreePage: React.FC<StandardsTreePageProps> = ({
   const { treeData, isLoadingTree, resetStandardAssessment, reloadTree } = useSelfEvaluation(undefined, isLocked);
   const { isNeedsCompletionMode } = useCompletionRequest();
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedScoreFilters, setSelectedScoreFilters] = useState<string[]>([]);
+  const [selectedEvidenceFilters, setSelectedEvidenceFilters] = useState<string[]>([]);
   const [expandedStandards, setExpandedStandards] = useState<Record<number, boolean>>({ 1: true });
   const [expandedSubStandards, setExpandedSubStandards] = useState<Record<number, boolean>>({});
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
@@ -115,34 +118,56 @@ export const StandardsTreePage: React.FC<StandardsTreePageProps> = ({
   };
 
   const isSearching = searchTerm.trim().length > 0;
+  const hasTreeFilters = isSearching || selectedScoreFilters.length > 0 || selectedEvidenceFilters.length > 0;
   const normalizedQuery = searchTerm.trim().toLowerCase();
 
   const filteredStandards = useMemo(() => {
-    if (!isSearching) return standards;
+    if (!hasTreeFilters) return standards;
     return standards
       .map((std) => {
         const stdMatches =
+          !isSearching ||
           std.title.toLowerCase().includes(normalizedQuery) ||
           std.code.toLowerCase().includes(normalizedQuery);
         const filteredSubs = std.subStandards
           .map((sub) => {
             const subMatches =
+              !isSearching ||
               stdMatches ||
               sub.title.toLowerCase().includes(normalizedQuery) ||
               sub.code.toLowerCase().includes(normalizedQuery);
-            const filteredInds = sub.indicators.filter(
-              (ind) =>
+            const filteredInds = sub.indicators.filter((ind) => {
+              const textOk =
+                !isSearching ||
                 subMatches ||
                 ind.title.toLowerCase().includes(normalizedQuery) ||
-                ind.code.toLowerCase().includes(normalizedQuery)
-            );
+                ind.code.toLowerCase().includes(normalizedQuery);
+              if (!textOk) return false;
+
+              if (selectedScoreFilters.length > 0) {
+                const isScored = ind.score !== null && ind.score !== undefined;
+                const scoreKey = isScored ? String(ind.score) : 'unscored';
+                if (!selectedScoreFilters.includes(scoreKey)) return false;
+              }
+
+              if (selectedEvidenceFilters.length > 0) {
+                const evCount = ind.evidenceCount ?? 0;
+                const mandatoryCount = ind.mandatoryRequirementsCount ?? 0;
+                const coveredCount = ind.coveredRequirementsCount ?? evCount;
+                const isEvSufficient = mandatoryCount > 0 ? coveredCount >= mandatoryCount : evCount > 0;
+                const evKey = isEvSufficient ? 'sufficient' : 'missing';
+                if (!selectedEvidenceFilters.includes(evKey)) return false;
+              }
+
+              return true;
+            });
             return { ...sub, indicators: filteredInds };
           })
           .filter((sub) => sub.indicators.length > 0);
         return { ...std, subStandards: filteredSubs };
       })
       .filter((std) => std.subStandards.length > 0);
-  }, [standards, isSearching, normalizedQuery]);
+  }, [standards, hasTreeFilters, isSearching, normalizedQuery, selectedScoreFilters, selectedEvidenceFilters]);
 
   const totalIndicatorsAll = standards.reduce(
     (sum, s) => sum + s.subStandards.reduce((ss, sub) => ss + sub.indicators.length, 0),
@@ -155,7 +180,7 @@ export const StandardsTreePage: React.FC<StandardsTreePageProps> = ({
 
   if (isLoadingTree && !treeData) {
     return (
-      <div style={{ padding: '24px', maxWidth: '1400px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+      <div style={{ padding: '24px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '18px' }}>
         <div style={{ height: '76px', borderRadius: '14px', backgroundColor: '#E2E8F0' }} className="animate-pulse" />
         {[1, 2, 3, 4].map((i) => (
           <div key={i} style={{ height: '100px', borderRadius: '14px', backgroundColor: '#E2E8F0' }} className="animate-pulse" />
@@ -165,7 +190,7 @@ export const StandardsTreePage: React.FC<StandardsTreePageProps> = ({
   }
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1400px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+    <div style={{ padding: '24px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '18px' }}>
       {/* Clean Single-Row Toolbar Header */}
       <div
         style={{
@@ -320,6 +345,49 @@ export const StandardsTreePage: React.FC<StandardsTreePageProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Unified Quick Filter Bar for Indicators (0-3, Unscored, Missing Evidences) */}
+      <UnifiedFilterSortBar
+        searchValue={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="بحث برمز أو اسم المعيار أو المؤشر..."
+        filterSections={[
+          {
+            id: 'score',
+            label: 'تقدير المؤشر',
+            mode: 'multi',
+            selectedValues: selectedScoreFilters,
+            onChange: setSelectedScoreFilters,
+            options: [
+              { value: 'unscored', label: 'غير مرصود' },
+              { value: '0', label: 'درجة 0 (ضعيف جداً)' },
+              { value: '1', label: 'درجة 1 (يحتاج تحسين)' },
+              { value: '2', label: 'درجة 2 (جيد)' },
+              { value: '3', label: 'درجة 3 (متميز)' },
+            ],
+          },
+          {
+            id: 'evidence',
+            label: 'حالة الشواهد',
+            mode: 'multi',
+            selectedValues: selectedEvidenceFilters,
+            onChange: setSelectedEvidenceFilters,
+            options: [
+              { value: 'missing', label: 'ناقص شواهد' },
+              { value: 'sufficient', label: 'شواهد مكتملة' },
+            ],
+          },
+        ]}
+        totalResultsCount={filteredStandards.reduce(
+          (sum, s) => sum + s.subStandards.reduce((ss, sub) => ss + sub.indicators.length, 0),
+          0
+        )}
+        onResetAll={() => {
+          setSearchTerm('');
+          setSelectedScoreFilters([]);
+          setSelectedEvidenceFilters([]);
+        }}
+      />
 
       {/* Hierarchical Collapsible Accordion Tree */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

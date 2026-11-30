@@ -22,6 +22,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { useStandardsVersions } from '../../hooks/useStandardsVersions';
+import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog';
 import { StandardsTreeBuilderPage } from '../tree-builder/StandardsTreeBuilderPage';
 import { StandardsWeightsRubricsPage } from '../weights-rubrics/StandardsWeightsRubricsPage';
 import { VersionAuditLockPage } from '../audit-lock/VersionAuditLockPage';
@@ -75,37 +76,30 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
   const isDraft = currentStatus === 'draft';
   const isArchived = currentStatus === 'archived' || (!isActive && !isApproved && !isDraft);
 
-  const handleSelectVersionSafe = (versionId: number) => {
+  const [pendingUnsavedAction, setPendingUnsavedAction] = useState<(() => void) | null>(null);
+
+  const runWithDirtyCheck = (action: () => void) => {
     if (isWeightsDirty) {
-      const proceed = window.confirm(
-        'تنبيه: لديك تعديلات غير محفوظة في أوزان المعايير والمؤشرات.\nهل تريد المتابعة دون حفظ؟\n\n(موافق = المتابعة دون حفظ، إلغاء = البقاء لحفظ التعديلات)'
-      );
-      if (!proceed) return;
-      setIsWeightsDirty(false);
+      setPendingUnsavedAction(() => action);
+      return;
     }
-    setSelectedVersionId(versionId);
+    action();
+  };
+
+  const handleSelectVersionSafe = (versionId: number) => {
+    runWithDirtyCheck(() => setSelectedVersionId(versionId));
   };
 
   const handleTabSwitch = (newTab: WorkspaceTabKey) => {
-    if (activeTab === 'weights' && isWeightsDirty && newTab !== 'weights') {
-      const proceed = window.confirm(
-        'تنبيه: لديك تعديلات غير محفوظة في أوزان المعايير والمؤشرات.\nهل تريد المتابعة دون حفظ؟\n\n(موافق = المتابعة دون حفظ، إلغاء = البقاء لحفظ التعديلات)'
-      );
-      if (!proceed) return;
-      setIsWeightsDirty(false);
+    if (activeTab === 'weights' && newTab !== 'weights') {
+      runWithDirtyCheck(() => setActiveTab(newTab));
+      return;
     }
     setActiveTab(newTab);
   };
 
   const handleNavigateToVersionsSafe = () => {
-    if (isWeightsDirty) {
-      const proceed = window.confirm(
-        'تنبيه: لديك تعديلات غير محفوظة في أوزان المعايير والمؤشرات.\nهل تريد المتابعة دون حفظ؟\n\n(موافق = المتابعة دون حفظ، إلغاء = البقاء لحفظ التعديلات)'
-      );
-      if (!proceed) return;
-      setIsWeightsDirty(false);
-    }
-    onNavigateToVersions();
+    runWithDirtyCheck(() => onNavigateToVersions());
   };
 
   const handleCreateDraftSuccess = async (payload: Parameters<typeof createDraft>[0]) => {
@@ -119,7 +113,7 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
   };
 
   return (
-    <div className="w-full max-w-[1360px] mx-auto space-y-6 text-right">
+    <div className="w-full space-y-5 text-right">
       {/* 1. Master Workspace Top Bar (Version Selector + Create CTA + Quick Switch) */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Left: Breadcrumbs & Version Selector */}
@@ -155,12 +149,12 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
                     const st = ver.status?.toLowerCase();
                     const label =
                       st === 'active'
-                        ? 'مُقرّ ونافذ حاكم للدورة الجارية'
+                        ? 'نافذ للدورة الجارية'
                         : st === 'approved'
-                        ? 'مُقرّ ومجدول للدورة القادمة'
+                        ? 'مُقرّ للدورة القادمة'
                         : st === 'draft'
-                        ? 'مسودة قيد التطوير'
-                        : 'إصدار سابق مؤرشف';
+                        ? 'مسودة'
+                        : 'مؤرشف';
                     return (
                       <option key={ver.versionId} value={ver.versionId}>
                         الإصدار {ver.versionNo} — {label}
@@ -171,32 +165,25 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
                 <ChevronDown className="w-4 h-4 text-[var(--brand-text)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
-              {/* Status Pill Badge */}
-              {isActive && (
+              {/* Status Pill Badge (Clear non-redundant access state) */}
+              {(isActive || isApproved) && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[var(--brand-soft)] text-[var(--brand-text)] border border-[var(--brand-border)]">
                   <ShieldCheck className="w-3.5 h-3.5 text-[var(--brand-text)]" />
-                  <span>مُقرّ ونافذ حاكم للدورة الجارية (للقراءة فقط)</span>
-                </span>
-              )}
-
-              {isApproved && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[var(--brand-soft)] text-[var(--brand-text)] border border-[var(--brand-border)]">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
-                  <span>مُقرّ ومجدول للدورة القادمة (للقراءة فقط)</span>
+                  <span>للقراءة فقط</span>
                 </span>
               )}
 
               {isDraft && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[var(--brand-soft)] text-[var(--brand-text)] border border-[var(--brand-border)]">
                   <Edit3 className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
-                  <span>مسودة قيد التعديل والتطوير</span>
+                  <span>قابل للتعديل والتطوير</span>
                 </span>
               )}
 
               {isArchived && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
                   <Archive className="w-3.5 h-3.5" />
-                  <span>نسخة سابقة مؤرشفة</span>
+                  <span>مؤرشف (للقراءة فقط)</span>
                 </span>
               )}
             </div>
@@ -226,28 +213,27 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
         </div>
       </div>
 
-      {/* 2. Unified Workspace Navigation Tabs */}
+      {/* 3. Unified Workspace Navigation Tabs (Underline style, non-duplicated labels) */}
       <UnifiedTabs
-        variant="solid"
         fullWidth
         activeId={activeTab}
         onChange={(tabId) => handleTabSwitch(tabId)}
         items={[
           {
             id: 'tree',
-            label: '1. بناء الشجرة',
+            label: 'بناء الشجرة',
             icon: <GitFork className="w-4 h-4" />,
           },
           {
             id: 'weights',
-            label: '2. معايرة الأوزان',
+            label: 'معايرة الأوزان',
             icon: <Scale className="w-4 h-4" />,
             badge: isWeightsDirty ? 'غير محفوظ' : undefined,
             badgeVariant: 'warning',
           },
           {
             id: 'audit-lock',
-            label: '3. تدقيق وقفل الإقرار',
+            label: 'تدقيق وقفل الإقرار',
             icon: <ShieldCheck className="w-4 h-4" />,
           },
         ]}
@@ -293,6 +279,21 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
           onSubmit={handleCreateDraftSuccess}
         />
       )}
+      <ConfirmationDialog
+        isOpen={pendingUnsavedAction !== null}
+        title="تعديلات غير محفوظة"
+        message={'لديك تعديلات غير محفوظة في أوزان المعايير والمؤشرات.\nهل تريد المتابعة دون حفظ؟'}
+        confirmLabel="المتابعة دون حفظ"
+        cancelLabel="البقاء للحفظ"
+        variant="warning"
+        onConfirm={() => {
+          const act = pendingUnsavedAction;
+          setPendingUnsavedAction(null);
+          setIsWeightsDirty(false);
+          act?.();
+        }}
+        onCancel={() => setPendingUnsavedAction(null)}
+      />
     </div>
   );
 };
