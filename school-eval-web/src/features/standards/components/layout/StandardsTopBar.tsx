@@ -48,7 +48,7 @@ const screenTitles: Record<StandardsScreenKey, string> = {
 
 export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
   activeScreen,
-  activeVersionNo = '2026.1',
+  activeVersionNo,
   onNavigateHome,
   isMobile = false,
   onToggleMobileMenu,
@@ -94,7 +94,7 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
     setIsLogoutConfirmOpen(true);
   };
 
-  const displayName = user?.fullName || 'د. خالد الرازحي';
+  const displayName = user?.fullName || user?.username || 'مدير المعايير';
   const roleName = user?.roles?.[0]?.description || 'مسؤول إدارة المعايير والمؤشرات';
   const initials = displayName
     .split(' ')
@@ -162,8 +162,8 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
           >
             منصة ارتقاء
           </button>
-          <ChevronLeft size={14} color="#94A3B8" />
-          <span style={{ color: '#64748B', fontWeight: 500, flexShrink: 0 }}>إدارة المعايير والمؤشرات</span>
+          <ChevronLeft size={14} color="#94A3B8" className="topbar-hide-compact" style={{ flexShrink: 0 }} />
+          <span className="topbar-hide-compact" style={{ color: '#64748B', fontWeight: 500, flexShrink: 0 }}>إدارة المعايير والمؤشرات</span>
           <ChevronLeft size={14} color="#94A3B8" style={{ flexShrink: 0 }} />
           <span style={{ fontWeight: 700, color: 'var(--brand-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{screenTitles[activeScreen]}</span>
         </div>
@@ -171,35 +171,36 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
         {/* 2. Right Side: Official Version Pill & User Capsule */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
           {/* Active Official Version Pill */}
-          <div
-            className="topbar-hide-compact"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '6px 14px',
-              borderRadius: '9999px',
-              backgroundColor: 'var(--brand-soft)',
-              border: '1px solid var(--brand-border)',
-              fontSize: '12px',
-              fontWeight: 700,
-              color: 'var(--brand-text)',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <span
+          {activeVersionNo && (
+            <div
+              className="topbar-hide-compact"
               style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '50%',
-                backgroundColor: 'var(--brand-primary)',
-                boxShadow: '0 0 6px var(--brand-soft)',
-                display: 'inline-block',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '6px 14px',
+                borderRadius: '9999px',
+                backgroundColor: 'var(--sem-success-bg)',
+                border: '1px solid var(--sem-success-border)',
+                fontSize: '12px',
+                fontWeight: 700,
+                color: 'var(--sem-success-text)',
+                whiteSpace: 'nowrap',
               }}
-            />
-            <ShieldCheck size={15} color="var(--brand-primary)" />
-            <span>إصدار رسمي مُقرّ ونافذ ({activeVersionNo})</span>
-          </div>
+            >
+              <span
+                style={{
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  backgroundColor: 'var(--sem-success-icon)',
+                  display: 'inline-block',
+                }}
+              />
+              <ShieldCheck size={15} color="var(--sem-success-icon)" />
+              <span>إصدار نافذ ({activeVersionNo})</span>
+            </div>
+          )}
 
           {/* Notification Bell Button */}
           <button
@@ -295,11 +296,11 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
               >
                 {initials}
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'right' }}>
-                <span style={{ fontSize: '12px', fontWeight: 700, color: '#1E293B', lineHeight: 1.25 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'right', maxWidth: '150px', overflow: 'hidden' }}>
+                <span style={{ fontSize: '12px', fontWeight: 700, color: '#1E293B', lineHeight: 1.25, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {displayName}
                 </span>
-                <span style={{ fontSize: '10px', fontWeight: 500, color: '#64748B', lineHeight: 1.25 }}>
+                <span title={roleName} style={{ fontSize: '10px', fontWeight: 500, color: '#64748B', lineHeight: 1.25, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {roleName}
                 </span>
               </div>

@@ -2,16 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import type { EvaluatorSchoolInfo, EvaluatorScreen, EvaluationCycleArchiveItem } from '../../api/evaluationTypes';
 import {
   Bell,
-  CheckCircle2,
-  Lock,
   Menu,
   KeyRound,
   LogOut,
   ChevronLeft,
   ChevronDown,
   User as UserIcon,
-  BookOpen,
-  Calendar,
 } from 'lucide-react';
 import { SYSTEM_SHORT_NAME } from '../../../../constants/systemConstants';
 import { evaluatorApi } from '../../api/evaluatorApi';
@@ -44,10 +40,10 @@ interface EvaluatorTopBarProps {
 export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
   activeScreen,
   schoolInfo,
-  hasOpenCompletionRequest = false,
+  hasOpenCompletionRequest: _hasOpenCompletionRequest = false,
   onOpenCompletionRequest: _onOpenCompletionRequest,
   onNavigate,
-  isLocked = false,
+  isLocked: _isLocked = false,
   isMobile = false,
   onOpenMobile,
   onOpenChangePassword,
@@ -55,9 +51,9 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
   onLogout,
   notifRefreshKey = 0,
   addToast: _addToast,
-  archiveEvaluations = [],
-  selectedArchiveEvalId = null,
-  onSelectArchiveEvaluation,
+  archiveEvaluations: _archiveEvaluations = [],
+  selectedArchiveEvalId: _selectedArchiveEvalId = null,
+  onSelectArchiveEvaluation: _onSelectArchiveEvaluation,
   isPrincipal = false,
 }) => {
   const [unreadNotificationsCount, setUnreadNotificationsCount] = useState<number>(0);
@@ -136,30 +132,6 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
     }
   };
 
-  const statusLabel = isPrincipal
-    ? 'وضع الملاحظة والإقرار الإداري'
-    : isLocked
-    ? 'مرفوع ومقفل (للقراءة فقط)'
-    : hasOpenCompletionRequest
-    ? 'طلب استكمال من المشرف'
-    : schoolInfo?.statusArabic || 'مسودة قيد الإدخال';
-
-  const statusBg = isPrincipal
-    ? 'var(--sem-warning-bg)'
-    : isLocked
-    ? 'var(--sem-success-bg)'
-    : hasOpenCompletionRequest
-    ? 'var(--sem-warning-bg)'
-    : 'var(--brand-soft)';
-
-  const statusColor = isPrincipal
-    ? 'var(--sem-warning-text)'
-    : isLocked
-    ? 'var(--sem-success-text)'
-    : hasOpenCompletionRequest
-    ? 'var(--sem-warning-text)'
-    : 'var(--brand-text)';
-
   return (
     <header
       style={{
@@ -212,135 +184,24 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
               <span>{isPrincipal ? 'بوابة مدير المدرسة' : 'بوابة التقييم'}</span>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '2px' }}>
-              <h1
-                style={{
-                  fontSize: '16px',
-                  fontWeight: 800,
-                  color: '#0F172A',
-                  margin: 0,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                {getScreenTitle(activeScreen)}
-              </h1>
-
-              {/* Status Pill (hide on very narrow screens) */}
-              <div
-                className="hidden sm:inline-flex"
-                style={{
-                  padding: '3px 9px',
-                  borderRadius: '14px',
-                  backgroundColor: statusBg,
-                  color: statusColor,
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  border: `1px solid ${statusColor}33`,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {isLocked ? <Lock size={11} /> : <CheckCircle2 size={11} />}
-                <span>{statusLabel}</span>
-              </div>
-
-              {/* Standard Version Badge (Separate & Isolated) */}
-              <div
-                className="hidden xl:inline-flex topbar-hide-compact"
-                style={{
-                  padding: '3px 9px',
-                  borderRadius: '14px',
-                  backgroundColor: '#FEF3C7',
-                  color: '#92400E',
-                  border: '1px solid #FCD34D',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  whiteSpace: 'nowrap',
-                  flexShrink: 0,
-                }}
-                title={`المرجعية المعيارية المعتمدة: ${schoolInfo?.standardVersion?.title || 'المعايير الوطنية'} (${schoolInfo?.standardVersion?.status || 'Active'})`}
-              >
-                <BookOpen size={11} color="#D97706" />
-                <span>المعايير: {schoolInfo?.standardVersion?.versionNumber || 'v2026.1'}</span>
-              </div>
-            </div>
+            <h1
+              style={{
+                fontSize: '16px',
+                fontWeight: 800,
+                color: '#0F172A',
+                margin: '2px 0 0 0',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {getScreenTitle(activeScreen)}
+            </h1>
           </div>
         </div>
 
-        {/* Left (RTL End): Actions & User Capsule */}
+        {/* Left (RTL End): Notifications Bell & User Capsule */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-          {/* Separate Evaluation Cycle Display / Switcher */}
-          {archiveEvaluations.length > 0 && onSelectArchiveEvaluation ? (
-            <div
-              className="hidden md:flex"
-              style={{
-                alignItems: 'center',
-                gap: '6px',
-                backgroundColor: selectedArchiveEvalId ? 'var(--sem-info-bg)' : 'var(--brand-soft)',
-                border: `1px solid ${selectedArchiveEvalId ? 'var(--sem-info-border)' : 'var(--brand-border)'}`,
-                borderRadius: '10px',
-                padding: '4px 8px',
-              }}
-              title="استعراض أرشيف دورات التقييم السابقة للمدرسة (للقراءة فقط)"
-            >
-              <Calendar size={14} color={selectedArchiveEvalId ? 'var(--sem-info-icon)' : 'var(--brand-primary)'} />
-              <select
-                value={selectedArchiveEvalId ? String(selectedArchiveEvalId) : ''}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  onSelectArchiveEvaluation(val ? Number(val) : null);
-                }}
-                style={{
-                  border: 'none',
-                  background: 'transparent',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  color: selectedArchiveEvalId ? 'var(--sem-info-text)' : 'var(--brand-text)',
-                  outline: 'none',
-                  cursor: 'pointer',
-                  paddingLeft: '4px',
-                  maxWidth: '200px',
-                  textOverflow: 'ellipsis',
-                  overflow: 'hidden',
-                }}
-              >
-                <option value="">
-                  الدورة الحالية ({archiveEvaluations[0]?.academicYear || schoolInfo?.academicYear || '2025/2026'})
-                </option>
-                {archiveEvaluations.slice(1).map((ev) => (
-                  <option key={ev.evaluationId} value={String(ev.evaluationId)}>
-                    أرشيف {ev.academicYear} ({ev.evaluationStatus} - قراءة فقط)
-                  </option>
-                ))}
-              </select>
-            </div>
-          ) : (
-            <div
-              className="hidden md:flex"
-              style={{
-                alignItems: 'center',
-                gap: '5px',
-                backgroundColor: 'var(--brand-soft)',
-                border: '1px solid var(--brand-border)',
-                borderRadius: '10px',
-                padding: '4px 10px',
-                fontSize: '11.5px',
-                fontWeight: 700,
-                color: 'var(--brand-text)',
-              }}
-              title="الدورة التقييمية الحالية للمدرسة"
-            >
-              <Calendar size={13} color="var(--brand-primary)" />
-              <span>الدورة التقييمية: {schoolInfo?.evaluationCycle?.academicYear || schoolInfo?.academicYear || '2025/2026'}</span>
-            </div>
-          )}
 
           {/* Notifications Bell */}
           <button

@@ -62,7 +62,7 @@ const schoolNavItems: NavItemConfig[] = [
 export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
   activeScreen,
   onSelectScreen,
-  selectedSchoolName = 'مدرسة الفاروق النموذجية',
+  selectedSchoolName = 'لم تُحدد مدرسة بعد',
   isCollapsed = false,
   onToggleCollapse,
   isMobile = false,

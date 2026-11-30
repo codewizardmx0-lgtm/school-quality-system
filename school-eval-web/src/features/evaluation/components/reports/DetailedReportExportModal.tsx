@@ -27,6 +27,7 @@ interface DetailedReportExportModalProps {
   stats?: DetailedReportStats | null;
   schoolName?: string;
   schoolCode?: string;
+  academicYear?: string;
 }
 
 export const DetailedReportExportModal: React.FC<DetailedReportExportModalProps> = ({
@@ -35,10 +36,13 @@ export const DetailedReportExportModal: React.FC<DetailedReportExportModalProps>
   stats,
   schoolName: propSchoolName,
   schoolCode: propSchoolCode,
+  academicYear: propAcademicYear,
 }) => {
   const { user } = useAuth();
   const schoolName = propSchoolName || user?.school?.schoolName || 'المدرسة';
   const schoolCode = propSchoolCode || user?.school?.schoolCode || (user?.school?.schoolId ? `SCH-${user.school.schoolId}` : 'SCH-OFFICIAL');
+  const currentYear = new Date().getFullYear();
+  const academicYear = propAcademicYear || `${currentYear}/${currentYear + 1}`;
   const [downloadingType, setDownloadingType] = useState<'pdf' | 'excel' | null>(null);
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -209,7 +213,7 @@ export const DetailedReportExportModal: React.FC<DetailedReportExportModalProps>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#64748B' }}>
               <Calendar size={15} color="#64748B" />
-              <span>دورة التقييم الذاتي 2026/2027</span>
+              <span>دورة التقييم الذاتي {academicYear}</span>
             </div>
           </div>
 

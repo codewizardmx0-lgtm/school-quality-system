@@ -232,10 +232,7 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
                     );
                   })
                 ) : (
-                  <>
-                    <option value="2025/2026">دورة 2025/2026</option>
-                    <option value="2024/2025">دورة 2024/2025</option>
-                  </>
+                  <option value="">لا توجد دورات متاحة للمقارنة</option>
                 )}
               </select>
             </div>
@@ -275,12 +272,7 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
                     );
                   })
                 ) : (
-                  <>
-                    <option value="2024/2025">دورة 2024/2025</option>
-                    <option value="2025/2026" disabled>
-                      دورة 2025/2026 — (لا يمكن مقارنة الدورة بنفسها)
-                    </option>
-                  </>
+                  <option value="">لا توجد دورات متاحة للمقارنة</option>
                 )}
               </select>
             </div>

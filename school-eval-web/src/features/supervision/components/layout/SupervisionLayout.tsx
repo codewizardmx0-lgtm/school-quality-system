@@ -68,7 +68,7 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
     }
     return false;
   });
-  const [activeStandardVersion, setActiveStandardVersion] = useState<string>('2026.1');
+  const [activeStandardVersion, setActiveStandardVersion] = useState<string>('');
 
   useEffect(() => {
     const handleResize = () => {

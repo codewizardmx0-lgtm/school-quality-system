@@ -1,0 +1,156 @@
+import React from 'react';
+
+export interface UnifiedTabItem<T extends string = string> {
+  id: T;
+  label: string;
+  icon?: React.ReactNode;
+  badge?: string | number;
+  badgeVariant?: 'default' | 'danger' | 'warning' | 'success';
+  disabled?: boolean;
+}
+
+interface UnifiedTabsProps<T extends string = string> {
+  items: Array<UnifiedTabItem<T>>;
+  activeId: T;
+  onChange: (id: T) => void;
+  size?: 'sm' | 'md';
+  fullWidth?: boolean;
+  variant?: 'pill' | 'solid';
+}
+
+/**
+ * مكوّن التبويبات الموحد (Unified Pill Tabs) عبر جميع البوابات الخمس.
+ * يمنع التفاف التبويبات إلى سطرين عبر تمرير أفقي ناعم (overflow-x: auto + hide-scrollbar).
+ */
+export function UnifiedTabs<T extends string = string>({
+  items,
+  activeId,
+  onChange,
+  size = 'md',
+  fullWidth = false,
+  variant = 'pill',
+}: UnifiedTabsProps<T>) {
+  const isSm = size === 'sm';
+
+  const getBadgeColors = (badgeVariant: UnifiedTabItem['badgeVariant'], isActive: boolean) => {
+    if (badgeVariant === 'danger') {
+      return {
+        bg: isActive && variant === 'solid' ? 'rgba(255, 255, 255, 0.22)' : 'var(--sem-danger-bg)',
+        color: isActive && variant === 'solid' ? '#FFFFFF' : 'var(--sem-danger-text)',
+      };
+    }
+    if (badgeVariant === 'warning') {
+      return {
+        bg: isActive && variant === 'solid' ? 'rgba(255, 255, 255, 0.22)' : 'var(--sem-warning-bg)',
+        color: isActive && variant === 'solid' ? '#FFFFFF' : 'var(--sem-warning-text)',
+      };
+    }
+    if (badgeVariant === 'success') {
+      return {
+        bg: isActive && variant === 'solid' ? 'rgba(255, 255, 255, 0.22)' : 'var(--sem-success-bg)',
+        color: isActive && variant === 'solid' ? '#FFFFFF' : 'var(--sem-success-text)',
+      };
+    }
+    if (isActive) {
+      return variant === 'solid'
+        ? { bg: 'rgba(255, 255, 255, 0.22)', color: '#FFFFFF' }
+        : { bg: 'var(--brand-soft-hover)', color: 'var(--brand-text)' };
+    }
+    return { bg: '#E2E8F0', color: '#475569' };
+  };
+
+  return (
+    <div
+      className="hide-scrollbar"
+      role="tablist"
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '4px',
+        padding: isSm ? '4px' : '5px',
+        backgroundColor: '#F1F5F9',
+        border: '1px solid #E2E8F0',
+        borderRadius: '9999px',
+        overflowX: 'auto',
+        overflowY: 'hidden',
+        WebkitOverflowScrolling: 'touch',
+        width: fullWidth ? '100%' : 'fit-content',
+        maxWidth: '100%',
+        boxSizing: 'border-box',
+      }}
+    >
+      {items.map((item) => {
+        const isActive = item.id === activeId;
+        const badgeStyle = item.badge !== undefined ? getBadgeColors(item.badgeVariant, isActive) : null;
+
+        const activeBg = variant === 'solid' ? 'var(--brand-primary)' : '#FFFFFF';
+        const activeColor = variant === 'solid' ? '#FFFFFF' : 'var(--brand-text)';
+        const activeBorder = variant === 'solid' ? '1px solid var(--brand-primary)' : '1px solid var(--brand-border)';
+        const activeShadow = variant === 'solid' ? 'var(--brand-glow)' : '0 2px 6px rgba(15, 23, 42, 0.08)';
+
+        return (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
+            disabled={item.disabled}
+            onClick={() => !item.disabled && onChange(item.id)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: isSm ? '5px' : '6px',
+              padding: isSm ? '6px 12px' : '8px 14px',
+              borderRadius: '9999px',
+              border: isActive ? activeBorder : '1px solid transparent',
+              backgroundColor: isActive ? activeBg : 'transparent',
+              color: isActive ? activeColor : '#64748B',
+              fontSize: isSm ? '12px' : '12.5px',
+              fontWeight: isActive ? 800 : 600,
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+              flex: fullWidth ? '1 0 auto' : undefined,
+              cursor: item.disabled ? 'not-allowed' : 'pointer',
+              opacity: item.disabled ? 0.5 : 1,
+              boxShadow: isActive ? activeShadow : 'none',
+              transition: 'all 0.16s ease',
+            }}
+          >
+            {item.icon && (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  color: isActive
+                    ? variant === 'solid'
+                      ? '#FFFFFF'
+                      : 'var(--brand-primary)'
+                    : '#64748B',
+                }}
+              >
+                {item.icon}
+              </span>
+            )}
+            <span>{item.label}</span>
+            {item.badge !== undefined && badgeStyle && (
+              <span
+                style={{
+                  fontSize: '11px',
+                  fontWeight: 800,
+                  padding: '1px 7px',
+                  borderRadius: '9999px',
+                  backgroundColor: badgeStyle.bg,
+                  color: badgeStyle.color,
+                  lineHeight: 1.4,
+                }}
+              >
+                {item.badge}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

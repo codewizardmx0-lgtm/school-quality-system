@@ -23,10 +23,12 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
   const [noteMetadata, setNoteMetadata] = useState<{ authorName?: string; updatedAt?: string } | null>(null);
   const [isSaved, setIsSaved] = useState<boolean>(false);
   const [isSavingNote, setIsSavingNote] = useState<boolean>(false);
+  const [noteError, setNoteError] = useState<string | null>(null);
 
   const handleSaveNotes = async () => {
     if (!principalNotes.trim()) return;
     setIsSavingNote(true);
+    setNoteError(null);
     try {
       const res = await evaluatorApi.saveInternalReviewNote(principalNotes.trim());
       setIsSaved(true);
@@ -37,7 +39,7 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
       setTimeout(() => setIsSaved(false), 3000);
     } catch (err: unknown) {
       const apiErr = err as { response?: { data?: { message?: string } }; message?: string };
-      alert('تعذر حفظ ملاحظات المراجعة: ' + (apiErr?.response?.data?.message || apiErr?.message));
+      setNoteError('تعذر حفظ ملاحظات المراجعة: ' + (apiErr?.response?.data?.message || apiErr?.message || 'خطأ غير متوقع'));
     } finally {
       setIsSavingNote(false);
     }
@@ -80,7 +82,8 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
   }, []);
 
   const schoolName = user?.school?.schoolName || dashboardData?.schoolInfo?.schoolName || 'مدرسة غير محددة';
-  const academicYear = dashboardData?.schoolInfo?.academicYear || '2026/2027';
+  const currentYear = new Date().getFullYear();
+  const academicYear = dashboardData?.schoolInfo?.academicYear || `${currentYear}/${currentYear + 1}`;
   const evaluatorName = user?.fullName || dashboardData?.schoolInfo?.currentEvaluator || 'مقيّم المدرسة';
   const finalTrackingCode = trackingCode || 'مسودة قيد المراجعة الداخلية';
 
@@ -336,6 +339,11 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
               {isSaved && (
                 <span style={{ fontSize: '11.5px', color: 'var(--brand-primary)', fontWeight: 700 }}>
                   ✓ تم حفظ ملاحظات المراجعة بنجاح
+                </span>
+              )}
+              {noteError && (
+                <span style={{ fontSize: '11.5px', color: 'var(--sem-danger-text)', fontWeight: 700 }}>
+                  {noteError}
                 </span>
               )}
             </div>
