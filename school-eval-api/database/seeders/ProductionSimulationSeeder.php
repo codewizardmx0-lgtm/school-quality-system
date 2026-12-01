@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\ProgressLevel;
+use App\Models\AuditLog;
 use App\Models\CompletionRequest;
 use App\Models\CompletionRequestItem;
 use App\Models\CycleParticipation;
@@ -26,6 +27,9 @@ use App\Models\Report;
 use App\Models\Role;
 use App\Models\School;
 use App\Models\SchoolDocument;
+use App\Models\SchoolEnrollmentMetric;
+use App\Models\SchoolFacility;
+use App\Models\SchoolStaffMetric;
 use App\Models\ScoreLevel;
 use App\Models\Standard;
 use App\Models\StandardVersion;
@@ -33,6 +37,7 @@ use App\Models\SupervisionDeficiencyNote;
 use App\Models\SupervisorNote;
 use App\Models\User;
 use App\Models\UserRole;
+use App\Services\AuditLoggerService;
 use App\Services\StandardManagementService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
@@ -76,8 +81,9 @@ class ProductionSimulationSeeder extends Seeder
         // 2. بناء الإصدارات المعيارية الثلاثة والدورات الثلاث بالترتيب المعتمد
         [$v2024, $v2025, $v2026, $cycle1, $cycle2, $cycle3] = $this->seedVersionsAndCycles();
 
-        // 3. تهيئة المدارس العشر (6 أمانة العاصمة + 4 محافظة تعز) والمستخدمين
+        // 3. تهيئة المدارس العشر (6 أمانة العاصمة + 4 محافظة تعز) والمستخدمين والإحصاءات المدرسية
         $schools = $this->seedTenSchools();
+        $this->seedSchoolMetricsAndFacilities($schools);
         [$usersByKey, $supervisorMinistry, $supervisorTaiz] = $this->seedUsers($schools, $passwordHash);
 
         // 4. تسجيل مشاركات المدارس العشر في الدورات الثلاث (30 صفاً في cycle_participations)
@@ -96,6 +102,9 @@ class ProductionSimulationSeeder extends Seeder
 
         // 6. بذر حالات المدارس العشر في الدورة الثالثة الجارية (v2025.1 - Active)
         $this->seedCycle3Scenarios($cycle3, $schools, $usersByKey, $supervisorMinistry, $supervisorTaiz);
+
+        // 7. بذر سجل التدقيق الأمني والإجرائي (> 25 سجلاً لتغذية الترقيم وسجل المتابعة)
+        $this->seedAuditLogs($schools, $usersByKey, $supervisorMinistry, $supervisorTaiz, $v2025);
     }
 
     /**
@@ -192,16 +201,32 @@ class ProductionSimulationSeeder extends Seeder
                 'source_description' => 'مسودة التحديث المعياري لعام 2026م قيد المراجعة في ورشة المعايير.',
             ]);
 
-            // إعادة معايرة وزن معيارين رئيسيين (+1% و -1%) بحيث يبقى المجموع الكلي 100%
+            // إعادة معايرة وزن معيارين رئيسيين (+1% و -1%) مع مواءمة المعايير الفرعية والمؤشرات التابعة لضمان التوازن الثلاثي 100%
             $draftStandards = Standard::where('version_id', $v2026->version_id)
+                ->with('subStandards')
                 ->orderBy('standard_id')
                 ->get();
 
             if ($draftStandards->count() >= 2) {
                 $std1 = $draftStandards[0];
                 $std2 = $draftStandards[1];
-                $std1->update(['weight' => round((float) $std1->weight + 1.00, 2)]);
-                $std2->update(['weight' => round((float) $std2->weight - 1.00, 2)]);
+                $sub1 = $std1->subStandards->sortBy('sub_standard_id')->first();
+                $sub2 = $std2->subStandards->sortBy('sub_standard_id')->first();
+
+                if ($sub1 && $sub2) {
+                    $standardService->updateWeights(
+                        $v2026,
+                        [
+                            ['standard_id' => $std1->standard_id, 'weight' => round((float) $std1->weight + 1.00, 2)],
+                            ['standard_id' => $std2->standard_id, 'weight' => round((float) $std2->weight - 1.00, 2)],
+                        ],
+                        null,
+                        [
+                            ['sub_standard_id' => $sub1->sub_standard_id, 'weight' => round((float) $sub1->weight + 1.00, 2)],
+                            ['sub_standard_id' => $sub2->sub_standard_id, 'weight' => round((float) $sub2->weight - 1.00, 2)],
+                        ]
+                    );
+                }
             }
 
             // تعديل عنوان ووصف مؤشرين في المسودة v2026.1
@@ -721,16 +746,23 @@ class ProductionSimulationSeeder extends Seeder
         Collection $ratedResults,
         int $schoolIdx
     ): void {
+        $planStatus = match (true) {
+            $schoolIdx === 2                   => 'Completed',
+            $schoolIdx === 1                   => 'Active',
+            in_array($schoolIdx, [3, 4, 5, 6, 7], true) => 'Submitted',
+            default                            => 'Draft',
+        };
+
         $plan = ImprovementPlan::create([
             'school_id'            => $school->school_id,
             'cycle_id'             => $cycle->cycle_id,
             'title'                => "خطة تحسين الجودة — {$school->school_name}",
             'plan_type'            => ImprovementPlan::TYPE_QUALITY_IMPROVEMENT,
             'version_number'       => 1,
-            'version_tag'          => 'خطة أساسية',
+            'version_tag'          => in_array($schoolIdx, [3, 4, 5, 6, 7], true) ? 'مرفوعة للمراجعة الوزارية' : 'خطة أساسية',
             'start_date'           => now()->subDays(30)->toDateString(),
             'end_date'             => now()->addMonths(5)->toDateString(),
-            'status'               => in_array($schoolIdx, [1, 2], true) ? 'Active' : 'Draft',
+            'status'               => $planStatus,
             'progress_description' => $schoolIdx === 2 ? ProgressLevel::Complete->value : ProgressLevel::Moderate->value,
             'created_by_user_id'   => $evaluator->user_id,
         ]);
@@ -738,7 +770,7 @@ class ProductionSimulationSeeder extends Seeder
         $lowResults = $ratedResults->filter(fn ($r) => $r->score !== null && $r->score <= 1)->take(3)->values();
         foreach ($lowResults as $k => $res) {
             $isDone = ($schoolIdx === 2) || ($schoolIdx === 1 && $k === 0);
-            $pct = $schoolIdx === 2 ? 100 : ($schoolIdx === 1 ? ($k === 0 ? 100 : 33) : 25);
+            $pct = $schoolIdx === 2 ? 100 : ($schoolIdx === 1 ? ($k === 0 ? 100 : ($k === 1 ? 40 : 25)) : 25);
 
             $area = ImprovementArea::create([
                 'result_id'    => $res->result_id,
@@ -1044,5 +1076,154 @@ class ProductionSimulationSeeder extends Seeder
         $phase = $attemptNo === 1 ? '01' : 'R' . ($attemptNo - 1);
         $crc = strtoupper(substr(hash('crc32b', "{$evaluationId}-{$attemptNo}-{$reportId}"), 0, 4));
         return "ARQ-{$year}-{$schoolCode}-{$phase}-{$crc}";
+    }
+
+    /**
+     * بذر بيانات الملف التعريفي وإحصاءات الكادر والطلاب والمرافق للمدارس العشر لتغذية السياق الاسترشادي.
+     */
+    private function seedSchoolMetricsAndFacilities(array $schools): void
+    {
+        $this->call(SchoolMetricsAndFacilitiesSeeder::class);
+
+        $academicYear = '2025/2026';
+        foreach ($schools as $idx => $school) {
+            if (in_array($idx, [1, 6], true)) {
+                continue;
+            }
+
+            $school->update([
+                'address'           => "الشارع العام — {$school->educational_district}، {$school->governorate}",
+                'phone'             => $school->governorate === 'محافظة تعز' ? ('0421' . str_pad((string) (1000 + $idx), 4, '0', STR_PAD_LEFT)) : ('0127' . str_pad((string) (1000 + $idx), 4, '0', STR_PAD_LEFT)),
+                'email'             => "school{$idx}@moe.edu.ye",
+                'educational_admin' => "{$school->educational_district} - {$school->governorate}",
+                'building_type'     => $school->school_type === 'private' ? 'مستأجر/مملوك أهلي' : 'حكومي',
+                'shift_type'        => 'صباحي',
+                'total_area'        => 3600 + ($idx * 150),
+                'built_up_area'     => 2100 + ($idx * 100),
+            ]);
+
+            $teachers = 18 + ($idx * 2);
+            SchoolStaffMetric::updateOrCreate(
+                ['school_id' => $school->school_id, 'academic_year' => $academicYear],
+                [
+                    'total_teachers'               => $teachers,
+                    'qualified_teachers_count'     => (int) round($teachers * 0.78),
+                    'permanent_teachers_count'     => (int) round($teachers * 0.75),
+                    'matched_specialization_count' => (int) round($teachers * 0.82),
+                    'total_admin_staff'            => 5,
+                    'total_service_staff'          => 3,
+                ]
+            );
+
+            $gradeDefs = $school->educational_stage === 'ثانوي (10-12)'
+                ? [
+                    ['level' => 'ثانوي', 'grade' => 'الأول ثانوي', 'classes' => 3, 'm' => 45, 'f' => 45],
+                    ['level' => 'ثانوي', 'grade' => 'الثاني ثانوي', 'classes' => 3, 'm' => 42, 'f' => 43],
+                    ['level' => 'ثانوي', 'grade' => 'الثالث ثانوي', 'classes' => 3, 'm' => 40, 'f' => 42],
+                ]
+                : [
+                    ['level' => 'أساسي', 'grade' => 'الصف السابع', 'classes' => 3, 'm' => 50, 'f' => 45],
+                    ['level' => 'أساسي', 'grade' => 'الصف الثامن', 'classes' => 3, 'm' => 48, 'f' => 44],
+                    ['level' => 'ثانوي', 'grade' => 'الأول ثانوي', 'classes' => 2, 'm' => 35, 'f' => 35],
+                ];
+
+            foreach ($gradeDefs as $g) {
+                SchoolEnrollmentMetric::updateOrCreate(
+                    [
+                        'school_id'       => $school->school_id,
+                        'academic_year'   => $academicYear,
+                        'education_level' => $g['level'],
+                        'grade_level'     => $g['grade'],
+                    ],
+                    [
+                        'classes_count'         => $g['classes'],
+                        'male_students_count'   => $g['m'],
+                        'female_students_count' => $g['f'],
+                        'special_needs_count'   => 2,
+                        'talented_count'        => 5,
+                    ]
+                );
+            }
+
+            $facilities = [
+                ['facility_type' => 'classroom', 'name' => 'فصول دراسية مجهزة', 'count' => 9 + $idx, 'is_usable' => true],
+                ['facility_type' => 'science_lab', 'name' => 'معمل العلوم', 'count' => 1, 'is_usable' => true],
+                ['facility_type' => 'computer_lab', 'name' => 'معمل الحاسوب', 'count' => 1, 'is_usable' => true],
+                ['facility_type' => 'library', 'name' => 'المكتبة المدرسية', 'count' => 1, 'is_usable' => true],
+                ['facility_type' => 'restroom', 'name' => 'دورات المياه', 'count' => 8, 'is_usable' => true],
+                ['facility_type' => 'safety_equipment', 'name' => 'معدات السلامة والطوارئ', 'count' => 5, 'is_usable' => true],
+            ];
+
+            foreach ($facilities as $f) {
+                SchoolFacility::updateOrCreate(
+                    [
+                        'school_id'     => $school->school_id,
+                        'facility_type' => $f['facility_type'],
+                        'name'          => $f['name'],
+                    ],
+                    [
+                        'count'     => $f['count'],
+                        'is_usable' => $f['is_usable'],
+                        'details'   => null,
+                    ]
+                );
+            }
+        }
+    }
+
+    /**
+     * بذر سجل التدقيق الأمني وسجل المتابعة لتغطية الترقيم (> 25 صفاً) ومراقبة الأحداث الفعلية.
+     */
+    private function seedAuditLogs(
+        array $schools,
+        array $usersByKey,
+        User $supervisorMinistry,
+        User $supervisorTaiz,
+        StandardVersion $activeVersion
+    ): void {
+        if (AuditLog::count() >= 25) {
+            return;
+        }
+
+        $admin = $usersByKey['admin'];
+        $standardsManager = $usersByKey['standards_manager'];
+
+        $entries = [
+            [$admin->user_id, null, AuditLoggerService::ACTION_LOGIN_SUCCESS, User::class, $admin->user_id, 'تسجيل دخول مدير النظام إلى البوابة المركزية', 5],
+            [$standardsManager->user_id, null, AuditLoggerService::ACTION_STANDARD_VERSION_ACTIVATED, StandardVersion::class, $activeVersion->version_id, 'تفعيل الإصدار المعياري v2025.1 وأرشفة v2024.1 تلقائياً', 10],
+            [$supervisorMinistry->user_id, $schools[1]->school_id, AuditLoggerService::ACTION_EVALUATION_DIRECT_CLOSED, Evaluation::class, 1, 'إغلاق المراجعة الإشرافية لمدرسة بلقيس الثانوية للبنات بحالة مكتمل', 15],
+            [$supervisorMinistry->user_id, $schools[2]->school_id, AuditLoggerService::ACTION_EVALUATION_DIRECT_CLOSED, Evaluation::class, 2, 'إغلاق المراجعة الإشرافية لمدرسة أروى النموذجية للبنات بحالة مكتمل', 20],
+            [$supervisorTaiz->user_id, $schools[4]->school_id, AuditLoggerService::ACTION_COMPLETION_RESUBMITTED, CompletionRequest::class, 2, 'إعادة رفع الاستكمال الثاني R2 من مدرسة تعز النموذجية للبنات', 30],
+            [$supervisorMinistry->user_id, $schools[5]->school_id, AuditLoggerService::ACTION_COMPLETION_CREATED, CompletionRequest::class, 3, 'إصدار طلب استكمال مفتوح لمدارس الرشيد الحديثة الأهلية (4 بنود)', 35],
+            [$supervisorTaiz->user_id, $schools[6]->school_id, AuditLoggerService::ACTION_COMPLETION_RESUBMITTED, CompletionRequest::class, 4, 'إعادة رفع الاستكمال الأول R1 من مدرسة الفاروق الأساسية للبنين', 40],
+            [$supervisorTaiz->user_id, $schools[7]->school_id, AuditLoggerService::ACTION_COMPLETION_CREATED, CompletionRequest::class, 6, 'إصدار طلب استكمال ثانٍ لمدرسة السعيد الثانوية', 45],
+            [null, null, AuditLoggerService::ACTION_LOGIN_FAILED, User::class, null, 'محاولة تسجيل دخول فاشلة لاسم مستخدم غير مصرح به', 50],
+            [null, null, AuditLoggerService::ACTION_LOGIN_FAILED, User::class, null, 'محاولة دخول بكلمة مرور غير صحيحة لحساب اختباري', 55],
+        ];
+
+        foreach ($schools as $idx => $school) {
+            $evalUser = $usersByKey["eval_{$idx}"];
+            $entries[] = [$evalUser->user_id, $school->school_id, AuditLoggerService::ACTION_LOGIN_SUCCESS, User::class, $evalUser->user_id, "تسجيل دخول مقيّم الجودة للمدرسة رقم {$idx}", 60 + ($idx * 5)];
+            $entries[] = [$evalUser->user_id, $school->school_id, AuditLoggerService::ACTION_EVALUATION_SCORED, EvaluationResult::class, $idx, "رصد تقديرات مؤشرات الأداء لمدرسة {$school->school_name}", 65 + ($idx * 5)];
+            if ($idx <= 7) {
+                $entries[] = [$evalUser->user_id, $school->school_id, AuditLoggerService::ACTION_EVALUATION_SUBMITTED, Evaluation::class, $idx, "رفع ملف التقييم الذاتي لمدرسة {$school->school_name} إلى المراجعة الوزارية", 70 + ($idx * 5)];
+            }
+        }
+
+        foreach ($entries as [$userId, $schoolId, $action, $targetType, $targetId, $desc, $minsAgo]) {
+            AuditLog::create([
+                'user_id'        => $userId,
+                'school_id'      => $schoolId,
+                'action'         => $action,
+                'description_ar' => $desc,
+                'target_type'    => $targetType,
+                'target_id'      => $targetId,
+                'old_values'     => null,
+                'new_values'     => ['simulation' => true],
+                'ip_address'     => '127.0.0.1',
+                'user_agent'     => 'ProductionSimulationSeeder/1.0',
+                'created_at'     => now()->subMinutes($minsAgo),
+            ]);
+        }
     }
 }

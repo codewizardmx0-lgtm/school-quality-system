@@ -251,7 +251,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="أدخل اسم المستخدم (مثال: quality_belqees)"
+                  placeholder="أدخل اسم المستخدم (مثال: evaluator_school_1 أو supervisor_ministry)"
                   disabled={isSubmitting}
                   style={{
                     width: '100%',
