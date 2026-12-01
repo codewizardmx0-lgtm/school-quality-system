@@ -98,7 +98,13 @@ class DemoEvaluationSeeder extends Seeder
         $this->cleanSchoolEvaluationData((int) $schoolFarouq->school_id, (int) $evalFarouq->evaluation_id);
 
         // أ. رصد كافة المؤشرات الـ 109 بدرجات متنوعة (62 بدرجة 3، 32 بدرجة 2، 10 بدرجة 1، 5 بدرجة 0)
-        $allIndicators = Indicator::orderBy('indicator_id')->get();
+        $versionId = (int) ($cycle->version_id ?? \App\Models\StandardVersion::where('status', 'Active')->value('version_id') ?? 1);
+        $scoreLevelMap = \App\Models\ScoreLevel::where('standard_version_id', $versionId)
+            ->pluck('score_level_id', 'score_value')
+            ->all();
+        $allIndicators = Indicator::whereHas('subStandard.standard', fn ($q) => $q->where('version_id', $versionId))
+            ->orderBy('indicator_id')
+            ->get();
 
         $lowScoreResults = [];
         $ratedResults = [];
@@ -115,8 +121,9 @@ class DemoEvaluationSeeder extends Seeder
                 $score = 3; // 62 مؤشراً بمستوى متقدم
             }
 
+            $targetScoreLevelId = $scoreLevelMap[$score] ?? ($score + 1);
             $descriptor = IndicatorScoreDescriptor::where('indicator_id', $ind->indicator_id)
-                ->where('score_level_id', $score + 1)
+                ->where('score_level_id', $targetScoreLevelId)
                 ->first()
                 ?? IndicatorScoreDescriptor::where('indicator_id', $ind->indicator_id)->first()
                 ?? IndicatorScoreDescriptor::first();
