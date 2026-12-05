@@ -4,6 +4,7 @@ import { AiRecommendationCard } from './AiRecommendationCard';
 import { AdoptSuggestionModal } from './AdoptSuggestionModal';
 import { FormulaSuggestionsSection } from './FormulaSuggestionsSection';
 import { AiDiscrepancyReviewTab } from './AiDiscrepancyReviewTab';
+import { EvidenceAiInspectorTab } from './EvidenceAiInspectorTab';
 import { useToast } from '../../../admin/components/common/useToast';
 import { ToastNotification } from '../../../admin/components/common/ToastNotification';
 import { PageHeader } from '../../../../components/ui/PageHeader';
@@ -12,6 +13,7 @@ import { EvaluationWorkflowStepper } from '../common/EvaluationWorkflowStepper';
 import type { AiInitiative, EvaluatorScreen } from '../../api/evaluationTypes';
 import {
   Sparkles,
+  FileSearch,
   TrendingUp,
   AlertTriangle,
   Target,
@@ -45,7 +47,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
   } = useAiAnalysis();
 
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
-  const [activeView, setActiveView] = useState<'suggestions' | 'ai' | 'audit'>('suggestions');
+  const [activeView, setActiveView] = useState<'suggestions' | 'inspector' | 'ai' | 'audit'>('suggestions');
   const [aiViewMode, setAiViewMode] = useState<'table' | 'cards'>('table');
   const { toasts, addToast, dismissToast } = useToast();
 
@@ -88,6 +90,11 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
             icon: <Lightbulb size={16} />,
           },
           {
+            id: 'inspector',
+            label: 'فحص الشواهد (AI — MVP)',
+            icon: <FileSearch size={16} />,
+          },
+          {
             id: 'ai',
             label: 'المساعد الذكي والتحليل النوعي',
             icon: <Sparkles size={16} />,
@@ -104,6 +111,12 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
         <FormulaSuggestionsSection
           readOnly={readOnly}
           onNavigateToPlans={() => onNavigate('improvement-plan')}
+          onToast={(type, msg) => addToast(type, msg)}
+        />
+      ) : activeView === 'inspector' ? (
+        <EvidenceAiInspectorTab
+          readOnly={readOnly}
+          onNavigate={onNavigate}
           onToast={(type, msg) => addToast(type, msg)}
         />
       ) : activeView === 'audit' ? (

@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Api\V1\Concerns\ResolvesEvaluatorContext;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
+use App\Models\AiEvidenceInspection;
 use App\Models\DocumentVersion;
 use App\Models\EvidenceLink;
 use App\Models\Indicator;
 use App\Models\IndicatorEvidenceRequirement;
 use App\Models\SchoolDocument;
+use App\Services\AI\EvidenceTemplateResolver;
 use App\Services\EvaluationLockChecker;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -535,7 +537,18 @@ class EvaluatorEvidenceController extends Controller
 
         $versions = $query->orderBy('id', 'desc')->get();
 
-        $evidencesList = $versions->map(function ($ver) use ($evaluation) {
+        $versionIds = $versions->pluck('id')->all();
+        $inspectionsByVersion = !empty($versionIds)
+            ? AiEvidenceInspection::where('school_id', $schoolId)
+                ->whereIn('document_version_id', $versionIds)
+                ->orderByDesc('inspection_id')
+                ->get()
+                ->unique('document_version_id')
+                ->keyBy('document_version_id')
+            : collect();
+        $templateResolver = app(EvidenceTemplateResolver::class);
+
+        $evidencesList = $versions->map(function ($ver) use ($evaluation, $inspectionsByVersion, $templateResolver) {
             $links = EvidenceLink::where('document_version_id', $ver->id)
                 ->where('evaluation_id', $evaluation->evaluation_id)
                 ->with('indicator.subStandard.standard')
@@ -566,6 +579,9 @@ class EvaluatorEvidenceController extends Controller
                 default   => 'شاهد توثيقي',
             };
 
+            $latestInsp = $inspectionsByVersion->get($ver->id);
+            $isPilotEligible = $links->contains(fn ($l) => $l->indicator && $templateResolver->isWithinCurrentPilot($l->indicator));
+
             return [
                 'id'                       => $ver->id,
                 'linkId'                   => $link?->id,
@@ -591,6 +607,15 @@ class EvaluatorEvidenceController extends Controller
                 'uploadedBy'               => $ver->document?->creator?->full_name ?? 'مسؤول الجودة',
                 'verificationStatus'       => $ver->version_no > 2 ? 'NeedsReplacement' : 'Compliant',
                 'verificationStatusArabic' => $ver->version_no > 2 ? 'يتطلب استبدال' : 'مطابق ومعتمد داخلياً',
+                'isAiPilotEligible'        => $isPilotEligible,
+                'latestAiInspection'       => $latestInsp ? [
+                    'inspectionId'     => (int) $latestInsp->inspection_id,
+                    'complianceStatus' => $latestInsp->compliance_status,
+                    'complianceScore'  => (int) $latestInsp->compliance_score,
+                    'aiProvider'       => $latestInsp->ai_provider,
+                    'templateId'       => $latestInsp->template_id,
+                    'inspectedAt'      => $latestInsp->inspected_at?->toIso8601String(),
+                ] : null,
             ];
         });
 

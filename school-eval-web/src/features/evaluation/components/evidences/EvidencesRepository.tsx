@@ -15,6 +15,8 @@ import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog
 import { UploadEvidenceModal } from './UploadEvidenceModal';
 import { DocumentVersionsModal } from './DocumentVersionsModal';
 import { OldEvidenceVersionsView } from './OldEvidenceVersionsView';
+import { EvidenceInspectionModal } from './EvidenceInspectionModal';
+import { useEvidenceAiInspector } from '../../hooks/useEvidenceAiInspector';
 import { useAuth } from '../../../auth/AuthContext';
 import { extractApiErrorMessage } from '../../../../api/apiTypes';
 import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
@@ -117,10 +119,39 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
   const [selectedEvidenceForLinking, setSelectedEvidenceForLinking] = useState<EvidenceItem | null>(null);
   const [editModalEvidence, setEditModalEvidence] = useState<EvidenceItem | null>(null);
   const [versionsModalEvidence, setVersionsModalEvidence] = useState<EvidenceItem | null>(null);
+  const [aiInspectEvidence, setAiInspectEvidence] = useState<EvidenceItem | null>(null);
   const [isLinkModalOpen, setIsLinkModalOpen] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const { toasts, addToast, dismissToast } = useToast();
   const { user } = useAuth();
+
+  const {
+    selectedInspection,
+    setSelectedInspection,
+    inspectingVersionId,
+    isLoadingInspection,
+    inspectError,
+    setInspectError,
+    pendingPrivacy,
+    loadInspection,
+    requestInspect,
+    confirmPrivacyAndInspect,
+    cancelPrivacyPrompt,
+  } = useEvidenceAiInspector((res) => {
+    addToast('success', `تم فحص الشاهد بنسبة تطابق ${res.complianceScore}%.`);
+    fetchEvidences();
+  });
+
+  const handleOpenAiInspect = (ev: EvidenceItem) => {
+    setAiInspectEvidence(ev);
+    setInspectError(null);
+    setSelectedInspection(null);
+    if (ev.latestAiInspection) {
+      void loadInspection(ev.id);
+    } else if (!effectiveReadOnly) {
+      void requestInspect(ev, 'STD-01-1');
+    }
+  };
 
   useEffect(() => {
     if (activeTab === 'versions') {
@@ -1222,6 +1253,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
         onReplaceVersion={(docId) => handleOpenUpload(docId)}
         onViewVersions={(evidence) => setVersionsModalEvidence(evidence)}
         onDeleteUnlinked={handleDeleteUnlinked}
+        onInspectAi={handleOpenAiInspect}
       />
 
         </>
@@ -1283,6 +1315,33 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
         isLoading={isDeletingUnlinked}
         onConfirm={confirmDeleteUnlinked}
         onCancel={() => setPendingDeleteEvidence(null)}
+      />
+      <EvidenceInspectionModal
+        isOpen={aiInspectEvidence !== null}
+        evidence={aiInspectEvidence}
+        inspection={selectedInspection}
+        isLoading={isLoadingInspection || inspectingVersionId === aiInspectEvidence?.id}
+        error={inspectError}
+        readOnly={effectiveReadOnly}
+        onReInspect={
+          aiInspectEvidence && !effectiveReadOnly
+            ? () => void requestInspect(aiInspectEvidence, 'STD-01-1')
+            : undefined
+        }
+        onClose={() => {
+          setAiInspectEvidence(null);
+          setSelectedInspection(null);
+        }}
+      />
+      <ConfirmationDialog
+        isOpen={pendingPrivacy !== null}
+        variant="info"
+        title="تأكيد الخصوصية قبل فحص الشاهد"
+        message="سيتم فحص هذا الملف (PDF/صورة) استرشادياً مقارنةً بالقالب الرسمي STD-01-1 دون تعديل أي درجة رسمية (BR-AI-01)، وتُجرّد البيانات التعريفية قدر الإمكان وفق (BR-AI-02). هل تود المتابعة؟"
+        confirmLabel="موافق — ابدأ الفحص الاستشاري"
+        cancelLabel="إلغاء"
+        onConfirm={() => void confirmPrivacyAndInspect()}
+        onCancel={cancelPrivacyPrompt}
       />
     </div>
   );

@@ -39,6 +39,8 @@ import type {
   DiscrepancyAuditResponse,
   HistoricalTrendData,
   AuditHubData,
+  AiMvpScopeResponse,
+  AiEvidenceInspectionResult,
 } from './evaluationTypes';
 
 export const evaluatorApi = {
@@ -1063,5 +1065,35 @@ export const evaluatorApi = {
   async addAuditIndicatorReviewNote(indicatorId: number, text: string): Promise<JsonRecord> {
     const response = await post<JsonRecord>(`/evaluator/audit-hub/indicators/${indicatorId}/review-note`, { text });
     return response.data!;
+  },
+
+  /**
+   * 37. GET /api/v1/ai/mvp-scope
+   * Fetch Slice 12 Phase 1 MVP scope & active AI provider summary
+   */
+  async getAiMvpScope(): Promise<AiMvpScopeResponse> {
+    const response = await get<AiMvpScopeResponse>('/ai/mvp-scope');
+    return response.data!;
+  },
+
+  /**
+   * 38. POST /api/v1/ai/evidences/{versionId}/inspect
+   * Run Stage 1 AI compliance inspection for an evidence version
+   */
+  async inspectEvidenceAi(
+    versionId: number,
+    payload?: { indicatorId?: number; templateId?: string }
+  ): Promise<AiEvidenceInspectionResult> {
+    const response = await post<AiEvidenceInspectionResult>(`/ai/evidences/${versionId}/inspect`, payload || {});
+    return response.data!;
+  },
+
+  /**
+   * 39. GET /api/v1/ai/evidences/{versionId}/inspection
+   * Fetch latest Stage 1 AI inspection result for an evidence version
+   */
+  async getEvidenceAiInspection(versionId: number): Promise<AiEvidenceInspectionResult | null> {
+    const response = await get<AiEvidenceInspectionResult | null>(`/ai/evidences/${versionId}/inspection`);
+    return response.data ?? null;
   },
 };
