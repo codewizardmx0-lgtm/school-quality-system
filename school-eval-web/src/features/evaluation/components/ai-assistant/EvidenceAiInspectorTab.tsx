@@ -198,7 +198,9 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
               {mvpScope?.scope.phaseLabel ?? 'الفحص الاستشاري لقوالب Word المعتمدة (.docx)'}
             </h2>
             <p style={{ margin: '4px 0 0 0', fontSize: '12.5px', opacity: 0.92 }}>
-              يدعم النظام <strong>5 قوالب Word (.docx)</strong> ومؤشراتها المحورية: 2-1-1 • 3-1-2 • 5-2-4 • 4-2-5 • 1-6
+              يدعم النظام <strong>5 قوالب Word (.docx)</strong> ومؤشراتها المحورية:{' '}
+              <bdi dir="ltr">2-1-1</bdi> • <bdi dir="ltr">3-1-2</bdi> • <bdi dir="ltr">5-2-4</bdi> •{' '}
+              <bdi dir="ltr">4-2-5</bdi> • <bdi dir="ltr">1-6</bdi>
             </p>
           </div>
         </div>
@@ -291,7 +293,7 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
                       {tpl.templateId}
                     </span>
                     <span style={{ fontSize: '11px', fontWeight: 700, color: '#065F46', backgroundColor: '#DCFCE7', padding: '2px 7px', borderRadius: '6px' }}>
-                      مؤشر {tpl.indicatorCode}
+                      مؤشر <bdi dir="ltr">{tpl.indicatorCode}</bdi>
                     </span>
                   </div>
                   <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0F172A', lineHeight: 1.45 }}>
@@ -487,7 +489,7 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
                       )}
                     </div>
                     <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
-                      {ev.fileName} • المؤشر الأساسي: {ev.indicatorCode}
+                      {ev.fileName} • المؤشر الأساسي: <bdi dir="ltr">{ev.indicatorCode}</bdi>
                     </div>
                   </div>
 
