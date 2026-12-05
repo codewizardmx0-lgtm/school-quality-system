@@ -26,7 +26,7 @@ use ZipArchive;
 
 /**
  * اختبارات الشريحة 12 النهائية:
- * - القوالب الخمسة المعتمدة (.docx RTL) ومؤشراتها (2-1-1, 3-1-2, 5-2-4, 4-2-5, 1-6)
+ * - القوالب الخمسة المعتمدة (.docx RTL) ومؤشراتها (2-1-1, 3-1-2, 1-2-7, 4-2-5, 1-6)
  * - التحويل التلقائي بين Google AI Studio (AIza) وVertex AI Express (AQ.) وOpenAI-Compatible وFallback
  * - حصر الفحص على .docx (422 للـ PDF/الصور) + PiiSanitizer + التكامل مع المرحلة 2 وcase_6.
  */
@@ -227,7 +227,7 @@ class Slice12AiMvpFeatureTest extends TestCase
         $res = $this->getJson('/api/v1/ai/mvp-scope');
         $res->assertStatus(200)
             ->assertJsonPath('data.scope.supportedTemplates', ['STD-01-1', 'STD-02-2', 'STD-07-2', 'STD-05-3', 'STD-06-1'])
-            ->assertJsonPath('data.scope.supportedIndicators', ['2-1-1', '3-1-2', '5-2-4', '4-2-5', '1-6'])
+            ->assertJsonPath('data.scope.supportedIndicators', ['2-1-1', '3-1-2', '1-2-7', '4-2-5', '1-6'])
             ->assertJsonPath('data.scope.allowedFormats.0', 'docx')
             ->assertJsonPath('data.provider.hasLiveKey', true)
             ->assertJsonPath('data.provider.supportsBinary', false)
@@ -532,9 +532,9 @@ class Slice12AiMvpFeatureTest extends TestCase
                 'text'     => 'قالب تقرير تنفيذ ورشة تدريبية وتطوير مهني أثناء الخدمة STD-02-2 عنوان الورشة المدرب الأهداف المحاور مخرجات وتوصيات المتابعة كشف حضور وتوقيع المشاركين واعتماد مدير المدرسة.',
             ],
             [
-                'code'     => '5-2-4',
+                'code'     => '1-2-7',
                 'template' => 'STD-07-2',
-                'text'     => 'محضر التحليل الإحصائي لنتائج الطلاب والخطة العلاجية STD-07-2 توزيع فئات المتفوقين والمتعثرين والتشخيص الجذري لأسباب ضعف التحصيل وحصص تقوية وعلاجية وتقارير متابعة واعتماد مدير المدرسة.',
+                'text'     => 'تقرير المراقبة الدورية لأداء المدرسة وخطة التحسين والتطوير STD-07-2 آلية وأدوات المراجعة الدورية وبطاقة الزيارة ونتائج وتقارير الأداء والفجوة المرصودة وخطة التحسين والتطوير والإجراءات التصحيحية واعتماد مدير المدرسة.',
             ],
             [
                 'code'     => '4-2-5',
@@ -716,5 +716,60 @@ class Slice12AiMvpFeatureTest extends TestCase
         $this->getJson("/api/v1/ai/evidences/{$this->pilotDocxVersion->id}/inspection")
             ->assertStatus(200)
             ->assertJsonPath('data.complianceScore', 25);
+    }
+
+    public function test_cross_standard_template_mismatch_is_rejected_and_empty_template_guard_label_is_distinct(): void
+    {
+        Sanctum::actingAs($this->evaluator);
+
+        // 1. رفض فحص مؤشر 2-1-1 (STD-01) بقالب STD-07-2 (STD-07) عبر الحدود المعيارية
+        $mismatchRes = $this->postJson("/api/v1/ai/evidences/{$this->pilotDocxVersion->id}/inspect", [
+            'templateId'  => 'STD-07-2',
+            'indicatorId' => $this->pilotIndicator->indicator_id,
+        ]);
+        $mismatchRes->assertStatus(422);
+
+        // 2. التحقق من عودة المتطلبات المرتبطة في mvp-scope لقالب STD-07-2 (1-2-7)
+        $scopeRes = $this->getJson('/api/v1/ai/mvp-scope');
+        $scopeRes->assertStatus(200);
+        $tpl7 = collect($scopeRes->json('data.scope.templates'))->firstWhere('templateId', 'STD-07-2');
+        $this->assertNotNull($tpl7);
+        $this->assertSame('STD-07', $tpl7['standardCode']);
+        $this->assertSame('1-2-7', $tpl7['indicatorCode']);
+        $this->assertNotEmpty($tpl7['requirements']);
+
+        // 3. تنزيل قالب STD-06-1 فارغ وفحصه كما هو -> يُفعل حارس القالب الفارغ بتسمية واضحة
+        $dlRes = $this->get('/api/v1/evidences/templates/STD-06-1/download');
+        $dlRes->assertStatus(200);
+        $rawDocx = (string) file_get_contents($dlRes->getFile()->getPathname());
+
+        $rel = "test_slice12/empty_std061_{$this->school->school_id}.docx";
+        Storage::disk('local')->put($rel, $rawDocx);
+        $doc = \App\Models\SchoolDocument::create([
+            'school_id'          => $this->school->school_id,
+            'document_type'      => 'minutes',
+            'title'              => 'قالب STD-06-1 فارغ',
+            'created_by_user_id' => $this->evaluator->user_id,
+        ]);
+        $emptyVer = DocumentVersion::create([
+            'school_id'          => $this->school->school_id,
+            'school_document_id' => $doc->id,
+            'version_no'         => 1,
+            'is_current'         => true,
+            'file_name'          => 'STD-06-1_template.docx',
+            'storage_uri'        => $rel,
+            'file_size'          => strlen($rawDocx),
+            'mime_type'          => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        ]);
+
+        $ind16 = $this->findIndicatorByCode('1-6');
+        $guardRes = $this->postJson("/api/v1/ai/evidences/{$emptyVer->id}/inspect", [
+            'templateId'  => 'STD-06-1',
+            'indicatorId' => $ind16->indicator_id,
+        ]);
+        $guardRes->assertStatus(201)
+            ->assertJsonPath('data.complianceStatus', 'non_compliant')
+            ->assertJsonPath('data.isEmptyTemplateGuard', true)
+            ->assertJsonPath('data.aiProviderLabel', 'حارس القالب الفارغ (لم يُرسل لـ Gemini — أضف بيانات فعلية)');
     }
 }

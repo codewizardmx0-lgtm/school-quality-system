@@ -556,22 +556,50 @@ class EvaluatorEvidenceController extends Controller
         $evidencesList = $versions->map(function ($ver) use ($evaluation, $inspectionsByVersion, $templateResolver) {
             $links = EvidenceLink::where('document_version_id', $ver->id)
                 ->where('evaluation_id', $evaluation->evaluation_id)
-                ->with('indicator.subStandard.standard')
+                ->with(['indicator.subStandard.standard', 'indicator.evidenceRequirements'])
                 ->get();
             $link = $links->first();
             $isUnlinked = ($link === null);
 
-            $linkedIndicators = $links->map(fn ($l) => [
-                'linkId'              => $l->id,
-                'indicatorId'         => $l->indicator_id,
-                'indicatorCode'       => $l->indicator?->code ?? '',
-                'indicatorTitle'      => $l->indicator?->name ?? '',
-                'standardId'          => $l->indicator?->subStandard?->standard?->standard_id,
-                'standardCode'        => $l->indicator?->subStandard?->standard?->code ?? '',
-                'standardName'        => $l->indicator?->subStandard?->standard?->name ?? '',
-                'justification'       => $l->justification ?? '',
-                'coveredRequirements' => $l->covered_requirements ?? [],
-            ])->values()->all();
+            $coveredReqLabels = [];
+            $linkedIndicators = $links->map(function ($l) use (&$coveredReqLabels) {
+                $reqsById = $l->indicator?->evidenceRequirements?->keyBy('requirement_id') ?? collect();
+                $coveredIds = array_map('intval', $l->covered_requirements ?? []);
+                $coveredDetails = collect($coveredIds)
+                    ->map(fn ($rid) => $reqsById->get($rid))
+                    ->filter()
+                    ->map(function ($r) use (&$coveredReqLabels) {
+                        $coveredReqLabels[] = $r->title;
+                        return [
+                            'requirementId' => (int) $r->requirement_id,
+                            'title'         => $r->title,
+                            'required'      => (bool) $r->required,
+                        ];
+                    })
+                    ->values()
+                    ->all();
+
+                $allReqs = $l->indicator?->evidenceRequirements?->map(fn ($r) => [
+                    'requirementId' => (int) $r->requirement_id,
+                    'title'         => $r->title,
+                    'required'      => (bool) $r->required,
+                ])->values()->all() ?? [];
+
+                return [
+                    'linkId'                     => $l->id,
+                    'indicatorId'                => $l->indicator_id,
+                    'indicatorCode'              => $l->indicator?->code ?? '',
+                    'indicatorTitle'             => $l->indicator?->name ?? '',
+                    'standardId'                 => $l->indicator?->subStandard?->standard?->standard_id,
+                    'standardCode'               => $l->indicator?->subStandard?->standard?->code ?? '',
+                    'standardName'               => $l->indicator?->subStandard?->standard?->name ?? '',
+                    'justification'              => $l->justification ?? '',
+                    'coveredRequirements'        => $l->covered_requirements ?? [],
+                    'coveredRequirementsDetails' => $coveredDetails,
+                    'indicatorRequirements'      => $allReqs,
+                ];
+            })->values()->all();
+            $coveredReqLabels = array_values(array_unique($coveredReqLabels));
 
             $docType = $ver->document?->document_type ?? 'evidence';
             $docTypeArabic = match ($docType) {
@@ -618,6 +646,7 @@ class EvaluatorEvidenceController extends Controller
                 'description'              => $ver->document?->description ?? '',
                 'justification'            => $link?->justification ?? '',
                 'linkedIndicators'         => $linkedIndicators,
+                'coveredRequirementLabels' => $coveredReqLabels,
                 'uploadedAt'               => $ver->created_at?->toDateString() ?? $ver->document?->created_at?->toDateString(),
                 'uploadedBy'               => $ver->document?->creator?->full_name ?? 'مسؤول الجودة',
                 'verificationStatus'       => $ver->version_no > 2 ? 'NeedsReplacement' : 'Compliant',
@@ -1034,7 +1063,7 @@ class EvaluatorEvidenceController extends Controller
 
         $mdPath = $realDir . DIRECTORY_SEPARATOR . 'TEMPLATE.md';
         if ($docxService->supportsDocxTemplate($templateCode) && is_file($mdPath)) {
-            $headerMeta = $this->resolveTemplateHeaderMetadata($request);
+            $headerMeta = $this->resolveTemplateHeaderMetadata($request, $templateCode);
             $docxPath = $docxService->generateDocxFromMarkdown(
                 $templateCode,
                 (string) file_get_contents($mdPath),
@@ -1076,7 +1105,7 @@ class EvaluatorEvidenceController extends Controller
      *
      * @return array<string, string|null>
      */
-    private function resolveTemplateHeaderMetadata(Request $request): array
+    private function resolveTemplateHeaderMetadata(Request $request, ?string $templateCode = null): array
     {
         $user = $request->user();
         $school = ($user && $user->school_id) ? School::find((int) $user->school_id) : null;
@@ -1130,14 +1159,25 @@ class EvaluatorEvidenceController extends Controller
             }
         }
 
+        $requirementsLabel = null;
+        if ($templateCode !== null) {
+            $resolver = app(\App\Services\AI\EvidenceTemplateResolver::class);
+            $ctx = $resolver->resolveContext(null, $templateCode);
+            $reqTitles = array_map(fn ($r) => $r['title'], $ctx['requirements'] ?? []);
+            if (!empty($reqTitles)) {
+                $requirementsLabel = implode(' + ', $reqTitles);
+            }
+        }
+
         return [
-            'schoolName'      => $school?->school_name,
-            'schoolCode'      => $school?->identification_data,
-            'location'        => !empty($locationParts) ? implode(' — ', $locationParts) : null,
-            'cycleLabel'      => $cycleLabel,
-            'standardVersion' => $standardVersion?->version_no,
-            'evaluatorName'   => $evaluatorName,
-            'principalName'   => $principalName,
+            'schoolName'        => $school?->school_name,
+            'schoolCode'        => $school?->identification_data,
+            'location'          => !empty($locationParts) ? implode(' — ', $locationParts) : null,
+            'cycleLabel'        => $cycleLabel,
+            'standardVersion'   => $standardVersion?->version_no,
+            'evaluatorName'     => $evaluatorName,
+            'principalName'     => $principalName,
+            'requirementsLabel' => $requirementsLabel,
         ];
     }
 }

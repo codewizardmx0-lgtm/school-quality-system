@@ -31,7 +31,8 @@ class DocxTemplateService
      *     cycleLabel?: string|null,
      *     standardVersion?: string|null,
      *     evaluatorName?: string|null,
-     *     principalName?: string|null
+     *     principalName?: string|null,
+     *     requirementsLabel?: string|null
      * } $headerMeta
      */
     public function generateDocxFromMarkdown(string $templateCode, string $markdown, array $headerMeta = []): string
@@ -82,6 +83,7 @@ class DocxTemplateService
         $standardVersion = $this->valueOrPlaceholder($meta['standardVersion'] ?? null);
         $evaluatorName = $this->valueOrPlaceholder($meta['evaluatorName'] ?? null);
         $principalName = $this->valueOrPlaceholder($meta['principalName'] ?? null);
+        $requirementsLabel = $this->valueOrPlaceholder($meta['requirementsLabel'] ?? null);
 
         $lines = preg_split("/\r\n|\n|\r/", $markdown) ?: [];
         foreach ($lines as &$line) {
@@ -92,6 +94,8 @@ class DocxTemplateService
                 $line = "* **المحافظة / المديرية:** {$location}";
             } elseif (str_starts_with($trimmed, '* **الدورة التقييمية والعام الدراسي:**')) {
                 $line = "* **الدورة التقييمية والعام الدراسي:** {$cycleLabel} — **إصدار المعايير:** {$standardVersion}";
+            } elseif (str_starts_with($trimmed, '* **المتطلب المرتبط بالقالب:**')) {
+                $line = "* **المتطلب المرتبط بالقالب:** {$requirementsLabel}";
             } elseif (str_starts_with($trimmed, '* **مقيّم المدرسة:**')) {
                 $line = "* **مقيّم المدرسة:** {$evaluatorName} | **مدير المدرسة:** {$principalName}";
             }

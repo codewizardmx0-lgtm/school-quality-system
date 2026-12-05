@@ -319,6 +319,14 @@ export interface LinkedIndicatorBrief {
   standardName?: string;
   justification?: string;
   coveredRequirements?: number[];
+  coveredRequirementsDetails?: AiTemplateRequirement[];
+  indicatorRequirements?: AiTemplateRequirement[];
+}
+
+export interface AiTemplateRequirement {
+  requirementId: number;
+  title: string;
+  required: boolean;
 }
 
 export interface EvidenceItem {
@@ -342,6 +350,7 @@ export interface EvidenceItem {
   description?: string;
   justification?: string;
   linkedIndicators?: LinkedIndicatorBrief[];
+  coveredRequirementLabels?: string[];
   uploadedAt: string;
   uploadedBy: string;
   verificationStatus: VerificationTagStatus;
@@ -359,9 +368,12 @@ export interface AiTemplateScopeItem {
   templateId: string;
   title: string;
   standardCode: string;
+  standardName?: string;
   indicatorCode: string;
   indicatorId?: number | null;
   indicatorName: string;
+  requirements?: AiTemplateRequirement[];
+  requirementsSummary?: string;
   downloadFileName: string;
 }
 
@@ -382,6 +394,8 @@ export interface AiEvidenceInspectionResult {
   indicatorCode: string;
   indicatorName?: string | null;
   templateId?: string | null;
+  requirements?: AiTemplateRequirement[];
+  isEmptyTemplateGuard?: boolean;
   aiProvider: string;
   aiProviderLabel: string;
   complianceStatus: AiComplianceStatus;

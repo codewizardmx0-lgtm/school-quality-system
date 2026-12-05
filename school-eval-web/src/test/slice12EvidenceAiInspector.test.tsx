@@ -44,7 +44,7 @@ describe('Slice 12 Finalized 5-Template DOCX Evidence AI Inspector UI', () => {
         phase: 2,
         phaseLabel: 'الفحص الاستشاري لقوالب Word المعتمدة (.docx)',
         supportedTemplates: ['STD-01-1', 'STD-02-2', 'STD-07-2', 'STD-05-3', 'STD-06-1'],
-        supportedIndicators: ['2-1-1', '3-1-2', '5-2-4', '4-2-5', '1-6'],
+        supportedIndicators: ['2-1-1', '3-1-2', '1-2-7', '4-2-5', '1-6'],
         allowedFormats: ['docx'],
         templates: [
           {
@@ -65,10 +65,10 @@ describe('Slice 12 Finalized 5-Template DOCX Evidence AI Inspector UI', () => {
           },
           {
             templateId: 'STD-07-2',
-            title: 'قالب محضر التحليل الإحصائي لنتائج الطلاب والخطة العلاجية',
-            standardCode: 'STD-04',
-            indicatorCode: '5-2-4',
-            indicatorName: 'العمل على رفع مستوى التحصيل الدراسي للمتعلمين',
+            title: 'قالب تقرير المراقبة الدورية لأداء المدرسة وخطة التحسين والتطوير',
+            standardCode: 'STD-07',
+            indicatorCode: '1-2-7',
+            indicatorName: 'مراقبة أداء المدرسة بصفة دورية',
             downloadFileName: 'STD-07-2_template.docx',
           },
           {
@@ -222,7 +222,7 @@ describe('Slice 12 Finalized 5-Template DOCX Evidence AI Inspector UI', () => {
   it('hides inspection triggers when readOnly=true and resolves all 5 indicator mappings in evidenceTemplates.ts', async () => {
     expect(findEvidenceTemplate('2-1-1')?.id).toBe('STD-01-1');
     expect(findEvidenceTemplate('3-1-2')?.id).toBe('STD-02-2');
-    expect(findEvidenceTemplate('5-2-4', 'STD-04')?.id).toBe('STD-07-2');
+    expect(findEvidenceTemplate('1-2-7', 'STD-07')?.id).toBe('STD-07-2');
     expect(findEvidenceTemplate('4-2-5')?.id).toBe('STD-05-3');
     expect(findEvidenceTemplate('1-6')?.id).toBe('STD-06-1');
     expect(isCoreDocxTemplate('STD-07-2')).toBe(true);

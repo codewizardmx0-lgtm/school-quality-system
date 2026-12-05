@@ -12,7 +12,7 @@ use App\Models\IndicatorScoreDescriptor;
  * النطاق المعتمد:
  * - STD-01-1 <-> 2-1-1 (الخطة العامة السنوية للمدرسة ومحضر المشاركة المجتمعية)
  * - STD-02-2 <-> 3-1-2 (تقرير تنفيذ ورشة تدريبية وتطوير مهني أثناء الخدمة)
- * - STD-07-2 <-> 5-2-4 (محضر التحليل الإحصائي لنتائج الطلاب والخطة العلاجية)
+ * - STD-07-2 <-> 1-2-7 (تقرير المراقبة الدورية لأداء المدرسة وخطة التحسين والتطوير)
  * - STD-05-3 <-> 4-2-5 (خطة الدفاع المدني والأمن والسلامة المدرسية وإجراءات الإخلاء)
  * - STD-06-1 <-> 1-6   (محاضر مجالس الآباء والأمهات وسجل زيارات أولياء الأمور)
  */
@@ -41,7 +41,7 @@ class EvidenceTemplateResolver
             'standardCode'   => 'STD-01',
             'title'          => 'قالب الخطة العامة السنوية للمدرسة ومحضر المشاركة المجتمعية',
             'indicatorCode'  => '2-1-1',
-            'aliases'        => ['2-1-1', '1-1-2'],
+            'aliases'        => ['2-1-1'],
             'expectedElements' => [
                 [
                     'label'    => 'بطاقة تعريف الشاهد والربط بالمعيار (STD-01 / الخطة العامة)',
@@ -67,7 +67,7 @@ class EvidenceTemplateResolver
             'standardCode'   => 'STD-02',
             'title'          => 'قالب تقرير تنفيذ ورشة تدريبية وتطوير مهني أثناء الخدمة',
             'indicatorCode'  => '3-1-2',
-            'aliases'        => ['3-1-2', '2-1-3', '2-2-1', '2-2-2'],
+            'aliases'        => ['3-1-2'],
             'expectedElements' => [
                 [
                     'label'    => 'بطاقة تعريف الشاهد والربط بالمعيار (STD-02 / التطوير المهني)',
@@ -90,26 +90,26 @@ class EvidenceTemplateResolver
         'STD-07-2' => [
             'templateId'     => 'STD-07-2',
             'standardFolder' => 'STD-07',
-            'standardCode'   => 'STD-04',
-            'title'          => 'قالب محضر التحليل الإحصائي لنتائج الطلاب والخطة العلاجية',
-            'indicatorCode'  => '5-2-4',
-            'aliases'        => ['5-2-4', '4-2-5', '7-2-1', '7-2-2'],
+            'standardCode'   => 'STD-07',
+            'title'          => 'قالب تقرير المراقبة الدورية لأداء المدرسة وخطة التحسين والتطوير',
+            'indicatorCode'  => '1-2-7',
+            'aliases'        => ['1-2-7'],
             'expectedElements' => [
                 [
-                    'label'    => 'بطاقة تعريف الشاهد والربط بالتحصيل الدراسي والخطة العلاجية',
-                    'keywords' => ['التحليل', 'الإحصائي', 'نتائج', 'الطلاب', 'العلاجية', 'التحصيل', '5-2-4', 'STD-07-2'],
+                    'label'    => 'بطاقة تعريف الشاهد والربط بالمراقبة الدورية لأداء المدرسة (STD-07 / 1-2-7)',
+                    'keywords' => ['المراقبة', 'الدورية', 'أداء', 'المدرسة', 'التحسين', 'التطوير', 'STD-07', '1-2-7', 'STD-07-2'],
                 ],
                 [
-                    'label'    => 'محضر اجتماع تحليل النتائج وتوزيع فئات التحصيل',
-                    'keywords' => ['محضر', 'اجتماع', 'اختبارات', 'المتفوقين', 'المتوسطين', 'المتعثرين', 'النسبة'],
+                    'label'    => 'آلية المراقبة الدورية وأدوات قياس الأداء المدرسي',
+                    'keywords' => ['آلية', 'أدوات', 'بطاقة', 'الزيارة', 'تقارير', 'المراجعة', 'الدورية'],
                 ],
                 [
-                    'label'    => 'التشخيص الجذري لأسباب ضعف التحصيل الدراسي',
-                    'keywords' => ['التشخيص', 'أسباب', 'ضعف', 'المتعلمين', 'المعلمين', 'الأسرة', 'المناهج'],
+                    'label'    => 'نتائج المراقبة الدورية وتقارير الأداء والفجوات المرصودة',
+                    'keywords' => ['نتائج', 'النتيجة', 'تقارير', 'الأداء', 'الفجوة', 'التحدي', 'التقييم'],
                 ],
                 [
-                    'label'    => 'القرارات التنفيذية للخطة العلاجية واعتماد اللجنة والإدارة',
-                    'keywords' => ['تقوية', 'علاجية', 'متابعة', 'دورية', 'تقارير', 'لجنة', 'اعتماد', 'مدير'],
+                    'label'    => 'خطة التحسين والتطوير والإجراءات التصحيحية واعتماد الإدارة',
+                    'keywords' => ['خطة', 'التحسين', 'التطوير', 'التصحيحية', 'المسؤول', 'الزمني', 'اعتماد', 'مدير'],
                 ],
             ],
         ],
@@ -119,7 +119,7 @@ class EvidenceTemplateResolver
             'standardCode'   => 'STD-05',
             'title'          => 'قالب خطة الدفاع المدني والأمن والسلامة المدرسية وإجراءات الإخلاء',
             'indicatorCode'  => '4-2-5',
-            'aliases'        => ['4-2-5', '5-2-4', '5-1-3', '5-1-4'],
+            'aliases'        => ['4-2-5'],
             'expectedElements' => [
                 [
                     'label'    => 'بطاقة تعريف الشاهد والربط بالأمن والسلامة والطوارئ',
@@ -145,7 +145,7 @@ class EvidenceTemplateResolver
             'standardCode'   => 'STD-06',
             'title'          => 'قالب محاضر مجالس الآباء والأمهات وسجل زيارات أولياء الأمور',
             'indicatorCode'  => '1-6',
-            'aliases'        => ['1-6', '6-1', '6-1-1', '6-1-2', '6-1-3'],
+            'aliases'        => ['1-6'],
             'expectedElements' => [
                 [
                     'label'    => 'بطاقة تعريف الشاهد والربط بمجلس الآباء والشراكة المجتمعية',
@@ -172,6 +172,7 @@ class EvidenceTemplateResolver
      */
     public function isWithinCurrentPilot(?Indicator $indicator, ?string $requestedTemplateId = null): bool
     {
+        $normalizedTpl = null;
         if ($requestedTemplateId !== null && trim($requestedTemplateId) !== '') {
             $normalizedTpl = strtoupper(trim($requestedTemplateId));
             if (!isset(self::SUPPORTED_TEMPLATES[$normalizedTpl])) {
@@ -180,10 +181,19 @@ class EvidenceTemplateResolver
         }
 
         if ($indicator !== null) {
-            return $this->resolveTemplateIdForIndicator($indicator) !== null;
+            $resolved = $this->resolveTemplateIdForIndicator($indicator);
+            if ($resolved === null) {
+                return false;
+            }
+
+            if ($normalizedTpl !== null && $resolved !== $normalizedTpl) {
+                return false;
+            }
+
+            return true;
         }
 
-        return $requestedTemplateId !== null && trim($requestedTemplateId) !== '';
+        return $normalizedTpl !== null;
     }
 
     /**
@@ -230,22 +240,36 @@ class EvidenceTemplateResolver
      */
     public function getSupportedTemplates(): array
     {
-        $indicatorsByCode = Indicator::whereIn(
-            'code',
-            array_column(self::SUPPORTED_TEMPLATES, 'indicatorCode')
-        )->get()->keyBy('code');
+        $indicatorsByCode = Indicator::with([
+            'subStandard.standard',
+            'evidenceRequirements' => fn ($q) => $q->orderBy('display_order'),
+        ])
+            ->whereIn('code', array_column(self::SUPPORTED_TEMPLATES, 'indicatorCode'))
+            ->get()
+            ->keyBy('code');
 
         $list = [];
         foreach (self::SUPPORTED_TEMPLATES as $templateId => $cfg) {
             $ind = $indicatorsByCode->get($cfg['indicatorCode']);
+            $requirements = $ind
+                ? $ind->evidenceRequirements->map(fn ($r) => [
+                    'requirementId' => (int) $r->requirement_id,
+                    'title'         => $r->title,
+                    'required'      => (bool) $r->required,
+                ])->values()->all()
+                : [];
+
             $list[] = [
-                'templateId'       => $templateId,
-                'title'            => $cfg['title'],
-                'standardCode'     => $cfg['standardCode'],
-                'indicatorCode'    => $cfg['indicatorCode'],
-                'indicatorId'      => $ind?->indicator_id,
-                'indicatorName'    => $ind?->name ?? $cfg['title'],
-                'downloadFileName' => "{$templateId}_قالب.docx",
+                'templateId'          => $templateId,
+                'title'               => $cfg['title'],
+                'standardCode'        => $cfg['standardCode'],
+                'standardName'        => $ind?->subStandard?->standard?->name ?? $cfg['standardCode'],
+                'indicatorCode'       => $cfg['indicatorCode'],
+                'indicatorId'         => $ind?->indicator_id,
+                'indicatorName'       => $ind?->name ?? $cfg['title'],
+                'requirements'        => $requirements,
+                'requirementsSummary' => implode(' + ', array_map(fn ($r) => $r['title'], $requirements)),
+                'downloadFileName'    => "{$templateId}_قالب.docx",
             ];
         }
 

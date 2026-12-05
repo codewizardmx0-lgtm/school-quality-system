@@ -12,7 +12,7 @@
 | :-: | :--- | :--- | :---: | :--- |
 | 1 | [`STD-01-1`](./evidence_templates/STD-01/STD-01-1/TEMPLATE.md) | `STD-01` الإدارة المدرسية | **`2-1-1`** | ترجمة الرؤية والرسالة إلى خطط استراتيجية وتنفيذية |
 | 2 | [`STD-02-2`](./evidence_templates/STD-02/STD-02-2/TEMPLATE.md) | `STD-02` المعلمون والكوادر | **`3-1-2`** | خطة تدريب المعلمين وفقاً للاحتياجات التدريبية |
-| 3 | [`STD-07-2`](./evidence_templates/STD-07/STD-07-2/TEMPLATE.md) | `STD-04`/`STD-07` نواتج التعلم والجودة | **`5-2-4`** | العمل على رفع مستوى التحصيل الدراسي للمتعلمين *(الخطة العلاجية والتحليل الإحصائي)* |
+| 3 | [`STD-07-2`](./evidence_templates/STD-07/STD-07-2/TEMPLATE.md) | `STD-07` ضمان الجودة والتحسين المستمر | **`1-2-7`** | مراقبة أداء المدرسة بصفة دورية *(تقرير المراقبة الدورية وخطة التحسين)* |
 | 4 | [`STD-05-3`](./evidence_templates/STD-05/STD-05-3/TEMPLATE.md) | `STD-05` البيئة المدرسية | **`4-2-5`** | خطة للطوارئ والإخلاء والتدريب عليها بالمدرسة *(الأمن والسلامة)* |
 | 5 | [`STD-06-1`](./evidence_templates/STD-06/STD-06-1/TEMPLATE.md) | `STD-06` الشراكة المجتمعية | **`1-6`** | تفعيل مجلس الآباء أو الأمهات بالمدرسة |
 
@@ -23,7 +23,7 @@
 1. **التوليد الديناميكي لملفات `.docx` الرسمية بالعربية (`RTL`):**
    - خدمة `DocxTemplateService` في Laravel تولّد ملفات `.docx` صالحة ومنسقة باتجاه عربي (`w:bidi`, `w:rtl`, `w:bidiVisual`) عبر `ZipArchive` مباشرة من ملفات `TEMPLATE.md` دون حزم خارجية إضافية.
    - نقطة النهاية [`GET /api/v1/evidences/templates/{templateCode}/download`](../school-eval-api/routes/api/evaluator.php) تُنزّل `.docx` جاهزاً للقوالب الخمسة المعتمدة (مع الإبقاء على تنزيل `.zip`/`.md` لبقية القوالب العشرة)، وتُربط بأزرار التحميل في الواجهة عبر `apiClient.get(..., { responseType: 'blob' })`.
-   - تحديث مطابقة الرموز في [`evidenceTemplates.ts`](../school-eval-web/src/features/evaluation/data/evidenceTemplates.ts) لتربط المؤشرات الخمسة (`2-1-1`, `3-1-2`, `5-2-4`, `4-2-5`, `1-6`) بقوالبها الصحيحة في نافذة [`EvidenceUploader.tsx`](../school-eval-web/src/features/evaluation/components/self-evaluation/EvidenceUploader.tsx).
+   - تحديث مطابقة الرموز في [`evidenceTemplates.ts`](../school-eval-web/src/features/evaluation/data/evidenceTemplates.ts) لتربط المؤشرات الخمسة (`2-1-1`, `3-1-2`, `1-2-7`, `4-2-5`, `1-6`) بقوالبها الصحيحة في نافذة [`EvidenceUploader.tsx`](../school-eval-web/src/features/evaluation/components/self-evaluation/EvidenceUploader.tsx).
 
 2. **حصر الفحص الذكي على قوالب `.docx` (وتأجيل `PDF` والصور):**
    - [`AiTextExtractor`](../school-eval-api/app/Services/AI/AiTextExtractor.php) و[`EvidenceAiInspectorService`](../school-eval-api/app/Services/AI/EvidenceAiInspectorService.php) يستخلصان النصوص من `.docx` (والمحتوى النصي) حصراً.

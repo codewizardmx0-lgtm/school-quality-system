@@ -44,6 +44,12 @@ export function resolveEvidenceTemplateId(ev: EvidenceItem): string | null {
     }
   }
 
+  const hay = `${ev.fileName || ''} ${ev.title || ''}`;
+  const match = hay.match(/\b(STD-(?:01-1|02-2|05-3|06-1|07-2))\b/i);
+  if (match) {
+    return match[1].toUpperCase();
+  }
+
   return null;
 }
 

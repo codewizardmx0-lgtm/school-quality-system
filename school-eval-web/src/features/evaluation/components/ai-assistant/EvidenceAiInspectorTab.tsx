@@ -28,6 +28,10 @@ const DEFAULT_FIVE_TEMPLATES: AiTemplateScopeItem[] = [
     standardCode: 'STD-01',
     indicatorCode: '2-1-1',
     indicatorName: 'ترجمة الرؤية والرسالة إلى خطط استراتيجية وتنفيذية',
+    requirements: [
+      { requirementId: 0, title: 'نسخة الخطة', required: true },
+      { requirementId: 0, title: 'تقارير تنفيذ الخطة', required: true },
+    ],
     downloadFileName: 'STD-01-1_template.docx',
   },
   {
@@ -36,14 +40,24 @@ const DEFAULT_FIVE_TEMPLATES: AiTemplateScopeItem[] = [
     standardCode: 'STD-02',
     indicatorCode: '3-1-2',
     indicatorName: 'خطة تدريب المعلمين وفقاً للاحتياجات التدريبية',
+    requirements: [
+      { requirementId: 0, title: 'دراسة الاحتياجات التدريبية', required: true },
+      { requirementId: 0, title: 'خطة التدريب', required: true },
+    ],
     downloadFileName: 'STD-02-2_template.docx',
   },
   {
     templateId: 'STD-07-2',
-    title: 'قالب محضر التحليل الإحصائي لنتائج الطلاب والخطة العلاجية',
-    standardCode: 'STD-04',
-    indicatorCode: '5-2-4',
-    indicatorName: 'العمل على رفع مستوى التحصيل الدراسي للمتعلمين',
+    title: 'قالب تقرير المراقبة الدورية لأداء المدرسة وخطة التحسين والتطوير',
+    standardCode: 'STD-07',
+    indicatorCode: '1-2-7',
+    indicatorName: 'مراقبة أداء المدرسة بصفة دورية',
+    requirements: [
+      { requirementId: 0, title: 'آلية المراقبة الدورية', required: true },
+      { requirementId: 0, title: 'نتائج المراقبة الدورية', required: true },
+      { requirementId: 0, title: 'تقارير الأداء الدورية', required: true },
+      { requirementId: 0, title: 'خطة التحسين والتطوير', required: true },
+    ],
     downloadFileName: 'STD-07-2_template.docx',
   },
   {
@@ -52,6 +66,11 @@ const DEFAULT_FIVE_TEMPLATES: AiTemplateScopeItem[] = [
     standardCode: 'STD-05',
     indicatorCode: '4-2-5',
     indicatorName: 'خطة للطوارئ والإخلاء والتدريب عليها بالمدرسة',
+    requirements: [
+      { requirementId: 0, title: 'خطط الطوارئ والإخلاء', required: true },
+      { requirementId: 0, title: 'خطة التدريب', required: true },
+      { requirementId: 0, title: 'أدبيات التدريب', required: true },
+    ],
     downloadFileName: 'STD-05-3_template.docx',
   },
   {
@@ -60,6 +79,11 @@ const DEFAULT_FIVE_TEMPLATES: AiTemplateScopeItem[] = [
     standardCode: 'STD-06',
     indicatorCode: '1-6',
     indicatorName: 'تفعيل مجلس الآباء أو الأمهات بالمدرسة',
+    requirements: [
+      { requirementId: 0, title: 'سجل مجلس الآباء/الأمهات', required: true },
+      { requirementId: 0, title: 'خطة مجلس الآباء/الأمهات', required: true },
+      { requirementId: 0, title: 'محضر تشكيل مجلس الآباء أو الأمهات', required: true },
+    ],
     downloadFileName: 'STD-06-1_template.docx',
   },
 ];
@@ -199,7 +223,7 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
             </h2>
             <p style={{ margin: '4px 0 0 0', fontSize: '12.5px', opacity: 0.92 }}>
               يدعم النظام <strong>5 قوالب Word (.docx)</strong> ومؤشراتها المحورية:{' '}
-              <bdi dir="ltr">2-1-1</bdi> • <bdi dir="ltr">3-1-2</bdi> • <bdi dir="ltr">5-2-4</bdi> •{' '}
+              <bdi dir="ltr">2-1-1</bdi> • <bdi dir="ltr">3-1-2</bdi> • <bdi dir="ltr">1-2-7</bdi> •{' '}
               <bdi dir="ltr">4-2-5</bdi> • <bdi dir="ltr">1-6</bdi>
             </p>
           </div>
@@ -288,9 +312,9 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
                 }}
               >
                 <div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '4px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '4px', flexWrap: 'wrap' }}>
                     <span style={{ fontSize: '11px', fontWeight: 800, fontFamily: 'monospace', color: '#1E40AF', backgroundColor: '#DBEAFE', padding: '2px 7px', borderRadius: '6px' }}>
-                      {tpl.templateId}
+                      {tpl.templateId} ({tpl.standardCode})
                     </span>
                     <span style={{ fontSize: '11px', fontWeight: 700, color: '#065F46', backgroundColor: '#DCFCE7', padding: '2px 7px', borderRadius: '6px' }}>
                       مؤشر <bdi dir="ltr">{tpl.indicatorCode}</bdi>
@@ -299,6 +323,30 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
                   <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0F172A', lineHeight: 1.45 }}>
                     {tpl.title}
                   </div>
+                  {tpl.requirements && tpl.requirements.length > 0 && (
+                    <div style={{ marginTop: '6px', display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                      {tpl.requirements.slice(0, 3).map((req, rIdx) => (
+                        <span
+                          key={`${tpl.templateId}-req-${rIdx}`}
+                          style={{
+                            fontSize: '10px',
+                            fontWeight: 600,
+                            color: '#475569',
+                            backgroundColor: '#E2E8F0',
+                            padding: '1px 6px',
+                            borderRadius: '4px',
+                          }}
+                        >
+                          {req.title}
+                        </span>
+                      ))}
+                      {tpl.requirements.length > 3 && (
+                        <span style={{ fontSize: '10px', color: '#64748B', fontWeight: 600 }}>
+                          +{tpl.requirements.length - 3}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <button
@@ -489,7 +537,10 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
                       )}
                     </div>
                     <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
-                      {ev.fileName} • المؤشر الأساسي: <bdi dir="ltr">{ev.indicatorCode}</bdi>
+                      {ev.fileName} • المعيار: {ev.standardCode} • المؤشر: <bdi dir="ltr">{ev.indicatorCode}</bdi>
+                      {ev.coveredRequirementLabels && ev.coveredRequirementLabels.length > 0 && (
+                        <> • المتطلب: {ev.coveredRequirementLabels.join('، ')}</>
+                      )}
                     </div>
                   </div>
 

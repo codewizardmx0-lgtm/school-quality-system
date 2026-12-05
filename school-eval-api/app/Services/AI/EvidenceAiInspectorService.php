@@ -184,7 +184,10 @@ class EvidenceAiInspectorService
      */
     public function formatInspectionResponse(AiEvidenceInspection $inspection): array
     {
-        $inspection->loadMissing(['indicator', 'documentVersion.document']);
+        $inspection->loadMissing([
+            'indicator.evidenceRequirements' => fn ($q) => $q->orderBy('display_order'),
+            'documentVersion.document',
+        ]);
 
         $statusLabel = match ($inspection->compliance_status) {
             AiEvidenceInspection::STATUS_COMPLIANT     => 'مطابق للقالب والمتطلبات',
@@ -197,6 +200,21 @@ class EvidenceAiInspectorService
             ?? $this->templateResolver->resolveTemplateIdForIndicator($inspection->indicator)
             ?? EvidenceTemplateResolver::PILOT_TEMPLATE_ID;
 
+        $isEmptyTemplateGuard = !empty($inspection->raw_response_meta['emptyTemplateGuard']);
+        $aiProviderLabel = match (true) {
+            $isEmptyTemplateGuard => 'حارس القالب الفارغ (لم يُرسل لـ Gemini — أضف بيانات فعلية)',
+            $inspection->ai_provider === 'deterministic-fallback' => 'الوضع المحلي الاحتياطي (بدون API خارجي)',
+            default => $inspection->ai_provider,
+        };
+
+        $requirements = $inspection->indicator
+            ? $inspection->indicator->evidenceRequirements->map(fn ($r) => [
+                'requirementId' => (int) $r->requirement_id,
+                'title'         => $r->title,
+                'required'      => (bool) $r->required,
+            ])->values()->all()
+            : [];
+
         return [
             'inspectionId'          => (int) $inspection->inspection_id,
             'documentVersionId'     => (int) $inspection->document_version_id,
@@ -205,10 +223,10 @@ class EvidenceAiInspectorService
             'indicatorCode'         => $inspection->indicator?->code ?? EvidenceTemplateResolver::PILOT_INDICATOR_CODE,
             'indicatorName'         => $inspection->indicator?->name,
             'templateId'            => $resolvedTemplate,
+            'requirements'          => $requirements,
+            'isEmptyTemplateGuard'  => $isEmptyTemplateGuard,
             'aiProvider'            => $inspection->ai_provider,
-            'aiProviderLabel'       => $inspection->ai_provider === 'deterministic-fallback'
-                ? 'الوضع المحلي الاحتياطي (بدون API خارجي)'
-                : $inspection->ai_provider,
+            'aiProviderLabel'       => $aiProviderLabel,
             'complianceStatus'      => $inspection->compliance_status,
             'complianceStatusLabel' => $statusLabel,
             'complianceScore'       => (int) $inspection->compliance_score,
@@ -251,7 +269,7 @@ class EvidenceAiInspectorService
     private function outOfScopeMessage(): string
     {
         return 'الفحص الذكي مضبوط حالياً على القوالب الخمسة المعتمدة ومؤشراتها: '
-            . 'STD-01-1 (2-1-1)، STD-02-2 (3-1-2)، STD-07-2 (5-2-4)، STD-05-3 (4-2-5)، STD-06-1 (1-6). '
+            . 'STD-01-1 (2-1-1)، STD-02-2 (3-1-2)، STD-07-2 (1-2-7)، STD-05-3 (4-2-5)، STD-06-1 (1-6). '
             . 'يرجى اختيار القالب المناسب أو ربط الشاهد بأحد هذه المؤشرات.';
     }
 
