@@ -7,10 +7,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
 use App\Models\AiEvidenceInspection;
 use App\Models\DocumentVersion;
+use App\Models\EvaluationCycle;
 use App\Models\EvidenceLink;
 use App\Models\Indicator;
 use App\Models\IndicatorEvidenceRequirement;
+use App\Models\School;
 use App\Models\SchoolDocument;
+use App\Models\StandardVersion;
+use App\Models\User;
 use App\Services\AI\DocxTemplateService;
 use App\Services\AI\EvidenceTemplateResolver;
 use App\Services\EvaluationLockChecker;
@@ -1004,6 +1008,7 @@ class EvaluatorEvidenceController extends Controller
      * تنزيل قالب شاهد رسمي بصيغة Word (.docx) للقوالب الخمسة المعتمدة، أو أرشيف ZIP/MD لبقية القوالب.
      */
     public function downloadEvidenceTemplate(
+        Request $request,
         string $templateCode,
         DocxTemplateService $docxService
     ): mixed {
@@ -1029,9 +1034,11 @@ class EvaluatorEvidenceController extends Controller
 
         $mdPath = $realDir . DIRECTORY_SEPARATOR . 'TEMPLATE.md';
         if ($docxService->supportsDocxTemplate($templateCode) && is_file($mdPath)) {
+            $headerMeta = $this->resolveTemplateHeaderMetadata($request);
             $docxPath = $docxService->generateDocxFromMarkdown(
                 $templateCode,
-                (string) file_get_contents($mdPath)
+                (string) file_get_contents($mdPath),
+                $headerMeta
             );
 
             return response()
@@ -1062,5 +1069,75 @@ class EvaluatorEvidenceController extends Controller
         }
 
         return ApiResponse::notFound('لم يتم العثور على ملفات القالب.');
+    }
+
+    /**
+     * استخلاص بيانات الترويسة للمدرسة والدورة وإصدار المعايير والمقيّم والمدير للتعبئة التلقائية في القالب.
+     *
+     * @return array<string, string|null>
+     */
+    private function resolveTemplateHeaderMetadata(Request $request): array
+    {
+        $user = $request->user();
+        $school = ($user && $user->school_id) ? School::find((int) $user->school_id) : null;
+
+        $activeCycle = EvaluationCycle::where('status', 'Active')
+            ->when($school && $school->governorate, function ($q) use ($school) {
+                $q->where(function ($sub) use ($school) {
+                    $sub->whereNull('scope_governorate')
+                        ->orWhere('scope_governorate', $school->governorate);
+                });
+            })
+            ->latest('cycle_id')
+            ->first()
+            ?? EvaluationCycle::latest('cycle_id')->first();
+
+        $standardVersion = ($activeCycle && $activeCycle->version_id)
+            ? StandardVersion::find((int) $activeCycle->version_id)
+            : (StandardVersion::where('status', StandardVersion::STATUS_ACTIVE)->orderByDesc('version_id')->first()
+                ?? StandardVersion::orderByDesc('version_id')->first());
+
+        $locationParts = array_filter([
+            $school?->governorate,
+            $school?->educational_district,
+        ], fn ($v) => is_string($v) && trim($v) !== '');
+
+        $cycleLabel = null;
+        if ($activeCycle) {
+            $cycleLabel = trim($activeCycle->name . ($activeCycle->academic_year ? " ({$activeCycle->academic_year})" : ''));
+        }
+
+        $evaluatorName = null;
+        $principalName = null;
+
+        if ($school) {
+            if ($user && $user->hasRole('school_evaluator')) {
+                $evaluatorName = $user->full_name;
+            } else {
+                $evaluatorName = User::where('school_id', $school->school_id)
+                    ->where('status', 'Active')
+                    ->whereHas('roles', fn ($q) => $q->where('role_name', 'school_evaluator'))
+                    ->value('full_name');
+            }
+
+            if ($user && $user->hasRole('school_principal')) {
+                $principalName = $user->full_name;
+            } else {
+                $principalName = User::where('school_id', $school->school_id)
+                    ->where('status', 'Active')
+                    ->whereHas('roles', fn ($q) => $q->where('role_name', 'school_principal'))
+                    ->value('full_name');
+            }
+        }
+
+        return [
+            'schoolName'      => $school?->school_name,
+            'schoolCode'      => $school?->identification_data,
+            'location'        => !empty($locationParts) ? implode(' — ', $locationParts) : null,
+            'cycleLabel'      => $cycleLabel,
+            'standardVersion' => $standardVersion?->version_no,
+            'evaluatorName'   => $evaluatorName,
+            'principalName'   => $principalName,
+        ];
     }
 }

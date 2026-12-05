@@ -47,6 +47,16 @@ class PiiSanitizer
                     $clean = str_ireplace($withoutPrefix, $schoolAlias, $clean);
                 }
             }
+
+            // إخفاء المحافظة والمديرية التعليمية لتعزيز الخصوصية المؤسسية (BR-AI-02)
+            $geoVariants = array_filter([
+                $school->governorate ?? null,
+                $school->educational_district ?? null,
+            ], fn ($v) => is_string($v) && mb_strlen(trim($v)) >= 4);
+
+            foreach ($geoVariants as $geo) {
+                $clean = str_ireplace(trim($geo), '[نطاق-جغرافي]', $clean);
+            }
         }
 
         // 2. إخفاء الأسماء الشخصية المعروفة (مثل أسماء المقيمين أو المديرين)

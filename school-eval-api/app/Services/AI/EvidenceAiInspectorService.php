@@ -12,8 +12,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * خدمة المرحلة الأولى: فحص الشواهد بالذكاء الاصطناعي الاستشاري (EvidenceAiInspectorService).
  *
- * تقرأ ملفات Word (.docx) والنصوص حصراً، تعقّم الهوية (PII)، تفحصها مقابل القوالب الخمسة الرسمية
- * ومتطلبات المؤشر عبر Gemini/OpenAI أو البديل الحتمي المحلي، وتحفظ النتيجة معزولة تماماً (BR-AI-01).
+ * تقرأ ملفات Word (.docx) والنصوص حصراً، تفصل الشرح والأمثلة والترويسة الآلية لكشف القالب الفارغ،
+ * تعقّم الهوية (PII)، تفحص المحتوى الفعلي مقابل القالب ومؤشره، وتحفظ النتيجة معزولة (BR-AI-01).
  */
 class EvidenceAiInspectorService
 {
@@ -21,7 +21,8 @@ class EvidenceAiInspectorService
         private readonly PiiSanitizer $sanitizer,
         private readonly EvidenceTemplateResolver $templateResolver,
         private readonly AiTextExtractor $textExtractor,
-        private readonly AiGatewayService $gateway
+        private readonly AiGatewayService $gateway,
+        private readonly ?TemplateBoilerplateCleaner $boilerplateCleaner = null
     ) {
     }
 
@@ -68,12 +69,48 @@ class EvidenceAiInspectorService
 
         $context = $this->templateResolver->resolveContext($indicator, $requestedTemplate);
         $school = $version->school ?? School::find($version->school_id);
-        $knownNames = array_filter([
-            $actor->full_name ?? null,
-            $version->document?->creator?->full_name ?? null,
-        ]);
 
-        $sanitizedText = $this->sanitizer->sanitize($extracted['text'], $school, $knownNames);
+        // توسيع قائمة الأسماء المحجوبة لتشمل جميع منسوبي المدرسة (المقيّم + مدير المدرسة + منشئ الوثيقة)
+        $schoolUserNames = User::where('school_id', (int) $version->school_id)
+            ->pluck('full_name')
+            ->all();
+        $knownNames = array_values(array_unique(array_filter(array_merge(
+            $schoolUserNames,
+            [
+                $actor->full_name ?? null,
+                $version->document?->creator?->full_name ?? null,
+            ]
+        ))));
+
+        $cleaner = $this->boilerplateCleaner ?? app(TemplateBoilerplateCleaner::class);
+        $cleaned = $cleaner->clean((string) $extracted['text']);
+
+        // حارس القالب الفارغ: منع احتساب الترويسة المعبأة آلياً أو الإرشادات أو صفوف [مثال] كإنجاز
+        if ($extracted['readable'] && $cleaned['isEmptyTemplate']) {
+            return AiEvidenceInspection::create([
+                'school_id'            => (int) $version->school_id,
+                'document_version_id'  => (int) $version->id,
+                'indicator_id'         => $context['indicatorId'],
+                'requested_by_user_id' => (int) $actor->user_id,
+                'template_id'          => $context['templateId'],
+                'ai_provider'          => 'deterministic-fallback',
+                'extracted_summary'    => 'القالب المرفوع ما يزال فارغاً أو يحتوي فقط على الترويسة التعريفية وصفوف [مثال] والإرشادات المبدئية دون تعبئة بيانات ميدانية من المدرسة.',
+                'compliance_status'    => AiEvidenceInspection::STATUS_NON_COMPLIANT,
+                'compliance_score'     => 5,
+                'matched_elements'     => [],
+                'missing_elements'     => array_column($context['expectedElements'], 'label'),
+                'raw_response_meta'    => [
+                    'mode'                => $extracted['mode'],
+                    'templateId'          => $context['templateId'],
+                    'emptyTemplateGuard'  => true,
+                    'meaningfulCharCount' => $cleaned['meaningfulCharCount'],
+                ],
+                'inspected_at'         => now(),
+            ]);
+        }
+
+        $sanitizedText = $this->sanitizer->sanitize($cleaned['analysisText'], $school, $knownNames);
+        $sanitizedUserText = $this->sanitizer->sanitize($cleaned['meaningfulUserText'], $school, $knownNames);
         $sanitizedTitle = $this->sanitizer->sanitize((string) ($version->document?->title ?? $version->file_name), $school, $knownNames);
         $sanitizedDesc = $this->sanitizer->sanitize((string) ($version->document?->description ?? ''), $school, $knownNames);
         $sanitizedJustifications = $version->evidenceLinks
@@ -89,7 +126,8 @@ class EvidenceAiInspectorService
                 $sanitizedTitle,
                 $sanitizedDesc,
                 $sanitizedJustifications,
-                $sanitizedText
+                $sanitizedText,
+                $sanitizedUserText
             );
             $aiResult = $this->gateway->generateStructuredJson($prompt);
         }
@@ -98,9 +136,10 @@ class EvidenceAiInspectorService
             $normalized = $this->normalizeAiPayload($aiResult['data']);
             $provider = $aiResult['provider'];
             $meta = array_merge($aiResult['meta'], [
-                'mode'       => $extracted['mode'],
-                'templateId' => $context['templateId'],
-                'scope'      => 'five-templates-docx',
+                'mode'                => $extracted['mode'],
+                'templateId'          => $context['templateId'],
+                'scope'               => 'five-templates-docx',
+                'meaningfulCharCount' => $cleaned['meaningfulCharCount'],
             ]);
         } else {
             $normalized = $this->buildDeterministicFallback(
@@ -113,10 +152,11 @@ class EvidenceAiInspectorService
             );
             $provider = 'deterministic-fallback';
             $meta = [
-                'mode'       => $extracted['mode'],
-                'note'       => $extracted['note'],
-                'templateId' => $context['templateId'],
-                'scope'      => 'five-templates-docx',
+                'mode'                => $extracted['mode'],
+                'note'                => $extracted['note'],
+                'templateId'          => $context['templateId'],
+                'scope'               => 'five-templates-docx',
+                'meaningfulCharCount' => $cleaned['meaningfulCharCount'],
             ];
         }
 
@@ -192,7 +232,6 @@ class EvidenceAiInspectorService
                 return $matchingLink->indicator;
             }
 
-            // سيستنتج resolveContext المؤشر الرسمي المرتبط بالقالب المختار
             return null;
         }
 
@@ -221,16 +260,19 @@ class EvidenceAiInspectorService
         string $title,
         string $description,
         string $justifications,
-        string $extractedText
+        string $extractedText,
+        string $meaningfulUserText
     ): string {
         $reqLines = collect($context['requirements'])
             ->map(fn ($r) => '- ' . $r['title'] . ($r['required'] ? ' (إلزامي)' : ' (اختياري)'))
             ->implode("\n");
 
-        $templateSnippet = mb_substr((string) $context['templateMarkdown'], 0, 2800);
+        $templateSnippet = mb_substr((string) $context['templateMarkdown'], 0, 2600);
 
         return <<<PROMPT
 أنت مراجع جودة تعليمية استشاري. افحص الشاهد المدرسي التالي مقابل القالب الرسمي ومتطلبات المؤشر المعياري بدقة وموضوعية.
+قاعدة تقييم صارمة: تمت إزالة إرشادات التعبئة وصفوف [مثال]؛ قيّم ما عبّأته المدرسة فعلياً فقط، وإذا بقيت جداول أو حقول فارغة فاخفض درجة المطابقة واذكرها في missing_elements ولا تحتسب أي عناوين فارغة كإنجاز.
+
 أعد كائن JSON فقط بالحقول التالية:
 {
   "extracted_summary": "ملخص موضوعي عربي في جملتين عن محتوى الشاهد الفعلي",
@@ -253,7 +295,10 @@ class EvidenceAiInspectorService
 - وصف الوثيقة: {$description}
 - مبرر الربط من المقيّم: {$justifications}
 
-النص المستخرج والمنقى من ملف Word (.docx):
+المحتوى الفعلي المعبّأ من المدرسة (بعد إزالة الترويسة الثابتة والإرشادات وصفوف [مثال]):
+{$meaningfulUserText}
+
+السياق النصي الكامل المنقى لملف Word (.docx):
 {$extractedText}
 PROMPT;
     }

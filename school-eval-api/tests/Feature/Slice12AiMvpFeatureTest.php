@@ -253,15 +253,41 @@ class Slice12AiMvpFeatureTest extends TestCase
             $tempCopy = sys_get_temp_dir() . DIRECTORY_SEPARATOR . "verify_{$code}_" . uniqid('', true) . '.docx';
             copy($file->getPathname(), $tempCopy);
 
-            // التحقق من بنية أرشيف Word RTL السليمة
+            // التحقق من بنية أرشيف Word RTL وسلامة كل ملفات XML بداخله
             $zip = new ZipArchive();
             $this->assertTrue($zip->open($tempCopy) === true, "Failed opening generated DOCX for {$code}");
+            $xmlEntries = [
+                '[Content_Types].xml',
+                '_rels/.rels',
+                'word/_rels/document.xml.rels',
+                'word/document.xml',
+                'word/styles.xml',
+                'word/footer1.xml',
+            ];
+            foreach ($xmlEntries as $entry) {
+                $xmlContent = $zip->getFromName($entry);
+                $this->assertIsString($xmlContent, "Missing {$entry} inside {$code}.docx");
+                $this->assertNotFalse(@simplexml_load_string($xmlContent), "Invalid XML in {$entry} for {$code}.docx");
+            }
+
             $docXml = (string) $zip->getFromName('word/document.xml');
+            $footerXml = (string) $zip->getFromName('word/footer1.xml');
             $zip->close();
 
             $this->assertStringContainsString('<w:bidi/>', $docXml);
             $this->assertStringContainsString('<w:rtl/>', $docXml);
-            $this->assertStringContainsString('بطاقة تعريف الشاهد', $docXml);
+            $this->assertStringContainsString('xmlns:r=', $docXml);
+            $this->assertStringContainsString('<w:footerReference', $docXml);
+            $this->assertStringContainsString($code, $footerXml);
+            $this->assertStringContainsString('بطاقة التعريف والبيانات المؤسسية', $docXml);
+            // التحقق من التعبئة التلقائية لبيانات المدرسة والمقيّم والمدير والدورة والإصدار
+            $this->assertStringContainsString($this->school->school_name, $docXml);
+            $this->assertStringContainsString($this->school->identification_data, $docXml);
+            $this->assertStringContainsString($this->evaluator->full_name, $docXml);
+            $this->assertStringContainsString($this->principal->full_name, $docXml);
+            $this->assertStringContainsString($this->standardVersion->version_no, $docXml);
+            $this->assertStringContainsString('دليل وإرشادات تعبئة القالب', $docXml);
+            $this->assertStringContainsString('[مثال]', $docXml);
 
             // التحقق من قراءة النص العربي بنجاح عبر AiTextExtractor
             $relPath = "test_slice12/downloaded_{$code}.docx";
@@ -283,13 +309,123 @@ class Slice12AiMvpFeatureTest extends TestCase
             $this->assertTrue($extracted['supportedFormat']);
             $this->assertTrue($extracted['readable']);
             $this->assertSame('docx_text', $extracted['mode']);
-            $this->assertStringContainsString('بطاقة تعريف الشاهد', $extracted['text']);
+            $this->assertStringContainsString('بطاقة التعريف والبيانات المؤسسية', $extracted['text']);
         }
 
+        // التحقق من التعويض بالبديل [ .................... ] لمستخدم بدون school_id (مثل المشرف)
+        Sanctum::actingAs($this->supervisor);
+        $supRes = $this->get('/api/v1/evidences/templates/STD-01-1/download');
+        $supRes->assertStatus(200);
+        $supCopy = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'verify_sup_' . uniqid('', true) . '.docx';
+        copy($supRes->getFile()->getPathname(), $supCopy);
+        $zipSup = new ZipArchive();
+        $zipSup->open($supCopy);
+        $supDocXml = (string) $zipSup->getFromName('word/document.xml');
+        $zipSup->close();
+        @unlink($supCopy);
+        $this->assertStringContainsString('[ .................... ]', $supDocXml);
+
         // بقية القوالب العشرة تبقى بصيغة .zip دون كسر
+        Sanctum::actingAs($this->evaluator);
         $otherRes = $this->get('/api/v1/evidences/templates/STD-01-2/download');
         $otherRes->assertStatus(200);
         $this->assertStringContainsString('STD-01-2_template.zip', (string) $otherRes->headers->get('content-disposition'));
+    }
+
+    public function test_empty_downloaded_template_is_classified_non_compliant(): void
+    {
+        Sanctum::actingAs($this->evaluator);
+
+        // تنزيل قالب STD-01-1 المعبأ بترويسة المدرسة والمقيّم والمدير، ورفعه فارغاً دون تعبئة الجداول
+        $dlRes = $this->get('/api/v1/evidences/templates/STD-01-1/download');
+        $dlRes->assertStatus(200);
+        $emptyRel = "test_slice12/empty_std011_{$this->school->school_id}.docx";
+        Storage::disk('local')->put($emptyRel, file_get_contents($dlRes->getFile()->getPathname()));
+
+        $emptyVer = DocumentVersion::create([
+            'school_id'          => $this->school->school_id,
+            'school_document_id' => $this->pilotDocxVersion->school_document_id,
+            'version_no'         => 110,
+            'is_current'         => false,
+            'file_name'          => 'empty_STD-01-1.docx',
+            'storage_uri'        => $emptyRel,
+            'file_size'          => 2048,
+            'mime_type'          => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        ]);
+
+        config()->set('services.ai.provider', 'gemini');
+        config()->set('services.ai.gemini.api_key', 'AQ.FakeShouldNotBeCalledForEmptyTemplate');
+        Http::fake(function () {
+            $this->fail('Gemini API should NOT be called for an unfilled empty template.');
+        });
+
+        $emptyInspect = $this->postJson("/api/v1/ai/evidences/{$emptyVer->id}/inspect", ['templateId' => 'STD-01-1']);
+        $emptyInspect->assertStatus(201)
+            ->assertJsonPath('data.complianceStatus', 'non_compliant')
+            ->assertJsonPath('data.complianceScore', 5);
+        $this->assertEmpty($emptyInspect->json('data.matchedElements'));
+        $this->assertStringContainsString('فارغاً', (string) $emptyInspect->json('data.extractedSummary'));
+    }
+
+    public function test_filled_template_passes_and_sanitizes_all_school_staff_and_boilerplate(): void
+    {
+        Sanctum::actingAs($this->evaluator);
+
+        $filledBody = "أولاً: بطاقة التعريف والبيانات المؤسسية\n"
+            . "* اسم المدرسة: {$this->school->school_name} | الرمز الوزاري: {$this->school->identification_data}\n"
+            . "* المحافظة / المديرية: {$this->school->governorate} — {$this->school->educational_district}\n"
+            . "* مقيّم المدرسة: {$this->evaluator->full_name} | مدير المدرسة: {$this->principal->full_name}\n"
+            . "> دليل وإرشادات تعبئة القالب: هذا الشرح يجب تجاهله.\n"
+            . "ثالثاً: كشف وتوقيعات المشاركين\n"
+            . "[مثال] | مجلس أولياء الأمور | مثال إرشادي يجب تجاهله\n"
+            . "1 | الكادر التعليمي | ممثل معلمي العلوم والرياضيات | صياغة أهداف التعليم والتعلم | موقع\n"
+            . "رابعاً: مصفوفة الأهداف التشغيلية\n"
+            . "الجودة | تفعيل التقييم الذاتي المستمر | ورش مراجعة أسبوعية وتقارير إنجاز شهرية | فريق الجودة | العام الدراسي | سجل المتابعة | منفذ";
+
+        $filledVer = $this->createDocxEvidence(
+            $this->pilotIndicator,
+            'خطة معبأة فعلياً',
+            'filled_STD-01-1.docx',
+            $filledBody
+        );
+
+        config()->set('services.ai.provider', 'gemini');
+        config()->set('services.ai.gemini.api_key', 'AQ.FakeKeyForFilledTemplate');
+
+        $capturedPrompt = '';
+        Http::fake(function ($request) use (&$capturedPrompt) {
+            $capturedPrompt = (string) data_get($request->data(), 'contents.0.parts.0.text', '');
+
+            return Http::response([
+                'candidates' => [[
+                    'content' => [
+                        'parts' => [[
+                            'text' => json_encode([
+                                'extracted_summary' => 'وثيقة خطة معبأة بمحتوى ميداني حقيقي ومشاركة الكادر.',
+                                'compliance_status' => 'compliant',
+                                'compliance_score'  => 94,
+                                'matched_elements'  => ['مشاركة الكادر التعليمي', 'مصفوفة الأهداف التشغيلية'],
+                                'missing_elements'  => [],
+                            ], JSON_UNESCAPED_UNICODE),
+                        ]],
+                    ],
+                ]],
+            ], 200);
+        });
+
+        $filledInspect = $this->postJson("/api/v1/ai/evidences/{$filledVer->id}/inspect", ['templateId' => 'STD-01-1']);
+        $filledInspect->assertStatus(201)
+            ->assertJsonPath('data.complianceStatus', 'compliant')
+            ->assertJsonPath('data.complianceScore', 94);
+
+        // التحقق من تجريد اسم المدرسة والمقيّم والمدير والمحافظة والمديرية قبل Gemini
+        $this->assertStringNotContainsString($this->school->school_name, $capturedPrompt);
+        $this->assertStringNotContainsString($this->evaluator->full_name, $capturedPrompt);
+        $this->assertStringNotContainsString($this->principal->full_name, $capturedPrompt);
+        $this->assertStringNotContainsString($this->school->governorate, $capturedPrompt);
+        $this->assertStringNotContainsString($this->school->educational_district, $capturedPrompt);
+        $this->assertStringNotContainsString('هذا الشرح يجب تجاهله', $capturedPrompt);
+        $this->assertStringNotContainsString('مثال إرشادي يجب تجاهله', $capturedPrompt);
     }
 
     public function test_stage1_gemini_routes_aq_key_via_ai_studio_and_falls_back_to_vertex_on_403_with_pii_sanitized(): void

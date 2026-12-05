@@ -120,10 +120,13 @@ class AiTextExtractor
             return '';
         }
 
-        // الحفاظ على فواصل الخلايا والفقرات لتبقى الجداول العربية مقروءة بوضوح
-        $withCells = (string) preg_replace('/<\/w:tc>/', ' | ', $xmlContent);
+        // الحفاظ على صفوف الجداول كسطر واحد مفصول بـ | مع إبقاء فاصل الأسطر بين الصفوف (</w:tr>)
+        $withRows = (string) preg_replace('/<\/w:tr>/', "\n", $xmlContent);
+        $withCells = (string) preg_replace('/<\/w:tc>/', ' | ', $withRows);
         $withBreaks = (string) preg_replace('/<\/w:p>/', "\n", $withCells);
         $plain = html_entity_decode(strip_tags($withBreaks), ENT_QUOTES | ENT_XML1, 'UTF-8');
+        $plain = (string) preg_replace('/\n+[ \t]*\|[ \t]*/', ' | ', $plain);
+        $plain = (string) preg_replace('/[ \t]*\|[ \t]*\n/', "\n", $plain);
 
         return trim((string) preg_replace("/\n{3,}/", "\n\n", $plain));
     }
