@@ -348,10 +348,22 @@ export interface EvidenceItem {
   verificationStatusArabic: string;
   needsReplacement?: boolean;
   isAiPilotEligible?: boolean;
+  suggestedTemplateId?: string | null;
+  isWordExtractable?: boolean;
   latestAiInspection?: AiEvidenceInspectionSummary | null;
 }
 
 export type AiComplianceStatus = 'compliant' | 'partial' | 'non_compliant' | 'unreadable';
+
+export interface AiTemplateScopeItem {
+  templateId: string;
+  title: string;
+  standardCode: string;
+  indicatorCode: string;
+  indicatorId?: number | null;
+  indicatorName: string;
+  downloadFileName: string;
+}
 
 export interface AiEvidenceInspectionSummary {
   inspectionId: number;
@@ -388,6 +400,8 @@ export interface AiMvpScopeResponse {
     phaseLabel: string;
     supportedTemplates: string[];
     supportedIndicators: string[];
+    templates?: AiTemplateScopeItem[];
+    allowedFormats?: string[];
     nextPhasePreview: string;
   };
   provider: {
@@ -395,6 +409,7 @@ export interface AiMvpScopeResponse {
     activeModel: string;
     hasLiveKey: boolean;
     supportsBinary: boolean;
+    geminiEndpointMode?: string;
   };
 }
 

@@ -12,8 +12,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * خدمة المرحلة الأولى: فحص الشواهد بالذكاء الاصطناعي الاستشاري (EvidenceAiInspectorService).
  *
- * تقرأ الملف، تعقّم الهوية (PII)، تفحصه مقابل القالب الرسمي ومتطلبات المؤشر عبر Gemini/OpenAI
- * أو عبر خط البديل الحتمي المحلي (deterministic-fallback)، وتحفظ النتيجة معزولة تماماً (BR-AI-01).
+ * تقرأ ملفات Word (.docx) والنصوص حصراً، تعقّم الهوية (PII)، تفحصها مقابل القوالب الخمسة الرسمية
+ * ومتطلبات المؤشر عبر Gemini/OpenAI أو البديل الحتمي المحلي، وتحفظ النتيجة معزولة تماماً (BR-AI-01).
  */
 class EvidenceAiInspectorService
 {
@@ -28,7 +28,7 @@ class EvidenceAiInspectorService
     /**
      * تنفيذ فحص استشاري لنسخة مستند مدرسي واحدة.
      *
-     * @throws ValidationException إذا كان المؤشر أو القالب خارج النطاق التدريجي الحالي (Phase 1 MVP).
+     * @throws ValidationException إذا كان المؤشر/القالب خارج النطاق المعتمد أو الملف غير (.docx).
      */
     public function inspectVersion(
         DocumentVersion $version,
@@ -38,36 +38,41 @@ class EvidenceAiInspectorService
     ): AiEvidenceInspection {
         $version->loadMissing(['document.creator', 'school', 'evidenceLinks.indicator']);
 
-        // إذا لم يُحدد مؤشر صريح، نحاول استنتاجه من المؤشر التجريبي المرتبط (2-1-1)، أو من القالب STD-01-1
-        if (!$indicator) {
-            $linkedPilot = $version->evidenceLinks
-                ->first(fn ($l) => $l->indicator && $this->templateResolver->isWithinCurrentPilot($l->indicator));
-            if ($linkedPilot?->indicator) {
-                $indicator = $linkedPilot->indicator;
-            } elseif (strtoupper((string) $requestedTemplateId) === EvidenceTemplateResolver::PILOT_TEMPLATE_ID) {
-                $indicator = Indicator::where('code', EvidenceTemplateResolver::PILOT_INDICATOR_CODE)->first();
-            } else {
-                $indicator = $version->evidenceLinks->first()?->indicator
-                    ?? Indicator::where('code', EvidenceTemplateResolver::PILOT_INDICATOR_CODE)->first();
-            }
-        }
+        $requestedTemplate = $requestedTemplateId !== null && trim($requestedTemplateId) !== ''
+            ? strtoupper(trim($requestedTemplateId))
+            : null;
 
-        if (!$this->templateResolver->isWithinCurrentPilot($indicator, $requestedTemplateId)) {
+        if ($requestedTemplate !== null && !$this->templateResolver->isSupportedTemplateCode($requestedTemplate)) {
             throw ValidationException::withMessages([
-                'indicatorId' => [
-                    'النظام يعمل حالياً ضمن المرحلة 1 (MVP) المحصورة على القالب STD-01-1 والمؤشر 2-1-1. سيتم توسيع بقية القوالب في المرحلة 2.',
-                ],
+                'templateId' => [$this->outOfScopeMessage()],
             ]);
         }
 
-        $context = $this->templateResolver->resolveContext($indicator, $requestedTemplateId);
+        if ($indicator !== null) {
+            if (!$this->templateResolver->isWithinCurrentPilot($indicator, $requestedTemplate)) {
+                throw ValidationException::withMessages([
+                    'indicatorId' => [$this->outOfScopeMessage()],
+                ]);
+            }
+        } else {
+            $indicator = $this->resolveIndicatorFromContext($version, $requestedTemplate);
+        }
+
+        // التحقق المسبق من صيغة الملف قبل أي استدعاء سحابي أو حفظ في قاعدة البيانات
+        $extracted = $this->textExtractor->extract($version);
+        if (empty($extracted['supportedFormat'])) {
+            throw ValidationException::withMessages([
+                'file' => [$extracted['note'] ?: AiTextExtractor::UNSUPPORTED_FORMAT_MESSAGE],
+            ]);
+        }
+
+        $context = $this->templateResolver->resolveContext($indicator, $requestedTemplate);
         $school = $version->school ?? School::find($version->school_id);
         $knownNames = array_filter([
             $actor->full_name ?? null,
             $version->document?->creator?->full_name ?? null,
         ]);
 
-        $extracted = $this->textExtractor->extract($version);
         $sanitizedText = $this->sanitizer->sanitize($extracted['text'], $school, $knownNames);
         $sanitizedTitle = $this->sanitizer->sanitize((string) ($version->document?->title ?? $version->file_name), $school, $knownNames);
         $sanitizedDesc = $this->sanitizer->sanitize((string) ($version->document?->description ?? ''), $school, $knownNames);
@@ -84,10 +89,9 @@ class EvidenceAiInspectorService
                 $sanitizedTitle,
                 $sanitizedDesc,
                 $sanitizedJustifications,
-                $sanitizedText,
-                $extracted['mode']
+                $sanitizedText
             );
-            $aiResult = $this->gateway->generateStructuredJson($prompt, $extracted['inlineData']);
+            $aiResult = $this->gateway->generateStructuredJson($prompt);
         }
 
         if ($aiResult !== null) {
@@ -96,7 +100,7 @@ class EvidenceAiInspectorService
             $meta = array_merge($aiResult['meta'], [
                 'mode'       => $extracted['mode'],
                 'templateId' => $context['templateId'],
-                'pilotPhase' => 1,
+                'scope'      => 'five-templates-docx',
             ]);
         } else {
             $normalized = $this->buildDeterministicFallback(
@@ -112,7 +116,7 @@ class EvidenceAiInspectorService
                 'mode'       => $extracted['mode'],
                 'note'       => $extracted['note'],
                 'templateId' => $context['templateId'],
-                'pilotPhase' => 1,
+                'scope'      => 'five-templates-docx',
             ];
         }
 
@@ -149,6 +153,10 @@ class EvidenceAiInspectorService
             default                                    => 'تعذرت القراءة الآلية المباشرة',
         };
 
+        $resolvedTemplate = $inspection->template_id
+            ?? $this->templateResolver->resolveTemplateIdForIndicator($inspection->indicator)
+            ?? EvidenceTemplateResolver::PILOT_TEMPLATE_ID;
+
         return [
             'inspectionId'          => (int) $inspection->inspection_id,
             'documentVersionId'     => (int) $inspection->document_version_id,
@@ -156,7 +164,7 @@ class EvidenceAiInspectorService
             'indicatorId'           => $inspection->indicator_id,
             'indicatorCode'         => $inspection->indicator?->code ?? EvidenceTemplateResolver::PILOT_INDICATOR_CODE,
             'indicatorName'         => $inspection->indicator?->name,
-            'templateId'            => $inspection->template_id,
+            'templateId'            => $resolvedTemplate,
             'aiProvider'            => $inspection->ai_provider,
             'aiProviderLabel'       => $inspection->ai_provider === 'deterministic-fallback'
                 ? 'الوضع المحلي الاحتياطي (بدون API خارجي)'
@@ -172,22 +180,54 @@ class EvidenceAiInspectorService
         ];
     }
 
+    private function resolveIndicatorFromContext(DocumentVersion $version, ?string $requestedTemplate): ?Indicator
+    {
+        if ($requestedTemplate !== null) {
+            $matchingLink = $version->evidenceLinks->first(
+                fn ($l) => $l->indicator
+                    && $this->templateResolver->resolveTemplateIdForIndicator($l->indicator) === $requestedTemplate
+            );
+
+            if ($matchingLink?->indicator) {
+                return $matchingLink->indicator;
+            }
+
+            // سيستنتج resolveContext المؤشر الرسمي المرتبط بالقالب المختار
+            return null;
+        }
+
+        $linkedEligible = $version->evidenceLinks->first(
+            fn ($l) => $l->indicator && $this->templateResolver->isWithinCurrentPilot($l->indicator)
+        );
+
+        if ($linkedEligible?->indicator) {
+            return $linkedEligible->indicator;
+        }
+
+        throw ValidationException::withMessages([
+            'indicatorId' => [$this->outOfScopeMessage()],
+        ]);
+    }
+
+    private function outOfScopeMessage(): string
+    {
+        return 'الفحص الذكي مضبوط حالياً على القوالب الخمسة المعتمدة ومؤشراتها: '
+            . 'STD-01-1 (2-1-1)، STD-02-2 (3-1-2)، STD-07-2 (5-2-4)، STD-05-3 (4-2-5)، STD-06-1 (1-6). '
+            . 'يرجى اختيار القالب المناسب أو ربط الشاهد بأحد هذه المؤشرات.';
+    }
+
     private function buildInspectionPrompt(
         array $context,
         string $title,
         string $description,
         string $justifications,
-        string $extractedText,
-        string $mode
+        string $extractedText
     ): string {
         $reqLines = collect($context['requirements'])
             ->map(fn ($r) => '- ' . $r['title'] . ($r['required'] ? ' (إلزامي)' : ' (اختياري)'))
             ->implode("\n");
 
-        $templateSnippet = mb_substr((string) $context['templateMarkdown'], 0, 2500);
-        $contentSection = $extractedText !== ''
-            ? "النص المستخرج والمنقى من الشاهد:\n{$extractedText}"
-            : "الوثيقة مرفقة بصرياً/ثنائياً ({$mode}) لفحص محتواها مباشرة.";
+        $templateSnippet = mb_substr((string) $context['templateMarkdown'], 0, 2800);
 
         return <<<PROMPT
 أنت مراجع جودة تعليمية استشاري. افحص الشاهد المدرسي التالي مقابل القالب الرسمي ومتطلبات المؤشر المعياري بدقة وموضوعية.
@@ -213,7 +253,8 @@ class EvidenceAiInspectorService
 - وصف الوثيقة: {$description}
 - مبرر الربط من المقيّم: {$justifications}
 
-{$contentSection}
+النص المستخرج والمنقى من ملف Word (.docx):
+{$extractedText}
 PROMPT;
     }
 
@@ -248,7 +289,7 @@ PROMPT;
     }
 
     /**
-     * المحلل الحتمي المحلي عند غياب Gemini API أو انقطاع الاتصال (Smart Deterministic Fallback).
+     * المحلل الحتمي المحلي عند غياب مفتاح API أو انقطاع الاتصال (Smart Deterministic Fallback).
      *
      * @return array<string, mixed>
      */
@@ -284,7 +325,6 @@ PROMPT;
                 }
             }
 
-            // يكفي وجود مؤشر دلالي واضح واحد على الأقل عند فحص البيانات الوصفية أو كلمتين للنص الكامل
             $threshold = $extractedText !== '' ? 2 : 1;
             if ($hitCount >= $threshold) {
                 $matched[] = $element['label'];
@@ -296,7 +336,6 @@ PROMPT;
         $total = max(1, count($expected));
         $score = (int) round((count($matched) / $total) * 100);
         if (!$extracted['readable'] && $score > 65) {
-            // إذا كان الفحص مبنياً على الوصف فقط دون ملف قابل للقراءة نضع سقفاً تحفظياً
             $score = 65;
         }
 
@@ -305,8 +344,8 @@ PROMPT;
             : ($score >= 40 ? AiEvidenceInspection::STATUS_PARTIAL : AiEvidenceInspection::STATUS_NON_COMPLIANT);
 
         $modeNote = $extractedText !== ''
-            ? 'استناداً إلى تحليل النص المستخلص من الملف ومقارنته بعناصر القالب STD-01-1.'
-            : 'استناداً إلى البيانات الوصفية ومبررات الربط في الوضع المحلي الاحتياطي (يتعذر فحص الصور/PDF بصرياً دون تفعيل Gemini API).';
+            ? "استناداً إلى تحليل النص المستخلص من الملف ومقارنته بعناصر القالب ({$context['templateId']})."
+            : "استناداً إلى البيانات الوصفية ومبررات الربط في الوضع المحلي الاحتياطي ({$context['templateId']}).";
 
         $summary = "نتيجة الفحص المحلي الاسترشادي للشاهد «{$title}»: تم التحقق من استيفاء "
             . count($matched) . " من أصل {$total} عناصر رئيسية في قالب ({$context['templateId']}) بنسبة ({$score}%). {$modeNote}";

@@ -91,7 +91,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
           },
           {
             id: 'inspector',
-            label: 'فحص الشواهد (AI — MVP)',
+            label: 'فحص الشواهد (AI)',
             icon: <FileSearch size={16} />,
           },
           {

@@ -382,7 +382,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                     <td style={{ padding: '14px 16px', textAlign: 'center' }}>
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', justifyContent: 'center' }}>
                         {onInspectAi &&
-                          ((!readOnly && (ev.isAiPilotEligible || ev.documentType === 'plan')) ||
+                          ((!readOnly && (ev.isAiPilotEligible || ev.isWordExtractable)) ||
                             Boolean(ev.latestAiInspection)) && (
                             <button
                               onClick={() => onInspectAi(ev)}
@@ -391,7 +391,13 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                                 backgroundColor: 'var(--brand-soft)',
                                 borderColor: 'var(--brand-border)',
                               }}
-                              title={readOnly ? 'عرض نتيجة فحص AI' : 'فحص AI مقابل القالب (STD-01-1)'}
+                              title={
+                                readOnly
+                                  ? 'عرض نتيجة فحص AI'
+                                  : ev.suggestedTemplateId
+                                    ? `فحص AI مقابل القالب (${ev.suggestedTemplateId})`
+                                    : 'فحص AI لقوالب Word (.docx)'
+                              }
                             >
                               <Sparkles size={15} color="var(--brand-primary)" />
                             </button>

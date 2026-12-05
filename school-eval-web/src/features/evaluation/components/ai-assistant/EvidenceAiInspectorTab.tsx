@@ -8,12 +8,61 @@ import {
   CheckCircle2,
   AlertCircle,
   ExternalLink,
+  Download,
+  FileText,
 } from 'lucide-react';
 import { evaluatorApi } from '../../api/evaluatorApi';
-import { useEvidenceAiInspector } from '../../hooks/useEvidenceAiInspector';
+import {
+  DOCX_ONLY_AI_NOTICE,
+  isWordExtractableEvidence,
+  resolveEvidenceTemplateId,
+  useEvidenceAiInspector,
+} from '../../hooks/useEvidenceAiInspector';
 import { AiInspectionResultView } from './AiInspectionResultView';
-import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog';
-import type { EvidenceItem, EvaluatorScreen } from '../../api/evaluationTypes';
+import type { AiTemplateScopeItem, EvidenceItem, EvaluatorScreen } from '../../api/evaluationTypes';
+
+const DEFAULT_FIVE_TEMPLATES: AiTemplateScopeItem[] = [
+  {
+    templateId: 'STD-01-1',
+    title: 'قالب الخطة العامة السنوية للمدرسة ومحضر المشاركة المجتمعية',
+    standardCode: 'STD-01',
+    indicatorCode: '2-1-1',
+    indicatorName: 'ترجمة الرؤية والرسالة إلى خطط استراتيجية وتنفيذية',
+    downloadFileName: 'STD-01-1_template.docx',
+  },
+  {
+    templateId: 'STD-02-2',
+    title: 'قالب تقرير تنفيذ ورشة تدريبية وتطوير مهني أثناء الخدمة',
+    standardCode: 'STD-02',
+    indicatorCode: '3-1-2',
+    indicatorName: 'خطة تدريب المعلمين وفقاً للاحتياجات التدريبية',
+    downloadFileName: 'STD-02-2_template.docx',
+  },
+  {
+    templateId: 'STD-07-2',
+    title: 'قالب محضر التحليل الإحصائي لنتائج الطلاب والخطة العلاجية',
+    standardCode: 'STD-04',
+    indicatorCode: '5-2-4',
+    indicatorName: 'العمل على رفع مستوى التحصيل الدراسي للمتعلمين',
+    downloadFileName: 'STD-07-2_template.docx',
+  },
+  {
+    templateId: 'STD-05-3',
+    title: 'قالب خطة الدفاع المدني والأمن والسلامة المدرسية وإجراءات الإخلاء',
+    standardCode: 'STD-05',
+    indicatorCode: '4-2-5',
+    indicatorName: 'خطة للطوارئ والإخلاء والتدريب عليها بالمدرسة',
+    downloadFileName: 'STD-05-3_template.docx',
+  },
+  {
+    templateId: 'STD-06-1',
+    title: 'قالب محاضر مجالس الآباء والأمهات وسجل زيارات أولياء الأمور',
+    standardCode: 'STD-06',
+    indicatorCode: '1-6',
+    indicatorName: 'تفعيل مجلس الآباء أو الأمهات بالمدرسة',
+    downloadFileName: 'STD-06-1_template.docx',
+  },
+];
 
 interface EvidenceAiInspectorTabProps {
   readOnly?: boolean;
@@ -28,38 +77,42 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
 }) => {
   const [evidences, setEvidences] = useState<EvidenceItem[]>([]);
   const [isLoadingList, setIsLoadingList] = useState<boolean>(true);
-  const [scopeFilter, setScopeFilter] = useState<'pilot' | 'all'>('pilot');
+  const [scopeFilter, setScopeFilter] = useState<'eligible' | 'all'>('eligible');
+  const [manualTemplates, setManualTemplates] = useState<Record<number, string>>({});
+  const [downloadingTpl, setDownloadingTpl] = useState<string | null>(null);
 
   const {
     mvpScope,
     selectedInspection,
     inspectingVersionId,
     inspectError,
-    pendingPrivacy,
     loadInspection,
     requestInspect,
-    confirmPrivacyAndInspect,
-    cancelPrivacyPrompt,
-  } = useEvidenceAiInspector((res) => {
-    setEvidences((prev) =>
-      prev.map((ev) =>
-        ev.id === res.documentVersionId
-          ? {
-              ...ev,
-              latestAiInspection: {
-                inspectionId: res.inspectionId,
-                complianceStatus: res.complianceStatus,
-                complianceScore: res.complianceScore,
-                aiProvider: res.aiProvider,
-                templateId: res.templateId,
-                inspectedAt: res.inspectedAt,
-              },
-            }
-          : ev
-      )
-    );
-    onToast?.('success', `تم فحص الشاهد بنسبة تطابق ${res.complianceScore}% (${res.aiProviderLabel}).`);
-  });
+  } = useEvidenceAiInspector(
+    (res) => {
+      setEvidences((prev) =>
+        prev.map((ev) =>
+          ev.id === res.documentVersionId
+            ? {
+                ...ev,
+                latestAiInspection: {
+                  inspectionId: res.inspectionId,
+                  complianceStatus: res.complianceStatus,
+                  complianceScore: res.complianceScore,
+                  aiProvider: res.aiProvider,
+                  templateId: res.templateId,
+                  inspectedAt: res.inspectedAt,
+                },
+              }
+            : ev
+        )
+      );
+      onToast?.('success', `تم فحص الشاهد بنسبة تطابق ${res.complianceScore}% (${res.aiProviderLabel}).`);
+    },
+    (msg) => {
+      onToast?.('error', msg);
+    }
+  );
 
   useEffect(() => {
     let active = true;
@@ -80,19 +133,39 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
     };
   }, []);
 
-  const pilotEvidences = useMemo(
+  const templatesList = useMemo(
+    () => (mvpScope?.scope.templates && mvpScope.scope.templates.length > 0 ? mvpScope.scope.templates : DEFAULT_FIVE_TEMPLATES),
+    [mvpScope]
+  );
+
+  const eligibleEvidences = useMemo(
     () =>
       evidences.filter(
-        (ev) => ev.isAiPilotEligible || ev.latestAiInspection || ev.documentType === 'plan'
+        (ev) =>
+          isWordExtractableEvidence(ev) ||
+          ev.isAiPilotEligible ||
+          Boolean(ev.latestAiInspection)
       ),
     [evidences]
   );
 
-  const displayedEvidences = scopeFilter === 'pilot' && pilotEvidences.length > 0 ? pilotEvidences : evidences;
+  const displayedEvidences = scopeFilter === 'eligible' && eligibleEvidences.length > 0 ? eligibleEvidences : evidences;
+
+  const handleDownloadDocx = async (tpl: AiTemplateScopeItem) => {
+    setDownloadingTpl(tpl.templateId);
+    try {
+      await evaluatorApi.downloadEvidenceTemplate(tpl.templateId, `${tpl.templateId}_template.docx`);
+      onToast?.('success', `تم تحميل قالب Word (${tpl.templateId}.docx) بنجاح.`);
+    } catch {
+      onToast?.('error', `تعذر تحميل القالب ${tpl.templateId}.`);
+    } finally {
+      setDownloadingTpl(null);
+    }
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-      {/* 1. بطاقة حالة المرحلة الأولى والخصوصية */}
+      {/* 1. بطاقة النطاق المعتمد وحالة المزود */}
       <div
         style={{
           background: 'var(--brand-gradient)',
@@ -122,11 +195,10 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
           </div>
           <div>
             <h2 style={{ margin: 0, fontSize: '17px', fontWeight: 800 }}>
-              {mvpScope?.scope.phaseLabel ?? 'المرحلة 1 — فحص الشواهد الاستشاري (MVP)'}
+              {mvpScope?.scope.phaseLabel ?? 'الفحص الاستشاري لقوالب Word المعتمدة (.docx)'}
             </h2>
             <p style={{ margin: '4px 0 0 0', fontSize: '12.5px', opacity: 0.92 }}>
-              النطاق المفعّل حالياً: القالب <strong>STD-01-1</strong> (الخطة العامة السنوية والمشاركة المجتمعية) + المؤشر{' '}
-              <strong>2-1-1</strong> • {mvpScope?.scope.nextPhasePreview ?? 'يليها التوسع لأهم 5 قوالب'}
+              يدعم النظام <strong>5 قوالب Word (.docx)</strong> ومؤشراتها المحورية: 2-1-1 • 3-1-2 • 5-2-4 • 4-2-5 • 1-6
             </p>
           </div>
         </div>
@@ -150,7 +222,7 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
         </div>
       </div>
 
-      {/* تنويه الخصوصية الدائم BR-AI-02 */}
+      {/* 2. شريط الحوكمة والخصوصية الثابت BR-AI-01 / BR-AI-02 */}
       <div
         style={{
           backgroundColor: '#FFFBEB',
@@ -166,8 +238,94 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
       >
         <ShieldAlert size={18} color="#D97706" style={{ flexShrink: 0 }} />
         <span>
-          <strong>ضابط الخصوصية (BR-AI-02):</strong> يتم تجريد اسم المدرسة والبيانات التعريفية من النصوص قبل أي معالجة، والفحص اختياري بطلب صريح من المقيّم ولا يغيّر أي درجة رسمية.
+          <strong>ضابط الخصوصية والحوكمة (BR-AI-01 / BR-AI-02):</strong> الفحص الذكي متاح حالياً لقوالب Word (<code>.docx</code>) فقط؛ يتم تجريد اسم المدرسة والأسماء والهواتف والبريد تلقائياً قبل أي تحليل سحابي، ولا يغيّر الفحص أي درجة رسمية.
         </span>
+      </div>
+
+      {/* 3. بطاقة تحميل القوالب الخمسة المعتمدة بصيغة Word (.docx) */}
+      <div
+        style={{
+          backgroundColor: '#FFFFFF',
+          borderRadius: '12px',
+          border: '1px solid #E2E8F0',
+          padding: '16px 20px',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+          <div>
+            <h3 style={{ margin: 0, fontSize: '14.5px', fontWeight: 800, color: '#0F172A' }}>
+              تحميل قوالب الشواهد المعتمدة بصيغة Word (.docx)
+            </h3>
+            <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748B' }}>
+              حمّل القالب المناسب، عبّئ بياناته في برنامج Word، ثم ارفعه واربطه بمؤشره لفحصه بالذكاء الاصطناعي.
+            </p>
+          </div>
+        </div>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+            gap: '10px',
+          }}
+        >
+          {templatesList.map((tpl) => {
+            const isBusy = downloadingTpl === tpl.templateId;
+            return (
+              <div
+                key={tpl.templateId}
+                style={{
+                  border: '1px solid #E2E8F0',
+                  borderRadius: '10px',
+                  padding: '12px',
+                  backgroundColor: '#F8FAFC',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  gap: '10px',
+                }}
+              >
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '4px' }}>
+                    <span style={{ fontSize: '11px', fontWeight: 800, fontFamily: 'monospace', color: '#1E40AF', backgroundColor: '#DBEAFE', padding: '2px 7px', borderRadius: '6px' }}>
+                      {tpl.templateId}
+                    </span>
+                    <span style={{ fontSize: '11px', fontWeight: 700, color: '#065F46', backgroundColor: '#DCFCE7', padding: '2px 7px', borderRadius: '6px' }}>
+                      مؤشر {tpl.indicatorCode}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0F172A', lineHeight: 1.45 }}>
+                    {tpl.title}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => void handleDownloadDocx(tpl)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                    width: '100%',
+                    padding: '6px 10px',
+                    borderRadius: '8px',
+                    border: '1px solid var(--brand-border)',
+                    backgroundColor: '#FFFFFF',
+                    color: 'var(--brand-primary)',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    cursor: isBusy ? 'wait' : 'pointer',
+                  }}
+                >
+                  <Download size={13} />
+                  <span>{isBusy ? 'جاري التحميل...' : `تحميل ${tpl.templateId}.docx`}</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {inspectError && (
@@ -190,7 +348,7 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
         </div>
       )}
 
-      {/* 2. شريط التبديل وقائمة الشواهد */}
+      {/* 4. شريط التبديل وقائمة الشواهد */}
       <div
         style={{
           backgroundColor: '#FFFFFF',
@@ -212,19 +370,19 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <button
               type="button"
-              onClick={() => setScopeFilter('pilot')}
+              onClick={() => setScopeFilter('eligible')}
               style={{
                 padding: '6px 12px',
                 borderRadius: '8px',
-                border: scopeFilter === 'pilot' ? '1px solid var(--brand-primary)' : '1px solid #CBD5E1',
-                backgroundColor: scopeFilter === 'pilot' ? 'var(--brand-soft)' : '#FFFFFF',
-                color: scopeFilter === 'pilot' ? 'var(--brand-primary)' : '#475569',
+                border: scopeFilter === 'eligible' ? '1px solid var(--brand-primary)' : '1px solid #CBD5E1',
+                backgroundColor: scopeFilter === 'eligible' ? 'var(--brand-soft)' : '#FFFFFF',
+                color: scopeFilter === 'eligible' ? 'var(--brand-primary)' : '#475569',
                 fontSize: '12px',
                 fontWeight: 700,
                 cursor: 'pointer',
               }}
             >
-              الشواهد المؤهلة للـ MVP ({pilotEvidences.length})
+              الشواهد المؤهلة للـ 5 قوالب ({eligibleEvidences.length})
             </button>
             <button
               type="button"
@@ -274,13 +432,17 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
           </div>
         ) : displayedEvidences.length === 0 ? (
           <div style={{ padding: '28px', textAlign: 'center', color: '#64748B', fontSize: '13px' }}>
-            لا توجد شواهد مرفوعة حالياً؛ انتقل إلى مستودع الشواهد لرفع خطة المدرسة وربطها بالمؤشر 2-1-1.
+            لا توجد شواهد مرفوعة حالياً؛ حمّل أحد قوالب Word (.docx) أعلاه وارفعه من مستودع الشواهد.
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {displayedEvidences.slice(0, 20).map((ev) => {
               const insp = ev.latestAiInspection;
               const isBusy = inspectingVersionId === ev.id;
+              const isWord = isWordExtractableEvidence(ev);
+              const detectedTemplate = resolveEvidenceTemplateId(ev);
+              const activeTemplateId = manualTemplates[ev.id] || detectedTemplate || templatesList[0]?.templateId || 'STD-01-1';
+
               return (
                 <div
                   key={ev.id}
@@ -300,8 +462,30 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
                       selectedInspection?.documentVersionId === ev.id ? 'var(--brand-soft)' : '#F8FAFC',
                   }}
                 >
-                  <div style={{ minWidth: 0, flex: '1 1 280px' }}>
-                    <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#0F172A' }}>{ev.title}</div>
+                  <div style={{ minWidth: 0, flex: '1 1 260px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#0F172A' }}>{ev.title}</span>
+                      {!isWord && (
+                        <span
+                          title={DOCX_ONLY_AI_NOTICE}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            fontSize: '10.5px',
+                            fontWeight: 700,
+                            padding: '2px 7px',
+                            borderRadius: '999px',
+                            backgroundColor: '#FEF3C7',
+                            color: '#92400E',
+                            border: '1px solid #FDE68A',
+                          }}
+                        >
+                          <FileText size={11} />
+                          <span>متاح لقوالب .docx فقط</span>
+                        </span>
+                      )}
+                    </div>
                     <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
                       {ev.fileName} • المؤشر الأساسي: {ev.indicatorCode}
                     </div>
@@ -362,11 +546,34 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
                       </button>
                     )}
 
+                    {!readOnly && isWord && (
+                      <select
+                        aria-label={`اختيار القالب للشاهد ${ev.title}`}
+                        value={activeTemplateId}
+                        onChange={(e) => setManualTemplates((prev) => ({ ...prev, [ev.id]: e.target.value }))}
+                        style={{
+                          padding: '5px 8px',
+                          borderRadius: '8px',
+                          border: '1px solid #CBD5E1',
+                          backgroundColor: '#FFFFFF',
+                          color: '#0F172A',
+                          fontSize: '11.5px',
+                          fontWeight: 700,
+                        }}
+                      >
+                        {templatesList.map((t) => (
+                          <option key={t.templateId} value={t.templateId}>
+                            {t.templateId} (مؤشر {t.indicatorCode})
+                          </option>
+                        ))}
+                      </select>
+                    )}
+
                     {!readOnly && (
                       <button
                         type="button"
                         disabled={isBusy}
-                        onClick={() => void requestInspect(ev, 'STD-01-1')}
+                        onClick={() => void requestInspect(ev, activeTemplateId)}
                         style={{
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -374,16 +581,25 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
                           padding: '6px 13px',
                           borderRadius: '8px',
                           border: 'none',
-                          backgroundColor: 'var(--brand-primary)',
+                          backgroundColor: isWord ? 'var(--brand-primary)' : '#94A3B8',
                           color: '#FFFFFF',
                           fontSize: '12px',
                           fontWeight: 700,
                           cursor: isBusy ? 'wait' : 'pointer',
                           opacity: isBusy ? 0.7 : 1,
                         }}
+                        title={!isWord ? DOCX_ONLY_AI_NOTICE : `فحص مقابل القالب ${activeTemplateId}`}
                       >
                         <Sparkles size={13} />
-                        <span>{isBusy ? 'جاري الفحص...' : insp ? 'إعادة فحص AI' : 'فحص AI (STD-01-1)'}</span>
+                        <span>
+                          {isBusy
+                            ? 'جاري الفحص...'
+                            : !isWord
+                              ? 'فحص .docx فقط'
+                              : insp
+                                ? 'إعادة فحص AI'
+                                : `فحص AI (${activeTemplateId})`}
+                        </span>
                       </button>
                     )}
                   </div>
@@ -394,20 +610,8 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
         )}
       </div>
 
-      {/* 3. عرض النتيجة المفصلة */}
+      {/* 5. عرض النتيجة المفصلة */}
       {selectedInspection && <AiInspectionResultView inspection={selectedInspection} />}
-
-      {/* 4. نافذة تأكيد الخصوصية لمرة واحدة في الجلسة للملفات PDF والصور */}
-      <ConfirmationDialog
-        isOpen={pendingPrivacy !== null}
-        variant="info"
-        title="تأكيد الخصوصية قبل فحص الشاهد"
-        message="سيتم فحص هذا الملف (PDF/صورة) استرشادياً مقارنةً بالقالب الرسمي STD-01-1 دون تعديل أي درجة رسمية (BR-AI-01)، وتُجرّد البيانات التعريفية قدر الإمكان وفق (BR-AI-02). هل تود المتابعة؟"
-        confirmLabel="موافق — ابدأ الفحص الاستشاري"
-        cancelLabel="إلغاء"
-        onConfirm={() => void confirmPrivacyAndInspect()}
-        onCancel={cancelPrivacyPrompt}
-      />
     </div>
   );
 };

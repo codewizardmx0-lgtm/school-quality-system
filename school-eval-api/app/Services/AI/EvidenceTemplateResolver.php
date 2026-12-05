@@ -7,10 +7,14 @@ use App\Models\IndicatorEvidenceRequirement;
 use App\Models\IndicatorScoreDescriptor;
 
 /**
- * محدد ومستخرج قوالب الشواهد الرسمية ومتطلبات المؤشرات (EvidenceTemplateResolver).
+ * محدد ومستخرج قوالب الشواهد الرسمية الخمسة ومتطلبات مؤشراتها (EvidenceTemplateResolver).
  *
- * المرحلة 1 (MVP): مضبوطة على القالب الرسمي (STD-01-1) والمؤشر (2-1-1) مع معالجة
- * اختلاف ترتيب الرموز بين قاعدة البيانات (indicator-sub-std مثل 2-1-1) وملفات القوالب.
+ * النطاق المعتمد:
+ * - STD-01-1 <-> 2-1-1 (الخطة العامة السنوية للمدرسة ومحضر المشاركة المجتمعية)
+ * - STD-02-2 <-> 3-1-2 (تقرير تنفيذ ورشة تدريبية وتطوير مهني أثناء الخدمة)
+ * - STD-07-2 <-> 5-2-4 (محضر التحليل الإحصائي لنتائج الطلاب والخطة العلاجية)
+ * - STD-05-3 <-> 4-2-5 (خطة الدفاع المدني والأمن والسلامة المدرسية وإجراءات الإخلاء)
+ * - STD-06-1 <-> 1-6   (محاضر مجالس الآباء والأمهات وسجل زيارات أولياء الأمور)
  */
 class EvidenceTemplateResolver
 {
@@ -18,15 +22,26 @@ class EvidenceTemplateResolver
     public const PILOT_INDICATOR_CODE = '2-1-1';
 
     /**
-     * خريطة ربط المؤشرات بالقوالب في المرحلة الأولى (قابلة للتوسع التدريجي في المراحل 2 و3).
-     * تشمل الصيغتين: الترتيب القاعدي (2-1-1) والترتيب المعكوس في القوالب (1-1-2).
+     * السجل المعتمد للقوالب الخمسة ومؤشراتها في قاعدة البيانات (standards_data.php).
      *
-     * @var array<string, array{templateId: string, indicatorCode: string, expectedElements: array<int, array{label: string, keywords: array<int, string>}>}>
+     * @var array<string, array{
+     *     templateId: string,
+     *     standardFolder: string,
+     *     standardCode: string,
+     *     title: string,
+     *     indicatorCode: string,
+     *     aliases: array<int, string>,
+     *     expectedElements: array<int, array{label: string, keywords: array<int, string>}>
+     * }>
      */
-    private const PILOT_REGISTRY = [
+    private const SUPPORTED_TEMPLATES = [
         'STD-01-1' => [
-            'templateId'       => 'STD-01-1',
-            'indicatorCode'    => '2-1-1',
+            'templateId'     => 'STD-01-1',
+            'standardFolder' => 'STD-01',
+            'standardCode'   => 'STD-01',
+            'title'          => 'قالب الخطة العامة السنوية للمدرسة ومحضر المشاركة المجتمعية',
+            'indicatorCode'  => '2-1-1',
+            'aliases'        => ['2-1-1', '1-1-2'],
             'expectedElements' => [
                 [
                     'label'    => 'بطاقة تعريف الشاهد والربط بالمعيار (STD-01 / الخطة العامة)',
@@ -46,41 +61,220 @@ class EvidenceTemplateResolver
                 ],
             ],
         ],
+        'STD-02-2' => [
+            'templateId'     => 'STD-02-2',
+            'standardFolder' => 'STD-02',
+            'standardCode'   => 'STD-02',
+            'title'          => 'قالب تقرير تنفيذ ورشة تدريبية وتطوير مهني أثناء الخدمة',
+            'indicatorCode'  => '3-1-2',
+            'aliases'        => ['3-1-2', '2-1-3', '2-2-1', '2-2-2'],
+            'expectedElements' => [
+                [
+                    'label'    => 'بطاقة تعريف الشاهد والربط بالمعيار (STD-02 / التطوير المهني)',
+                    'keywords' => ['ورشة', 'تدريبية', 'تطوير', 'مهني', 'تدريب', 'STD-02', '3-1-2', 'STD-02-2'],
+                ],
+                [
+                    'label'    => 'بيانات الورشة التدريبية والأهداف والمحاور المطروحة',
+                    'keywords' => ['عنوان', 'الورشة', 'المدرب', 'الأهداف', 'المحاور', 'الفئة', 'المدة', 'التاريخ'],
+                ],
+                [
+                    'label'    => 'مخرجات الورشة وتوصيات المتابعة الميدانية',
+                    'keywords' => ['مخرجات', 'مهارات', 'الاستفادة', 'توصيات', 'متابعة', 'الغرف', 'حقيبة'],
+                ],
+                [
+                    'label'    => 'كشف حضور وتوقيع المشاركين واعتماد إدارة المدرسة',
+                    'keywords' => ['حضور', 'توقيع', 'المشاركين', 'المعلم', 'التخصص', 'الصف', 'اعتماد', 'مدير'],
+                ],
+            ],
+        ],
+        'STD-07-2' => [
+            'templateId'     => 'STD-07-2',
+            'standardFolder' => 'STD-07',
+            'standardCode'   => 'STD-04',
+            'title'          => 'قالب محضر التحليل الإحصائي لنتائج الطلاب والخطة العلاجية',
+            'indicatorCode'  => '5-2-4',
+            'aliases'        => ['5-2-4', '4-2-5', '7-2-1', '7-2-2'],
+            'expectedElements' => [
+                [
+                    'label'    => 'بطاقة تعريف الشاهد والربط بالتحصيل الدراسي والخطة العلاجية',
+                    'keywords' => ['التحليل', 'الإحصائي', 'نتائج', 'الطلاب', 'العلاجية', 'التحصيل', '5-2-4', 'STD-07-2'],
+                ],
+                [
+                    'label'    => 'محضر اجتماع تحليل النتائج وتوزيع فئات التحصيل',
+                    'keywords' => ['محضر', 'اجتماع', 'اختبارات', 'المتفوقين', 'المتوسطين', 'المتعثرين', 'النسبة'],
+                ],
+                [
+                    'label'    => 'التشخيص الجذري لأسباب ضعف التحصيل الدراسي',
+                    'keywords' => ['التشخيص', 'أسباب', 'ضعف', 'المتعلمين', 'المعلمين', 'الأسرة', 'المناهج'],
+                ],
+                [
+                    'label'    => 'القرارات التنفيذية للخطة العلاجية واعتماد اللجنة والإدارة',
+                    'keywords' => ['تقوية', 'علاجية', 'متابعة', 'دورية', 'تقارير', 'لجنة', 'اعتماد', 'مدير'],
+                ],
+            ],
+        ],
+        'STD-05-3' => [
+            'templateId'     => 'STD-05-3',
+            'standardFolder' => 'STD-05',
+            'standardCode'   => 'STD-05',
+            'title'          => 'قالب خطة الدفاع المدني والأمن والسلامة المدرسية وإجراءات الإخلاء',
+            'indicatorCode'  => '4-2-5',
+            'aliases'        => ['4-2-5', '5-2-4', '5-1-3', '5-1-4'],
+            'expectedElements' => [
+                [
+                    'label'    => 'بطاقة تعريف الشاهد والربط بالأمن والسلامة والطوارئ',
+                    'keywords' => ['الدفاع', 'المدني', 'الأمن', 'السلامة', 'الطوارئ', 'الإخلاء', '4-2-5', 'STD-05-3'],
+                ],
+                [
+                    'label'    => 'تشكيل لجنة الأمن والسلامة وتوزيع مهام الطوارئ',
+                    'keywords' => ['لجنة', 'رئيس', 'مسؤول', 'المهمة', 'الإنذار', 'الطفايات', 'الإسعاف'],
+                ],
+                [
+                    'label'    => 'خطوات وإجراءات الإخلاء المنظم ونقطة التجمع',
+                    'keywords' => ['إخلاء', 'جرس', 'هروب', 'التجمع', 'الساحة', 'المصاعد', 'تقرير'],
+                ],
+                [
+                    'label'    => 'أرقام هواتف الطوارئ المعتمدة واعتماد إدارة المدرسة',
+                    'keywords' => ['هواتف', 'طوارئ', '998', '997', '999', '191', 'اعتماد', 'مدير'],
+                ],
+            ],
+        ],
+        'STD-06-1' => [
+            'templateId'     => 'STD-06-1',
+            'standardFolder' => 'STD-06',
+            'standardCode'   => 'STD-06',
+            'title'          => 'قالب محاضر مجالس الآباء والأمهات وسجل زيارات أولياء الأمور',
+            'indicatorCode'  => '1-6',
+            'aliases'        => ['1-6', '6-1', '6-1-1', '6-1-2', '6-1-3'],
+            'expectedElements' => [
+                [
+                    'label'    => 'بطاقة تعريف الشاهد والربط بمجلس الآباء والشراكة المجتمعية',
+                    'keywords' => ['مجلس', 'الآباء', 'الأمهات', 'أولياء', 'الشراكة', 'STD-06', '1-6', 'STD-06-1'],
+                ],
+                [
+                    'label'    => 'محضر اجتماع الجمعية العمومية وجدول الأعمال ونسبة الحضور',
+                    'keywords' => ['محضر', 'اجتماع', 'الجمعية', 'الحاضرين', 'نسبة', 'جدول', 'الأعمال'],
+                ],
+                [
+                    'label'    => 'أسماء الهيئة الإدارية ولجان مجلس الآباء والأمهات المنتخبة',
+                    'keywords' => ['رئيس', 'المجلس', 'أمين', 'السر', 'لجنة', 'الأسرة', 'العلاقات'],
+                ],
+                [
+                    'label'    => 'سجل زيارات أولياء الأمور والإجراءات التربوية واعتماد الإدارة',
+                    'keywords' => ['زيارات', 'الزيارة', 'الطالب', 'الإجراء', 'توقيع', 'الأخصائي', 'اعتماد', 'مدير'],
+                ],
+            ],
+        ],
     ];
 
     /**
-     * التحقق من وقوع المؤشر أو القالب ضمن النطاق التدريجي المفعل حالياً (Phase 1 MVP).
+     * التحقق من وقوع المؤشر أو القالب ضمن القوالب الخمسة المعتمدة.
      */
     public function isWithinCurrentPilot(?Indicator $indicator, ?string $requestedTemplateId = null): bool
     {
-        if ($requestedTemplateId !== null && $requestedTemplateId !== '') {
-            if (strtoupper(trim($requestedTemplateId)) !== self::PILOT_TEMPLATE_ID) {
+        if ($requestedTemplateId !== null && trim($requestedTemplateId) !== '') {
+            $normalizedTpl = strtoupper(trim($requestedTemplateId));
+            if (!isset(self::SUPPORTED_TEMPLATES[$normalizedTpl])) {
                 return false;
             }
         }
 
-        if ($indicator === null) {
-            return true;
+        if ($indicator !== null) {
+            return $this->resolveTemplateIdForIndicator($indicator) !== null;
         }
 
-        $normalized = $this->normalizeCode((string) $indicator->code);
-
-        return in_array($normalized, ['2-1-1', '1-1-2'], true);
+        return $requestedTemplateId !== null && trim($requestedTemplateId) !== '';
     }
 
     /**
-     * إرجاع وصف النطاق المفعل حالياً للواجهة والتنبيهات.
+     * تحديد رمز القالب المناسب لمؤشر قاعدة البيانات (أو null إذا كان خارج القوالب الـ 5).
+     */
+    public function resolveTemplateIdForIndicator(?Indicator $indicator): ?string
+    {
+        if (!$indicator) {
+            return null;
+        }
+
+        return $this->resolveTemplateIdByCode((string) $indicator->code);
+    }
+
+    /**
+     * مطابقة رمز المؤشر في قاعدة البيانات مع أحد القوالب الخمسة المعتمدة.
+     */
+    public function resolveTemplateIdByCode(string $indicatorCode): ?string
+    {
+        $normalized = $this->normalizeCode($indicatorCode);
+        if ($normalized === '') {
+            return null;
+        }
+
+        foreach (self::SUPPORTED_TEMPLATES as $templateId => $cfg) {
+            if ($cfg['indicatorCode'] === $normalized) {
+                return $templateId;
+            }
+        }
+
+        foreach (self::SUPPORTED_TEMPLATES as $templateId => $cfg) {
+            if (in_array($normalized, $cfg['aliases'], true)) {
+                return $templateId;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * قائمة القوالب الخمسة المعتمدة وبياناتها الوصفية للواجهة والتحميل.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getSupportedTemplates(): array
+    {
+        $indicatorsByCode = Indicator::whereIn(
+            'code',
+            array_column(self::SUPPORTED_TEMPLATES, 'indicatorCode')
+        )->get()->keyBy('code');
+
+        $list = [];
+        foreach (self::SUPPORTED_TEMPLATES as $templateId => $cfg) {
+            $ind = $indicatorsByCode->get($cfg['indicatorCode']);
+            $list[] = [
+                'templateId'       => $templateId,
+                'title'            => $cfg['title'],
+                'standardCode'     => $cfg['standardCode'],
+                'indicatorCode'    => $cfg['indicatorCode'],
+                'indicatorId'      => $ind?->indicator_id,
+                'indicatorName'    => $ind?->name ?? $cfg['title'],
+                'downloadFileName' => "{$templateId}_قالب.docx",
+            ];
+        }
+
+        return $list;
+    }
+
+    /**
+     * هل رمز القالب ضمن القوالب الخمسة المعتمدة لتوليد .docx؟
+     */
+    public function isSupportedTemplateCode(string $templateCode): bool
+    {
+        return isset(self::SUPPORTED_TEMPLATES[strtoupper(trim($templateCode))]);
+    }
+
+    /**
+     * إرجاع وصف النطاق المعتمد للواجهة والتنبيهات.
      *
      * @return array<string, mixed>
      */
     public function getCurrentScopeMetadata(): array
     {
         return [
-            'phase'              => 1,
-            'phaseLabel'         => 'المرحلة 1 — الإكمال المبدئي (MVP)',
-            'supportedTemplates' => [self::PILOT_TEMPLATE_ID],
-            'supportedIndicators'=> [self::PILOT_INDICATOR_CODE],
-            'nextPhasePreview'   => 'المرحلة 2: التوسع إلى أهم 5 قوالب + الفحص الدفعي (Max 5)',
+            'phase'               => 2,
+            'phaseLabel'          => 'الفحص الاستشاري لقوالب Word المعتمدة (.docx)',
+            'supportedTemplates'  => array_keys(self::SUPPORTED_TEMPLATES),
+            'supportedIndicators' => array_values(array_column(self::SUPPORTED_TEMPLATES, 'indicatorCode')),
+            'templates'           => $this->getSupportedTemplates(),
+            'allowedFormats'      => ['docx'],
+            'nextPhasePreview'    => 'نطاق العرض المعتمد: 5 قوالب .docx رسمية بمؤشر محوري لكل قالب',
         ];
     }
 
@@ -91,14 +285,27 @@ class EvidenceTemplateResolver
      */
     public function resolveContext(?Indicator $indicator = null, ?string $requestedTemplateId = null): array
     {
-        $templateId = self::PILOT_TEMPLATE_ID;
-        $registry = self::PILOT_REGISTRY[$templateId];
+        $templateId = null;
+
+        if ($requestedTemplateId !== null && trim($requestedTemplateId) !== '') {
+            $candidate = strtoupper(trim($requestedTemplateId));
+            if (isset(self::SUPPORTED_TEMPLATES[$candidate])) {
+                $templateId = $candidate;
+            }
+        }
+
+        if ($templateId === null && $indicator !== null) {
+            $templateId = $this->resolveTemplateIdForIndicator($indicator);
+        }
+
+        $templateId ??= self::PILOT_TEMPLATE_ID;
+        $registry = self::SUPPORTED_TEMPLATES[$templateId];
 
         if (!$indicator) {
             $indicator = Indicator::where('code', $registry['indicatorCode'])->first();
         }
 
-        $templateContent = $this->loadTemplateMarkdown('STD-01', $templateId);
+        $templateContent = $this->loadTemplateMarkdown($registry['standardFolder'], $templateId);
 
         $requirements = [];
         $level3Descriptor = null;
@@ -119,20 +326,20 @@ class EvidenceTemplateResolver
 
         return [
             'templateId'       => $templateId,
-            'templateTitle'    => 'قالب الخطة العامة السنوية للمدرسة ومحضر المشاركة المجتمعية',
+            'templateTitle'    => $registry['title'],
             'templateMarkdown' => $templateContent,
             'indicatorId'      => $indicator?->indicator_id,
-            'indicatorCode'    => $indicator?->code ?? self::PILOT_INDICATOR_CODE,
-            'indicatorName'    => $indicator?->name ?? 'ترجمة الرؤية والرسالة إلى خطط استراتيجية وتنفيذية',
+            'indicatorCode'    => $indicator?->code ?? $registry['indicatorCode'],
+            'indicatorName'    => $indicator?->name ?? $registry['title'],
             'indicatorText'    => $indicator?->description ?? '',
-            'level3Descriptor' => $level3Descriptor ?? 'تتوفر لدى المدرسة خطة استراتيجية وتنفيذية مفعلة كلياً',
+            'level3Descriptor' => $level3Descriptor ?? 'متحقق بالكامل وموثق بالشواهد الرسمية',
             'requirements'     => $requirements,
             'expectedElements' => $registry['expectedElements'],
         ];
     }
 
     /**
-     * توحيد صيغة رمز المؤشر (نقاط ← شرطات وإزالة الفراغات).
+     * توحيد صيغة رمز المؤشر (نقاط -> شرطات وإزالة الفراغات).
      */
     public function normalizeCode(string $code): string
     {
@@ -142,7 +349,7 @@ class EvidenceTemplateResolver
     /**
      * قراءة محتوى ملف TEMPLATE.md بأمان من docs/evidence_templates.
      */
-    private function loadTemplateMarkdown(string $standardFolder, string $templateId): string
+    public function loadTemplateMarkdown(string $standardFolder, string $templateId): string
     {
         $baseDir = realpath(base_path('../docs/evidence_templates'));
         if (!$baseDir) {

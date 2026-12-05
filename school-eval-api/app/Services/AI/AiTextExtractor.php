@@ -7,110 +7,98 @@ use Illuminate\Support\Facades\Storage;
 use ZipArchive;
 
 /**
- * مستخرج النصوص والوسائط الثنائية لملفات الشواهد المرفوعة (AiTextExtractor).
+ * مستخرج النصوص لملفات الشواهد المعتمدة (AiTextExtractor).
  *
- * يعالج:
+ * يعالج في النطاق الحالي المعتمد:
+ * - DOCX: فك الضغط عن word/document.xml بواسطة ZipArchive (المدعوم رئيسياً).
  * - TXT / MD / CSV: استخراج نصي مباشر مع ضبط UTF-8.
- * - DOCX: فك الضغط عن word/document.xml بواسطة ZipArchive.
- * - PDF / الصور (PNG, JPG, JPEG, WEBP): تجهيز الحزمة كـ inlineData لـ Gemini Multimodal.
+ * - PDF / الصور / XLSX: مؤجلة في هذه المرحلة مع إرجاع رسالة تنبيه واضحة (supportedFormat=false).
  */
 class AiTextExtractor
 {
-    private const MAX_INLINE_BYTES = 10485760; // 10 MB حد آمن للإرسال المباشر
+    public const UNSUPPORTED_FORMAT_MESSAGE = 'الفحص الذكي متاح حالياً لقوالب Word (.docx) فقط.';
 
     /**
-     * استخلاص محتوى الشاهد (إما نصي جاهز للتنقية، أو ثنائي Base64 للصور/PDF).
+     * استخلاص محتوى الشاهد النصي وإبلاغ الخدمة بصلاحية الصيغة للفحص الذكي.
      *
      * @return array{
      *     readable: bool,
+     *     supportedFormat: bool,
      *     mode: string,
      *     text: string,
-     *     inlineData: array{mimeType: string, data: string}|null,
+     *     inlineData: null,
      *     note: string|null
      * }
      */
     public function extract(DocumentVersion $version): array
     {
+        $ext = strtolower(pathinfo((string) $version->file_name, PATHINFO_EXTENSION));
+        $mime = strtolower((string) $version->mime_type);
+
+        $isDocx = $ext === 'docx' || str_contains($mime, 'wordprocessingml');
+        $isPlainText = in_array($ext, ['txt', 'md', 'csv'], true) || str_starts_with($mime, 'text/');
+
+        if (!$isDocx && !$isPlainText) {
+            $isPdf = $ext === 'pdf' || $mime === 'application/pdf';
+            $isImage = in_array($ext, ['png', 'jpg', 'jpeg', 'webp'], true) || str_starts_with($mime, 'image/');
+
+            return [
+                'readable'        => false,
+                'supportedFormat' => false,
+                'mode'            => $isPdf ? 'pdf_deferred' : ($isImage ? 'image_deferred' : 'unsupported'),
+                'text'            => '',
+                'inlineData'      => null,
+                'note'            => self::UNSUPPORTED_FORMAT_MESSAGE,
+            ];
+        }
+
         if (empty($version->storage_uri) || !Storage::disk('local')->exists($version->storage_uri)) {
             return [
-                'readable'   => false,
-                'mode'       => 'missing',
-                'text'       => '',
-                'inlineData' => null,
-                'note'       => 'الملف الفيزيائي غير متوفر حالياً على قرص التخزين المحلي.',
+                'readable'        => false,
+                'supportedFormat' => true,
+                'mode'            => 'missing',
+                'text'            => '',
+                'inlineData'      => null,
+                'note'            => 'الملف الفيزيائي غير متوفر حالياً على قرص التخزين المحلي.',
             ];
         }
 
         $path = Storage::disk('local')->path($version->storage_uri);
         if (!is_file($path) || !is_readable($path)) {
             return [
-                'readable'   => false,
-                'mode'       => 'unreadable',
-                'text'       => '',
-                'inlineData' => null,
-                'note'       => 'تعذر الوصول لقراءة ملف الشاهد.',
+                'readable'        => false,
+                'supportedFormat' => true,
+                'mode'            => 'unreadable',
+                'text'            => '',
+                'inlineData'      => null,
+                'note'            => 'تعذر الوصول لقراءة ملف الشاهد.',
             ];
         }
 
-        $ext = strtolower(pathinfo((string) $version->file_name, PATHINFO_EXTENSION));
-        $mime = strtolower((string) $version->mime_type);
-
-        // 1. الملفات النصية
-        if (in_array($ext, ['txt', 'md', 'csv'], true) || str_starts_with($mime, 'text/')) {
+        if ($isPlainText) {
             $raw = (string) file_get_contents($path);
             $text = mb_substr(trim($this->normalizeUtf8($raw)), 0, 24000);
 
             return [
-                'readable'   => $text !== '',
-                'mode'       => 'text',
-                'text'       => $text,
-                'inlineData' => null,
-                'note'       => $text === '' ? 'الملف النصي فارغ.' : null,
+                'readable'        => $text !== '',
+                'supportedFormat' => true,
+                'mode'            => 'text',
+                'text'            => $text,
+                'inlineData'      => null,
+                'note'            => $text === '' ? 'الملف النصي فارغ.' : null,
             ];
         }
 
-        // 2. مستندات Word الحديثة DOCX
-        if ($ext === 'docx' || str_contains($mime, 'wordprocessingml')) {
-            $docxText = $this->extractDocxText($path);
-            $text = mb_substr(trim($docxText), 0, 24000);
-
-            return [
-                'readable'   => $text !== '',
-                'mode'       => 'docx_text',
-                'text'       => $text,
-                'inlineData' => null,
-                'note'       => $text === '' ? 'مستند DOCX فارغ أو لا يحتوي على نص قابل للاستخلاص.' : null,
-            ];
-        }
-
-        // 3. ملفات PDF والصور (Multimodal لـ Gemini، أو استخراج نص مدمج إن أمكن لـ Fallback)
-        $isPdf = $ext === 'pdf' || $mime === 'application/pdf';
-        $isImage = in_array($ext, ['png', 'jpg', 'jpeg', 'webp'], true) || str_starts_with($mime, 'image/');
-
-        if ($isPdf || $isImage) {
-            $size = filesize($path) ?: 0;
-            $effectiveMime = $isPdf ? 'application/pdf' : ($mime !== '' ? $mime : 'image/jpeg');
-            $rawBytes = $size > 0 && $size <= self::MAX_INLINE_BYTES ? file_get_contents($path) : false;
-
-            $inline = ($rawBytes !== false)
-                ? ['mimeType' => $effectiveMime, 'data' => base64_encode($rawBytes)]
-                : null;
-
-            return [
-                'readable'   => true,
-                'mode'       => $isPdf ? 'pdf_multimodal' : 'image_multimodal',
-                'text'       => '',
-                'inlineData' => $inline,
-                'note'       => $inline === null ? 'حجم الملف يتجاوز 10MB للتحليل المباشر، سيتم تقييمه من البيانات الوصفية.' : null,
-            ];
-        }
+        $docxText = $this->extractDocxText($path);
+        $text = mb_substr(trim($docxText), 0, 24000);
 
         return [
-            'readable'   => false,
-            'mode'       => 'unsupported',
-            'text'       => '',
-            'inlineData' => null,
-            'note'       => "الصيغة ({$ext}) غير مدعومة حالياً للقراءة الآلية.",
+            'readable'        => $text !== '',
+            'supportedFormat' => true,
+            'mode'            => 'docx_text',
+            'text'            => $text,
+            'inlineData'      => null,
+            'note'            => $text === '' ? 'مستند Word (.docx) فارغ أو لا يحتوي على نص قابل للاستخلاص.' : null,
         ];
     }
 
@@ -132,7 +120,9 @@ class AiTextExtractor
             return '';
         }
 
-        $withBreaks = (string) preg_replace('/<\/w:p>/', "\n", $xmlContent);
+        // الحفاظ على فواصل الخلايا والفقرات لتبقى الجداول العربية مقروءة بوضوح
+        $withCells = (string) preg_replace('/<\/w:tc>/', ' | ', $xmlContent);
+        $withBreaks = (string) preg_replace('/<\/w:p>/', "\n", $withCells);
         $plain = html_entity_decode(strip_tags($withBreaks), ENT_QUOTES | ENT_XML1, 'UTF-8');
 
         return trim((string) preg_replace("/\n{3,}/", "\n\n", $plain));
@@ -140,7 +130,6 @@ class AiTextExtractor
 
     private function normalizeUtf8(string $input): string
     {
-        // إزالة UTF-8 BOM إن وجد
         if (str_starts_with($input, "\xEF\xBB\xBF")) {
             $input = substr($input, 3);
         }

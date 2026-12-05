@@ -1096,4 +1096,27 @@ export const evaluatorApi = {
     const response = await get<AiEvidenceInspectionResult | null>(`/ai/evidences/${versionId}/inspection`);
     return response.data ?? null;
   },
+
+  /**
+   * 40. GET /api/v1/evidences/templates/{templateCode}/download
+   * Download official evidence template (.docx for the 5 core templates, or .zip/.md otherwise) via authenticated Blob
+   */
+  async downloadEvidenceTemplate(templateCode: string, fileName?: string): Promise<void> {
+    const cleanCode = templateCode.trim().toUpperCase();
+    const response = await apiClient.get(`/evidences/templates/${encodeURIComponent(cleanCode)}/download`, {
+      responseType: 'blob',
+    });
+
+    const blob = new Blob([response as unknown as BlobPart], {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName || `${cleanCode}_template.docx`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+  },
 };

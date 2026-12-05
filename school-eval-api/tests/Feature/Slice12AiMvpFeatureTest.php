@@ -15,6 +15,7 @@ use App\Models\School;
 use App\Models\SchoolDocument;
 use App\Models\StandardVersion;
 use App\Models\User;
+use App\Services\AI\AiTextExtractor;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Http;
@@ -24,8 +25,10 @@ use Tests\TestCase;
 use ZipArchive;
 
 /**
- * اختبارات المرحلة 1 (MVP) من الشريحة 12:
- * القالب STD-01-1 + المؤشر 2-1-1 + PiiSanitizer + Gemini/OpenAI-Compatible + Deterministic Fallback + التكامل مع المرحلة 2.
+ * اختبارات الشريحة 12 النهائية:
+ * - القوالب الخمسة المعتمدة (.docx RTL) ومؤشراتها (2-1-1, 3-1-2, 5-2-4, 4-2-5, 1-6)
+ * - التحويل التلقائي بين Google AI Studio (AIza) وVertex AI Express (AQ.) وOpenAI-Compatible وFallback
+ * - حصر الفحص على .docx (422 للـ PDF/الصور) + PiiSanitizer + التكامل مع المرحلة 2 وcase_6.
  */
 class Slice12AiMvpFeatureTest extends TestCase
 {
@@ -39,9 +42,10 @@ class Slice12AiMvpFeatureTest extends TestCase
     private School $school;
     private School $otherSchool;
     private Evaluation $evaluation;
+    private StandardVersion $standardVersion;
     private Indicator $pilotIndicator;
     private Indicator $nonPilotIndicator;
-    private DocumentVersion $pilotVersion;
+    private DocumentVersion $pilotDocxVersion;
 
     protected function setUp(): void
     {
@@ -75,9 +79,9 @@ class Slice12AiMvpFeatureTest extends TestCase
         $this->admin = $this->createUserWithRole('s12_admin', 'أدمن النظام', 'system', null, 'admin');
         $this->supervisor = $this->createUserWithRole('s12_sup', 'مشرف تعز', 'ministry', null, 'ministry_supervisor', 'محافظة تعز');
 
-        $version = StandardVersion::whereIn('status', ['Approved', 'Active'])->firstOrFail();
+        $this->standardVersion = StandardVersion::whereIn('status', ['Approved', 'Active'])->firstOrFail();
         $cycle = EvaluationCycle::firstOrCreate(
-            ['academic_year' => '2025/2026', 'version_id' => $version->version_id],
+            ['academic_year' => '2025/2026', 'version_id' => $this->standardVersion->version_id],
             [
                 'name'                => 'دورة اختبار شريحة 12',
                 'status'              => 'Active',
@@ -94,64 +98,99 @@ class Slice12AiMvpFeatureTest extends TestCase
             'status'             => 'InProgress',
         ]);
 
-        $this->pilotIndicator = Indicator::where('code', '2-1-1')
-            ->whereHas('subStandard.standard', fn ($q) => $q->where('version_id', $version->version_id))
-            ->firstOrFail();
+        $this->pilotIndicator = $this->findIndicatorByCode('2-1-1');
+        $this->nonPilotIndicator = $this->findIndicatorByCode('1-2-1');
 
-        $this->nonPilotIndicator = Indicator::where('code', '1-2-1')
-            ->whereHas('subStandard.standard', fn ($q) => $q->where('version_id', $version->version_id))
-            ->firstOrFail();
-
-        $doc = SchoolDocument::create([
-            'school_id'          => $this->school->school_id,
-            'title'              => 'الخطة العامة السنوية لمدرسة النخبة النموذجية للتجربة',
-            'document_type'      => 'plan',
-            'description'        => 'خطة شاملة مع محضر المشاركة المجتمعية وتوقيعات مجلس الآباء',
-            'created_by_user_id' => $this->evaluator->user_id,
-        ]);
-
-        // إنشاء ملف نصي حقيقي يحتوي PII لاختبار PiiSanitizer والقراءة الفعلية
-        $relPath = "test_slice12/plan_{$this->school->school_id}.txt";
-        Storage::disk('local')->put(
-            $relPath,
-            "الخطة العامة السنوية للعمل التربوي في مدرسة النخبة النموذجية للتجربة\n"
+        $planContent = "الخطة العامة السنوية للعمل التربوي في مدرسة النخبة النموذجية للتجربة\n"
             . "إعداد: أحمد سعيد المنصور | البريد: ahmad.mansour@example.ye | هاتف: +967771234567\n"
             . "المجالات المعتمدة: الإدارة المدرسية، المعلمون، الطلاب، الأنشطة، الجودة.\n"
             . "كشف وتوقيعات محضر المشاركة المجتمعية ومجلس الآباء.\n"
-            . "مصفوفة الأهداف الإجرائية والأنشطة والمسؤول عن التنفيذ والفترة الزمنية واعتماد مدير المدرسة."
-        );
+            . "مصفوفة الأهداف الإجرائية والأنشطة والمسؤول عن التنفيذ والفترة الزمنية واعتماد مدير المدرسة.";
 
-        $this->pilotVersion = DocumentVersion::create([
+        $this->pilotDocxVersion = $this->createDocxEvidence(
+            $this->pilotIndicator,
+            'الخطة العامة السنوية لمدرسة النخبة النموذجية للتجربة',
+            'annual_plan_2026.docx',
+            $planContent,
+            'خطة شاملة مع محضر المشاركة المجتمعية وتوقيعات مجلس الآباء',
+            'تم رفع خطة مدرسة النخبة النموذجية للتجربة المعتمدة.',
+            3
+        );
+    }
+
+    private function findIndicatorByCode(string $code): Indicator
+    {
+        return Indicator::where('code', $code)
+            ->whereHas('subStandard.standard', fn ($q) => $q->where('version_id', $this->standardVersion->version_id))
+            ->firstOrFail();
+    }
+
+    private function createDocxEvidence(
+        Indicator $indicator,
+        string $title,
+        string $fileName,
+        string $bodyText,
+        string $description = '',
+        string $justification = '',
+        ?int $score = null
+    ): DocumentVersion {
+        $doc = SchoolDocument::create([
+            'school_id'          => $this->school->school_id,
+            'title'              => $title,
+            'document_type'      => 'plan',
+            'description'        => $description,
+            'created_by_user_id' => $this->evaluator->user_id,
+        ]);
+
+        $relPath = 'test_slice12/' . uniqid('', true) . '_' . $fileName;
+        $fullPath = Storage::disk('local')->path($relPath);
+        if (!is_dir(dirname($fullPath))) {
+            mkdir(dirname($fullPath), 0755, true);
+        }
+
+        $zip = new ZipArchive();
+        $zip->open($fullPath, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+        $escaped = htmlspecialchars($bodyText, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+        $zip->addFromString('word/document.xml', "<w:document><w:body><w:p><w:r><w:t>{$escaped}</w:t></w:r></w:p></w:body></w:document>");
+        $zip->close();
+
+        $version = DocumentVersion::create([
             'school_id'          => $this->school->school_id,
             'school_document_id' => $doc->id,
             'version_no'         => 1,
             'is_current'         => true,
-            'file_name'          => 'annual_plan_2026.txt',
+            'file_name'          => $fileName,
             'storage_uri'        => $relPath,
-            'file_size'          => 512,
-            'mime_type'          => 'text/plain',
+            'file_size'          => filesize($fullPath) ?: 512,
+            'mime_type'          => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
         ]);
 
-        $desc = IndicatorScoreDescriptor::where('indicator_id', $this->pilotIndicator->indicator_id)->first();
-        $result = EvaluationResult::create([
-            'evaluation_id'       => $this->evaluation->evaluation_id,
-            'indicator_id'        => $this->pilotIndicator->indicator_id,
-            'score_descriptor_id' => $desc?->descriptor_id,
-            'standard_version_id' => $version->version_id,
-            'evaluator_user_id'   => $this->evaluator->user_id,
-            'score'               => 3,
-            'completion_status'   => 'Completed',
-        ]);
+        $resultId = null;
+        if ($score !== null) {
+            $desc = IndicatorScoreDescriptor::where('indicator_id', $indicator->indicator_id)->first();
+            $result = EvaluationResult::create([
+                'evaluation_id'       => $this->evaluation->evaluation_id,
+                'indicator_id'        => $indicator->indicator_id,
+                'score_descriptor_id' => $desc?->descriptor_id,
+                'standard_version_id' => $this->standardVersion->version_id,
+                'evaluator_user_id'   => $this->evaluator->user_id,
+                'score'               => $score,
+                'completion_status'   => 'Completed',
+            ]);
+            $resultId = $result->result_id;
+        }
 
         EvidenceLink::create([
             'school_id'            => $this->school->school_id,
             'evaluation_id'        => $this->evaluation->evaluation_id,
-            'evaluation_result_id' => $result->result_id,
-            'indicator_id'         => $this->pilotIndicator->indicator_id,
-            'document_version_id'  => $this->pilotVersion->id,
-            'justification'        => 'تم رفع خطة مدرسة النخبة النموذجية للتجربة المعتمدة.',
+            'evaluation_result_id' => $resultId,
+            'indicator_id'         => $indicator->indicator_id,
+            'document_version_id'  => $version->id,
+            'justification'        => $justification ?: "شاهد المؤشر {$indicator->code}.",
             'status'               => 'completed',
         ]);
+
+        return $version;
     }
 
     private function createUserWithRole(
@@ -179,29 +218,92 @@ class Slice12AiMvpFeatureTest extends TestCase
         return $user;
     }
 
-    public function test_mvp_scope_endpoint_exposes_phase1_metadata_without_leaking_secrets(): void
+    public function test_mvp_scope_endpoint_exposes_five_templates_and_vertex_mode_without_leaking_secrets(): void
     {
-        config()->set('services.ai.gemini.api_key', 'AIzaFakeSecretKeyForTest123');
+        config()->set('services.ai.provider', 'gemini');
+        config()->set('services.ai.gemini.api_key', 'AQ.FakeVertexSecretKeyForTest123');
         Sanctum::actingAs($this->evaluator);
 
         $res = $this->getJson('/api/v1/ai/mvp-scope');
         $res->assertStatus(200)
-            ->assertJsonPath('data.scope.phase', 1)
-            ->assertJsonPath('data.scope.supportedTemplates.0', 'STD-01-1')
-            ->assertJsonPath('data.scope.supportedIndicators.0', '2-1-1')
-            ->assertJsonPath('data.provider.hasLiveKey', true);
+            ->assertJsonPath('data.scope.supportedTemplates', ['STD-01-1', 'STD-02-2', 'STD-07-2', 'STD-05-3', 'STD-06-1'])
+            ->assertJsonPath('data.scope.supportedIndicators', ['2-1-1', '3-1-2', '5-2-4', '4-2-5', '1-6'])
+            ->assertJsonPath('data.scope.allowedFormats.0', 'docx')
+            ->assertJsonPath('data.provider.hasLiveKey', true)
+            ->assertJsonPath('data.provider.supportsBinary', false)
+            ->assertJsonPath('data.provider.geminiEndpointMode', 'ai-studio-aq');
 
-        $this->assertStringNotContainsString('AIzaFakeSecretKeyForTest123', $res->getContent());
+        $this->assertStringNotContainsString('AQ.FakeVertexSecretKeyForTest123', $res->getContent());
     }
 
-    public function test_stage1_gemini_inspection_sanitizes_pii_and_respects_br_ai_01(): void
+    public function test_generated_docx_templates_are_valid_rtl_and_readable_by_ai_text_extractor(): void
     {
-        config()->set('services.ai.provider', 'gemini');
-        config()->set('services.ai.gemini.api_key', 'fake-gemini-key');
-        config()->set('services.ai.gemini.model', 'gemini-2.5-flash');
+        Sanctum::actingAs($this->evaluator);
+        $extractor = app(AiTextExtractor::class);
 
+        $coreCodes = ['STD-01-1', 'STD-02-2', 'STD-07-2', 'STD-05-3', 'STD-06-1'];
+
+        foreach ($coreCodes as $idx => $code) {
+            $res = $this->get("/api/v1/evidences/templates/{$code}/download");
+            $res->assertStatus(200);
+            $contentDisposition = (string) $res->headers->get('content-disposition');
+            $this->assertStringContainsString("{$code}_template.docx", $contentDisposition);
+
+            $file = $res->getFile();
+            $tempCopy = sys_get_temp_dir() . DIRECTORY_SEPARATOR . "verify_{$code}_" . uniqid('', true) . '.docx';
+            copy($file->getPathname(), $tempCopy);
+
+            // التحقق من بنية أرشيف Word RTL السليمة
+            $zip = new ZipArchive();
+            $this->assertTrue($zip->open($tempCopy) === true, "Failed opening generated DOCX for {$code}");
+            $docXml = (string) $zip->getFromName('word/document.xml');
+            $zip->close();
+
+            $this->assertStringContainsString('<w:bidi/>', $docXml);
+            $this->assertStringContainsString('<w:rtl/>', $docXml);
+            $this->assertStringContainsString('بطاقة تعريف الشاهد', $docXml);
+
+            // التحقق من قراءة النص العربي بنجاح عبر AiTextExtractor
+            $relPath = "test_slice12/downloaded_{$code}.docx";
+            Storage::disk('local')->put($relPath, file_get_contents($tempCopy));
+            @unlink($tempCopy);
+
+            $ver = DocumentVersion::create([
+                'school_id'          => $this->school->school_id,
+                'school_document_id' => $this->pilotDocxVersion->school_document_id,
+                'version_no'         => 100 + $idx,
+                'is_current'         => false,
+                'file_name'          => "{$code}_template.docx",
+                'storage_uri'        => $relPath,
+                'file_size'          => 1024,
+                'mime_type'          => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            ]);
+
+            $extracted = $extractor->extract($ver);
+            $this->assertTrue($extracted['supportedFormat']);
+            $this->assertTrue($extracted['readable']);
+            $this->assertSame('docx_text', $extracted['mode']);
+            $this->assertStringContainsString('بطاقة تعريف الشاهد', $extracted['text']);
+        }
+
+        // بقية القوالب العشرة تبقى بصيغة .zip دون كسر
+        $otherRes = $this->get('/api/v1/evidences/templates/STD-01-2/download');
+        $otherRes->assertStatus(200);
+        $this->assertStringContainsString('STD-01-2_template.zip', (string) $otherRes->headers->get('content-disposition'));
+    }
+
+    public function test_stage1_gemini_routes_aq_key_via_ai_studio_and_falls_back_to_vertex_on_403_with_pii_sanitized(): void
+    {
+        // 1. اختبار استجابة AI Studio مباشرة لمفتاح يبدأ بـ AQ.
+        config()->set('services.ai.provider', 'gemini');
+        config()->set('services.ai.gemini.api_key', 'AQ.FakeUnifiedKeyTest');
+        config()->set('services.ai.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta');
+        config()->set('services.ai.gemini.model', 'gemini-3.5-flash-lite');
+
+        $capturedUrls = [];
         $capturedPrompt = '';
-        Http::fake(function ($request) use (&$capturedPrompt) {
+        Http::fake(function ($request) use (&$capturedUrls, &$capturedPrompt) {
+            $capturedUrls[] = $request->url();
             $capturedPrompt = (string) data_get($request->data(), 'contents.0.parts.0.text', '');
 
             return Http::response([
@@ -222,14 +324,16 @@ class Slice12AiMvpFeatureTest extends TestCase
         });
 
         Sanctum::actingAs($this->evaluator);
-        $res = $this->postJson("/api/v1/ai/evidences/{$this->pilotVersion->id}/inspect");
+        $res = $this->postJson("/api/v1/ai/evidences/{$this->pilotDocxVersion->id}/inspect");
 
         $res->assertStatus(201)
-            ->assertJsonPath('data.aiProvider', 'gemini-2.5-flash')
+            ->assertJsonPath('data.aiProvider', 'gemini-3.5-flash-lite')
             ->assertJsonPath('data.complianceStatus', 'compliant')
             ->assertJsonPath('data.complianceScore', 92)
             ->assertJsonPath('data.indicatorCode', '2-1-1')
             ->assertJsonPath('data.templateId', 'STD-01-1');
+
+        $this->assertStringStartsWith('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=AQ.FakeUnifiedKeyTest', $capturedUrls[0]);
 
         // التحقق من تجريد البيانات الشخصية والمؤسسية قبل الإرسال السحابي (BR-AI-02)
         $this->assertStringContainsString("المدرسة المرجعية #{$this->school->school_id}", $capturedPrompt);
@@ -246,44 +350,127 @@ class Slice12AiMvpFeatureTest extends TestCase
         ]);
     }
 
-    public function test_stage1_triggers_deterministic_fallback_on_rate_limit_or_missing_key_and_reads_docx(): void
+    public function test_stage1_gemini_falls_back_to_vertex_express_on_ai_studio_403(): void
     {
-        // 1. إنشاء ملف DOCX حقيقي عبر ZipArchive
-        $docxRel = "test_slice12/docx_plan_{$this->school->school_id}.docx";
-        $fullDocxPath = Storage::disk('local')->path($docxRel);
-        if (!is_dir(dirname($fullDocxPath))) {
-            mkdir(dirname($fullDocxPath), 0755, true);
-        }
+        config()->set('services.ai.provider', 'gemini');
+        config()->set('services.ai.gemini.api_key', 'AQ.FakeVertexOnlyKeyTest');
+        config()->set('services.ai.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta');
+        config()->set('services.ai.gemini.model', 'gemini-3.5-flash-lite');
 
-        $zip = new ZipArchive();
-        $zip->open($fullDocxPath, ZipArchive::CREATE | ZipArchive::OVERWRITE);
-        $zip->addFromString('word/document.xml', '<w:document><w:body><w:p><w:r><w:t>الخطة العامة السنوية في المجالات التعليمية مع محضر المشاركة المجتمعية وتوقيع مجلس أولياء الأمور ومصفوفة الأهداف والأنشطة والفترة الزمنية واعتماد مدير المدرسة.</w:t></w:r></w:p></w:body></w:document>');
-        $zip->close();
-
-        $docxVer = DocumentVersion::create([
-            'school_id'          => $this->school->school_id,
-            'school_document_id' => $this->pilotVersion->school_document_id,
-            'version_no'         => 2,
-            'is_current'         => true,
-            'file_name'          => 'plan.docx',
-            'storage_uri'        => $docxRel,
-            'file_size'          => filesize($fullDocxPath),
-            'mime_type'          => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response(['error' => ['code' => 403]], 403),
+            'aiplatform.googleapis.com/*'         => Http::response([
+                'candidates' => [[
+                    'content' => [
+                        'parts' => [[
+                            'text' => json_encode([
+                                'extracted_summary' => 'رد عبر مسار Vertex AI Express.',
+                                'compliance_status' => 'compliant',
+                                'compliance_score'  => 90,
+                                'matched_elements'  => ['بطاقة التعريف'],
+                                'missing_elements'  => [],
+                            ], JSON_UNESCAPED_UNICODE),
+                        ]],
+                    ],
+                ]],
+            ], 200),
         ]);
 
+        Sanctum::actingAs($this->evaluator);
+        $vertexRes = $this->postJson("/api/v1/ai/evidences/{$this->pilotDocxVersion->id}/inspect");
+        $vertexRes->assertStatus(201)->assertJsonPath('data.complianceScore', 90);
+    }
+
+    public function test_stage1_inspects_all_remaining_four_core_templates_via_docx_with_fallback_on_429(): void
+    {
         config()->set('services.ai.provider', 'gemini');
         config()->set('services.ai.gemini.api_key', 'fake-key');
         Http::fake(['*' => Http::response(['error' => 'RESOURCE_EXHAUSTED'], 429)]);
 
         Sanctum::actingAs($this->evaluator);
-        $res = $this->postJson("/api/v1/ai/evidences/{$docxVer->id}/inspect", [
-            'indicatorId' => $this->pilotIndicator->indicator_id,
+
+        $cases = [
+            [
+                'code'     => '3-1-2',
+                'template' => 'STD-02-2',
+                'text'     => 'قالب تقرير تنفيذ ورشة تدريبية وتطوير مهني أثناء الخدمة STD-02-2 عنوان الورشة المدرب الأهداف المحاور مخرجات وتوصيات المتابعة كشف حضور وتوقيع المشاركين واعتماد مدير المدرسة.',
+            ],
+            [
+                'code'     => '5-2-4',
+                'template' => 'STD-07-2',
+                'text'     => 'محضر التحليل الإحصائي لنتائج الطلاب والخطة العلاجية STD-07-2 توزيع فئات المتفوقين والمتعثرين والتشخيص الجذري لأسباب ضعف التحصيل وحصص تقوية وعلاجية وتقارير متابعة واعتماد مدير المدرسة.',
+            ],
+            [
+                'code'     => '4-2-5',
+                'template' => 'STD-05-3',
+                'text'     => 'خطة الدفاع المدني والأمن والسلامة المدرسية وإجراءات الإخلاء STD-05-3 تشكيل لجنة الأمن والسلامة وتوزيع المهام وجرس الإنذار ونقطة التجمع بالساحة وأرقام هواتف الطوارئ 998 997 999 واعتماد مدير المدرسة.',
+            ],
+            [
+                'code'     => '1-6',
+                'template' => 'STD-06-1',
+                'text'     => 'محضر اجتماع الجمعية العمومية وتشكيل مجلس الآباء والأمهات STD-06-1 جدول الأعمال ونسبة الحضور وأسماء رئيس المجلس وأمين السر وسجل زيارات أولياء الأمور والإجراء المتخذ واعتماد مدير المدرسة.',
+            ],
+        ];
+
+        foreach ($cases as $idx => $case) {
+            $ind = $this->findIndicatorByCode($case['code']);
+            $ver = $this->createDocxEvidence(
+                $ind,
+                "شاهد {$case['template']}",
+                "evidence_{$idx}.docx",
+                $case['text']
+            );
+
+            $res = $this->postJson("/api/v1/ai/evidences/{$ver->id}/inspect");
+            $res->assertStatus(201)
+                ->assertJsonPath('data.aiProvider', 'deterministic-fallback')
+                ->assertJsonPath('data.templateId', $case['template'])
+                ->assertJsonPath('data.indicatorCode', $case['code'])
+                ->assertJsonPath('data.complianceStatus', 'compliant');
+        }
+    }
+
+    public function test_stage1_rejects_pdf_and_image_with_422_without_saving_inspection_row(): void
+    {
+        Sanctum::actingAs($this->evaluator);
+
+        $beforeCount = AiEvidenceInspection::where('school_id', $this->school->school_id)->count();
+
+        $pdfRel = "test_slice12/sample_{$this->school->school_id}.pdf";
+        Storage::disk('local')->put($pdfRel, '%PDF-1.4 fake');
+        $pdfVer = DocumentVersion::create([
+            'school_id'          => $this->school->school_id,
+            'school_document_id' => $this->pilotDocxVersion->school_document_id,
+            'version_no'         => 3,
+            'is_current'         => false,
+            'file_name'          => 'annual_plan.pdf',
+            'storage_uri'        => $pdfRel,
+            'file_size'          => 128,
+            'mime_type'          => 'application/pdf',
         ]);
 
-        $res->assertStatus(201)
-            ->assertJsonPath('data.aiProvider', 'deterministic-fallback')
-            ->assertJsonPath('data.complianceStatus', 'compliant')
-            ->assertJsonPath('data.complianceScore', 100);
+        $pdfRes = $this->postJson("/api/v1/ai/evidences/{$pdfVer->id}/inspect", ['templateId' => 'STD-01-1']);
+        $pdfRes->assertStatus(422)
+            ->assertJsonFragment(['message' => AiTextExtractor::UNSUPPORTED_FORMAT_MESSAGE]);
+
+        $imgRel = "test_slice12/sample_{$this->school->school_id}.png";
+        Storage::disk('local')->put($imgRel, 'PNG');
+        $imgVer = DocumentVersion::create([
+            'school_id'          => $this->school->school_id,
+            'school_document_id' => $this->pilotDocxVersion->school_document_id,
+            'version_no'         => 4,
+            'is_current'         => false,
+            'file_name'          => 'scan.png',
+            'storage_uri'        => $imgRel,
+            'file_size'          => 64,
+            'mime_type'          => 'image/png',
+        ]);
+
+        $imgRes = $this->postJson("/api/v1/ai/evidences/{$imgVer->id}/inspect", ['templateId' => 'STD-01-1']);
+        $imgRes->assertStatus(422)
+            ->assertJsonFragment(['message' => AiTextExtractor::UNSUPPORTED_FORMAT_MESSAGE]);
+
+        $this->assertSame($beforeCount, AiEvidenceInspection::where('school_id', $this->school->school_id)->count());
     }
 
     public function test_openai_compatible_driver_parses_deepseek_reasoning_output(): void
@@ -311,7 +498,7 @@ class Slice12AiMvpFeatureTest extends TestCase
         ]);
 
         Sanctum::actingAs($this->evaluator);
-        $res = $this->postJson("/api/v1/ai/evidences/{$this->pilotVersion->id}/inspect");
+        $res = $this->postJson("/api/v1/ai/evidences/{$this->pilotDocxVersion->id}/inspect");
 
         $res->assertStatus(201)
             ->assertJsonPath('data.aiProvider', 'openai-compatible:deepseek/deepseek-r1')
@@ -323,24 +510,21 @@ class Slice12AiMvpFeatureTest extends TestCase
     {
         Sanctum::actingAs($this->evaluator);
 
-        // 1. مؤشر خارج المرحلة 1 (MVP) يرفض برسالة واضحة 422
-        $outScope = $this->postJson("/api/v1/ai/evidences/{$this->pilotVersion->id}/inspect", [
+        $outScope = $this->postJson("/api/v1/ai/evidences/{$this->pilotDocxVersion->id}/inspect", [
             'indicatorId' => $this->nonPilotIndicator->indicator_id,
         ]);
         $outScope->assertStatus(422);
 
-        // 2. العزل المؤسسي (404 لمقيم مدرسة أخرى)
         Sanctum::actingAs($this->otherEvaluator);
-        $this->postJson("/api/v1/ai/evidences/{$this->pilotVersion->id}/inspect")->assertStatus(404);
-        $this->getJson("/api/v1/ai/evidences/{$this->pilotVersion->id}/inspection")->assertStatus(404);
+        $this->postJson("/api/v1/ai/evidences/{$this->pilotDocxVersion->id}/inspect")->assertStatus(404);
+        $this->getJson("/api/v1/ai/evidences/{$this->pilotDocxVersion->id}/inspection")->assertStatus(404);
 
-        // 3. فصل السلطات: الأدمن ومدير المدرسة ممنوعان من تشغيل الفحص (403)
         Sanctum::actingAs($this->admin);
-        $this->postJson("/api/v1/ai/evidences/{$this->pilotVersion->id}/inspect")->assertStatus(403);
-        $this->getJson("/api/v1/ai/evidences/{$this->pilotVersion->id}/inspection")->assertStatus(403);
+        $this->postJson("/api/v1/ai/evidences/{$this->pilotDocxVersion->id}/inspect")->assertStatus(403);
+        $this->getJson("/api/v1/ai/evidences/{$this->pilotDocxVersion->id}/inspection")->assertStatus(403);
 
         Sanctum::actingAs($this->principal);
-        $this->postJson("/api/v1/ai/evidences/{$this->pilotVersion->id}/inspect")->assertStatus(403);
+        $this->postJson("/api/v1/ai/evidences/{$this->pilotDocxVersion->id}/inspect")->assertStatus(403);
     }
 
     public function test_stage1_non_compliant_inspection_feeds_stage2_and_discrepancy_audit_case6(): void
@@ -366,9 +550,8 @@ class Slice12AiMvpFeatureTest extends TestCase
         ]);
 
         Sanctum::actingAs($this->evaluator);
-        $this->postJson("/api/v1/ai/evidences/{$this->pilotVersion->id}/inspect")->assertStatus(201);
+        $this->postJson("/api/v1/ai/evidences/{$this->pilotDocxVersion->id}/inspect")->assertStatus(201);
 
-        // 1. فحص ظهور case_6 في المدقق الحتمي (درجة 3 رغم شاهد 25%)
         $auditRes = $this->getJson('/api/v1/evaluator/discrepancies/audit');
         $auditRes->assertStatus(200);
         $case6 = collect($auditRes->json('data.cases'))->firstWhere('caseId', 'case_6');
@@ -376,8 +559,7 @@ class Slice12AiMvpFeatureTest extends TestCase
         $this->assertGreaterThanOrEqual(1, $case6['count']);
         $this->assertEquals('2-1-1', $case6['items'][0]['code']);
 
-        // 2. فحص انعكاس نتيجة المرحلة 1 في المرحلة 2 (GapAnalysisService)
-        Http::fake(['*' => Http::response([], 429)]); // اختبار المرحلة 2 بالـ fallback أيضاً
+        Http::fake(['*' => Http::response([], 429)]);
         $stage2Res = $this->postJson('/api/v1/ai/analyses');
         $stage2Res->assertStatus(201)
             ->assertJsonPath('data.stage1InspectionsCount', 1)
@@ -389,14 +571,13 @@ class Slice12AiMvpFeatureTest extends TestCase
         $impTitles = collect($recsRes->json('data.improvements'))->pluck('title')->implode(' ');
         $this->assertStringContainsString('2-1-1', $impTitles);
 
-        // 3. مدير المدرسة والمشرف يطلعان بوضع القراءة فقط (200)
         Sanctum::actingAs($this->principal);
-        $this->getJson("/api/v1/ai/evidences/{$this->pilotVersion->id}/inspection")
+        $this->getJson("/api/v1/ai/evidences/{$this->pilotDocxVersion->id}/inspection")
             ->assertStatus(200)
             ->assertJsonPath('data.complianceScore', 25);
 
         Sanctum::actingAs($this->supervisor);
-        $this->getJson("/api/v1/ai/evidences/{$this->pilotVersion->id}/inspection")
+        $this->getJson("/api/v1/ai/evidences/{$this->pilotDocxVersion->id}/inspection")
             ->assertStatus(200)
             ->assertJsonPath('data.complianceScore', 25);
     }

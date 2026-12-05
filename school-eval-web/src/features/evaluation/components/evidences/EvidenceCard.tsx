@@ -396,9 +396,9 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
             </button>
           )}
 
-          {/* AI Quick Inspect (MVP: STD-01-1 / 2-1-1) */}
+          {/* AI Quick Inspect (5 Official .docx Templates) */}
           {onInspectAi &&
-            ((!readOnly && (evidence.isAiPilotEligible || evidence.documentType === 'plan')) ||
+            ((!readOnly && (evidence.isAiPilotEligible || evidence.isWordExtractable)) ||
               Boolean(evidence.latestAiInspection)) && (
               <button
                 onClick={() => onInspectAi(evidence)}
@@ -414,7 +414,13 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                   color: 'var(--brand-primary)',
                   cursor: 'pointer',
                 }}
-                title={readOnly ? 'عرض نتيجة فحص AI' : 'فحص AI مقابل القالب (STD-01-1)'}
+                title={
+                  readOnly
+                    ? 'عرض نتيجة فحص AI'
+                    : evidence.suggestedTemplateId
+                      ? `فحص AI مقابل القالب (${evidence.suggestedTemplateId})`
+                      : 'فحص AI لقوالب Word (.docx)'
+                }
               >
                 <Sparkles size={13} />
               </button>

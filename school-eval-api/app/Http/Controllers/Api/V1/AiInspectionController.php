@@ -37,7 +37,7 @@ class AiInspectionController extends Controller
 
     /**
      * POST /api/v1/ai/evidences/{versionId}/inspect
-     * تشغيل الفحص الاستشاري لشاهد محدد (مقيد حالياً على القالب STD-01-1 والمؤشر 2-1-1).
+     * تشغيل الفحص الاستشاري لشاهد Word (.docx) مقابل القوالب الخمسة المعتمدة ومؤشراتها.
      */
     public function inspectEvidence(
         Request $request,

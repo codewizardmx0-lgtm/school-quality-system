@@ -11,6 +11,7 @@ use App\Models\EvidenceLink;
 use App\Models\Indicator;
 use App\Models\IndicatorEvidenceRequirement;
 use App\Models\SchoolDocument;
+use App\Services\AI\DocxTemplateService;
 use App\Services\AI\EvidenceTemplateResolver;
 use App\Services\EvaluationLockChecker;
 use Illuminate\Http\JsonResponse;
@@ -580,7 +581,17 @@ class EvaluatorEvidenceController extends Controller
             };
 
             $latestInsp = $inspectionsByVersion->get($ver->id);
-            $isPilotEligible = $links->contains(fn ($l) => $l->indicator && $templateResolver->isWithinCurrentPilot($l->indicator));
+            $suggestedTemplateId = $links
+                ->map(fn ($l) => $templateResolver->resolveTemplateIdForIndicator($l->indicator))
+                ->filter()
+                ->first();
+            $isPilotEligible = $suggestedTemplateId !== null;
+            $fileExt = strtolower(pathinfo((string) $ver->file_name, PATHINFO_EXTENSION));
+            $mimeLower = strtolower((string) $ver->mime_type);
+            $isWordExtractable = $fileExt === 'docx'
+                || str_contains($mimeLower, 'wordprocessingml')
+                || in_array($fileExt, ['txt', 'md', 'csv'], true)
+                || str_starts_with($mimeLower, 'text/');
 
             return [
                 'id'                       => $ver->id,
@@ -608,6 +619,8 @@ class EvaluatorEvidenceController extends Controller
                 'verificationStatus'       => $ver->version_no > 2 ? 'NeedsReplacement' : 'Compliant',
                 'verificationStatusArabic' => $ver->version_no > 2 ? 'يتطلب استبدال' : 'مطابق ومعتمد داخلياً',
                 'isAiPilotEligible'        => $isPilotEligible,
+                'suggestedTemplateId'      => $suggestedTemplateId,
+                'isWordExtractable'        => $isWordExtractable,
                 'latestAiInspection'       => $latestInsp ? [
                     'inspectionId'     => (int) $latestInsp->inspection_id,
                     'complianceStatus' => $latestInsp->compliance_status,
@@ -988,10 +1001,12 @@ class EvaluatorEvidenceController extends Controller
 
     /**
      * GET /api/v1/evidences/templates/{templateCode}/download
-     * تنزيل قالب شاهد رسمي من القوالب الـ 15 (ملف TEMPLATE.md أو أرشيف ZIP للقالب)
+     * تنزيل قالب شاهد رسمي بصيغة Word (.docx) للقوالب الخمسة المعتمدة، أو أرشيف ZIP/MD لبقية القوالب.
      */
-    public function downloadEvidenceTemplate(string $templateCode): mixed
-    {
+    public function downloadEvidenceTemplate(
+        string $templateCode,
+        DocxTemplateService $docxService
+    ): mixed {
         if (!preg_match('/^STD-\d{2}(?:-\d+)?$/', $templateCode)) {
             return ApiResponse::validationError(['templateCode' => ['رمز القالب غير صالح.']]);
         }
@@ -1012,6 +1027,20 @@ class EvaluatorEvidenceController extends Controller
             return ApiResponse::notFound('القالب المطلوب غير موجود.');
         }
 
+        $mdPath = $realDir . DIRECTORY_SEPARATOR . 'TEMPLATE.md';
+        if ($docxService->supportsDocxTemplate($templateCode) && is_file($mdPath)) {
+            $docxPath = $docxService->generateDocxFromMarkdown(
+                $templateCode,
+                (string) file_get_contents($mdPath)
+            );
+
+            return response()
+                ->download($docxPath, "{$templateCode}_template.docx", [
+                    'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                ])
+                ->deleteFileAfterSend(true);
+        }
+
         $tempZipPath = storage_path('app/template_' . $templateCode . '_' . time() . '.zip');
         $zip = new \ZipArchive();
         if ($zip->open($tempZipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === true) {
@@ -1028,7 +1057,6 @@ class EvaluatorEvidenceController extends Controller
             return response()->download($tempZipPath, "{$templateCode}_template.zip")->deleteFileAfterSend(true);
         }
 
-        $mdPath = $realDir . DIRECTORY_SEPARATOR . 'TEMPLATE.md';
         if (is_file($mdPath)) {
             return response()->download($mdPath, "{$templateCode}_TEMPLATE.md");
         }

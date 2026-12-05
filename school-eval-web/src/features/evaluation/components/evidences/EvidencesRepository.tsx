@@ -16,7 +16,10 @@ import { UploadEvidenceModal } from './UploadEvidenceModal';
 import { DocumentVersionsModal } from './DocumentVersionsModal';
 import { OldEvidenceVersionsView } from './OldEvidenceVersionsView';
 import { EvidenceInspectionModal } from './EvidenceInspectionModal';
-import { useEvidenceAiInspector } from '../../hooks/useEvidenceAiInspector';
+import {
+  resolveEvidenceTemplateId,
+  useEvidenceAiInspector,
+} from '../../hooks/useEvidenceAiInspector';
 import { useAuth } from '../../../auth/AuthContext';
 import { extractApiErrorMessage } from '../../../../api/apiTypes';
 import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
@@ -132,15 +135,17 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
     isLoadingInspection,
     inspectError,
     setInspectError,
-    pendingPrivacy,
     loadInspection,
     requestInspect,
-    confirmPrivacyAndInspect,
-    cancelPrivacyPrompt,
-  } = useEvidenceAiInspector((res) => {
-    addToast('success', `تم فحص الشاهد بنسبة تطابق ${res.complianceScore}%.`);
-    fetchEvidences();
-  });
+  } = useEvidenceAiInspector(
+    (res) => {
+      addToast('success', `تم فحص الشاهد بنسبة تطابق ${res.complianceScore}%.`);
+      fetchEvidences();
+    },
+    (msg) => {
+      addToast('error', msg);
+    }
+  );
 
   const handleOpenAiInspect = (ev: EvidenceItem) => {
     setAiInspectEvidence(ev);
@@ -149,7 +154,8 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
     if (ev.latestAiInspection) {
       void loadInspection(ev.id);
     } else if (!effectiveReadOnly) {
-      void requestInspect(ev, 'STD-01-1');
+      const tpl = resolveEvidenceTemplateId(ev) ?? undefined;
+      void requestInspect(ev, tpl);
     }
   };
 
@@ -1325,23 +1331,13 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
         readOnly={effectiveReadOnly}
         onReInspect={
           aiInspectEvidence && !effectiveReadOnly
-            ? () => void requestInspect(aiInspectEvidence, 'STD-01-1')
+            ? () => void requestInspect(aiInspectEvidence, resolveEvidenceTemplateId(aiInspectEvidence) ?? undefined)
             : undefined
         }
         onClose={() => {
           setAiInspectEvidence(null);
           setSelectedInspection(null);
         }}
-      />
-      <ConfirmationDialog
-        isOpen={pendingPrivacy !== null}
-        variant="info"
-        title="تأكيد الخصوصية قبل فحص الشاهد"
-        message="سيتم فحص هذا الملف (PDF/صورة) استرشادياً مقارنةً بالقالب الرسمي STD-01-1 دون تعديل أي درجة رسمية (BR-AI-01)، وتُجرّد البيانات التعريفية قدر الإمكان وفق (BR-AI-02). هل تود المتابعة؟"
-        confirmLabel="موافق — ابدأ الفحص الاستشاري"
-        cancelLabel="إلغاء"
-        onConfirm={() => void confirmPrivacyAndInspect()}
-        onCancel={cancelPrivacyPrompt}
       />
     </div>
   );

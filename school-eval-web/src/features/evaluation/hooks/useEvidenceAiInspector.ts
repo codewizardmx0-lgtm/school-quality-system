@@ -1,27 +1,61 @@
 import { useState, useEffect, useCallback } from 'react';
 import { evaluatorApi } from '../api/evaluatorApi';
 import { extractApiErrorMessage } from '../../../api/apiTypes';
+import { CORE_INDICATOR_TEMPLATE_MAP } from '../data/evidenceTemplates';
 import type {
   AiEvidenceInspectionResult,
   AiMvpScopeResponse,
   EvidenceItem,
 } from '../api/evaluationTypes';
 
-const PRIVACY_SESSION_KEY = 'slice12_ai_binary_privacy_confirmed';
+export const DOCX_ONLY_AI_NOTICE = 'الفحص الذكي متاح حالياً لقوالب Word (.docx) فقط.';
 
-interface PendingPrivacyInspect {
-  evidence: EvidenceItem;
-  templateId?: string;
-  indicatorId?: number;
+export function isWordExtractableEvidence(ev: Pick<EvidenceItem, 'fileName' | 'mimeType' | 'isWordExtractable'>): boolean {
+  if (typeof ev.isWordExtractable === 'boolean') {
+    return ev.isWordExtractable;
+  }
+
+  const fileName = (ev.fileName || '').toLowerCase();
+  const mime = (ev.mimeType || '').toLowerCase();
+
+  return (
+    /\.(docx|txt|md|csv)$/i.test(fileName) ||
+    mime.includes('wordprocessingml') ||
+    mime.startsWith('text/')
+  );
 }
 
-export function useEvidenceAiInspector(onInspectSuccess?: (res: AiEvidenceInspectionResult) => void) {
+export function resolveEvidenceTemplateId(ev: EvidenceItem): string | null {
+  if (ev.suggestedTemplateId) {
+    return ev.suggestedTemplateId;
+  }
+
+  const normalizedPrimary = (ev.indicatorCode || '').trim().replace(/\./g, '-');
+  if (normalizedPrimary && CORE_INDICATOR_TEMPLATE_MAP[normalizedPrimary]) {
+    return CORE_INDICATOR_TEMPLATE_MAP[normalizedPrimary];
+  }
+
+  if (ev.linkedIndicators) {
+    for (const li of ev.linkedIndicators) {
+      const code = (li.indicatorCode || '').trim().replace(/\./g, '-');
+      if (code && CORE_INDICATOR_TEMPLATE_MAP[code]) {
+        return CORE_INDICATOR_TEMPLATE_MAP[code];
+      }
+    }
+  }
+
+  return null;
+}
+
+export function useEvidenceAiInspector(
+  onInspectSuccess?: (res: AiEvidenceInspectionResult) => void,
+  onInspectValidationError?: (msg: string) => void
+) {
   const [mvpScope, setMvpScope] = useState<AiMvpScopeResponse | null>(null);
   const [selectedInspection, setSelectedInspection] = useState<AiEvidenceInspectionResult | null>(null);
   const [inspectingVersionId, setInspectingVersionId] = useState<number | null>(null);
   const [isLoadingInspection, setIsLoadingInspection] = useState<boolean>(false);
   const [inspectError, setInspectError] = useState<string | null>(null);
-  const [pendingPrivacy, setPendingPrivacy] = useState<PendingPrivacyInspect | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -31,7 +65,7 @@ export function useEvidenceAiInspector(onInspectSuccess?: (res: AiEvidenceInspec
         if (active) setMvpScope(res);
       })
       .catch(() => {
-        // عرض واجهة الفحص مع معلومات مبدئية عند فشل الجلب المسبق
+        // عرض واجهة الفحص ببيانات القوالب الخمسة المعتمدة عند تعذر الجلب المسبق
       });
     return () => {
       active = false;
@@ -53,61 +87,36 @@ export function useEvidenceAiInspector(onInspectSuccess?: (res: AiEvidenceInspec
     }
   }, []);
 
-  const executeInspect = useCallback(
+  const requestInspect = useCallback(
     async (evidence: EvidenceItem, templateId?: string, indicatorId?: number) => {
+      if (!isWordExtractableEvidence(evidence)) {
+        setInspectError(DOCX_ONLY_AI_NOTICE);
+        onInspectValidationError?.(DOCX_ONLY_AI_NOTICE);
+        return null;
+      }
+
+      const resolvedTemplate = templateId || resolveEvidenceTemplateId(evidence) || undefined;
       setInspectingVersionId(evidence.id);
       setInspectError(null);
       try {
         const res = await evaluatorApi.inspectEvidenceAi(evidence.id, {
-          templateId,
+          templateId: resolvedTemplate,
           indicatorId,
         });
         setSelectedInspection(res);
         onInspectSuccess?.(res);
         return res;
       } catch (err: unknown) {
-        setInspectError(extractApiErrorMessage(err, 'تعذر إتمام فحص الشاهد بالذكاء الاصطناعي.'));
+        const msg = extractApiErrorMessage(err, 'تعذر إتمام فحص الشاهد بالذكاء الاصطناعي.');
+        setInspectError(msg);
+        onInspectValidationError?.(msg);
         return null;
       } finally {
         setInspectingVersionId(null);
       }
     },
-    [onInspectSuccess]
+    [onInspectSuccess, onInspectValidationError]
   );
-
-  const requestInspect = useCallback(
-    async (evidence: EvidenceItem, templateId?: string, indicatorId?: number) => {
-      const isBinaryMedia =
-        evidence.mimeType?.includes('pdf') ||
-        evidence.mimeType?.startsWith('image/') ||
-        /\.(pdf|png|jpe?g|webp)$/i.test(evidence.fileName || '');
-
-      const hasSessionConsent =
-        typeof window !== 'undefined' && window.sessionStorage.getItem(PRIVACY_SESSION_KEY) === '1';
-
-      if (isBinaryMedia && !hasSessionConsent) {
-        setPendingPrivacy({ evidence, templateId, indicatorId });
-        return null;
-      }
-
-      return executeInspect(evidence, templateId, indicatorId);
-    },
-    [executeInspect]
-  );
-
-  const confirmPrivacyAndInspect = useCallback(async () => {
-    if (!pendingPrivacy) return null;
-    if (typeof window !== 'undefined') {
-      window.sessionStorage.setItem(PRIVACY_SESSION_KEY, '1');
-    }
-    const target = pendingPrivacy;
-    setPendingPrivacy(null);
-    return executeInspect(target.evidence, target.templateId, target.indicatorId);
-  }, [pendingPrivacy, executeInspect]);
-
-  const cancelPrivacyPrompt = useCallback(() => {
-    setPendingPrivacy(null);
-  }, []);
 
   return {
     mvpScope,
@@ -117,10 +126,7 @@ export function useEvidenceAiInspector(onInspectSuccess?: (res: AiEvidenceInspec
     isLoadingInspection,
     inspectError,
     setInspectError,
-    pendingPrivacy,
     loadInspection,
     requestInspect,
-    confirmPrivacyAndInspect,
-    cancelPrivacyPrompt,
   };
 }

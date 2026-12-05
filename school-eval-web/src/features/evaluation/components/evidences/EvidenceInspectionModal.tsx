@@ -70,7 +70,13 @@ export const EvidenceInspectionModal: React.FC<EvidenceInspectionModalProps> = (
               الفحص الاستشاري للشاهد: {evidence.title}
             </h3>
             <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
-              المرحلة 1 (MVP) • القالب STD-01-1 • المؤشر 2-1-1
+              فحص استشاري لقوالب Word (.docx)
+              {(inspection?.templateId || evidence.suggestedTemplateId) && (
+                <> • القالب {inspection?.templateId || evidence.suggestedTemplateId}</>
+              )}
+              {(inspection?.indicatorCode || evidence.indicatorCode) && (
+                <> • المؤشر {inspection?.indicatorCode || evidence.indicatorCode}</>
+              )}
             </div>
           </div>
 
@@ -113,7 +119,7 @@ export const EvidenceInspectionModal: React.FC<EvidenceInspectionModalProps> = (
 
         {isLoading ? (
           <div style={{ padding: '32px', textAlign: 'center', color: '#64748B', fontSize: '13.5px', fontWeight: 600 }}>
-            جاري قراءة الشاهد وتحليله مقابل القالب STD-01-1...
+            جاري قراءة ملف Word (.docx) وتحليله استشارياً...
           </div>
         ) : inspection ? (
           <AiInspectionResultView inspection={inspection} />
