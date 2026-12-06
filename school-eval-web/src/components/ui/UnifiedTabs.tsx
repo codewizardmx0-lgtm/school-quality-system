@@ -57,7 +57,7 @@ export function UnifiedTabs<T extends string = string>({
         ? { bg: 'rgba(255, 255, 255, 0.22)', color: '#FFFFFF' }
         : { bg: 'var(--brand-soft-hover)', color: 'var(--brand-text)' };
     }
-    return { bg: '#E2E8F0', color: '#475569' };
+    return { bg: 'var(--surface-border-light)', color: 'var(--text-secondary)' };
   };
 
   return (
@@ -70,7 +70,7 @@ export function UnifiedTabs<T extends string = string>({
               display: 'flex',
               alignItems: 'center',
               gap: '4px',
-              borderBottom: '2px solid #E2E8F0',
+              borderBottom: '2px solid var(--surface-border-light)',
               overflowX: 'auto',
               overflowY: 'hidden',
               WebkitOverflowScrolling: 'touch',
@@ -84,8 +84,8 @@ export function UnifiedTabs<T extends string = string>({
               alignItems: 'center',
               gap: '4px',
               padding: isSm ? '4px' : '5px',
-              backgroundColor: '#F1F5F9',
-              border: '1px solid #E2E8F0',
+              backgroundColor: 'var(--surface-muted)',
+              border: '1px solid var(--surface-border-light)',
               borderRadius: '9999px',
               overflowX: 'auto',
               overflowY: 'hidden',
@@ -100,7 +100,7 @@ export function UnifiedTabs<T extends string = string>({
         const isActive = item.id === activeId;
         const badgeStyle = item.badge !== undefined ? getBadgeColors(item.badgeVariant, isActive) : null;
 
-        const activeBg = variant === 'solid' ? 'var(--brand-primary)' : isUnderline ? 'transparent' : '#FFFFFF';
+        const activeBg = variant === 'solid' ? 'var(--brand-primary)' : isUnderline ? 'transparent' : 'var(--surface-card)';
         const activeColor = variant === 'solid' ? '#FFFFFF' : 'var(--brand-text)';
         const activeBorder = variant === 'solid' ? '1px solid var(--brand-primary)' : '1px solid var(--brand-border)';
         const activeShadow = variant === 'solid' ? 'var(--brand-glow)' : isUnderline ? 'none' : '0 2px 6px rgba(15, 23, 42, 0.08)';
@@ -127,7 +127,7 @@ export function UnifiedTabs<T extends string = string>({
                     borderBottom: isActive ? '2.5px solid var(--brand-primary)' : '2.5px solid transparent',
                     marginBottom: '-2px',
                     backgroundColor: 'transparent',
-                    color: isActive ? 'var(--brand-text)' : '#64748B',
+                    color: isActive ? 'var(--brand-text)' : 'var(--text-muted)',
                     fontSize: isSm ? '12.5px' : '13px',
                     fontWeight: isActive ? 800 : 600,
                     whiteSpace: 'nowrap',
@@ -146,7 +146,7 @@ export function UnifiedTabs<T extends string = string>({
                     borderRadius: '9999px',
                     border: isActive ? activeBorder : '1px solid transparent',
                     backgroundColor: isActive ? activeBg : 'transparent',
-                    color: isActive ? activeColor : '#64748B',
+                    color: isActive ? activeColor : 'var(--text-muted)',
                     fontSize: isSm ? '12px' : '12.5px',
                     fontWeight: isActive ? 800 : 600,
                     whiteSpace: 'nowrap',

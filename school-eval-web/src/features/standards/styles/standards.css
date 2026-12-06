@@ -17,7 +17,7 @@
   direction: rtl !important;
   text-align: right !important;
   font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif !important;
-  color: #1E293B !important;
+  color: var(--text-heading) !important;
 }
 
 /* 2. Fixed Sidebar (ثابت 100% على اليمين بكامل الارتفاع على الشاشات الكبيرة، ودرج منزلق على الجوال) */
@@ -87,11 +87,11 @@
   align-items: center !important;
   justify-content: space-between !important;
   padding: 0 28px !important;
-  background-color: #FFFFFF !important;
-  border-bottom: 1px solid #E2E8F0 !important;
+  background-color: var(--surface-card) !important;
+  border-bottom: 1px solid var(--surface-border-light) !important;
   flex-shrink: 0 !important;
   z-index: 40 !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+  box-shadow: var(--shadow-card) !important;
 }
 
 /* 5. Scrollable Screen Content Container */
@@ -167,8 +167,8 @@
   align-items: center !important;
   justify-content: space-between !important;
   padding: 16px 24px !important;
-  background-color: #F8FAFC !important;
-  border-bottom: 1px solid #E2E8F0 !important;
+  background-color: var(--surface-subtle) !important;
+  border-bottom: 1px solid var(--surface-border-light) !important;
   flex-wrap: wrap !important;
   gap: 12px !important;
 }
@@ -188,23 +188,23 @@
 }
 
 .std-data-table th {
-  background-color: #F1F5F9 !important;
-  color: #475569 !important;
+  background-color: var(--surface-muted) !important;
+  color: var(--text-secondary) !important;
   font-weight: 700 !important;
   padding: 14px 18px !important;
-  border-bottom: 1px solid #CBD5E1 !important;
+  border-bottom: 1px solid var(--surface-border-strong) !important;
   white-space: nowrap !important;
 }
 
 .std-data-table td {
   padding: 16px 18px !important;
-  border-bottom: 1px solid #E2E8F0 !important;
+  border-bottom: 1px solid var(--surface-border-light) !important;
   vertical-align: middle !important;
-  color: #334155 !important;
+  color: var(--text-body) !important;
 }
 
 .std-data-table tr:hover td {
-  background-color: #F8FAFC !important;
+  background-color: var(--surface-subtle) !important;
 }
 
 /* 9. Interactive Split-View (Tree Builder Screen) */
@@ -240,9 +240,9 @@
 }
 
 .std-balance-banner-invalid {
-  background-color: #FEF2F2 !important;
-  border: 1px solid #FECACA !important;
-  color: #991B1B !important;
+  background-color: var(--sem-danger-bg) !important;
+  border: 1px solid var(--sem-danger-border) !important;
+  color: var(--sem-danger-text) !important;
 }
 
 /* 11. Modal Backdrop & Dialog */
@@ -293,15 +293,15 @@
 }
 
 .std-badge-amber {
-  background-color: #FFFBEB !important;
-  color: #B45309 !important;
-  border: 1px solid #FDE68A !important;
+  background-color: var(--sem-warning-bg) !important;
+  color: var(--sem-warning-text) !important;
+  border: 1px solid var(--sem-warning-border) !important;
 }
 
 .std-badge-slate {
-  background-color: #F1F5F9 !important;
-  color: #475569 !important;
-  border: 1px solid #CBD5E1 !important;
+  background-color: var(--surface-muted) !important;
+  color: var(--text-secondary) !important;
+  border: 1px solid var(--surface-border-strong) !important;
 }
 
 /* 13. Primary & Secondary Buttons */
@@ -332,9 +332,9 @@
   align-items: center !important;
   gap: 8px !important;
   padding: 9px 18px !important;
-  background-color: #FFFFFF !important;
-  color: #475569 !important;
-  border: 1px solid #CBD5E1 !important;
+  background-color: var(--surface-card) !important;
+  color: var(--text-secondary) !important;
+  border: 1px solid var(--surface-border-strong) !important;
   border-radius: var(--radius-control) !important;
   font-size: 13px !important;
   font-weight: 600 !important;
@@ -343,7 +343,7 @@
 }
 
 .std-btn-secondary:hover {
-  background-color: #F8FAFC !important;
-  border-color: #94A3B8 !important;
-  color: #1E293B !important;
+  background-color: var(--surface-subtle) !important;
+  border-color: var(--text-subtle) !important;
+  color: var(--text-heading) !important;
 }

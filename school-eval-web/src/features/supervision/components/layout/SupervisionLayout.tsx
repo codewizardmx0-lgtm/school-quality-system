@@ -360,7 +360,7 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
             flex: 1,
             overflowY: 'auto',
             overflowX: 'hidden',
-            backgroundColor: '#F8FAFC',
+            backgroundColor: 'var(--surface-page)',
             paddingBottom: '40px',
           }}
         >

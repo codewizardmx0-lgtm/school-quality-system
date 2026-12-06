@@ -5,6 +5,7 @@ import type { BrandThemeId, User, ApiResponse } from '../features/auth/types';
 import { usersApi } from '../features/admin/api/usersApi';
 
 export type { BrandThemeId };
+export type ColorMode = 'light' | 'dark';
 
 export interface ThemeMeta {
   id: BrandThemeId;
@@ -21,6 +22,11 @@ export const BRAND_THEMES: ThemeMeta[] = [
 
 const GLOBAL_THEME_STORAGE_KEY = 'app_brand_theme';
 const USER_THEME_PREFIX = 'app_brand_theme_user_';
+const COLOR_MODE_STORAGE_KEY = 'app_theme';
+
+export function isValidColorMode(value: unknown): value is ColorMode {
+  return value === 'light' || value === 'dark';
+}
 
 export function isValidBrandTheme(value: unknown): value is BrandThemeId {
   return value === 'emerald' || value === 'royal' || value === 'amber-brown';
@@ -52,11 +58,21 @@ function applyThemeToDom(themeId: BrandThemeId) {
   }
 }
 
+function applyColorModeToDom(mode: ColorMode) {
+  if (typeof document !== 'undefined') {
+    document.documentElement.setAttribute('data-theme', mode);
+    document.documentElement.style.colorScheme = mode;
+  }
+}
+
 interface ThemeContextValue {
   theme: BrandThemeId;
   setTheme: (themeId: BrandThemeId) => void;
   themes: ThemeMeta[];
   isSaving: boolean;
+  colorMode: ColorMode;
+  setColorMode: (mode: ColorMode) => void;
+  toggleColorMode: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
@@ -79,10 +95,39 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return 'emerald';
   });
 
+  const [colorMode, setColorModeState] = useState<ColorMode>(() => {
+    if (typeof window !== 'undefined') {
+      const savedMode = localStorage.getItem(COLOR_MODE_STORAGE_KEY);
+      if (isValidColorMode(savedMode)) {
+        applyColorModeToDom(savedMode);
+        return savedMode;
+      }
+    }
+    applyColorModeToDom('light');
+    return 'light';
+  });
+
   // تطبيق فوري على عنصر الجذر عند أي تغيير
   useEffect(() => {
     applyThemeToDom(theme);
   }, [theme]);
+
+  useEffect(() => {
+    applyColorModeToDom(colorMode);
+  }, [colorMode]);
+
+  const setColorMode = useCallback((nextMode: ColorMode) => {
+    if (!isValidColorMode(nextMode)) return;
+    setColorModeState(nextMode);
+    applyColorModeToDom(nextMode);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(COLOR_MODE_STORAGE_KEY, nextMode);
+    }
+  }, []);
+
+  const toggleColorMode = useCallback(() => {
+    setColorMode(colorMode === 'dark' ? 'light' : 'dark');
+  }, [colorMode, setColorMode]);
 
   // مزامنة الثيم عند تحميل بيانات المستخدم أو تبديله
   useEffect(() => {
@@ -156,7 +201,17 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   );
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, themes: BRAND_THEMES, isSaving }}>
+    <ThemeContext.Provider
+      value={{
+        theme,
+        setTheme,
+        themes: BRAND_THEMES,
+        isSaving,
+        colorMode,
+        setColorMode,
+        toggleColorMode,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );
@@ -168,4 +223,41 @@ export function useTheme(): ThemeContextValue {
     throw new Error('useTheme must be used within a ThemeProvider');
   }
   return ctx;
+}
+
+export function useColorMode(): {
+  colorMode: ColorMode;
+  setColorMode: (mode: ColorMode) => void;
+  toggleColorMode: () => void;
+} {
+  const ctx = useContext(ThemeContext);
+  const [fallbackMode, setFallbackMode] = useState<ColorMode>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem(COLOR_MODE_STORAGE_KEY);
+      if (isValidColorMode(saved)) return saved;
+    }
+    return 'light';
+  });
+
+  if (ctx) {
+    return {
+      colorMode: ctx.colorMode,
+      setColorMode: ctx.setColorMode,
+      toggleColorMode: ctx.toggleColorMode,
+    };
+  }
+
+  const updateFallback = (mode: ColorMode) => {
+    setFallbackMode(mode);
+    applyColorModeToDom(mode);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(COLOR_MODE_STORAGE_KEY, mode);
+    }
+  };
+
+  return {
+    colorMode: fallbackMode,
+    setColorMode: updateFallback,
+    toggleColorMode: () => updateFallback(fallbackMode === 'dark' ? 'light' : 'dark'),
+  };
 }

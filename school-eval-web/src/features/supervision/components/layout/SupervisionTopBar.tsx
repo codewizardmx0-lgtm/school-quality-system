@@ -27,6 +27,7 @@ import { ProfileModal } from '../../../auth/ProfileModal';
 import { ChangePasswordModal } from '../../../auth/ChangePasswordModal';
 import { ConfirmationDialog } from '../../../admin/components/common/ConfirmationDialog';
 import { UniversalNotificationsDrawer } from '../../../../components/notifications/UniversalNotificationsDrawer';
+import { ColorModeToggle } from '../../../../components/ui/ColorModeToggle';
 import { get } from '../../../../api/apiClient';
 
 interface SupervisionTopBarProps {
@@ -120,8 +121,8 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
         style={{
           height: '68px',
           maxHeight: '68px',
-          backgroundColor: '#FFFFFF',
-          borderBottom: '1px solid #E2E8F0',
+          backgroundColor: 'var(--surface-card)',
+          borderBottom: '1px solid var(--surface-border-light)',
           padding: isMobile ? '0 12px' : '0 24px',
           display: 'flex',
           alignItems: 'center',
@@ -266,6 +267,9 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
             </div>
           )}
 
+          {/* تبديل الوضع الداكن/الفاتح */}
+          <ColorModeToggle />
+
           {/* جرس الإشعارات مع عداد التنبيهات غير المقروءة */}
           <button
             type="button"
@@ -275,13 +279,13 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
               width: '38px',
               height: '38px',
               borderRadius: '10px',
-              backgroundColor: '#F8FAFC',
-              border: '1px solid #E2E8F0',
+              backgroundColor: 'var(--surface-subtle)',
+              border: '1px solid var(--surface-border-light)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              color: '#64748B',
+              color: 'var(--text-muted)',
               transition: 'all 0.15s ease',
             }}
             title={unreadCount > 0 ? `لديك ${unreadCount} إشعار جديد` : 'مركز التنبيهات الإشرافية'}
@@ -291,9 +295,9 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
               e.currentTarget.style.borderColor = 'var(--brand-border)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#F8FAFC';
-              e.currentTarget.style.color = '#64748B';
-              e.currentTarget.style.borderColor = '#E2E8F0';
+              e.currentTarget.style.backgroundColor = 'var(--surface-subtle)';
+              e.currentTarget.style.color = 'var(--text-muted)';
+              e.currentTarget.style.borderColor = 'var(--surface-border-light)';
             }}
           >
             <Bell size={18} />
