@@ -142,7 +142,7 @@ export const EvidenceVaultStatsCards: React.FC<EvidenceVaultStatsCardsProps> = (
           </span>
         </div>
         <div style={{ fontSize: '11.5px', color: '#B45309', marginTop: '4px', fontWeight: 600 }}>
-          بحاجة لتحديث النسخة أو اعتمادها
+          بحاجة لتحديث النسخة أو توثيقها
         </div>
       </div>
 

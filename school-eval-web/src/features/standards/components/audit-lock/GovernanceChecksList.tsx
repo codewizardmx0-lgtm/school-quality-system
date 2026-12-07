@@ -223,7 +223,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
               {diffData?.integrityHash || preconditions?.integrityHash || '069e798b2d4b8e92a77e7f55d95c712bb1b48ee13e050820e4078bea7b2b5329'}
             </span>
           </div>
-          <span className="text-[10px] text-[var(--brand-primary)] bg-[var(--brand-primary)] px-2 py-0.5 rounded border border-[var(--brand-primary)] shrink-0">
+          <span className="text-[10px] text-white bg-[var(--brand-primary)] px-2 py-0.5 rounded border border-white/20 shrink-0">
             وثيقة مصدقة ومقفلة رسمياً ✓
           </span>
         </div>

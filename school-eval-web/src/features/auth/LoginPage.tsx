@@ -208,7 +208,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
                 margin: 0,
               }}
             >
-              يرجى إدخال بيانات الاعتماد المعتمدة للمتابعة
+              يرجى إدخال بيانات الدخول المعتمدة للمتابعة
             </p>
           </div>
 
@@ -440,7 +440,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
                   userSelect: 'none',
                 }}
               >
-                تذكر بيانات الاعتماد على هذا المتصفح
+                تذكر بيانات الدخول على هذا المتصفح
               </label>
             </div>
 

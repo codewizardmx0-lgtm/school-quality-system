@@ -41,17 +41,17 @@ export const OfficialLockSealModal: React.FC<OfficialLockSealModalProps> = ({
           </button>
 
           <div className="w-20 h-20 mx-auto rounded-full bg-white/15 border-2 border-white/40 flex items-center justify-center shadow-lg mb-4">
-            <Award className="w-10 h-10 text-[var(--brand-primary)]" />
+            <Award className="w-10 h-10 text-white" />
           </div>
 
-          <span className="text-[11px] font-bold tracking-wider uppercase bg-[var(--brand-primary)] text-[var(--brand-primary)] px-3 py-1 rounded-full border border-[var(--brand-primary)]/30">
+          <span className="text-[11px] font-bold tracking-wider uppercase bg-white/15 text-white px-3 py-1 rounded-full border border-white/30">
             أمانة المعايير والمؤشرات الوطنية
           </span>
 
           <h3 className="text-xl font-black mt-2">
             تم قفل وإقرار وثيقة المعايير رسمياً
           </h3>
-          <p className="text-xs text-[var(--brand-primary)] mt-1 max-w-sm mx-auto">
+          <p className="text-xs text-white/90 mt-1 max-w-sm mx-auto">
             منصة ارتقاء للتقييم الذاتي والتحسين المدرسي
           </p>
         </div>

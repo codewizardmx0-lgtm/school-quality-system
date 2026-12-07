@@ -493,3 +493,90 @@ html[data-theme="dark"] body {
 [data-theme="dark"] [style*="color: rgb(37, 99, 235)"] {
   color: #93C5FD !important;
 }
+
+/* Additional dark-text & off-white surface remaps (Batch 2 Dark Mode Polish) */
+[data-theme="dark"] [style*="color: rgb(11, 15, 25)"],
+[data-theme="dark"] [style*="color: rgb(55, 65, 81)"] {
+  color: #F1F5F9 !important;
+}
+
+[data-theme="dark"] [style*="color: rgb(6, 95, 70)"],
+[data-theme="dark"] [style*="color: rgb(20, 83, 45)"] {
+  color: #86EFAC !important;
+}
+
+[data-theme="dark"] [style*="color: rgb(120, 53, 15)"],
+[data-theme="dark"] [style*="color: rgb(124, 45, 18)"] {
+  color: #FDE68A !important;
+}
+
+[data-theme="dark"] [style*="color: rgb(127, 29, 29)"] {
+  color: #FCA5A5 !important;
+}
+
+[data-theme="dark"] [style*="color: rgb(30, 58, 138)"] {
+  color: #93C5FD !important;
+}
+
+[data-theme="dark"] [style*="color: rgb(91, 33, 182)"] {
+  color: #DDD6FE !important;
+}
+
+[data-theme="dark"] [style*="background-color: rgb(250, 250, 250)"],
+[data-theme="dark"] [style*="background-color: rgb(250, 251, 253)"],
+[data-theme="dark"] [style*="background-color: rgb(255, 253, 253)"],
+[data-theme="dark"] [style*="background-color: rgb(255, 251, 251)"],
+[data-theme="dark"] [style*="background-color: rgb(255, 245, 245)"],
+[data-theme="dark"] [style*="background-color: rgb(252, 253, 253)"],
+[data-theme="dark"] [style*="background-color: rgb(255, 253, 250)"],
+[data-theme="dark"] [style*="background-color: rgb(253, 251, 247)"] {
+  background-color: #1E293B !important;
+}
+
+[data-theme="dark"] [style*="background: rgb(250, 250, 250)"],
+[data-theme="dark"] [style*="background: rgb(250, 251, 253)"],
+[data-theme="dark"] [style*="background: rgb(255, 253, 253)"],
+[data-theme="dark"] [style*="background: rgb(255, 251, 251)"],
+[data-theme="dark"] [style*="background: rgb(255, 245, 245)"],
+[data-theme="dark"] [style*="background: rgb(252, 253, 253)"],
+[data-theme="dark"] [style*="background: rgb(255, 253, 250)"],
+[data-theme="dark"] [style*="background: rgb(253, 251, 247)"] {
+  background: #1E293B !important;
+}
+
+[data-theme="dark"] [style*="linear-gradient"][style*="rgb(248, 250, 252)"][style*="rgb(255, 255, 255)"] {
+  background: linear-gradient(135deg, #0F172A, #1E293B) !important;
+}
+
+[data-theme="dark"] .bg-white\/95,
+[data-theme="dark"] .bg-white\/90,
+[data-theme="dark"] .bg-white\/80,
+[data-theme="dark"] .bg-white\/70 {
+  background-color: rgba(15, 23, 42, 0.9) !important;
+}
+
+[data-theme="dark"] .bg-slate-50\/80,
+[data-theme="dark"] .bg-slate-50\/70,
+[data-theme="dark"] .bg-slate-100\/75,
+[data-theme="dark"] .bg-slate-100\/70 {
+  background-color: rgba(30, 41, 59, 0.8) !important;
+}
+
+[data-theme="dark"] .bg-emerald-50\/70 {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+}
+
+[data-theme="dark"] .bg-blue-50\/70 {
+  background-color: rgba(59, 130, 246, 0.14) !important;
+}
+
+[data-theme="dark"] .bg-amber-50\/70,
+[data-theme="dark"] .bg-amber-50\/50 {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+}
+
+[data-theme="dark"] .bg-rose-50\/70,
+[data-theme="dark"] .bg-rose-50\/60,
+[data-theme="dark"] .bg-rose-50\/30 {
+  background-color: rgba(244, 63, 94, 0.14) !important;
+}

@@ -164,14 +164,14 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
       id: 'level-3',
       label: 'المستوى 3: متحقق',
       value: l3,
-      color: 'var(--brand-primary)',
+      color: '#059669',
       description: 'وصول المؤسسة للمستوى المطلوب تحقيقه وبشكل مستمر مع خطط لتحسين الجودة ومتابعتها',
     },
     {
       id: 'level-2',
       label: 'المستوى 2: متحقق بدرجة متوسطة',
       value: l2,
-      color: 'var(--brand-primary)',
+      color: '#2563EB',
       description: 'أداءات متحققة بصورة متوسطة الفاعلية مع وجود مجال للتحسين وخطط للتطوير',
     },
     {

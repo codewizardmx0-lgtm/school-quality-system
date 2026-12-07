@@ -461,7 +461,7 @@ export const evaluatorApi = {
     const now = new Date();
     const dateStr = now.toISOString().split('T')[0];
     const timeStr = `${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}`;
-    link.download = `تقرير_التقييم_الذاتي_المعتمد_${dateStr}_${timeStr}.pdf`;
+    link.download = `تقرير_التقييم_الذاتي_الموثق_${dateStr}_${timeStr}.pdf`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -554,7 +554,7 @@ export const evaluatorApi = {
     link.href = url;
     const now = new Date();
     const dateStr = now.toISOString().split('T')[0];
-    const modeName = mode === 'all' ? 'كافة_الإصدارات_التاريخية' : 'الإصدار_الأخير_المعتمد';
+    const modeName = mode === 'all' ? 'كافة_الإصدارات_التاريخية' : 'الإصدار_الأخير_الموثق';
     link.download = `حزمة_وثائق_الشواهد_${modeName}_${dateStr}.zip`;
     document.body.appendChild(link);
     link.click();
@@ -578,7 +578,7 @@ export const evaluatorApi = {
     link.href = url;
     const now = new Date();
     const dateStr = now.toISOString().split('T')[0];
-    link.download = `سجل_جرد_ومطابقة_الشواهد_المعتمدة_${dateStr}.xlsx`;
+    link.download = `سجل_جرد_ومطابقة_الشواهد_الموثقة_${dateStr}.xlsx`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -599,7 +599,7 @@ export const evaluatorApi = {
     link.href = url;
     const now = new Date();
     const dateStr = now.toISOString().split('T')[0];
-    link.download = `شهادة_الختم_الرقمي_المعتمد_${dateStr}.pdf`;
+    link.download = `شهادة_الختم_الرقمي_الموثق_${dateStr}.pdf`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

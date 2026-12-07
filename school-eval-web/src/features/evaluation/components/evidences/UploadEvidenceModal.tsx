@@ -343,7 +343,7 @@ export const UploadEvidenceModal: React.FC<UploadEvidenceModalProps> = ({
                         {file.name}
                       </div>
                       <div style={{ fontSize: '11px', color: theme.colors.neutral[500], marginTop: '2px' }}>
-                        {(file.size / (1024 * 1024)).toFixed(2)} MB • جاهز للرفع والاعتماد
+                        {(file.size / (1024 * 1024)).toFixed(2)} MB • جاهز للرفع والتوثيق
                       </div>
                     </div>
                   </div>
@@ -477,7 +477,7 @@ export const UploadEvidenceModal: React.FC<UploadEvidenceModalProps> = ({
                 if (!isUploading && file) e.currentTarget.style.backgroundColor = theme.colors.primary[600];
               }}
             >
-              {isUploading ? 'جاري الرفع...' : isReplacing ? 'اعتماد النسخة الجديدة' : 'إيداع الشاهد'}
+              {isUploading ? 'جاري الرفع...' : isReplacing ? 'تسليم النسخة الجديدة' : 'إيداع الشاهد'}
             </button>
           </div>
         </form>

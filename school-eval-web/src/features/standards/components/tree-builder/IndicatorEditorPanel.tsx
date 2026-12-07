@@ -648,7 +648,7 @@ export const IndicatorEditorPanel: React.FC<IndicatorEditorPanelProps> = ({
                 أدوات التحقق والشواهد المقررة:
               </label>
               <span style={{ fontSize: '11px', color: '#B45309', fontWeight: 600 }}>
-                شرط حتمي للاعتماد (أداة واحدة على الأقل)
+                شرط حتمي للإقرار (أداة واحدة على الأقل)
               </span>
             </div>
 
