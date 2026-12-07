@@ -29,6 +29,7 @@ interface AdminTopBarProps {
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
   onOpenChangePassword?: () => void;
+  addToast?: (type: 'success' | 'error' | 'info' | 'warning', msg: string) => void;
   onLogout?: () => void;
 }
 
@@ -49,6 +50,7 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
   isCollapsed = false,
   onToggleCollapse,
   onOpenChangePassword,
+  addToast,
   onLogout,
 }) => {
   const [isConfirmMaintenanceOpen, setIsConfirmMaintenanceOpen] = useState(false);
@@ -521,7 +523,7 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
         <ProfileModal
           isOpen={isProfileOpen}
           onClose={() => setIsProfileOpen(false)}
-          addToast={() => {}}
+          addToast={addToast || (() => {})}
         />
       )}
 

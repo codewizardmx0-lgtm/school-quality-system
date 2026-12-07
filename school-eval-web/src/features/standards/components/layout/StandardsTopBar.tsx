@@ -25,6 +25,8 @@ import { useAuth } from '../../../../hooks/useAuth';
 import { ProfileModal } from '../../../auth/ProfileModal';
 import { ChangePasswordModal } from '../../../auth/ChangePasswordModal';
 import { ConfirmationDialog } from '../../../admin/components/common/ConfirmationDialog';
+import { ToastNotification } from '../../../admin/components/common/ToastNotification';
+import { useToast } from '../../../admin/components/common/useToast';
 import { UniversalNotificationsDrawer } from '../../../../components/notifications/UniversalNotificationsDrawer';
 import { ColorModeToggle } from '../../../../components/ui/ColorModeToggle';
 import { get } from '../../../../api/apiClient';
@@ -62,6 +64,7 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const [isNotificationsDrawerOpen, setIsNotificationsDrawerOpen] = useState(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
+  const { toasts, addToast, dismissToast } = useToast();
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Close menu when clicking outside
@@ -438,7 +441,7 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
         <ProfileModal
           isOpen={isProfileOpen}
           onClose={() => setIsProfileOpen(false)}
-          addToast={() => {}}
+          addToast={addToast}
         />
       )}
 
@@ -447,7 +450,7 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
         <ChangePasswordModal
           isOpen={isChangePasswordOpen}
           onClose={() => setIsChangePasswordOpen(false)}
-          addToast={() => {}}
+          addToast={addToast}
         />
       )}
 
@@ -477,6 +480,7 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
         isOpen={isNotificationsDrawerOpen}
         onClose={() => setIsNotificationsDrawerOpen(false)}
       />
+      <ToastNotification toasts={toasts} onDismiss={dismissToast} />
     </>
   );
 };

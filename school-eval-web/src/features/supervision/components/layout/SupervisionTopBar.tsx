@@ -26,6 +26,8 @@ import { useAuth } from '../../../../features/auth/AuthContext';
 import { ProfileModal } from '../../../auth/ProfileModal';
 import { ChangePasswordModal } from '../../../auth/ChangePasswordModal';
 import { ConfirmationDialog } from '../../../admin/components/common/ConfirmationDialog';
+import { ToastNotification } from '../../../admin/components/common/ToastNotification';
+import { useToast } from '../../../admin/components/common/useToast';
 import { UniversalNotificationsDrawer } from '../../../../components/notifications/UniversalNotificationsDrawer';
 import { ColorModeToggle } from '../../../../components/ui/ColorModeToggle';
 import { get } from '../../../../api/apiClient';
@@ -78,6 +80,7 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState<boolean>(false);
   const [isNotificationsDrawerOpen, setIsNotificationsDrawerOpen] = useState<boolean>(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState<boolean>(false);
+  const { toasts, addToast, dismissToast } = useToast();
   const menuRef = useRef<HTMLDivElement>(null);
 
   const effectiveName = user?.fullName || userName;
@@ -520,14 +523,14 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
         <ProfileModal
           isOpen={isProfileOpen}
           onClose={() => setIsProfileOpen(false)}
-          addToast={() => {}}
+          addToast={addToast}
         />
       )}
       {isChangePasswordOpen && (
         <ChangePasswordModal
           isOpen={isChangePasswordOpen}
           onClose={() => setIsChangePasswordOpen(false)}
-          addToast={() => {}}
+          addToast={addToast}
         />
       )}
 
@@ -560,6 +563,7 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
           onNavigate(screen as SupervisionScreenKey, (param && typeof param === 'object' ? param : undefined) as Record<string, unknown> | undefined)
         }
       />
+      <ToastNotification toasts={toasts} onDismiss={dismissToast} />
     </>
   );
 };

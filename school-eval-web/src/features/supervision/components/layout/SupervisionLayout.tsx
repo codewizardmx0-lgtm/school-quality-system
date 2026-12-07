@@ -233,6 +233,7 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
             submissionId={selectedSubmissionId}
             schoolId={selectedSchoolId}
             preloadedItems={preloadedItems}
+            initialTab={selectedTargetTab === 'tracker' || selectedTargetTab === 'composer' ? selectedTargetTab : undefined}
             onNavigate={(screen, params) => navigateToScreen(screen, params)}
           />
         );

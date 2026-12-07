@@ -58,8 +58,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
   const [isAddDirectorateModalOpen, setIsAddDirectorateModalOpen] = useState(false);
 
   const refreshData = () => {
-    void fetchData().then(() => {
-      addToast('info', 'تم تحديث مؤشرات لوحة التحكم بنجاح');
+    void fetchData().then((ok) => {
+      if (ok) {
+        addToast('info', 'تم تحديث مؤشرات لوحة التحكم بنجاح');
+      }
     });
   };
 

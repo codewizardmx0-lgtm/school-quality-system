@@ -175,6 +175,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           isCollapsed={isCollapsed}
           onToggleCollapse={() => setIsCollapsed((prev) => !prev)}
           onOpenChangePassword={() => setIsChangePasswordOpen(true)}
+          addToast={addToast}
           onLogout={onLogout}
         />
         <main

@@ -1233,8 +1233,17 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
         onClose={() => setEditingAction(null)}
         action={editingAction}
         onUpdateAction={async (actionId, payload) => {
-          await updateAction(actionId, payload);
-          addToast('success', 'تم حفظ وتحديث بيانات الإجراء التنفيذي بنجاح.');
+          try {
+            await updateAction(actionId, payload);
+            addToast('success', 'تم حفظ وتحديث بيانات الإجراء التنفيذي بنجاح.');
+          } catch (err: unknown) {
+            const msg =
+              (err as { response?: { data?: { message?: string } }; message?: string })?.response?.data?.message ||
+              (err as { message?: string })?.message ||
+              'تعذر حفظ تعديلات الإجراء التنفيذي على الخادم.';
+            addToast('error', msg);
+            throw err;
+          }
         }}
         isSubmitting={isSubmitting}
         readOnly={isPlanReadOnly}

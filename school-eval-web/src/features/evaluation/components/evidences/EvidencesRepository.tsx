@@ -414,7 +414,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
     }
   };
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
     const schoolName = user?.school?.schoolName || 'المدرسة';
     const schoolCode = user?.school?.schoolCode || (user?.school?.schoolId ? `SCH-${user.school.schoolId}` : 'SCH-OFFICIAL');
 
@@ -436,7 +436,16 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
     const sheet2Headers = ['معرف المستند', 'عنوان الشاهد', 'رقم الإصدار', 'الصفة', 'اسم الملف', 'حالة الملف التخزيني', 'الحجم', 'الملاحظات الأرشيفية', 'تاريخ الإيداع'];
     const sheet2Rows: (string | number | null | undefined)[][] = [];
 
-    const archiveDocs = versionsArchive?.documents || [];
+    let archiveData = versionsArchive;
+    if (!archiveData) {
+      try {
+        archiveData = await evaluatorApi.getVersionsArchive();
+      } catch (err) {
+        console.error('Failed to fetch versions archive for export:', err);
+      }
+    }
+
+    const archiveDocs = archiveData?.documents || [];
     archiveDocs.forEach((doc) => {
       // النسخة الحالية
       if (doc.currentVersion) {

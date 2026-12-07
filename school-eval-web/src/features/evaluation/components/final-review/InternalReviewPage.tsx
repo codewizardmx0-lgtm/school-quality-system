@@ -141,6 +141,19 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
     }
   };
 
+  const handleExportSealCertificate = async () => {
+    if (isExporting) return;
+    setIsExporting(true);
+    try {
+      await evaluatorApi.exportSealCertificatePdf();
+    } catch (err: unknown) {
+      console.error('Failed to export seal certificate:', err);
+      addToast('error', (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'تعذر تحميل شهادة الختم الرسمي (PDF).');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   const handleConfirmLock = async (password: string, notes?: string) => {
     await submitFinalLock(password, notes);
     setSuccessBanner('تم تأكيد الختم الرقمي بنجاح ونقل ملف التقييم إلى حالة الرفع النهائي (للقراءة فقط).');
@@ -286,7 +299,8 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
             </div>
           </div>
           <button
-            onClick={handleExportPdfReport}
+            onClick={handleExportSealCertificate}
+            disabled={isExporting}
             style={{
               padding: '8px 14px',
               borderRadius: '8px',

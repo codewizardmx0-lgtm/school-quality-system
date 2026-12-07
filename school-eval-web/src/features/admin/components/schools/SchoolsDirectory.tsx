@@ -55,7 +55,6 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
   const activeIsMobile = isMobile !== undefined ? isMobile : internalIsMobile;
   const {
     schools,
-    filteredSchools,
     directorates,
     governorates,
     users,
@@ -231,7 +230,7 @@ export const SchoolsDirectory: React.FC<SchoolsDirectoryProps> = ({ onNavigate, 
       'المقيمون المرتبطون',
       'حالة الجاهزية',
     ];
-    const rows = filteredSchools.map((s) => {
+    const rows = displayedSchools.map((s) => {
       const schoolEvaluators = (users || []).filter(
         (u) => u.schoolId === s.schoolId && (u.roleName === 'school_evaluator' || u.roleCode === 'S1' || u.roleId === 2)
       );

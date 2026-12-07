@@ -36,6 +36,7 @@ export const VersionAuditLockPage: React.FC<VersionAuditLockPageProps> = ({
     status,
     isDraft,
     isApproved,
+    isLoading,
     isLocking,
     isLockedSuccessfully,
     error,
@@ -296,6 +297,8 @@ export const VersionAuditLockPage: React.FC<VersionAuditLockPageProps> = ({
         status={status}
         isDraft={isDraft}
         isApproved={isApproved}
+        isLoading={isLoading}
+        loadError={error}
         isLocking={isLocking}
         onLock={async (approvalCode, legalConfirmed, action) => {
           await executeOfficialLock({
