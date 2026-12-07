@@ -30,8 +30,10 @@ export function useAdminDashboard() {
       if (statsRes.data) setStats(statsRes.data);
       if (schoolsRes.data) setSchools(schoolsRes.data);
       if (logsRes.data) setAuditLogs(logsRes.data);
+      return true;
     } catch (err: unknown) {
       setError(extractApiErrorMessage(err, 'فشل في تحميل بيانات لوحة القيادة'));
+      return false;
     } finally {
       setLoading(false);
     }

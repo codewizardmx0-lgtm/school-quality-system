@@ -7,6 +7,7 @@ import {
   findEvidenceTemplate,
   getTemplatesForStandard,
   downloadTemplateFile,
+  isCoreDocxTemplate,
   type EvidenceTemplate,
 } from '../../data/evidenceTemplates';
 
@@ -55,13 +56,35 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<EvidenceTemplate | null>(null);
   const [isCopied, setIsCopied] = useState(false);
+  const [isDownloadingTemplate, setIsDownloadingTemplate] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const mandatoryRequirements = evidenceRequirements.filter((r) => r.required === true);
 
   const matchedTemplate = findEvidenceTemplate(indicatorCode, standardCode);
-  const availableTemplates = getTemplatesForStandard(standardCode);
+  const standardTemplates = getTemplatesForStandard(standardCode);
+  const availableTemplates =
+    matchedTemplate && !standardTemplates.some((t) => t.id === matchedTemplate.id)
+      ? [matchedTemplate, ...standardTemplates]
+      : standardTemplates;
   const activeTemplate = selectedTemplate || matchedTemplate;
+  const activeSupportsDocx = isCoreDocxTemplate(activeTemplate?.id);
+
+  const handleDownloadTemplate = async (tpl: EvidenceTemplate) => {
+    if (!isCoreDocxTemplate(tpl.id)) {
+      downloadTemplateFile(tpl);
+      return;
+    }
+
+    setIsDownloadingTemplate(true);
+    try {
+      await evaluatorApi.downloadEvidenceTemplate(tpl.id, `${tpl.id}_template.docx`);
+    } catch {
+      downloadTemplateFile(tpl);
+    } finally {
+      setIsDownloadingTemplate(false);
+    }
+  };
 
   useEffect(() => {
     void Promise.resolve().then(() => {
@@ -976,7 +999,9 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
               }}
             >
               <div style={{ fontSize: '11.5px', color: '#64748B' }}>
-                يمكنك نسخ محتوى النموذج وتعديله، أو تحميله كملف Markdown لتعبئته ورفعه كشاهد.
+                {activeSupportsDocx
+                  ? 'يمكنك تحميل القالب كملف Word (.docx) لتعبئته ورفعه والفحص الذكي مباشرة، أو نسخ النص.'
+                  : 'يمكنك نسخ محتوى النموذج وتعديله، أو تحميله كملف Markdown لتعبئته ورفعه كشاهد.'}
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1007,7 +1032,8 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => downloadTemplateFile(activeTemplate)}
+                  disabled={isDownloadingTemplate}
+                  onClick={() => void handleDownloadTemplate(activeTemplate)}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -1019,12 +1045,19 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
                     border: 'none',
                     fontSize: '12px',
                     fontWeight: 700,
-                    cursor: 'pointer',
+                    cursor: isDownloadingTemplate ? 'wait' : 'pointer',
+                    opacity: isDownloadingTemplate ? 0.7 : 1,
                     boxShadow: 'var(--brand-glow)',
                   }}
                 >
                   <Download size={14} />
-                  <span>تحميل القالب ({activeTemplate.fileName})</span>
+                  <span>
+                    {isDownloadingTemplate
+                      ? 'جاري تجهيز القالب...'
+                      : activeSupportsDocx
+                        ? `تحميل قالب Word (.docx) — ${activeTemplate.id}`
+                        : `تحميل القالب (${activeTemplate.fileName})`}
+                  </span>
                 </button>
               </div>
             </div>

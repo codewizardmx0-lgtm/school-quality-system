@@ -10,6 +10,7 @@ import {
   Link2,
   Pencil,
   RefreshCw,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import type { EvidenceItem, EvaluatorScreen } from '../../api/evaluationTypes';
@@ -34,6 +35,7 @@ interface EvidencePresentationSectionProps {
   onReplaceVersion: (docId: number) => void;
   onViewVersions: (ev: EvidenceItem) => void;
   onDeleteUnlinked: (ev: EvidenceItem) => void;
+  onInspectAi?: (ev: EvidenceItem) => void;
 }
 
 const DOC_TYPE_STYLES: Record<string, { label: string; bg: string; text: string; border: string }> = {
@@ -77,6 +79,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
   onReplaceVersion,
   onViewVersions,
   onDeleteUnlinked,
+  onInspectAi,
 }) => {
   if (viewMode === 'grid') {
     return (
@@ -92,6 +95,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
             onEditMetadata={onEditMetadata}
             onViewVersions={onViewVersions}
             onDeleteUnlinked={onDeleteUnlinked}
+            onInspectAi={onInspectAi}
             onNavigate={onNavigate}
           />
         ))}
@@ -333,23 +337,72 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                       {ev.formattedSize}
                     </td>
                     <td style={{ padding: '14px 16px' }}>
-                      <span
-                        style={{
-                          fontSize: '11px',
-                          fontWeight: 700,
-                          padding: '3px 8px',
-                          borderRadius: '8px',
-                          backgroundColor: docConf.bg,
-                          color: docConf.text,
-                          border: `1px solid ${docConf.border}`,
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {docConf.label}
-                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                        <span
+                          style={{
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            padding: '3px 8px',
+                            borderRadius: '8px',
+                            backgroundColor: docConf.bg,
+                            color: docConf.text,
+                            border: `1px solid ${docConf.border}`,
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {docConf.label}
+                        </span>
+                        {ev.latestAiInspection && (
+                          <span
+                            style={{
+                              fontSize: '10.5px',
+                              fontWeight: 800,
+                              padding: '2px 7px',
+                              borderRadius: '999px',
+                              backgroundColor:
+                                ev.latestAiInspection.complianceStatus === 'compliant'
+                                  ? '#DCFCE7'
+                                  : ev.latestAiInspection.complianceStatus === 'partial'
+                                    ? '#FEF3C7'
+                                    : '#FEE2E2',
+                              color:
+                                ev.latestAiInspection.complianceStatus === 'compliant'
+                                  ? '#166534'
+                                  : ev.latestAiInspection.complianceStatus === 'partial'
+                                    ? '#92400E'
+                                    : '#991B1B',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            AI {ev.latestAiInspection.complianceScore}%
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td style={{ padding: '14px 16px', textAlign: 'center' }}>
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', justifyContent: 'center' }}>
+                        {onInspectAi &&
+                          ((!readOnly && (ev.isAiPilotEligible || ev.isWordExtractable)) ||
+                            Boolean(ev.latestAiInspection)) && (
+                            <button
+                              onClick={() => onInspectAi(ev)}
+                              style={{
+                                ...designTokens.buttons.iconAction,
+                                backgroundColor: 'var(--brand-soft)',
+                                borderColor: 'var(--brand-border)',
+                              }}
+                              title={
+                                readOnly
+                                  ? 'عرض نتيجة فحص AI'
+                                  : ev.suggestedTemplateId
+                                    ? `فحص AI مقابل القالب (${ev.suggestedTemplateId})`
+                                    : 'فحص AI لقوالب Word (.docx)'
+                              }
+                            >
+                              <Sparkles size={15} color="var(--brand-primary)" />
+                            </button>
+                          )}
+
                         <button
                           onClick={() => onDownload(ev)}
                           style={designTokens.buttons.iconAction}

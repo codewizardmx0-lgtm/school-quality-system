@@ -375,7 +375,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
             id: 'completion',
             label: 'طلبات الاستكمال الوزارية',
             icon: <AlertCircle size={16} />,
-            badge: completionRequest && completionRequest.status === 'Pending' ? 'مفتوح' : undefined,
+            badge: completionRequest && completionRequest.status === 'Open' ? 'مفتوح' : undefined,
             badgeVariant: 'danger',
           },
           {
@@ -1092,15 +1092,15 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
 
                 <span
                   style={{
-                    backgroundColor: completionRequest.status === 'Pending' ? '#FEE2E2' : '#DCFCE7',
-                    color: completionRequest.status === 'Pending' ? '#991B1B' : '#15803D',
+                    backgroundColor: completionRequest.status === 'Open' ? '#FEE2E2' : '#DCFCE7',
+                    color: completionRequest.status === 'Open' ? '#991B1B' : '#15803D',
                     fontSize: '12px',
                     fontWeight: 700,
                     padding: '4px 10px',
                     borderRadius: '8px',
                   }}
                 >
-                  {completionRequest.status === 'Pending' ? 'بانتظار المعالجة' : 'مكتمل'}
+                  {completionRequest.status === 'Open' ? 'بانتظار المعالجة' : 'مكتمل'}
                 </span>
               </div>
 

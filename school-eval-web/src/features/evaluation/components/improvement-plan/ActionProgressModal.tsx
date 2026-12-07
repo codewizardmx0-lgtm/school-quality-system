@@ -54,21 +54,27 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onUpdateAction(action.actionId, {
-      title: title.trim(),
-      leader: leader.trim(),
-      startDate: startDate || undefined,
-      dueDate: dueDate || undefined,
-      status,
-      priority,
-      targetScore,
-      completionPercentage: status === 'Done' ? 100 : completionPercentage,
-      progressDescription,
-    });
-    onClose();
+    if (readOnly) return;
+    try {
+      await onUpdateAction(action.actionId, {
+        title: title.trim(),
+        leader: leader.trim(),
+        startDate: startDate || undefined,
+        dueDate: dueDate || undefined,
+        status,
+        priority,
+        targetScore,
+        completionPercentage: status === 'Done' ? 100 : completionPercentage,
+        progressDescription,
+      });
+      onClose();
+    } catch {
+      // Keep modal open so the user does not lose edits when server save fails
+    }
   };
 
   const handleStatusChange = (newStatus: ActionStatus) => {
+    if (readOnly) return;
     setStatus(newStatus);
     if (newStatus === 'Done') {
       setCompletionPercentage(100);
@@ -347,6 +353,7 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
                   <button
                     key={st}
                     type="button"
+                    disabled={readOnly}
                     onClick={() => handleStatusChange(st)}
                     style={{
                       padding: '9px 10px',
@@ -356,7 +363,8 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
                       color: isSelected ? 'var(--brand-primary)' : '#334155',
                       fontSize: '12.5px',
                       fontWeight: isSelected ? 800 : 500,
-                      cursor: 'pointer',
+                      cursor: readOnly ? 'not-allowed' : 'pointer',
+                      opacity: readOnly ? 0.65 : 1,
                     }}
                   >
                     {labels[st]}
@@ -382,9 +390,13 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
               max="100"
               step="5"
               value={completionPercentage}
-              disabled={status === 'Done'}
+              disabled={readOnly || status === 'Done'}
               onChange={(e) => setCompletionPercentage(Number(e.target.value))}
-              style={{ width: '100%', accentColor: 'var(--brand-primary)' }}
+              style={{
+                width: '100%',
+                accentColor: 'var(--brand-primary)',
+                cursor: readOnly || status === 'Done' ? 'not-allowed' : 'pointer',
+              }}
             />
           </div>
 

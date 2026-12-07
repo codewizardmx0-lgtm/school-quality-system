@@ -319,6 +319,14 @@ export interface LinkedIndicatorBrief {
   standardName?: string;
   justification?: string;
   coveredRequirements?: number[];
+  coveredRequirementsDetails?: AiTemplateRequirement[];
+  indicatorRequirements?: AiTemplateRequirement[];
+}
+
+export interface AiTemplateRequirement {
+  requirementId: number;
+  title: string;
+  required: boolean;
 }
 
 export interface EvidenceItem {
@@ -342,11 +350,81 @@ export interface EvidenceItem {
   description?: string;
   justification?: string;
   linkedIndicators?: LinkedIndicatorBrief[];
+  coveredRequirementLabels?: string[];
   uploadedAt: string;
   uploadedBy: string;
   verificationStatus: VerificationTagStatus;
   verificationStatusArabic: string;
   needsReplacement?: boolean;
+  isAiPilotEligible?: boolean;
+  suggestedTemplateId?: string | null;
+  isWordExtractable?: boolean;
+  latestAiInspection?: AiEvidenceInspectionSummary | null;
+}
+
+export type AiComplianceStatus = 'compliant' | 'partial' | 'non_compliant' | 'unreadable';
+
+export interface AiTemplateScopeItem {
+  templateId: string;
+  title: string;
+  standardCode: string;
+  standardName?: string;
+  indicatorCode: string;
+  indicatorId?: number | null;
+  indicatorName: string;
+  requirements?: AiTemplateRequirement[];
+  requirementsSummary?: string;
+  downloadFileName: string;
+}
+
+export interface AiEvidenceInspectionSummary {
+  inspectionId: number;
+  complianceStatus: AiComplianceStatus;
+  complianceScore: number;
+  aiProvider: string;
+  templateId?: string | null;
+  inspectedAt?: string | null;
+}
+
+export interface AiEvidenceInspectionResult {
+  inspectionId: number;
+  documentVersionId: number;
+  documentTitle?: string | null;
+  indicatorId?: number | null;
+  indicatorCode: string;
+  indicatorName?: string | null;
+  templateId?: string | null;
+  requirements?: AiTemplateRequirement[];
+  isEmptyTemplateGuard?: boolean;
+  aiProvider: string;
+  aiProviderLabel: string;
+  complianceStatus: AiComplianceStatus;
+  complianceStatusLabel: string;
+  complianceScore: number;
+  extractedSummary?: string | null;
+  matchedElements: string[];
+  missingElements: string[];
+  inspectedAt?: string | null;
+  governanceNotice: string;
+}
+
+export interface AiMvpScopeResponse {
+  scope: {
+    phase: number;
+    phaseLabel: string;
+    supportedTemplates: string[];
+    supportedIndicators: string[];
+    templates?: AiTemplateScopeItem[];
+    allowedFormats?: string[];
+    nextPhasePreview: string;
+  };
+  provider: {
+    configuredDriver: string;
+    activeModel: string;
+    hasLiveKey: boolean;
+    supportsBinary: boolean;
+    geminiEndpointMode?: string;
+  };
 }
 
 export interface EvidencesRepositoryResponse {
@@ -421,16 +499,20 @@ export interface AiInitiative {
 
 export interface AiAnalysisData {
   analysisId: number;
+  aiProvider?: string;
   summary: string;
   averageScore: number;
   evaluatedEvidences: number;
   totalEvidences: number;
+  stage1InspectionsCount?: number;
+  stage1DiscrepanciesCount?: number;
   suggestedInitiativesCount: number;
   createdAt: string;
 }
 
 export interface AiRecommendationsResponse {
   analysisId: number;
+  aiProvider?: string;
   summary?: string;
   strengths: AiStrengthWeakness[];
   improvements: AiStrengthWeakness[];
@@ -865,7 +947,7 @@ export interface DiscrepancyItem {
 }
 
 export interface DiscrepancyCase {
-  caseId: 'case_1' | 'case_2' | 'case_3' | 'case_4' | 'case_5';
+  caseId: 'case_1' | 'case_2' | 'case_3' | 'case_4' | 'case_5' | 'case_6';
   title: string;
   severity: 'critical' | 'medium' | 'warning';
   severityLabel: string;

@@ -30,12 +30,20 @@ Route::middleware('permission:supervision.review,analytics.view')->group(functio
     Route::prefix('schools/{id}')->group(function () {
         Route::get('/tracking-log', [SupervisionReviewController::class, 'schoolTrackingLog'])->name('api.v1.schools.tracking-log');
         Route::post('/supervisor-notes', [SupervisionReviewController::class, 'addSupervisorMemo'])->name('api.v1.schools.supervisor-notes');
-        Route::get('/historical-comparison', [SupervisionAnalyticsController::class, 'historicalComparison'])->name('api.v1.schools.historical-comparison');
         Route::get('/tracking-log/pdf', [SupervisionAnalyticsController::class, 'exportTrackingLogPdf'])->name('api.v1.schools.tracking-log.pdf');
         Route::get('/tracking-log/excel', [SupervisionAnalyticsController::class, 'exportTrackingLogExcel'])->name('api.v1.schools.tracking-log.excel');
-        Route::get('/historical-comparison/pdf', [SupervisionAnalyticsController::class, 'exportHistoricalComparisonPdf'])->name('api.v1.schools.historical-comparison.pdf');
     });
 });
+
+// --------------------------------------------------------------------------
+// مسار المقارنة التاريخية المشترك (للمشرف الوزاري وللمدرسة لنطاقها حصراً)
+// --------------------------------------------------------------------------
+Route::middleware('permission:supervision.review,analytics.view,reports.view,evaluations.view')
+    ->prefix('schools/{id}')
+    ->group(function () {
+        Route::get('/historical-comparison', [SupervisionAnalyticsController::class, 'historicalComparison'])->name('api.v1.schools.historical-comparison');
+        Route::get('/historical-comparison/pdf', [SupervisionAnalyticsController::class, 'exportHistoricalComparisonPdf'])->name('api.v1.schools.historical-comparison.pdf');
+    });
 
 Route::get('/standard-versions/active', [SupervisionController::class, 'activeStandardVersion'])
     ->middleware('permission:standards.view')

@@ -161,7 +161,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
       onClose();
     } catch (err) {
       console.error('Failed to adopt in unified modal:', err);
-      setErrorMsg(err instanceof Error && err.message ? err.message : 'تعذر اعتماد المقترح وإدراجه في خطة التحسين.');
+      setErrorMsg(err instanceof Error && err.message ? err.message : 'تعذر إدراج المقترح في خطة التحسين.');
     } finally {
       setIsSubmitting(false);
     }

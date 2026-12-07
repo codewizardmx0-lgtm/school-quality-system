@@ -88,7 +88,7 @@ export const VerificationToolsManagerModal: React.FC<VerificationToolsManagerMod
       });
       setName('');
       setDescription('');
-      setSuccess('تمت إضافة أداة التحقق بنجاح واعتمادها.');
+      setSuccess('تمت إضافة أداة التحقق بنجاح وتوثيقها.');
       await fetchTools();
       if (onToolsUpdated) onToolsUpdated();
     } catch (err: unknown) {
@@ -127,19 +127,19 @@ export const VerificationToolsManagerModal: React.FC<VerificationToolsManagerMod
         {/* Header */}
         <div className="bg-gradient-to-l from-[var(--brand-primary)] to-[var(--brand-primary-hover)] px-6 py-5 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[var(--brand-primary)] flex items-center justify-center border border-[var(--brand-primary)]">
-              <FileCheck className="w-5 h-5 text-[var(--brand-primary)]" />
+            <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center border border-white/30">
+              <FileCheck className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h3 className="text-lg font-bold">إدارة أدوات ووسائل التحقق المعتمدة</h3>
-              <p className="text-xs text-[var(--brand-primary)] mt-0.5">
+              <h3 className="text-lg font-bold">إدارة أدوات ووسائل التحقق</h3>
+              <p className="text-xs text-white/90 mt-0.5">
                 تخصيص وإضافة أدوات جمع الأدلة والشواهد وربطها بالمؤشرات المعيارية بمرونة كاملة
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg text-[var(--brand-primary)] hover:text-white hover:bg-white/10 transition-colors"
+            className="p-2 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-colors"
             title="إغلاق"
           >
             <X className="w-5 h-5" />
@@ -231,7 +231,7 @@ export const VerificationToolsManagerModal: React.FC<VerificationToolsManagerMod
                   ) : (
                     <>
                       <Plus className="w-3.5 h-3.5" />
-                      <span>اعتماد وإضافة الأداة</span>
+                      <span>حفظ وإضافة الأداة</span>
                     </>
                   )}
                 </button>
@@ -244,7 +244,7 @@ export const VerificationToolsManagerModal: React.FC<VerificationToolsManagerMod
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
                 <ShieldCheck className="w-4 h-4 text-[var(--brand-text)]" />
-                <span>قائمة الأدوات المعتمدة حالياً ({tools.length})</span>
+                <span>قائمة الأدوات المسجلة حالياً ({tools.length})</span>
               </div>
               <span className="text-xs text-slate-500">
                 الأدوات المرتبطة بمؤشرات محمية من الحذف لسلامة التقييم

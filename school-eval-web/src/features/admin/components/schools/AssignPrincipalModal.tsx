@@ -27,6 +27,7 @@ export const AssignPrincipalModal: React.FC<AssignPrincipalModalProps> = ({
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showUnassignConfirm, setShowUnassignConfirm] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -107,8 +108,6 @@ export const AssignPrincipalModal: React.FC<AssignPrincipalModalProps> = ({
       setLoading(false);
     }
   };
-
-  const [showUnassignConfirm, setShowUnassignConfirm] = useState(false);
 
   const handleUnassign = async () => {
     setShowUnassignConfirm(true);

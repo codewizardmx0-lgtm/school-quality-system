@@ -719,7 +719,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
           }}
         >
           <BookOpen size={14} style={{ color: 'var(--brand-primary)' }} />
-          <span>دليل مسارات الخطط المعتمدة</span>
+          <span>دليل مسارات الخطط الموثقة</span>
           {showExplanations ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
         </button>
       </div>
@@ -958,7 +958,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                   يوجد ({areasWithoutActions.length}) مجالات تحسين متبناة بانتظار صياغة إجراءاتها التنفيذية
                 </h4>
                 <p style={{ margin: '4px 0 0', fontSize: '12.5px', color: '#B45309', lineHeight: 1.5 }}>
-                  تم اعتماد هذه المجالات من نتائج ومقترحات التقييم الذاتي ولكن لم تُحدد لها بعد مهام أو مسؤولين لتنفيذها ميدانياً. يمكنك صياغة إجراء تنفيذي مباشر لكل مجال لتفعيله ضمن مصفوفة العمل أدناه.
+                  تم إقرار هذه المجالات من نتائج ومقترحات التقييم الذاتي ولكن لم تُحدد لها بعد مهام أو مسؤولين لتنفيذها ميدانياً. يمكنك صياغة إجراء تنفيذي مباشر لكل مجال لتفعيله ضمن مصفوفة العمل أدناه.
                 </p>
               </div>
             </div>
@@ -1101,7 +1101,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                         alignItems: 'center',
                         gap: '4px',
                       }}
-                      title="وضع الملاحظة والإقرار: صياغة الإجراءات محصورة بالمقيم المعتمد"
+                      title="وضع الملاحظة والإقرار: صياغة الإجراءات محصورة بالمقيم المكلّف"
                     >
                       <Lock size={12} />
                       <span>للاطلاع الإداري (بانتظار جدولة المقيم)</span>
@@ -1233,8 +1233,17 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
         onClose={() => setEditingAction(null)}
         action={editingAction}
         onUpdateAction={async (actionId, payload) => {
-          await updateAction(actionId, payload);
-          addToast('success', 'تم حفظ وتحديث بيانات الإجراء التنفيذي بنجاح.');
+          try {
+            await updateAction(actionId, payload);
+            addToast('success', 'تم حفظ وتحديث بيانات الإجراء التنفيذي بنجاح.');
+          } catch (err: unknown) {
+            const msg =
+              (err as { response?: { data?: { message?: string } }; message?: string })?.response?.data?.message ||
+              (err as { message?: string })?.message ||
+              'تعذر حفظ تعديلات الإجراء التنفيذي على الخادم.';
+            addToast('error', msg);
+            throw err;
+          }
         }}
         isSubmitting={isSubmitting}
         readOnly={isPlanReadOnly}

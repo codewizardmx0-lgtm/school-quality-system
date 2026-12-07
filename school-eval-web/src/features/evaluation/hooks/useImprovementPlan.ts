@@ -179,6 +179,8 @@ export function useImprovementPlan() {
         await fetchPlansList();
       } catch (err) {
         console.error(`Failed to update action ${actionId}:`, err);
+        await fetchPlan();
+        throw err;
       } finally {
         setIsSubmitting(false);
       }

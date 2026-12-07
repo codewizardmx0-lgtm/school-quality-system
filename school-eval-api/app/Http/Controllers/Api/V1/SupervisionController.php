@@ -177,15 +177,16 @@ class SupervisionController extends Controller
             $planProgressPercentage = 0;
             if ($plan) {
                 $actionsTotal = $plan->actions->count();
-                $actionsDone = $plan->actions->where('status', 'Finished')->count();
+                $actionsDone = $plan->actions->whereIn('status', ['Done', 'Completed', 'Finished'])->count();
                 $planProgressPercentage = $actionsTotal > 0 ? (int) round(($actionsDone / $actionsTotal) * 100) : 0;
 
                 $planStatusText = match ($plan->status) {
-                    'Completed'  => 'مكتملة التنفيذ',
-                    'InProgress' => ($planProgressPercentage > 0 ? "قيد التنفيذ ({$planProgressPercentage}%)" : 'قيد التنفيذ'),
-                    'Approved'   => 'معتمدة للتنفيذ',
-                    'Draft'      => 'مسودة قيد الصياغة',
-                    default      => 'قيد الإعداد',
+                    'Completed'            => 'مكتملة التنفيذ',
+                    'InProgress', 'Active' => ($planProgressPercentage > 0 ? "قيد التنفيذ ({$planProgressPercentage}%)" : 'قيد التنفيذ'),
+                    'Submitted'            => ($planProgressPercentage > 0 ? "مرفوعة للمراجعة ({$planProgressPercentage}%)" : 'مرفوعة للمراجعة'),
+                    'Approved'             => 'معتمدة للتنفيذ',
+                    'Draft'                => 'مسودة قيد الصياغة',
+                    default                => 'قيد الإعداد',
                 };
             }
 
@@ -366,6 +367,7 @@ class SupervisionController extends Controller
         $query = CompletionRequest::with([
             'submission.report.evaluation.school',
             'submission.report.evaluation.cycle',
+            'submission.report.evaluation.reports.submissions',
             'items.indicator.subStandard.standard',
             'issuedBy',
         ])
@@ -390,13 +392,17 @@ class SupervisionController extends Controller
             $school = $evaluation?->school;
             $cycle = $evaluation?->cycle;
 
+            $latestSubmission = $evaluation?->reports?->flatMap->submissions?->sortByDesc('attempt_no')->first()
+                ?? $submission;
+
             $status = $cr->status;
-            $subStatus = $submission?->status ?? 'NeedsCompletion';
-            $attemptNo = (int) ($submission?->attempt_no ?? 1);
+            $subStatus = $latestSubmission?->status ?? $submission?->status ?? 'NeedsCompletion';
+            $attemptNo = (int) ($latestSubmission?->attempt_no ?? $submission?->attempt_no ?? 1);
 
             $deadline = $cr->completion_deadline ? Carbon::parse($cr->completion_deadline) : null;
             $isOverdue = $status === 'Open' && $deadline && now()->gt($deadline);
-            $isResubmitted = ($attemptNo > 1 && ($subStatus === 'Submitted' || $subStatus === 'UnderReview' || $status === 'UnderReview'));
+            $isResubmitted = ($status === 'UnderReview')
+                || ($status !== 'Resolved' && $status !== 'Closed' && $attemptNo > 1 && in_array($subStatus, ['Submitted', 'UnderReview'], true));
 
             if ($status === 'Open') {
                 $openCount++;

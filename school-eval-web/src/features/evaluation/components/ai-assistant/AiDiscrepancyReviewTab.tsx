@@ -99,7 +99,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
               محرك التدقيق المنطقي الحتمي للمفارقات (Deterministic Logic Auditor)
             </h2>
             <p style={{ fontSize: '13px', color: 'var(--brand-border)', margin: '4px 0 0 0' }}>
-              كشف استباقي فوري لـ 5 حالات تناقض بين التقديرات والشواهد ومتطلبات الجودة قبل الإغلاق النهائي
+              كشف استباقي فوري لـ 6 حالات تناقض بين التقديرات والشواهد وفحص الذكاء الاصطناعي قبل الإغلاق النهائي
             </p>
           </div>
         </div>

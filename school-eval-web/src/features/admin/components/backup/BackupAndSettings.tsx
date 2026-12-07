@@ -375,7 +375,7 @@ export const BackupAndSettings: React.FC<BackupAndSettingsProps> = ({ onNavigate
           }}
         >
           <ExternalLink size={16} />
-          تقرير صحة الخوادم (PDF) ↗
+          تقرير صحة الخوادم (TXT) ↗
         </button>
 
         <div style={{ display: 'flex', gap: '10px' }}>
@@ -398,7 +398,7 @@ export const BackupAndSettings: React.FC<BackupAndSettingsProps> = ({ onNavigate
             سجل الأمان والتدقيق
           </button>
           <button
-            onClick={() => onNavigate('users')}
+            onClick={() => onNavigate('dashboard')}
             style={{
               display: 'flex',
               alignItems: 'center',

@@ -1,6 +1,6 @@
 import React from 'react';
 import type { EvidenceItem, EvaluatorScreen } from '../../api/evaluationTypes';
-import { File, Download, RefreshCw, Clock, Link2, Pencil, ExternalLink, History, Trash2 } from 'lucide-react';
+import { File, Download, RefreshCw, Clock, Link2, Pencil, ExternalLink, History, Trash2, Sparkles } from 'lucide-react';
 
 interface EvidenceCardProps {
   evidence: EvidenceItem;
@@ -10,6 +10,7 @@ interface EvidenceCardProps {
   onEditMetadata?: (evidence: EvidenceItem) => void;
   onViewVersions?: (evidence: EvidenceItem) => void;
   onDeleteUnlinked?: (evidence: EvidenceItem) => void;
+  onInspectAi?: (evidence: EvidenceItem) => void;
   onNavigate?: (screen: EvaluatorScreen, param?: number) => void;
   readOnly?: boolean;
 }
@@ -22,6 +23,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
   onEditMetadata,
   onViewVersions,
   onDeleteUnlinked,
+  onInspectAi,
   onNavigate,
   readOnly = false,
 }) => {
@@ -88,6 +90,30 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
             >
               {typeConf.label}
             </span>
+            {evidence.latestAiInspection && (
+              <span
+                style={{
+                  fontSize: '10.5px',
+                  fontWeight: 800,
+                  padding: '2px 7px',
+                  borderRadius: '999px',
+                  backgroundColor:
+                    evidence.latestAiInspection.complianceStatus === 'compliant'
+                      ? '#DCFCE7'
+                      : evidence.latestAiInspection.complianceStatus === 'partial'
+                        ? '#FEF3C7'
+                        : '#FEE2E2',
+                  color:
+                    evidence.latestAiInspection.complianceStatus === 'compliant'
+                      ? '#166534'
+                      : evidence.latestAiInspection.complianceStatus === 'partial'
+                        ? '#92400E'
+                        : '#991B1B',
+                }}
+              >
+                AI {evidence.latestAiInspection.complianceScore}%
+              </span>
+            )}
           </div>
 
           <span
@@ -369,6 +395,36 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
               <History size={13} />
             </button>
           )}
+
+          {/* AI Quick Inspect (5 Official .docx Templates) */}
+          {onInspectAi &&
+            ((!readOnly && (evidence.isAiPilotEligible || evidence.isWordExtractable)) ||
+              Boolean(evidence.latestAiInspection)) && (
+              <button
+                onClick={() => onInspectAi(evidence)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '30px',
+                  height: '30px',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--brand-soft)',
+                  border: '1px solid var(--brand-border)',
+                  color: 'var(--brand-primary)',
+                  cursor: 'pointer',
+                }}
+                title={
+                  readOnly
+                    ? 'عرض نتيجة فحص AI'
+                    : evidence.suggestedTemplateId
+                      ? `فحص AI مقابل القالب (${evidence.suggestedTemplateId})`
+                      : 'فحص AI لقوالب Word (.docx)'
+                }
+              >
+                <Sparkles size={13} />
+              </button>
+            )}
 
           {/* Delete Unlinked */}
           {!readOnly && onDeleteUnlinked && (evidence.isUnlinked || !evidence.linkedIndicators || evidence.linkedIndicators.length === 0) && (

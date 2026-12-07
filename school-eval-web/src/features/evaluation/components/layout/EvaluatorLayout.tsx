@@ -280,8 +280,8 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
         overflow: 'hidden',
         direction: 'rtl',
         fontFamily: "'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif",
-        backgroundColor: '#F8FAFC',
-        color: '#0F172A',
+        backgroundColor: 'var(--surface-page)',
+        color: 'var(--text-primary)',
       }}
     >
       {/* 1. Evaluator Dark Sidebar (Responsive Drawer on mobile, Collapsible on desktop) */}

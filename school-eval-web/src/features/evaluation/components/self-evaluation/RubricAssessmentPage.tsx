@@ -246,8 +246,8 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
       justification,
       verificationMethods: selectedVerificationMethods,
       completionStatus: 'Completed',
-    }).then(() => {
-      onResetSuccess?.();
+    }).then((ok) => {
+      if (ok) onResetSuccess?.();
     });
   };
 
@@ -274,12 +274,16 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
 
   const handleSaveDraft = async () => {
     if ((!canScore && !canEditJustification) || selectedScore === null) return;
-    await saveRubricAssessment({
+    const ok = await saveRubricAssessment({
       score: selectedScore,
       justification,
       verificationMethods: selectedVerificationMethods,
       completionStatus: 'Completed',
     });
+    if (!ok) {
+      addToast('error', 'تعذر حفظ تقييم المؤشر على الخادم، يرجى إعادة المحاولة.');
+      return;
+    }
     onResetSuccess?.();
     addToast('success', 'تم حفظ تقييم المؤشر بنجاح على الخادم.');
   };
@@ -290,12 +294,16 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
       return;
     }
     if (selectedScore !== null) {
-      await saveRubricAssessment({
+      const ok = await saveRubricAssessment({
         score: selectedScore,
         justification,
         verificationMethods: selectedVerificationMethods,
         completionStatus: 'Completed',
       });
+      if (!ok) {
+        addToast('error', 'تعذر حفظ التقييم على الخادم، لم يتم الانتقال للمؤشر التالي.');
+        return;
+      }
       onResetSuccess?.();
       addToast('success', 'تم حفظ التقييم بنجاح، جاري الانتقال للمؤشر التالي.');
     }

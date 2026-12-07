@@ -39,6 +39,8 @@ import type {
   DiscrepancyAuditResponse,
   HistoricalTrendData,
   AuditHubData,
+  AiMvpScopeResponse,
+  AiEvidenceInspectionResult,
 } from './evaluationTypes';
 
 export const evaluatorApi = {
@@ -459,7 +461,7 @@ export const evaluatorApi = {
     const now = new Date();
     const dateStr = now.toISOString().split('T')[0];
     const timeStr = `${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}`;
-    link.download = `تقرير_التقييم_الذاتي_المعتمد_${dateStr}_${timeStr}.pdf`;
+    link.download = `تقرير_التقييم_الذاتي_الموثق_${dateStr}_${timeStr}.pdf`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -552,7 +554,7 @@ export const evaluatorApi = {
     link.href = url;
     const now = new Date();
     const dateStr = now.toISOString().split('T')[0];
-    const modeName = mode === 'all' ? 'كافة_الإصدارات_التاريخية' : 'الإصدار_الأخير_المعتمد';
+    const modeName = mode === 'all' ? 'كافة_الإصدارات_التاريخية' : 'الإصدار_الأخير_الموثق';
     link.download = `حزمة_وثائق_الشواهد_${modeName}_${dateStr}.zip`;
     document.body.appendChild(link);
     link.click();
@@ -576,7 +578,7 @@ export const evaluatorApi = {
     link.href = url;
     const now = new Date();
     const dateStr = now.toISOString().split('T')[0];
-    link.download = `سجل_جرد_ومطابقة_الشواهد_المعتمدة_${dateStr}.xlsx`;
+    link.download = `سجل_جرد_ومطابقة_الشواهد_الموثقة_${dateStr}.xlsx`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -597,7 +599,7 @@ export const evaluatorApi = {
     link.href = url;
     const now = new Date();
     const dateStr = now.toISOString().split('T')[0];
-    link.download = `شهادة_الختم_الرقمي_المعتمد_${dateStr}.pdf`;
+    link.download = `شهادة_الختم_الرقمي_الموثق_${dateStr}.pdf`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -1063,5 +1065,58 @@ export const evaluatorApi = {
   async addAuditIndicatorReviewNote(indicatorId: number, text: string): Promise<JsonRecord> {
     const response = await post<JsonRecord>(`/evaluator/audit-hub/indicators/${indicatorId}/review-note`, { text });
     return response.data!;
+  },
+
+  /**
+   * 37. GET /api/v1/ai/mvp-scope
+   * Fetch Slice 12 Phase 1 MVP scope & active AI provider summary
+   */
+  async getAiMvpScope(): Promise<AiMvpScopeResponse> {
+    const response = await get<AiMvpScopeResponse>('/ai/mvp-scope');
+    return response.data!;
+  },
+
+  /**
+   * 38. POST /api/v1/ai/evidences/{versionId}/inspect
+   * Run Stage 1 AI compliance inspection for an evidence version
+   */
+  async inspectEvidenceAi(
+    versionId: number,
+    payload?: { indicatorId?: number; templateId?: string }
+  ): Promise<AiEvidenceInspectionResult> {
+    const response = await post<AiEvidenceInspectionResult>(`/ai/evidences/${versionId}/inspect`, payload || {});
+    return response.data!;
+  },
+
+  /**
+   * 39. GET /api/v1/ai/evidences/{versionId}/inspection
+   * Fetch latest Stage 1 AI inspection result for an evidence version
+   */
+  async getEvidenceAiInspection(versionId: number): Promise<AiEvidenceInspectionResult | null> {
+    const response = await get<AiEvidenceInspectionResult | null>(`/ai/evidences/${versionId}/inspection`);
+    return response.data ?? null;
+  },
+
+  /**
+   * 40. GET /api/v1/evidences/templates/{templateCode}/download
+   * Download official evidence template (.docx for the 5 core templates, or .zip/.md otherwise) via authenticated Blob
+   */
+  async downloadEvidenceTemplate(templateCode: string, fileName?: string): Promise<void> {
+    const cleanCode = templateCode.trim().toUpperCase();
+    const response = await apiClient.get(`/evidences/templates/${encodeURIComponent(cleanCode)}/download`, {
+      responseType: 'blob',
+    });
+
+    const blob = new Blob([response as unknown as BlobPart], {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName || `${cleanCode}_template.docx`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
   },
 };

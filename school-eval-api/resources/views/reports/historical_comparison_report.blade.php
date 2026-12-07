@@ -152,7 +152,7 @@
             <td style="width: 25%; text-align: left; font-size: 8.5pt; color: #475569;">
                 الإدارة العامة لضمان الجودة<br>
                 التاريخ: {{ date('Y-m-d') }}<br>
-                نطاق الفحص: المستوى الإشرافي
+                نطاق الفحص: {{ $scopeLabel ?? 'المستوى الإشرافي' }}
             </td>
         </tr>
     </table>
@@ -270,11 +270,12 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th style="width: 12%; text-align: center;">رمز المؤشر</th>
-                    <th style="width: 48%;">عنوان المؤشر التفصيلي</th>
-                    <th style="width: 13%; text-align: center;">الدورة السابقة</th>
-                    <th style="width: 13%; text-align: center;">الدورة الحالية</th>
-                    <th style="width: 14%; text-align: center;">مسار التغير</th>
+                    <th style="width: 11%; text-align: center;">رمز المؤشر</th>
+                    <th style="width: 45%;">عنوان المؤشر التفصيلي</th>
+                    <th style="width: 11%; text-align: center;">الدورة السابقة</th>
+                    <th style="width: 11%; text-align: center;">الدورة الحالية</th>
+                    <th style="width: 10%; text-align: center;">الشواهد</th>
+                    <th style="width: 12%; text-align: center;">مسار التغير</th>
                 </tr>
             </thead>
             <tbody>
@@ -290,6 +291,7 @@
                         <td>{{ $ind['name'] }}</td>
                         <td style="text-align: center;">{{ $ind['previousScore'] }} / 3</td>
                         <td style="text-align: center; font-weight: bold;">{{ $ind['currentScore'] }} / 3</td>
+                        <td style="text-align: center;">{{ $ind['previousEvidenceCount'] ?? 0 }} ← {{ $ind['currentEvidenceCount'] ?? 0 }}</td>
                         <td style="text-align: center;">
                             @if (($ind['delta'] ?? 0) > 0)
                                 <span class="badge-up">تحسن (+{{ $ind['delta'] }})</span>
@@ -303,6 +305,31 @@
                 @endforeach
             </tbody>
         </table>
+    @endif
+
+    @if (!empty($recommendations) && count($recommendations) > 0)
+        <div class="section-title">ثالثاً: مؤشرات الأثر والتوصيات الإجرائية المستخلصة</div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width: 33%; text-align: center;">مؤشر فجوات التحسين المغطاة</th>
+                    <th style="width: 33%; text-align: center;">نمو التوثيق والشواهد</th>
+                    <th style="width: 34%; text-align: center;">تغطية خطط التحسين</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="text-align: center; font-weight: bold;">{{ number_format($impactMetrics['planGapsClosedPercentage'] ?? 0, 1) }}%</td>
+                    <td style="text-align: center; font-weight: bold;">{{ number_format($impactMetrics['evidenceQualityGrowthPercentage'] ?? 0, 1) }}%</td>
+                    <td style="text-align: center; font-weight: bold;">{{ $evidenceAndPlanStats['indicatorsCoveredByPlans'] ?? 0 }} مؤشر</td>
+                </tr>
+            </tbody>
+        </table>
+        <ul style="margin: 4px 0 10px 0; padding-right: 18px; font-size: 8.5pt; color: #334155;">
+            @foreach ($recommendations as $rec)
+                <li style="margin-bottom: 3px;">{{ $rec }}</li>
+            @endforeach
+        </ul>
     @endif
 
     <div class="footer-note">

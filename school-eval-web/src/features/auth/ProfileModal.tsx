@@ -19,6 +19,7 @@ import { useAuth } from './AuthContext';
 import { usersApi } from '../admin/api/usersApi';
 import { ThemeSwitcher } from '../../components/ui/ThemeSwitcher';
 import { UnifiedTabs } from '../../components/ui/UnifiedTabs';
+import { useColorMode } from '../../contexts/ThemeContext';
 
 interface ProfileModalProps {
   isOpen: boolean;
@@ -49,10 +50,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Preferences State (Persisted in localStorage)
-  const [themeMode, setThemeMode] = useState<'light' | 'dark'>(() => {
-    return (localStorage.getItem('app_theme') as 'light' | 'dark') || 'light';
-  });
+  // Preferences State (Persisted in localStorage & synchronized with ThemeContext)
+  const { colorMode: themeMode, setColorMode: handleToggleTheme } = useColorMode();
   const [fontSize, setFontSize] = useState<'normal' | 'large'>(() => {
     return (localStorage.getItem('app_font_size') as 'normal' | 'large') || 'normal';
   });
@@ -83,13 +82,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const handleTabChange = (tab: TabType) => {
     setActiveTab(tab);
     setErrors({});
-  };
-
-  // Theme Toggle
-  const handleToggleTheme = (mode: 'light' | 'dark') => {
-    setThemeMode(mode);
-    localStorage.setItem('app_theme', mode);
-    document.documentElement.setAttribute('data-theme', mode);
   };
 
   // Font Size Toggle

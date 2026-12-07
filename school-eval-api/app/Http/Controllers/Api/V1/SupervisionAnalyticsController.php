@@ -8,9 +8,13 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Evaluation;
 use App\Models\EvaluationCycle;
 use App\Models\EvaluationResult;
+use App\Models\EvaluationSubmission;
+use App\Models\EvidenceLink;
+use App\Models\ImprovementPlan;
 use App\Models\School;
 use App\Models\Standard;
 use App\Models\StandardVersion;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -517,6 +521,37 @@ class SupervisionAnalyticsController extends Controller
     }
 
     /**
+     * التحقق الموحد من صلاحية الوصول للمقارنة التاريخية وتصديرها:
+     * - مستخدم المدرسة (مقيّم / مدير): يصل لمدرسته فقط (Decision 9: 404 لمدرسة أخرى).
+     * - المشرف الوزاري / الإقليمي: يخضع لصلاحيات الإشراف والنطاق الجغرافي.
+     * - بقية الأدوار (مثل مسؤول النظام ومدير المعايير): 403 محظور (BR-GEN-06).
+     */
+    private function authorizeHistoricalSchoolAccess(?User $user, School $school): ?JsonResponse
+    {
+        if (!$user) {
+            return ApiResponse::unauthorized();
+        }
+
+        if ($user->user_type === 'school') {
+            if ((int) $user->school_id !== (int) $school->school_id) {
+                return ApiResponse::notFound('المدرسة غير موجودة أو غير مصرح بالوصول إليها.');
+            }
+
+            if (!$user->hasPermission('reports.view') && !$user->hasPermission('evaluations.view')) {
+                return ApiResponse::forbidden('غير مصرح بالوصول إلى المقارنة التاريخية للمدرسة.');
+            }
+
+            return null;
+        }
+
+        if (!$user->hasPermission('supervision.review') && !$user->hasPermission('analytics.view')) {
+            return ApiResponse::forbidden('غير مصرح بالوصول إلى المقارنة التاريخية للمدرسة.');
+        }
+
+        return $this->ensureSchoolInSupervisorScope($user, $school);
+    }
+
+    /**
      * 8. مقارنة وتتبع اتجاه أداء المدرسة عبر الدورات (FR-SUP-18 / UC-SUP-07)
      * GET /api/v1/schools/{id}/historical-comparison
      */
@@ -524,7 +559,7 @@ class SupervisionAnalyticsController extends Controller
     {
         $school = School::findOrFail($id);
 
-        if ($denied = $this->ensureSchoolInSupervisorScope($request->user(), $school)) {
+        if ($denied = $this->authorizeHistoricalSchoolAccess($request->user(), $school)) {
             return $denied;
         }
 
@@ -541,32 +576,43 @@ class SupervisionAnalyticsController extends Controller
     }
 
     /**
-     * بناء مصفوفة المقارنة التاريخية التراكمية للمعايير السبعة والمؤشرات الـ 109 (FR-SUP-18 & UC-SUP-07)
+     * بناء مصفوفة المقارنة التاريخية التراكمية للمعايير السبعة والمجالات الـ 14 والمؤشرات الـ 109 (FR-SUP-18 & UC-SUP-07)
      */
     private function buildHistoricalComparisonData(School $school, ?string $baseCycleParam = null, ?string $compareCycleParam = null): array
     {
         $schoolEvals = Evaluation::where('school_id', $school->school_id)
-            ->with(['cycle.version', 'results.indicator.subStandard.standard'])
+            ->with([
+                'cycle.version',
+                'results.indicator.subStandard.standard',
+                'results.scoreDescriptor.scoreLevel',
+                'results.notes',
+                'results.verificationTools',
+            ])
             ->orderByDesc('evaluation_id')
             ->get();
 
         $availableCycles = $schoolEvals->map(fn ($ev) => [
-            'cycleId'      => $ev->cycle?->cycle_id,
-            'name'         => $ev->cycle?->name ?? "دورة {$ev->cycle?->academic_year}",
-            'academicYear' => $ev->cycle?->academic_year,
-            'status'       => $ev->cycle?->status,
-            'versionNo'    => $ev->cycle?->version?->version_no ?? '2026.1',
-            'versionName'  => $ev->cycle?->version?->version_name ?? 'الإصدار الوطني الأول',
+            'cycleId'          => $ev->cycle?->cycle_id,
+            'name'             => $ev->cycle?->name ?? "دورة {$ev->cycle?->academic_year}",
+            'academicYear'     => $ev->cycle?->academic_year,
+            'status'           => $ev->cycle?->status,
+            'evaluationStatus' => $ev->status,
+            'versionNo'        => $ev->cycle?->version?->version_no ?? '2026.1',
+            'versionName'      => $ev->cycle?->version?->source_description ?? $ev->cycle?->version?->version_no ?? 'الإصدار الوطني الأول',
         ])->filter(fn ($c) => !empty($c['cycleId']))->values()->toArray();
+
+        $schoolSummary = [
+            'schoolId'         => $school->school_id,
+            'schoolCode'       => $school->identification_data ?? $school->school_code ?? "SCH-{$school->school_id}",
+            'schoolName'       => $school->name ?? $school->school_name,
+            'governorate'      => $school->governorate,
+            'directorate'      => $school->educational_district,
+            'educationalStage' => $school->educational_stage,
+        ];
 
         if ($schoolEvals->isEmpty()) {
             return [
-                'school' => [
-                    'schoolId'    => $school->school_id,
-                    'schoolCode'  => $school->school_code ?? "SCH-{$school->school_id}",
-                    'schoolName'  => $school->name ?? $school->school_name,
-                    'governorate' => $school->governorate,
-                ],
+                'school'            => $schoolSummary,
                 'hasPreviousCycle'  => false,
                 'alternateFlow'     => true,
                 'isSingleCycleOnly' => true,
@@ -585,10 +631,12 @@ class SupervisionAnalyticsController extends Controller
                     'maintainedCount'     => 0,
                     'newlyEvaluatedCount' => 0,
                 ],
-                'standardsDeltas'     => [],
-                'allIndicatorsDeltas' => [],
-                'availableCycles'     => [],
-                'impactMetrics'       => [
+                'standardsDeltas'      => [],
+                'allIndicatorsDeltas'  => [],
+                'deprecatedIndicators' => [],
+                'cyclesTimeline'       => [],
+                'availableCycles'      => [],
+                'impactMetrics'        => [
                     'planGapsClosedPercentage'             => 0.0,
                     'evidenceQualityGrowthPercentage'      => 0.0,
                     'completionRequestsReductionPercentage'=> 0.0,
@@ -599,27 +647,10 @@ class SupervisionAnalyticsController extends Controller
             ];
         }
 
-        $baseEval = null;
-        if ($baseCycleParam) {
-            $baseEval = $schoolEvals->first(function ($ev) use ($baseCycleParam) {
-                return $ev->cycle?->academic_year === $baseCycleParam || $ev->cycle?->name === $baseCycleParam;
-            });
-        }
-        if (!$baseEval) {
-            $baseEval = $schoolEvals->first();
-        }
-
-        $compEval = null;
-        if ($compareCycleParam) {
-            $compEval = $schoolEvals->first(function ($ev) use ($compareCycleParam, $baseEval) {
-                return $ev->evaluation_id !== $baseEval->evaluation_id
-                    && ((string) $ev->cycle?->cycle_id === (string) $compareCycleParam
-                        || $ev->cycle?->academic_year === $compareCycleParam
-                        || $ev->cycle?->name === $compareCycleParam);
-            });
-        } else {
-            $compEval = $schoolEvals->first(fn ($ev) => $ev->evaluation_id !== $baseEval->evaluation_id);
-        }
+        $baseEval = $this->findMatchingEvaluation($schoolEvals, $baseCycleParam) ?? $schoolEvals->first();
+        $compEval = $compareCycleParam
+            ? $this->findMatchingEvaluation($schoolEvals, $compareCycleParam, $baseEval->evaluation_id)
+            : $schoolEvals->first(fn ($ev) => $ev->evaluation_id !== $baseEval->evaluation_id);
 
         $hasPrev = ($compEval !== null);
 
@@ -627,127 +658,154 @@ class SupervisionAnalyticsController extends Controller
         $compVersion = $compEval?->cycle?->version ?? $baseVersion;
         $isVersionMismatch = $hasPrev && ($baseVersion?->version_id !== $compVersion?->version_id);
         $versionNotice = $isVersionMismatch
-            ? "تنبيه وفق (BR-GEN-05): ترتبط الدورة الحالية بإصدار المعايير ({$baseVersion?->version_no}) بينما الدورة السابقة بإصدار ({$compVersion?->version_no}). تمت المقارنة بالمطابقة الثنائية لرموز المؤشرات المشترقة."
+            ? "تنبيه وفق (BR-GEN-05): ترتبط الدورة الحالية بإصدار المعايير ({$baseVersion?->version_no}) بينما الدورة السابقة بإصدار ({$compVersion?->version_no}). تمت المقارنة بالمطابقة الثنائية لرموز المؤشرات المشتركة."
             : null;
 
-        $standards = Standard::with(['subStandards.indicators'])
+        $standardRelations = [
+            'subStandards.indicators.verificationTools',
+            'subStandards.indicators.scoreDescriptors.scoreLevel',
+            'subStandards.indicators.evidenceRequirements',
+        ];
+
+        $standards = Standard::with($standardRelations)
             ->where('version_id', $baseVersion?->version_id ?? 1)
             ->orderBy('standard_id')
             ->get();
 
-        $baseResults = EvaluationResult::where('evaluation_id', $baseEval->evaluation_id)
-            ->whereNotNull('score')
-            ->with('indicator')
-            ->get();
-        $baseResultsByCode = $baseResults->keyBy(fn ($r) => $r->indicator?->code ?? (string) $r->indicator_id);
-
-        $compResults = $hasPrev
-            ? EvaluationResult::where('evaluation_id', $compEval->evaluation_id)
-                ->whereNotNull('score')
-                ->with('indicator')
+        $compStandards = $isVersionMismatch && $compVersion
+            ? Standard::with($standardRelations)
+                ->where('version_id', $compVersion->version_id)
+                ->orderBy('standard_id')
                 ->get()
+            : $standards;
+
+        $prevStandardsByCode = $compStandards->keyBy('code');
+        $prevSubStandardsByCode = $compStandards->flatMap->subStandards->keyBy('code');
+        $prevIndicatorsByCode = $compStandards->flatMap(fn ($s) => $s->subStandards->flatMap->indicators)->keyBy('code');
+
+        $baseResultsByCode = $baseEval->results
+            ->whereNotNull('score')
+            ->keyBy(fn ($r) => $r->indicator?->code ?? (string) $r->indicator_id);
+
+        $compResultsByCode = $hasPrev
+            ? $compEval->results
+                ->whereNotNull('score')
+                ->keyBy(fn ($r) => $r->indicator?->code ?? (string) $r->indicator_id)
             : collect();
-        $compResultsByCode = $compResults->keyBy(fn ($r) => $r->indicator?->code ?? (string) $r->indicator_id);
+
+        $selectedEvalIds = array_values(array_filter([$baseEval->evaluation_id, $compEval?->evaluation_id]));
+        $evidenceGroupedByEval = EvidenceLink::whereIn('evaluation_id', $selectedEvalIds)
+            ->with(['documentVersion.document', 'indicator'])
+            ->get()
+            ->groupBy('evaluation_id');
+
+        $baseEvidenceByCode = $this->groupEvidenceByIndicatorCode($evidenceGroupedByEval->get($baseEval->evaluation_id, collect()));
+        $compEvidenceByCode = $hasPrev
+            ? $this->groupEvidenceByIndicatorCode($evidenceGroupedByEval->get($compEval->evaluation_id, collect()))
+            : [];
+
+        $schoolPlans = ImprovementPlan::where('school_id', $school->school_id)
+            ->with(['areas.indicator', 'areas.result.indicator', 'actions'])
+            ->get();
+
+        $basePlanCoverage = $this->buildPlanCoverageByIndicatorCode(
+            $schoolPlans->where('cycle_id', $baseEval->cycle_id)
+        );
 
         $allIndicatorsDeltas = [];
-        $improvedCount = 0;
-        $regressedCount = 0;
-        $maintainedCount = 0;
-        $newlyEvaluatedCount = 0;
+        $indicatorStats = ['improved' => 0, 'regressed' => 0, 'maintained' => 0, 'new' => 0];
+        $baseIndicatorCodesSeen = [];
 
         foreach ($standards as $std) {
             foreach ($std->subStandards as $sub) {
                 foreach ($sub->indicators as $ind) {
-                    $code = $ind->code;
+                    $code = (string) $ind->code;
+                    $baseIndicatorCodesSeen[$code] = true;
+
                     $currRes = $baseResultsByCode->get($code);
                     $prevRes = $compResultsByCode->get($code);
 
-                    $currScore = $currRes ? (int) $currRes->score : null;
-                    $prevScore = $prevRes ? (int) $prevRes->score : null;
-
-                    if ($currScore === null && $prevScore === null) {
+                    if (!$currRes && !$prevRes) {
                         continue;
                     }
 
-                    if ($hasPrev && $prevScore !== null && $currScore !== null) {
-                        $delta = $currScore - $prevScore;
-                        if ($delta > 0) {
-                            $trend = 'improved';
-                            $improvedCount++;
-                        } elseif ($delta < 0) {
-                            $trend = 'regressed';
-                            $regressedCount++;
-                        } else {
-                            $trend = 'maintained';
-                            $maintainedCount++;
-                        }
-                    } elseif ($currScore !== null && ($prevScore === null || !$hasPrev)) {
-                        $delta = 0;
-                        $trend = 'new';
-                        $newlyEvaluatedCount++;
-                    } else {
-                        $delta = 0;
-                        $trend = 'deprecated';
+                    $entry = $this->buildIndicatorDeltaItem(
+                        $std,
+                        $sub,
+                        $ind,
+                        $prevIndicatorsByCode->get($code),
+                        $currRes,
+                        $prevRes,
+                        $baseEvidenceByCode[$code] ?? [],
+                        $compEvidenceByCode[$code] ?? [],
+                        $basePlanCoverage[$code] ?? null,
+                        $hasPrev,
+                        $isVersionMismatch
+                    );
+
+                    if (isset($indicatorStats[$entry['trend']])) {
+                        $indicatorStats[$entry['trend']]++;
                     }
 
-                    $allIndicatorsDeltas[] = [
-                        'indicatorId'     => $ind->indicator_id,
-                        'code'            => $ind->code,
-                        'name'            => $ind->name,
-                        'standardId'      => $std->standard_id,
-                        'standardName'    => $std->name,
-                        'subStandardId'   => $sub->sub_standard_id,
-                        'subStandardName' => $sub->name,
-                        'weight'          => (float) $ind->weight,
-                        'previousScore'   => $prevScore ?? 0,
-                        'currentScore'    => $currScore ?? 0,
-                        'delta'           => $delta,
-                        'trend'           => $trend,
-                    ];
+                    $allIndicatorsDeltas[] = $entry;
                 }
             }
         }
 
+        // مؤشرات ملغاة/مستبعدة في الإصدار الأحدث وفق (BR-SCH-07) للشفافية دون خصم وهمي
+        $deprecatedIndicators = [];
+        if ($hasPrev) {
+            foreach ($compResultsByCode as $code => $prevRes) {
+                if (isset($baseIndicatorCodesSeen[(string) $code])) {
+                    continue;
+                }
+                $prevInd = $prevRes->indicator ?? $prevIndicatorsByCode->get((string) $code);
+                $prevScore = (int) $prevRes->score;
+                $deprecatedIndicators[] = [
+                    'indicatorId'           => $prevRes->indicator_id,
+                    'code'                  => (string) $code,
+                    'name'                  => $prevInd?->name ?? "مؤشر ({$code})",
+                    'standardId'            => $prevInd?->subStandard?->standard?->standard_id ?? 0,
+                    'standardName'          => $prevInd?->subStandard?->standard?->name ?? 'معيار سابق',
+                    'subStandardId'         => $prevInd?->subStandard?->sub_standard_id ?? 0,
+                    'subStandardName'       => $prevInd?->subStandard?->name ?? 'معيار فرعي سابق',
+                    'weight'                => (float) ($prevInd?->weight ?? 0),
+                    'previousScore'         => $prevScore,
+                    'currentScore'          => 0,
+                    'delta'                 => 0,
+                    'trend'                 => 'deprecated',
+                    'previousScoreLabel'    => $this->resolveScoreLabel($prevRes, $prevScore),
+                    'previousDescriptor'    => $this->resolveDescriptorText($prevRes, $prevInd, $prevScore),
+                    'previousJustification' => $this->extractJustification($prevRes, $compEvidenceByCode[(string) $code] ?? []),
+                    'previousEvidenceCount' => count($compEvidenceByCode[(string) $code] ?? []),
+                ];
+            }
+        }
+
+        $indicatorsByStandardId = collect($allIndicatorsDeltas)->groupBy('standardId');
         $standardsDeltas = [];
         $baseTotalScores = [];
         $compTotalScores = [];
 
         foreach ($standards as $std) {
-            $stdIndCodes = $std->subStandards->flatMap->indicators->pluck('code')->toArray();
+            $stdDelta = $this->buildStandardAndSubStandardDelta(
+                $std,
+                $prevStandardsByCode->get($std->code),
+                $prevSubStandardsByCode,
+                $baseResultsByCode,
+                $compResultsByCode,
+                $indicatorsByStandardId->get($std->standard_id, collect()),
+                $hasPrev
+            );
 
-            $stdBaseScores = [];
-            $stdCompScores = [];
-            foreach ($stdIndCodes as $c) {
-                if ($baseResultsByCode->has($c)) {
-                    $stdBaseScores[] = (int) $baseResultsByCode->get($c)->score;
-                }
-                if ($compResultsByCode->has($c)) {
-                    $stdCompScores[] = (int) $compResultsByCode->get($c)->score;
-                }
+            if ($stdDelta['_hasBaseScores']) {
+                $baseTotalScores[] = $stdDelta['currentScore'];
             }
-
-            $baseAvg = !empty($stdBaseScores) ? round(array_sum($stdBaseScores) / count($stdBaseScores), 2) : 0.0;
-            $compAvg = ($hasPrev && !empty($stdCompScores)) ? round(array_sum($stdCompScores) / count($stdCompScores), 2) : 0.0;
-            $delta = $hasPrev ? round($baseAvg - $compAvg, 2) : 0.0;
-            $trend = $delta > 0 ? 'up' : ($delta < 0 ? 'down' : 'same');
-
-            if (!empty($stdBaseScores)) {
-                $baseTotalScores[] = $baseAvg;
+            if ($stdDelta['_hasCompScores']) {
+                $compTotalScores[] = $stdDelta['previousScore'];
             }
-            if (!empty($stdCompScores)) {
-                $compTotalScores[] = $compAvg;
-            }
-
-            $standardsDeltas[] = [
-                'standardId'    => $std->standard_id,
-                'code'          => $std->code ?? "STD-{$std->standard_id}",
-                'name'          => $std->name,
-                'weight'        => (float) $std->weight,
-                'previousScore' => $compAvg,
-                'currentScore'  => $baseAvg,
-                'delta'         => $delta,
-                'trend'         => $trend,
-            ];
+            unset($stdDelta['_hasBaseScores'], $stdDelta['_hasCompScores']);
+            $standardsDeltas[] = $stdDelta;
         }
 
         $currentTotalScore = !empty($baseTotalScores) ? round(array_sum($baseTotalScores) / count($baseTotalScores), 2) : 0.0;
@@ -762,13 +820,52 @@ class SupervisionAnalyticsController extends Controller
             default    => $hasPrev ? 'أداء مستقر 0%' : 'التقييم التأسيسي الأول',
         };
 
+        $cyclesTimeline = $this->buildCyclesTimeline($schoolEvals, $schoolPlans);
+        $evidenceAndPlanStats = $this->buildEvidenceAndPlanStats(
+            $baseEval,
+            $compEval,
+            $evidenceGroupedByEval,
+            $schoolPlans,
+            $allIndicatorsDeltas,
+            $hasPrev
+        );
+
+        $improvedCount = $indicatorStats['improved'];
+        $regressedCount = $indicatorStats['regressed'];
+        $maintainedCount = $indicatorStats['maintained'];
+        $newlyEvaluatedCount = $indicatorStats['new'];
+        $totalInds = max(1, count($allIndicatorsDeltas));
+
+        $planGapsClosed = $evidenceAndPlanStats['planActionsTotal'] > 0
+            ? round($evidenceAndPlanStats['planProgressPercentage'], 1)
+            : round(($improvedCount / $totalInds) * 100, 1);
+
+        $evidenceGrowth = 0.0;
+        if ($hasPrev) {
+            if ($evidenceAndPlanStats['previousEvidenceTotal'] > 0) {
+                $diffEv = $evidenceAndPlanStats['currentEvidenceTotal'] - $evidenceAndPlanStats['previousEvidenceTotal'];
+                $evidenceGrowth = round(($diffEv / $evidenceAndPlanStats['previousEvidenceTotal']) * 100, 1);
+            } else {
+                $evidenceGrowth = round(max(0, $netDelta), 1);
+            }
+        }
+
+        $completionReduction = 0.0;
+        if ($hasPrev) {
+            $prevReq = $evidenceAndPlanStats['previousCompletionRequests'];
+            $currReq = $evidenceAndPlanStats['currentCompletionRequests'];
+            if ($prevReq > 0) {
+                $completionReduction = round((($prevReq - $currReq) / $prevReq) * 100, 1);
+            } elseif ($improvedCount > $regressedCount) {
+                $completionReduction = round((($improvedCount - $regressedCount) / $totalInds) * 100, 1);
+            }
+        }
+
+        $baseVerLabel = $baseVersion?->source_description ?? ($baseVersion?->version_no ? "إصدار {$baseVersion->version_no}" : 'الإصدار الوطني الأول');
+        $compVerLabel = $compVersion?->source_description ?? ($compVersion?->version_no ? "إصدار {$compVersion->version_no}" : 'الإصدار الوطني الأول');
+
         return [
-            'school' => [
-                'schoolId'    => $school->school_id,
-                'schoolCode'  => $school->school_code ?? "SCH-{$school->school_id}",
-                'schoolName'  => $school->name ?? $school->school_name,
-                'governorate' => $school->governorate,
-            ],
+            'school'            => $schoolSummary,
             'hasPreviousCycle'  => $hasPrev,
             'alternateFlow'     => !$hasPrev,
             'isSingleCycleOnly' => !$hasPrev,
@@ -776,47 +873,63 @@ class SupervisionAnalyticsController extends Controller
                 ? 'التقييم التأسيسي الأول للمدرسة؛ لا تتوفر نتائج لدورات سابقة كافية لإجراء المقارنة التراكمية وفق (UC-SUP-07).'
                 : null,
             'baseCycle' => [
-                'cycleId'      => $baseEval->cycle?->cycle_id,
-                'name'         => $baseEval->cycle?->name ?? "دورة {$baseEval->cycle?->academic_year}",
-                'academicYear' => $baseEval->cycle?->academic_year ?? '2025/2026',
-                'versionNo'    => $baseVersion?->version_no ?? '2026.1',
-                'versionName'  => $baseVersion?->version_name ?? 'الإصدار الوطني الأول',
+                'cycleId'          => $baseEval->cycle?->cycle_id,
+                'name'             => $baseEval->cycle?->name ?? "دورة {$baseEval->cycle?->academic_year}",
+                'academicYear'     => $baseEval->cycle?->academic_year ?? '2025/2026',
+                'status'           => $baseEval->cycle?->status,
+                'evaluationStatus' => $baseEval->status,
+                'versionNo'        => $baseVersion?->version_no ?? '2026.1',
+                'versionName'      => $baseVerLabel,
             ],
             'comparedCycle' => [
-                'cycleId'      => $compEval?->cycle?->cycle_id,
-                'name'         => $compEval?->cycle?->name ?? ($hasPrev ? "دورة {$compEval?->cycle?->academic_year}" : 'لا تتوفر دورة سابقة'),
-                'academicYear' => $compEval?->cycle?->academic_year ?? ($hasPrev ? '2024/2025' : '—'),
-                'versionNo'    => $compVersion?->version_no ?? '2026.1',
-                'versionName'  => $compVersion?->version_name ?? 'الإصدار الوطني الأول',
+                'cycleId'          => $compEval?->cycle?->cycle_id,
+                'name'             => $compEval?->cycle?->name ?? ($hasPrev ? "دورة {$compEval?->cycle?->academic_year}" : 'لا تتوفر دورة سابقة'),
+                'academicYear'     => $compEval?->cycle?->academic_year ?? ($hasPrev ? '2024/2025' : '—'),
+                'status'           => $compEval?->cycle?->status,
+                'evaluationStatus' => $compEval?->status,
+                'versionNo'        => $compVersion?->version_no ?? '2026.1',
+                'versionName'      => $compVerLabel,
             ],
             'isVersionMismatch' => $isVersionMismatch,
             'versionNotice'     => $versionNotice,
-            'trajectory'        => [
-                'currentTotalScore'   => $currentTotalScore,
-                'previousTotalScore'  => $previousTotalScore,
-                'netDelta'            => $netDelta,
-                'growthPercentage'    => abs($growthPercentage),
-                'growthDirection'     => $growthDirection,
-                'growthPillText'      => $growthPillText,
-                'improvedCount'       => $improvedCount,
-                'regressedCount'      => $regressedCount,
-                'maintainedCount'     => $maintainedCount,
-                'newlyEvaluatedCount' => $newlyEvaluatedCount,
+            'versionDiffSummary'=> $isVersionMismatch ? [
+                'baseVersionNo'      => $baseVersion?->version_no,
+                'comparedVersionNo'  => $compVersion?->version_no,
+                'sharedCount'        => count($allIndicatorsDeltas) - $newlyEvaluatedCount,
+                'newInBaseCount'     => $newlyEvaluatedCount,
+                'deprecatedCount'    => count($deprecatedIndicators),
+                'rewordedCount'      => collect($allIndicatorsDeltas)->where('isIndicatorTextChanged', true)->count(),
+                'reweightedStandards'=> collect($standardsDeltas)->filter(fn ($s) => abs($s['weightDelta'] ?? 0) > 0.001)->count(),
+            ] : null,
+            'trajectory' => [
+                'currentTotalScore'    => $currentTotalScore,
+                'previousTotalScore'   => $previousTotalScore,
+                'currentPercentage'    => round(($currentTotalScore / 3.0) * 100, 1),
+                'previousPercentage'   => round(($previousTotalScore / 3.0) * 100, 1),
+                'netDelta'             => $netDelta,
+                'growthPercentage'     => abs($growthPercentage),
+                'growthDirection'      => $growthDirection,
+                'growthPillText'       => $growthPillText,
+                'improvedCount'        => $improvedCount,
+                'regressedCount'       => $regressedCount,
+                'maintainedCount'      => $maintainedCount,
+                'newlyEvaluatedCount'  => $newlyEvaluatedCount,
+                'deprecatedCount'      => count($deprecatedIndicators),
             ],
-            'standardsDeltas'     => $standardsDeltas,
-            'allIndicatorsDeltas' => $allIndicatorsDeltas,
-            'availableCycles'     => $availableCycles,
-            'impactMetrics'       => [
-                'planGapsClosedPercentage'             => count($allIndicatorsDeltas) > 0 ? round(($improvedCount / max(1, count($allIndicatorsDeltas))) * 100, 1) : 0.0,
-                'evidenceQualityGrowthPercentage'      => $hasPrev ? round(max(0, $netDelta), 1) : 0.0,
-                'completionRequestsReductionPercentage'=> $hasPrev && $improvedCount > $regressedCount ? round((($improvedCount - $regressedCount) / max(1, count($allIndicatorsDeltas))) * 100, 1) : 0.0,
+            'standardsDeltas'      => $standardsDeltas,
+            'allIndicatorsDeltas'  => $allIndicatorsDeltas,
+            'deprecatedIndicators' => $deprecatedIndicators,
+            'cyclesTimeline'       => $cyclesTimeline,
+            'availableCycles'      => $availableCycles,
+            'evidenceAndPlanStats' => $evidenceAndPlanStats,
+            'impactMetrics'        => [
+                'planGapsClosedPercentage'              => $planGapsClosed,
+                'evidenceQualityGrowthPercentage'       => $evidenceGrowth,
+                'completionRequestsReductionPercentage' => $completionReduction,
             ],
-            'recommendations' => [
-                'الاستمرار في تنفيذ خطط التحسين المعتمدة للمعايير والمؤشرات المتراجعة.',
-                'التركيز على شواهد الجودة المرفقة واستكمال ملفات التدقيق قبل الدورة القادمة.',
-            ],
+            'recommendations'   => $this->buildHistoricalRecommendations($standardsDeltas, $allIndicatorsDeltas, $evidenceAndPlanStats, $hasPrev),
             'schoolId'          => $school->school_id,
-            'schoolCode'        => $school->school_code ?? "SCH-{$school->school_id}",
+            'schoolCode'        => $school->identification_data ?? $school->school_code ?? "SCH-{$school->school_id}",
             'schoolName'        => $school->name ?? $school->school_name,
             'currentCycle'      => $baseEval->cycle?->academic_year ?? '2025/2026',
             'comparedCycleYear' => $compEval?->cycle?->academic_year ?? ($hasPrev ? '2024/2025' : 'لا تتوفر دورة سابقة'),
@@ -825,6 +938,395 @@ class SupervisionAnalyticsController extends Controller
             'scoreDelta'        => $netDelta,
             'overallTrend'      => $growthDirection === 'positive' ? 'up' : ($growthDirection === 'negative' ? 'down' : 'stable'),
         ];
+    }
+
+    private function findMatchingEvaluation($schoolEvals, ?string $param, ?int $excludeEvaluationId = null): ?Evaluation
+    {
+        if (empty($param)) {
+            return null;
+        }
+
+        return $schoolEvals->first(function ($ev) use ($param, $excludeEvaluationId) {
+            if ($excludeEvaluationId !== null && (int) $ev->evaluation_id === $excludeEvaluationId) {
+                return false;
+            }
+            return (string) $ev->cycle?->cycle_id === (string) $param
+                || (string) $ev->cycle?->academic_year === (string) $param
+                || (string) $ev->cycle?->name === (string) $param;
+        });
+    }
+
+    private function groupEvidenceByIndicatorCode($links): array
+    {
+        $grouped = [];
+        foreach ($links as $link) {
+            $code = $link->indicator?->code;
+            if (!$code) {
+                continue;
+            }
+            $grouped[$code][] = [
+                'title'         => $link->documentVersion?->document?->title ?? $link->documentVersion?->file_name ?? 'مستند شاهد',
+                'documentType'  => $link->documentVersion?->document?->document_type,
+                'fileName'      => $link->documentVersion?->file_name,
+                'justification' => $link->justification,
+                'status'        => $link->status,
+            ];
+        }
+        return $grouped;
+    }
+
+    private function buildPlanCoverageByIndicatorCode($plans): array
+    {
+        $coverage = [];
+        foreach ($plans as $plan) {
+            $actionsByArea = $plan->actions->groupBy('area_id');
+            foreach ($plan->areas as $area) {
+                $code = $area->indicator?->code ?? $area->result?->indicator?->code;
+                if (!$code) {
+                    continue;
+                }
+                $areaActions = $actionsByArea->get($area->area_id, collect());
+                $prevEntry = $coverage[$code] ?? [
+                    'planId'                => $plan->plan_id,
+                    'planTitle'             => $plan->title,
+                    'planStatus'            => $plan->status,
+                    'actionsCount'          => 0,
+                    'completedActionsCount' => 0,
+                ];
+                $prevEntry['actionsCount'] += $areaActions->count();
+                $prevEntry['completedActionsCount'] += $areaActions->where('status', 'Done')->count();
+                $coverage[$code] = $prevEntry;
+            }
+        }
+        return $coverage;
+    }
+
+    private function resolveScoreLabel(?EvaluationResult $res, ?int $score): ?string
+    {
+        if ($score === null) {
+            return null;
+        }
+        $fromModel = $res?->scoreDescriptor?->scoreLevel?->label ?? $res?->scoreDescriptor?->label;
+        if (!empty($fromModel)) {
+            return $fromModel;
+        }
+        return match ($score) {
+            3       => 'متميز (3/3)',
+            2       => 'متحقق / متقن (2/3)',
+            1       => 'متحقق جزئياً (1/3)',
+            default => 'غير متحقق (0/3)',
+        };
+    }
+
+    private function resolveDescriptorText(?EvaluationResult $res, $indicator, ?int $score): ?string
+    {
+        if ($score === null) {
+            return null;
+        }
+        if (!empty($res?->scoreDescriptor?->description)) {
+            return $res->scoreDescriptor->description;
+        }
+        if ($indicator && $indicator->relationLoaded('scoreDescriptors')) {
+            $matched = $indicator->scoreDescriptors->first(function ($d) use ($score) {
+                if ($d->relationLoaded('scoreLevel') && $d->scoreLevel) {
+                    return (int) $d->scoreLevel->score_value === $score;
+                }
+                return ((int) $d->display_order - 1) === $score;
+            });
+            if ($matched) {
+                return $matched->description;
+            }
+        }
+        return null;
+    }
+
+    private function extractJustification(?EvaluationResult $res, array $evidenceItems): ?string
+    {
+        if (!empty($res?->textual_result)) {
+            return trim((string) $res->textual_result);
+        }
+        $noteText = $res?->notes?->first()?->text;
+        if (!empty($noteText)) {
+            return trim((string) $noteText);
+        }
+        foreach ($evidenceItems as $ev) {
+            if (!empty($ev['justification'])) {
+                return trim((string) $ev['justification']);
+            }
+        }
+        return null;
+    }
+
+    private function buildIndicatorDeltaItem(
+        $std,
+        $sub,
+        $ind,
+        $prevInd,
+        ?EvaluationResult $currRes,
+        ?EvaluationResult $prevRes,
+        array $currEvDocs,
+        array $prevEvDocs,
+        ?array $planInfo,
+        bool $hasPrev,
+        bool $isVersionMismatch
+    ): array {
+        $currScore = $currRes ? (int) $currRes->score : null;
+        $prevScore = $prevRes ? (int) $prevRes->score : null;
+
+        if ($hasPrev && $prevScore !== null && $currScore !== null) {
+            $delta = $currScore - $prevScore;
+            $trend = $delta > 0 ? 'improved' : ($delta < 0 ? 'regressed' : 'maintained');
+        } elseif ($currScore !== null && ($prevScore === null || !$hasPrev)) {
+            $delta = 0;
+            $trend = 'new';
+        } else {
+            $delta = 0;
+            $trend = 'deprecated';
+        }
+
+        $verificationTools = $ind->verificationTools->pluck('name')->filter()->unique()->values()->toArray();
+        if (empty($verificationTools) && $currRes && $currRes->relationLoaded('verificationTools')) {
+            $verificationTools = $currRes->verificationTools->pluck('name')->filter()->unique()->values()->toArray();
+        }
+
+        $reqCount = $ind->evidenceRequirements->where('required', true)->count();
+
+        return [
+            'indicatorId'            => $ind->indicator_id,
+            'code'                   => $ind->code,
+            'name'                   => $ind->name,
+            'standardId'             => $std->standard_id,
+            'standardName'           => $std->name,
+            'subStandardId'          => $sub->sub_standard_id,
+            'subStandardName'        => $sub->name,
+            'weight'                 => (float) $ind->weight,
+            'previousWeight'         => (float) ($prevInd?->weight ?? $ind->weight),
+            'previousScore'          => $prevScore ?? 0,
+            'currentScore'           => $currScore ?? 0,
+            'delta'                  => $delta,
+            'trend'                  => $trend,
+            'previousPercentage'     => $prevScore !== null ? round(($prevScore / 3.0) * 100, 1) : 0.0,
+            'currentPercentage'      => $currScore !== null ? round(($currScore / 3.0) * 100, 1) : 0.0,
+            'percentageDelta'        => ($hasPrev && $prevScore !== null && $currScore !== null) ? round(($delta / 3.0) * 100, 1) : 0.0,
+            'previousScoreLabel'     => $this->resolveScoreLabel($prevRes, $prevScore),
+            'currentScoreLabel'      => $this->resolveScoreLabel($currRes, $currScore),
+            'previousDescriptor'     => $this->resolveDescriptorText($prevRes, $prevInd ?? $ind, $prevScore),
+            'currentDescriptor'      => $this->resolveDescriptorText($currRes, $ind, $currScore),
+            'previousJustification'  => $this->extractJustification($prevRes, $prevEvDocs),
+            'currentJustification'   => $this->extractJustification($currRes, $currEvDocs),
+            'previousEvidenceCount'  => count($prevEvDocs),
+            'currentEvidenceCount'   => count($currEvDocs),
+            'requiredEvidenceCount'  => $reqCount,
+            'previousEvidenceDocs'   => array_slice($prevEvDocs, 0, 5),
+            'currentEvidenceDocs'    => array_slice($currEvDocs, 0, 5),
+            'verificationTools'      => $verificationTools,
+            'isIndicatorTextChanged' => $hasPrev && $isVersionMismatch && $prevInd && trim((string) $prevInd->name) !== trim((string) $ind->name),
+            'previousIndicatorName'  => $prevInd?->name,
+            'hasImprovementAction'   => $planInfo !== null,
+            'improvementPlanInfo'    => $planInfo,
+        ];
+    }
+
+    private function buildStandardAndSubStandardDelta(
+        $std,
+        $prevStd,
+        $prevSubStandardsByCode,
+        $baseResultsByCode,
+        $compResultsByCode,
+        $stdIndicatorDeltas,
+        bool $hasPrev
+    ): array {
+        $stdIndCodes = $std->subStandards->flatMap->indicators->pluck('code')->toArray();
+
+        $stdBaseScores = [];
+        $stdCompScores = [];
+        foreach ($stdIndCodes as $c) {
+            if ($baseResultsByCode->has($c)) {
+                $stdBaseScores[] = (int) $baseResultsByCode->get($c)->score;
+            }
+            if ($compResultsByCode->has($c)) {
+                $stdCompScores[] = (int) $compResultsByCode->get($c)->score;
+            }
+        }
+
+        $baseAvg = !empty($stdBaseScores) ? round(array_sum($stdBaseScores) / count($stdBaseScores), 2) : 0.0;
+        $compAvg = ($hasPrev && !empty($stdCompScores)) ? round(array_sum($stdCompScores) / count($stdCompScores), 2) : 0.0;
+        $delta = $hasPrev ? round($baseAvg - $compAvg, 2) : 0.0;
+        $trend = $delta > 0 ? 'up' : ($delta < 0 ? 'down' : 'same');
+
+        $subStandardsDeltas = [];
+        $indsBySub = $stdIndicatorDeltas->groupBy('subStandardId');
+        foreach ($std->subStandards as $sub) {
+            $subCodes = $sub->indicators->pluck('code')->toArray();
+            $subBase = [];
+            $subComp = [];
+            foreach ($subCodes as $sc) {
+                if ($baseResultsByCode->has($sc)) {
+                    $subBase[] = (int) $baseResultsByCode->get($sc)->score;
+                }
+                if ($compResultsByCode->has($sc)) {
+                    $subComp[] = (int) $compResultsByCode->get($sc)->score;
+                }
+            }
+            $sBaseAvg = !empty($subBase) ? round(array_sum($subBase) / count($subBase), 2) : 0.0;
+            $sCompAvg = ($hasPrev && !empty($subComp)) ? round(array_sum($subComp) / count($subComp), 2) : 0.0;
+            $sDelta = $hasPrev ? round($sBaseAvg - $sCompAvg, 2) : 0.0;
+            $sInds = $indsBySub->get($sub->sub_standard_id, collect());
+            $prevSub = $prevSubStandardsByCode->get($sub->code);
+
+            $subStandardsDeltas[] = [
+                'subStandardId'      => $sub->sub_standard_id,
+                'code'               => $sub->code,
+                'name'               => $sub->name,
+                'weight'             => (float) $sub->weight,
+                'previousWeight'     => (float) ($prevSub?->weight ?? $sub->weight),
+                'indicatorsCount'    => $sub->indicators->count(),
+                'previousScore'      => $sCompAvg,
+                'currentScore'       => $sBaseAvg,
+                'delta'              => $sDelta,
+                'previousPercentage' => round(($sCompAvg / 3.0) * 100, 1),
+                'currentPercentage'  => round(($sBaseAvg / 3.0) * 100, 1),
+                'percentageDelta'    => $hasPrev ? round((($sBaseAvg - $sCompAvg) / 3.0) * 100, 1) : 0.0,
+                'improvedCount'      => $sInds->where('trend', 'improved')->count(),
+                'regressedCount'     => $sInds->where('trend', 'regressed')->count(),
+                'maintainedCount'    => $sInds->where('trend', 'maintained')->count(),
+                'trend'              => $sDelta > 0 ? 'up' : ($sDelta < 0 ? 'down' : 'same'),
+            ];
+        }
+
+        $prevWeight = (float) ($prevStd?->weight ?? $std->weight);
+
+        return [
+            'standardId'         => $std->standard_id,
+            'code'               => $std->code ?? "STD-{$std->standard_id}",
+            'name'               => $std->name,
+            'weight'             => (float) $std->weight,
+            'previousWeight'     => $prevWeight,
+            'weightDelta'        => round((float) $std->weight - $prevWeight, 2),
+            'indicatorsCount'    => count($stdIndCodes),
+            'previousScore'      => $compAvg,
+            'currentScore'       => $baseAvg,
+            'delta'              => $delta,
+            'previousPercentage' => round(($compAvg / 3.0) * 100, 1),
+            'currentPercentage'  => round(($baseAvg / 3.0) * 100, 1),
+            'percentageDelta'    => $hasPrev ? round((($baseAvg - $compAvg) / 3.0) * 100, 1) : 0.0,
+            'improvedCount'      => $stdIndicatorDeltas->where('trend', 'improved')->count(),
+            'regressedCount'     => $stdIndicatorDeltas->where('trend', 'regressed')->count(),
+            'maintainedCount'    => $stdIndicatorDeltas->where('trend', 'maintained')->count(),
+            'newCount'           => $stdIndicatorDeltas->where('trend', 'new')->count(),
+            'trend'              => $trend,
+            'subStandards'       => $subStandardsDeltas,
+            '_hasBaseScores'     => !empty($stdBaseScores),
+            '_hasCompScores'     => !empty($stdCompScores),
+        ];
+    }
+
+    private function buildCyclesTimeline($schoolEvals, $schoolPlans): array
+    {
+        $evalIds = $schoolEvals->pluck('evaluation_id')->all();
+        $evidenceCounts = EvidenceLink::whereIn('evaluation_id', $evalIds)
+            ->selectRaw('evaluation_id, COUNT(*) as cnt')
+            ->groupBy('evaluation_id')
+            ->pluck('cnt', 'evaluation_id');
+
+        $subsByEval = EvaluationSubmission::whereHas('report', fn ($q) => $q->whereIn('evaluation_id', $evalIds))
+            ->with(['report:report_id,evaluation_id', 'completionRequests'])
+            ->get()
+            ->groupBy(fn ($s) => $s->report?->evaluation_id);
+
+        return $schoolEvals->sortBy('evaluation_id')->values()->map(function ($ev) use ($evidenceCounts, $subsByEval, $schoolPlans) {
+            $scored = $ev->results->whereNotNull('score');
+            $avgScore = $scored->isNotEmpty() ? round((float) $scored->avg('score'), 2) : 0.0;
+            $evSubs = $subsByEval->get($ev->evaluation_id, collect());
+            $reqCount = $evSubs->sum(fn ($s) => $s->completionRequests->count());
+            $cyclePlans = $schoolPlans->where('cycle_id', $ev->cycle_id);
+            $actionsCount = $cyclePlans->sum(fn ($p) => $p->actions->count());
+
+            return [
+                'evaluationId'            => $ev->evaluation_id,
+                'cycleId'                 => $ev->cycle?->cycle_id,
+                'name'                    => $ev->cycle?->name ?? "دورة {$ev->cycle?->academic_year}",
+                'academicYear'            => $ev->cycle?->academic_year ?? '—',
+                'status'                  => $ev->cycle?->status,
+                'evaluationStatus'        => $ev->status,
+                'versionNo'               => $ev->cycle?->version?->version_no ?? '2026.1',
+                'overallScore'            => $avgScore,
+                'overallPercentage'       => round(($avgScore / 3.0) * 100, 1),
+                'evaluatedIndicatorsCount'=> $scored->count(),
+                'evidenceLinksCount'      => (int) ($evidenceCounts[$ev->evaluation_id] ?? 0),
+                'completionRequestsCount' => (int) $reqCount,
+                'improvementActionsCount' => (int) $actionsCount,
+            ];
+        })->toArray();
+    }
+
+    private function buildEvidenceAndPlanStats($baseEval, $compEval, $evidenceGroupedByEval, $schoolPlans, array $allIndicatorsDeltas, bool $hasPrev): array
+    {
+        $evalIds = array_values(array_filter([$baseEval->evaluation_id, $compEval?->evaluation_id]));
+        $reqByEval = EvaluationSubmission::whereHas('report', fn ($q) => $q->whereIn('evaluation_id', $evalIds))
+            ->with(['report:report_id,evaluation_id', 'completionRequests'])
+            ->get()
+            ->groupBy(fn ($s) => $s->report?->evaluation_id)
+            ->map(fn ($grp) => $grp->sum(fn ($s) => $s->completionRequests->count()));
+
+        $baseCyclePlans = $schoolPlans->where('cycle_id', $baseEval->cycle_id);
+        $actionsTotal = $baseCyclePlans->sum(fn ($p) => $p->actions->count());
+        $actionsDone = $baseCyclePlans->sum(fn ($p) => $p->actions->where('status', 'Done')->count());
+        $avgActionProgress = $actionsTotal > 0
+            ? round((float) $baseCyclePlans->flatMap->actions->avg('completion_percentage'), 1)
+            : 0.0;
+
+        $baseEvLinks = $evidenceGroupedByEval->get($baseEval->evaluation_id, collect());
+        $compEvLinks = $hasPrev ? $evidenceGroupedByEval->get($compEval->evaluation_id, collect()) : collect();
+
+        return [
+            'previousEvidenceTotal'           => $compEvLinks->count(),
+            'currentEvidenceTotal'            => $baseEvLinks->count(),
+            'previousIndicatorsWithEvidence'  => collect($allIndicatorsDeltas)->where('previousEvidenceCount', '>', 0)->count(),
+            'currentIndicatorsWithEvidence'   => collect($allIndicatorsDeltas)->where('currentEvidenceCount', '>', 0)->count(),
+            'previousCompletionRequests'      => $hasPrev ? (int) ($reqByEval[$compEval->evaluation_id] ?? 0) : 0,
+            'currentCompletionRequests'       => (int) ($reqByEval[$baseEval->evaluation_id] ?? 0),
+            'planActionsTotal'                => (int) $actionsTotal,
+            'planActionsDone'                 => (int) $actionsDone,
+            'planProgressPercentage'          => $avgActionProgress,
+            'indicatorsCoveredByPlans'        => collect($allIndicatorsDeltas)->where('hasImprovementAction', true)->count(),
+        ];
+    }
+
+    private function buildHistoricalRecommendations(array $standardsDeltas, array $allIndicatorsDeltas, array $stats, bool $hasPrev): array
+    {
+        if (!$hasPrev) {
+            return [
+                'اعتماد نتائج هذه الدورة كخط أساس مرجعي لقياس مسار التحسن في الدورات التقييمية القادمة.',
+                'التركيز في خطط التحسين على المؤشرات ذات التقدير المنخفض وتوثيق شواهدها بالكامل.',
+            ];
+        }
+
+        $recommendations = [];
+        $lowestRegressed = collect($standardsDeltas)->sortBy('delta')->first();
+        if ($lowestRegressed && ($lowestRegressed['delta'] ?? 0) < 0) {
+            $recommendations[] = "إعطاء أولوية عاجلة لمعيار «{$lowestRegressed['name']}» الذي شهد أكبر تراجع بمقدار ({$lowestRegressed['delta']}) وإدراج مؤشراته ضمن خطة التحسين.";
+        }
+
+        $highestGrowth = collect($standardsDeltas)->sortByDesc('delta')->first();
+        if ($highestGrowth && ($highestGrowth['delta'] ?? 0) > 0) {
+            $recommendations[] = "توثيق وتعميم الممارسات الناجحة في معيار «{$highestGrowth['name']}» بعد تحقيقه أعلى نمو (+{$highestGrowth['delta']}).";
+        }
+
+        $uncoveredWeak = collect($allIndicatorsDeltas)
+            ->filter(fn ($i) => ($i['currentScore'] ?? 0) <= 1 && empty($i['hasImprovementAction']))
+            ->count();
+        if ($uncoveredWeak > 0) {
+            $recommendations[] = "يوجد ({$uncoveredWeak}) مؤشرات ضعيفة (درجة 0 أو 1) غير مغطاة بعد بإجراءات تحسين في الدورة الحالية؛ يُوصى بربطها فوراً بالخطة.";
+        }
+
+        if (($stats['currentEvidenceTotal'] ?? 0) > ($stats['previousEvidenceTotal'] ?? 0)) {
+            $recommendations[] = "تحسّن التوثيق والأدلة المرتبطة من ({$stats['previousEvidenceTotal']}) إلى ({$stats['currentEvidenceTotal']}) شاهداً؛ استمروا في تعزيز الأدلة الإلزامية.";
+        } else {
+            $recommendations[] = 'رفع جودة وتغطية الشواهد الإثباتية المرتبطة بالمؤشرات لتقليص طلبات الاستكمال في الدورات اللاحقة.';
+        }
+
+        return $recommendations;
     }
 
     /**
@@ -960,7 +1462,7 @@ HTML;
     public function exportHistoricalComparisonPdf(Request $request, int $id)
     {
         $school = School::findOrFail($id);
-        if ($denied = $this->ensureSchoolInSupervisorScope($request->user(), $school)) {
+        if ($denied = $this->authorizeHistoricalSchoolAccess($request->user(), $school)) {
             return $denied;
         }
 
@@ -972,6 +1474,9 @@ HTML;
         }
 
         $data = $this->buildHistoricalComparisonData($school, $baseCycle, $compareCycle);
+        $data['scopeLabel'] = $request->user()?->user_type === 'school'
+            ? 'المستوى المدرسي الداخلي'
+            : 'المستوى الإشرافي';
         $html = View::make('reports.historical_comparison_report', $data)->render();
         $pdfContent = $this->renderArabicMpdf($html, 'تقرير المقارنة التاريخية التراكمية - منصة ارتقاء');
 

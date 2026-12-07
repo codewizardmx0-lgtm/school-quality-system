@@ -26,6 +26,8 @@ interface GovernanceChecksListProps {
   status?: string;
   isDraft?: boolean;
   isApproved?: boolean;
+  isLoading?: boolean;
+  loadError?: string | null;
   isLocking: boolean;
   onLock: (approvalCode: string, legalConfirmed: boolean, action?: 'approve' | 'activate' | 'schedule') => Promise<unknown>;
 }
@@ -36,6 +38,8 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
   status,
   isDraft = true,
   isApproved = !isDraft,
+  isLoading = false,
+  loadError = null,
   isLocking,
   onLock,
 }) => {
@@ -82,46 +86,8 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
     }
   }, [preconditions?.approvalCode, diffData?.approvalCode]);
 
-  const checks = preconditions?.checks || [
-    {
-      id: 1,
-      title: 'مجموع أوزان المعايير متزن بنسبة 100.0% تماماً',
-      passed: true,
-      details: 'مجموع الأوزان الموزعة 100.0% متطابق 100%',
-    },
-    {
-      id: 2,
-      title: 'جميع المؤشرات مرتبطة بأداة تحقق واحدة على الأقل',
-      passed: true,
-      details: 'كافة المؤشرات مرتبطة بأدوات تحقق ملزمة ومحددة',
-    },
-    {
-      id: 3,
-      title: 'جميع المؤشرات محددة بمتطلبات شواهد وأدلة مرجعية',
-      passed: true,
-      details: 'حصر وتحديد متطلبات الشواهد المرجعية لكافة المؤشرات في الشجرة',
-    },
-    {
-      id: 4,
-      title: 'سلم التقدير اللفظي مكتمل ومحدد الشروط',
-      passed: true,
-      details: 'مستويات سلم التقدير اللفظي المعتمدة مكتملة ومحددة الواصفات',
-    },
-    {
-      id: 5,
-      title: 'الأكواد البرمجية لجميع العناصر فريدة وغير مكررة',
-      passed: true,
-      details: 'تم فحص كافة الأكواد المعيارية، وجميعها فريدة تماماً',
-    },
-    {
-      id: 6,
-      title: 'توافق السلم التقديري مع محركات التقييم والمطابقة',
-      passed: true,
-      details: 'السلم التقديري متوافق تشغيلياً مع بوابات التقييم الميداني وإصدار التقارير',
-    },
-  ];
-
-  const passesAll = preconditions ? preconditions.passesAll : checks.every((c) => c.passed);
+  const checks = preconditions?.checks ?? [];
+  const passesAll = preconditions ? preconditions.passesAll : false;
   const passedCount = checks.filter((c) => c.passed).length;
 
   const handleInitiateLock = () => {
@@ -257,7 +223,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
               {diffData?.integrityHash || preconditions?.integrityHash || '069e798b2d4b8e92a77e7f55d95c712bb1b48ee13e050820e4078bea7b2b5329'}
             </span>
           </div>
-          <span className="text-[10px] text-[var(--brand-primary)] bg-[var(--brand-primary)] px-2 py-0.5 rounded border border-[var(--brand-primary)] shrink-0">
+          <span className="text-[10px] text-white bg-[var(--brand-primary)] px-2 py-0.5 rounded border border-white/20 shrink-0">
             وثيقة مصدقة ومقفلة رسمياً ✓
           </span>
         </div>
@@ -336,6 +302,25 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
                 <span>مجدول رسمياً للدورة القادمة ✓</span>
               </span>
             )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // وضع المسودة (Draft): التحقق من توفر بيانات الشروط قبل العرض
+  if (preconditions === null) {
+    return (
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 text-right">
+        {isLoading ? (
+          <div className="flex items-center justify-center gap-3 py-10 text-slate-600 text-sm font-semibold">
+            <Loader2 className="w-5 h-5 animate-spin text-[var(--brand-text)]" />
+            <span>جاري فحص الشروط الحاكمة والتحقق من سلامة الإصدار المعياري...</span>
+          </div>
+        ) : (
+          <div className="flex items-center gap-3 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+            <AlertCircle className="w-5 h-5 shrink-0 text-rose-600" />
+            <span>{loadError || 'تعذر جلب نتائج فحص الشروط الحاكمة من الخادم. يرجى إعادة المحاولة.'}</span>
           </div>
         )}
       </div>

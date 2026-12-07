@@ -44,6 +44,7 @@ export { AddSupervisorMemoModal } from './components/tracking/AddSupervisorMemoM
 export { CentralReportsPage } from './components/reports/CentralReportsPage';
 export { StandardsMeanChart } from './components/reports/StandardsMeanChart';
 export { HistoricalComparisonPage } from './components/reports/HistoricalComparisonPage';
+export { HistoricalComparisonWorkspace } from './components/reports/HistoricalComparisonWorkspace';
 export { HistoricalMatrixTable } from './components/reports/HistoricalMatrixTable';
 
 export { EmptySupervisionState } from './components/common/EmptySupervisionState';
