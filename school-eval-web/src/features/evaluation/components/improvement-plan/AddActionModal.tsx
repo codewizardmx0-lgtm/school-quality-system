@@ -144,7 +144,7 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
         startDate,
         dueDate,
         status,
-        progressDescription: progressDescription || 'تم اعتماد الإجراء والبدء في تنفيذه.',
+        progressDescription: progressDescription || 'تم إقرار الإجراء والبدء في تنفيذه.',
         completionPercentage: status === 'Done' ? 100 : completionPercentage,
       });
       handleClose();

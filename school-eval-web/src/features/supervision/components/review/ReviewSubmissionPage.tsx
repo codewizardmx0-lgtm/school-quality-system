@@ -387,9 +387,18 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
               refetch();
             }}
             onNavigateToCompletionRequest={() => {
+              if (reviewData.status === 'NeedsCompletion') {
+                onNavigate('completion-requests', {
+                  submissionId: reviewData.submissionId,
+                  schoolId: reviewData.school.schoolId,
+                  targetTab: 'tracker',
+                });
+                return;
+              }
               onNavigate('completion-requests', {
                 submissionId: reviewData.submissionId,
                 schoolId: reviewData.school.schoolId,
+                targetTab: 'composer',
                 preloadedItems: reviewData.deficienciesList?.map((d) => ({
                   indicatorId: d.indicatorId,
                   code: d.indicatorCode,

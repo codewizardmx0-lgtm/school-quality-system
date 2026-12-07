@@ -15,6 +15,11 @@ import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog
 import { UploadEvidenceModal } from './UploadEvidenceModal';
 import { DocumentVersionsModal } from './DocumentVersionsModal';
 import { OldEvidenceVersionsView } from './OldEvidenceVersionsView';
+import { EvidenceInspectionModal } from './EvidenceInspectionModal';
+import {
+  resolveEvidenceTemplateId,
+  useEvidenceAiInspector,
+} from '../../hooks/useEvidenceAiInspector';
 import { useAuth } from '../../../auth/AuthContext';
 import { extractApiErrorMessage } from '../../../../api/apiTypes';
 import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
@@ -117,10 +122,42 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
   const [selectedEvidenceForLinking, setSelectedEvidenceForLinking] = useState<EvidenceItem | null>(null);
   const [editModalEvidence, setEditModalEvidence] = useState<EvidenceItem | null>(null);
   const [versionsModalEvidence, setVersionsModalEvidence] = useState<EvidenceItem | null>(null);
+  const [aiInspectEvidence, setAiInspectEvidence] = useState<EvidenceItem | null>(null);
   const [isLinkModalOpen, setIsLinkModalOpen] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const { toasts, addToast, dismissToast } = useToast();
   const { user } = useAuth();
+
+  const {
+    selectedInspection,
+    setSelectedInspection,
+    inspectingVersionId,
+    isLoadingInspection,
+    inspectError,
+    setInspectError,
+    loadInspection,
+    requestInspect,
+  } = useEvidenceAiInspector(
+    (res) => {
+      addToast('success', `تم فحص الشاهد بنسبة تطابق ${res.complianceScore}%.`);
+      fetchEvidences();
+    },
+    (msg) => {
+      addToast('error', msg);
+    }
+  );
+
+  const handleOpenAiInspect = (ev: EvidenceItem) => {
+    setAiInspectEvidence(ev);
+    setInspectError(null);
+    setSelectedInspection(null);
+    if (ev.latestAiInspection) {
+      void loadInspection(ev.id);
+    } else if (!effectiveReadOnly) {
+      const tpl = resolveEvidenceTemplateId(ev) ?? undefined;
+      void requestInspect(ev, tpl);
+    }
+  };
 
   useEffect(() => {
     if (activeTab === 'versions') {
@@ -377,7 +414,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
     }
   };
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
     const schoolName = user?.school?.schoolName || 'المدرسة';
     const schoolCode = user?.school?.schoolCode || (user?.school?.schoolId ? `SCH-${user.school.schoolId}` : 'SCH-OFFICIAL');
 
@@ -399,7 +436,16 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
     const sheet2Headers = ['معرف المستند', 'عنوان الشاهد', 'رقم الإصدار', 'الصفة', 'اسم الملف', 'حالة الملف التخزيني', 'الحجم', 'الملاحظات الأرشيفية', 'تاريخ الإيداع'];
     const sheet2Rows: (string | number | null | undefined)[][] = [];
 
-    const archiveDocs = versionsArchive?.documents || [];
+    let archiveData = versionsArchive;
+    if (!archiveData) {
+      try {
+        archiveData = await evaluatorApi.getVersionsArchive();
+      } catch (err) {
+        console.error('Failed to fetch versions archive for export:', err);
+      }
+    }
+
+    const archiveDocs = archiveData?.documents || [];
     archiveDocs.forEach((doc) => {
       // النسخة الحالية
       if (doc.currentVersion) {
@@ -1222,6 +1268,7 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
         onReplaceVersion={(docId) => handleOpenUpload(docId)}
         onViewVersions={(evidence) => setVersionsModalEvidence(evidence)}
         onDeleteUnlinked={handleDeleteUnlinked}
+        onInspectAi={handleOpenAiInspect}
       />
 
         </>
@@ -1283,6 +1330,23 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
         isLoading={isDeletingUnlinked}
         onConfirm={confirmDeleteUnlinked}
         onCancel={() => setPendingDeleteEvidence(null)}
+      />
+      <EvidenceInspectionModal
+        isOpen={aiInspectEvidence !== null}
+        evidence={aiInspectEvidence}
+        inspection={selectedInspection}
+        isLoading={isLoadingInspection || inspectingVersionId === aiInspectEvidence?.id}
+        error={inspectError}
+        readOnly={effectiveReadOnly}
+        onReInspect={
+          aiInspectEvidence && !effectiveReadOnly
+            ? () => void requestInspect(aiInspectEvidence, resolveEvidenceTemplateId(aiInspectEvidence) ?? undefined)
+            : undefined
+        }
+        onClose={() => {
+          setAiInspectEvidence(null);
+          setSelectedInspection(null);
+        }}
       />
     </div>
   );

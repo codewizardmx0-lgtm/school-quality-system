@@ -113,7 +113,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
                 إعادة ضبط كلمة المرور
               </h2>
               <p style={{ fontSize: theme.typography.fontSizes.xs, color: '#94A3B8', marginTop: '2px' }}>
-                توليد بيانات اعتماد مؤقتة جديدة
+                توليد بيانات دخول مؤقتة جديدة
               </p>
             </div>
           </div>

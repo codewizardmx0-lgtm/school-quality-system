@@ -27,6 +27,7 @@ export const LinkEvaluatorModal: React.FC<LinkEvaluatorModalProps> = ({
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [pendingUnassign, setPendingUnassign] = useState<{ userId: number; name: string } | null>(null);
 
   const loadUsers = () => {
     setLoadingUsers(true);
@@ -109,8 +110,6 @@ export const LinkEvaluatorModal: React.FC<LinkEvaluatorModalProps> = ({
       setLoading(false);
     }
   };
-
-  const [pendingUnassign, setPendingUnassign] = useState<{ userId: number; name: string } | null>(null);
 
   const handleUnassign = (evaluatorUserId: number, evaluatorName: string) => {
     setPendingUnassign({ userId: evaluatorUserId, name: evaluatorName });

@@ -82,6 +82,7 @@ class EvaluatorImprovementController extends Controller
 
         return ApiResponse::success([
             'analysisId' => $analysis->analysis_id,
+            'aiProvider' => $analysis->ai_provider ?? 'deterministic-fallback',
             'summary'    => $analysis->summary,
             'strengths'  => $recommendations->where('type', 'strength')->values()->map(fn ($r) => [
                 'id'          => $r->recommendation_id,

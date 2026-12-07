@@ -179,7 +179,7 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
           {/* تصدير المصفوفة Excel */}
           <button
             type="button"
-            onClick={() => exportSchoolsStatusMatrixToExcel(schools)}
+            onClick={() => exportSchoolsStatusMatrixToExcel(displayedSchools)}
             title="تصدير مصفوفة حالة المدارس إلى جدول Excel (.xlsx)"
             style={{
               display: 'inline-flex',

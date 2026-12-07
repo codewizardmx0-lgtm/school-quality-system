@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from './AuthContext';
 import { ForgotPasswordModal } from './ForgotPasswordModal';
+import { ColorModeToggle } from '../../components/ui/ColorModeToggle';
 import { theme } from '../../styles/theme';
 import { SYSTEM_FULL_NAME, SYSTEM_TAGLINE, SYSTEM_DESCRIPTION } from '../../constants/systemConstants';
 import {
@@ -110,11 +111,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
           justifyContent: 'center',
           alignItems: 'center',
           padding: isMobile ? '32px 16px' : '40px 24px',
-          backgroundColor: theme.colors.neutral.white,
+          backgroundColor: 'var(--surface-card)',
           boxShadow: '0 0 30px rgba(0, 0, 0, 0.03)',
           zIndex: 10,
+          position: 'relative',
         }}
       >
+        <div style={{ position: 'absolute', top: '18px', left: '18px', zIndex: 20 }}>
+          <ColorModeToggle compact />
+        </div>
         <div style={{ width: '100%', maxWidth: '440px' }}>
           {/* الشعار المعتمد وعنوان المنصة البارز */}
           <div style={{ marginBottom: '28px', textAlign: 'right' }}>
@@ -203,7 +208,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
                 margin: 0,
               }}
             >
-              يرجى إدخال بيانات الاعتماد المعتمدة للمتابعة
+              يرجى إدخال بيانات الدخول المعتمدة للمتابعة
             </p>
           </div>
 
@@ -435,7 +440,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
                   userSelect: 'none',
                 }}
               >
-                تذكر بيانات الاعتماد على هذا المتصفح
+                تذكر بيانات الدخول على هذا المتصفح
               </label>
             </div>
 

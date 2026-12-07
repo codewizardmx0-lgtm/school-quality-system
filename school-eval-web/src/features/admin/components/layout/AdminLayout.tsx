@@ -117,7 +117,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         width: '100%',
         maxWidth: '100vw',
         direction: 'rtl',
-        backgroundColor: '#F8FAFC',
+        backgroundColor: 'var(--surface-page)',
         fontFamily: "'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif",
         position: 'relative',
         overflowX: 'hidden',
@@ -175,6 +175,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           isCollapsed={isCollapsed}
           onToggleCollapse={() => setIsCollapsed((prev) => !prev)}
           onOpenChangePassword={() => setIsChangePasswordOpen(true)}
+          addToast={addToast}
           onLogout={onLogout}
         />
         <main

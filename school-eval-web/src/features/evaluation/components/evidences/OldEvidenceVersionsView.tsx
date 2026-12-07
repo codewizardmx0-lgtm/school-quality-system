@@ -213,7 +213,7 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
             <FileText size={22} />
           </div>
           <div>
-            <div style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 600 }}>إجمالي الوثائق المعتمدة</div>
+            <div style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 600 }}>إجمالي الوثائق الموثقة</div>
             <div style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A' }}>{stats.totalDocuments}</div>
           </div>
         </div>
@@ -615,14 +615,14 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
                                   borderRadius: '8px',
                                 }}
                               >
-                                النسخة الحالية المعتمدة (v{doc.currentVersion.versionNo})
+                                النسخة الحالية الموثقة (v{doc.currentVersion.versionNo})
                               </span>
                               <span style={{ fontSize: '13px', fontWeight: 700, color: '#14532D' }}>
                                 {doc.currentVersion.fileName}
                               </span>
                             </div>
                             <div style={{ fontSize: '11.5px', color: '#166534', margin: '4px 0 0' }}>
-                              {doc.currentVersion.notes} • الحجم: {doc.currentVersion.formattedSize} • تاريخ الاعتماد: {doc.currentVersion.createdAt.split('T')[0]}
+                              {doc.currentVersion.notes} • الحجم: {doc.currentVersion.formattedSize} • تاريخ التوثيق: {doc.currentVersion.createdAt.split('T')[0]}
                             </div>
                           </div>
                         </div>
@@ -922,7 +922,7 @@ export const OldEvidenceVersionsView: React.FC<OldEvidenceVersionsViewProps> = (
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
-                  <div style={{ fontSize: '11px', fontWeight: 700, color: '#64748B', marginBottom: '2px' }}>تاريخ الاعتماد / الرفع</div>
+                  <div style={{ fontSize: '11px', fontWeight: 700, color: '#64748B', marginBottom: '2px' }}>تاريخ التوثيق / الرفع</div>
                   <div style={{ fontWeight: 600, color: '#334155' }}>{selectedDetails.version.createdAt.split('T')[0]}</div>
                 </div>
                 <div>

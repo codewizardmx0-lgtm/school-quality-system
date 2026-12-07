@@ -14,6 +14,7 @@ import { evaluatorApi } from '../../api/evaluatorApi';
 import { useAuth } from '../../../auth/AuthContext';
 import { ConfirmationDialog } from '../../../admin/components/common/ConfirmationDialog';
 import { UniversalNotificationsDrawer } from '../../../../components/notifications/UniversalNotificationsDrawer';
+import { ColorModeToggle } from '../../../../components/ui/ColorModeToggle';
 
 interface EvaluatorTopBarProps {
   activeScreen: EvaluatorScreen;
@@ -135,8 +136,8 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
   return (
     <header
       style={{
-        backgroundColor: '#FFFFFF',
-        borderBottom: '1px solid #E2E8F0',
+        backgroundColor: 'var(--surface-card)',
+        borderBottom: '1px solid var(--surface-border-light)',
         padding: '0 20px',
         position: 'sticky',
         top: 0,
@@ -200,8 +201,9 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
           </div>
         </div>
 
-        {/* Left (RTL End): Notifications Bell & User Capsule */}
+        {/* Left (RTL End): Color Mode Toggle, Notifications Bell & User Capsule */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+          <ColorModeToggle />
 
           {/* Notifications Bell */}
           <button
@@ -212,13 +214,13 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
               width: '38px',
               height: '38px',
               borderRadius: '10px',
-              backgroundColor: '#F8FAFC',
-              border: '1px solid #E2E8F0',
+              backgroundColor: 'var(--surface-subtle)',
+              border: '1px solid var(--surface-border-light)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              color: '#64748B',
+              color: 'var(--text-muted)',
               transition: 'all 0.15s ease',
             }}
             title="مركز التنبيهات والإشعارات"
@@ -228,9 +230,9 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
               e.currentTarget.style.borderColor = 'var(--brand-border)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#F8FAFC';
-              e.currentTarget.style.color = '#64748B';
-              e.currentTarget.style.borderColor = '#E2E8F0';
+              e.currentTarget.style.backgroundColor = 'var(--surface-subtle)';
+              e.currentTarget.style.color = 'var(--text-muted)';
+              e.currentTarget.style.borderColor = 'var(--surface-border-light)';
             }}
           >
             <Bell size={18} />

@@ -28,8 +28,8 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
           gap: compact ? '5px' : '6px',
           padding: compact ? '4px 7px' : '5px 9px',
           borderRadius: '9999px',
-          backgroundColor: '#F8FAFC',
-          border: '1px solid #E2E8F0',
+          backgroundColor: 'var(--surface-subtle)',
+          border: '1px solid var(--surface-border-light)',
           boxShadow: 'inset 0 1px 2px rgba(15, 23, 42, 0.04)',
           flexShrink: 0,
         }}
@@ -92,8 +92,8 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
             style={{
               padding: '12px 10px',
               borderRadius: '12px',
-              border: isActive ? `2px solid ${item.swatch}` : '1.5px solid #E2E8F0',
-              backgroundColor: isActive ? 'var(--brand-soft)' : '#FFFFFF',
+              border: isActive ? `2px solid ${item.swatch}` : '1.5px solid var(--surface-border-light)',
+              backgroundColor: isActive ? 'var(--brand-soft)' : 'var(--surface-card)',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',

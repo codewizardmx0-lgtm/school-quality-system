@@ -5,11 +5,18 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Api\V1\Concerns\ResolvesEvaluatorContext;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
+use App\Models\AiEvidenceInspection;
 use App\Models\DocumentVersion;
+use App\Models\EvaluationCycle;
 use App\Models\EvidenceLink;
 use App\Models\Indicator;
 use App\Models\IndicatorEvidenceRequirement;
+use App\Models\School;
 use App\Models\SchoolDocument;
+use App\Models\StandardVersion;
+use App\Models\User;
+use App\Services\AI\DocxTemplateService;
+use App\Services\AI\EvidenceTemplateResolver;
 use App\Services\EvaluationLockChecker;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -535,25 +542,64 @@ class EvaluatorEvidenceController extends Controller
 
         $versions = $query->orderBy('id', 'desc')->get();
 
-        $evidencesList = $versions->map(function ($ver) use ($evaluation) {
+        $versionIds = $versions->pluck('id')->all();
+        $inspectionsByVersion = !empty($versionIds)
+            ? AiEvidenceInspection::where('school_id', $schoolId)
+                ->whereIn('document_version_id', $versionIds)
+                ->orderByDesc('inspection_id')
+                ->get()
+                ->unique('document_version_id')
+                ->keyBy('document_version_id')
+            : collect();
+        $templateResolver = app(EvidenceTemplateResolver::class);
+
+        $evidencesList = $versions->map(function ($ver) use ($evaluation, $inspectionsByVersion, $templateResolver) {
             $links = EvidenceLink::where('document_version_id', $ver->id)
                 ->where('evaluation_id', $evaluation->evaluation_id)
-                ->with('indicator.subStandard.standard')
+                ->with(['indicator.subStandard.standard', 'indicator.evidenceRequirements'])
                 ->get();
             $link = $links->first();
             $isUnlinked = ($link === null);
 
-            $linkedIndicators = $links->map(fn ($l) => [
-                'linkId'              => $l->id,
-                'indicatorId'         => $l->indicator_id,
-                'indicatorCode'       => $l->indicator?->code ?? '',
-                'indicatorTitle'      => $l->indicator?->name ?? '',
-                'standardId'          => $l->indicator?->subStandard?->standard?->standard_id,
-                'standardCode'        => $l->indicator?->subStandard?->standard?->code ?? '',
-                'standardName'        => $l->indicator?->subStandard?->standard?->name ?? '',
-                'justification'       => $l->justification ?? '',
-                'coveredRequirements' => $l->covered_requirements ?? [],
-            ])->values()->all();
+            $coveredReqLabels = [];
+            $linkedIndicators = $links->map(function ($l) use (&$coveredReqLabels) {
+                $reqsById = $l->indicator?->evidenceRequirements?->keyBy('requirement_id') ?? collect();
+                $coveredIds = array_map('intval', $l->covered_requirements ?? []);
+                $coveredDetails = collect($coveredIds)
+                    ->map(fn ($rid) => $reqsById->get($rid))
+                    ->filter()
+                    ->map(function ($r) use (&$coveredReqLabels) {
+                        $coveredReqLabels[] = $r->title;
+                        return [
+                            'requirementId' => (int) $r->requirement_id,
+                            'title'         => $r->title,
+                            'required'      => (bool) $r->required,
+                        ];
+                    })
+                    ->values()
+                    ->all();
+
+                $allReqs = $l->indicator?->evidenceRequirements?->map(fn ($r) => [
+                    'requirementId' => (int) $r->requirement_id,
+                    'title'         => $r->title,
+                    'required'      => (bool) $r->required,
+                ])->values()->all() ?? [];
+
+                return [
+                    'linkId'                     => $l->id,
+                    'indicatorId'                => $l->indicator_id,
+                    'indicatorCode'              => $l->indicator?->code ?? '',
+                    'indicatorTitle'             => $l->indicator?->name ?? '',
+                    'standardId'                 => $l->indicator?->subStandard?->standard?->standard_id,
+                    'standardCode'               => $l->indicator?->subStandard?->standard?->code ?? '',
+                    'standardName'               => $l->indicator?->subStandard?->standard?->name ?? '',
+                    'justification'              => $l->justification ?? '',
+                    'coveredRequirements'        => $l->covered_requirements ?? [],
+                    'coveredRequirementsDetails' => $coveredDetails,
+                    'indicatorRequirements'      => $allReqs,
+                ];
+            })->values()->all();
+            $coveredReqLabels = array_values(array_unique($coveredReqLabels));
 
             $docType = $ver->document?->document_type ?? 'evidence';
             $docTypeArabic = match ($docType) {
@@ -565,6 +611,19 @@ class EvaluatorEvidenceController extends Controller
                 'image'   => 'صورة ميدانية',
                 default   => 'شاهد توثيقي',
             };
+
+            $latestInsp = $inspectionsByVersion->get($ver->id);
+            $suggestedTemplateId = $links
+                ->map(fn ($l) => $templateResolver->resolveTemplateIdForIndicator($l->indicator))
+                ->filter()
+                ->first();
+            $isPilotEligible = $suggestedTemplateId !== null;
+            $fileExt = strtolower(pathinfo((string) $ver->file_name, PATHINFO_EXTENSION));
+            $mimeLower = strtolower((string) $ver->mime_type);
+            $isWordExtractable = $fileExt === 'docx'
+                || str_contains($mimeLower, 'wordprocessingml')
+                || in_array($fileExt, ['txt', 'md', 'csv'], true)
+                || str_starts_with($mimeLower, 'text/');
 
             return [
                 'id'                       => $ver->id,
@@ -587,10 +646,22 @@ class EvaluatorEvidenceController extends Controller
                 'description'              => $ver->document?->description ?? '',
                 'justification'            => $link?->justification ?? '',
                 'linkedIndicators'         => $linkedIndicators,
+                'coveredRequirementLabels' => $coveredReqLabels,
                 'uploadedAt'               => $ver->created_at?->toDateString() ?? $ver->document?->created_at?->toDateString(),
                 'uploadedBy'               => $ver->document?->creator?->full_name ?? 'مسؤول الجودة',
                 'verificationStatus'       => $ver->version_no > 2 ? 'NeedsReplacement' : 'Compliant',
                 'verificationStatusArabic' => $ver->version_no > 2 ? 'يتطلب استبدال' : 'مطابق ومعتمد داخلياً',
+                'isAiPilotEligible'        => $isPilotEligible,
+                'suggestedTemplateId'      => $suggestedTemplateId,
+                'isWordExtractable'        => $isWordExtractable,
+                'latestAiInspection'       => $latestInsp ? [
+                    'inspectionId'     => (int) $latestInsp->inspection_id,
+                    'complianceStatus' => $latestInsp->compliance_status,
+                    'complianceScore'  => (int) $latestInsp->compliance_score,
+                    'aiProvider'       => $latestInsp->ai_provider,
+                    'templateId'       => $latestInsp->template_id,
+                    'inspectedAt'      => $latestInsp->inspected_at?->toIso8601String(),
+                ] : null,
             ];
         });
 
@@ -963,10 +1034,13 @@ class EvaluatorEvidenceController extends Controller
 
     /**
      * GET /api/v1/evidences/templates/{templateCode}/download
-     * تنزيل قالب شاهد رسمي من القوالب الـ 15 (ملف TEMPLATE.md أو أرشيف ZIP للقالب)
+     * تنزيل قالب شاهد رسمي بصيغة Word (.docx) للقوالب الخمسة المعتمدة، أو أرشيف ZIP/MD لبقية القوالب.
      */
-    public function downloadEvidenceTemplate(string $templateCode): mixed
-    {
+    public function downloadEvidenceTemplate(
+        Request $request,
+        string $templateCode,
+        DocxTemplateService $docxService
+    ): mixed {
         if (!preg_match('/^STD-\d{2}(?:-\d+)?$/', $templateCode)) {
             return ApiResponse::validationError(['templateCode' => ['رمز القالب غير صالح.']]);
         }
@@ -987,6 +1061,22 @@ class EvaluatorEvidenceController extends Controller
             return ApiResponse::notFound('القالب المطلوب غير موجود.');
         }
 
+        $mdPath = $realDir . DIRECTORY_SEPARATOR . 'TEMPLATE.md';
+        if ($docxService->supportsDocxTemplate($templateCode) && is_file($mdPath)) {
+            $headerMeta = $this->resolveTemplateHeaderMetadata($request, $templateCode);
+            $docxPath = $docxService->generateDocxFromMarkdown(
+                $templateCode,
+                (string) file_get_contents($mdPath),
+                $headerMeta
+            );
+
+            return response()
+                ->download($docxPath, "{$templateCode}_template.docx", [
+                    'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                ])
+                ->deleteFileAfterSend(true);
+        }
+
         $tempZipPath = storage_path('app/template_' . $templateCode . '_' . time() . '.zip');
         $zip = new \ZipArchive();
         if ($zip->open($tempZipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === true) {
@@ -1003,11 +1093,91 @@ class EvaluatorEvidenceController extends Controller
             return response()->download($tempZipPath, "{$templateCode}_template.zip")->deleteFileAfterSend(true);
         }
 
-        $mdPath = $realDir . DIRECTORY_SEPARATOR . 'TEMPLATE.md';
         if (is_file($mdPath)) {
             return response()->download($mdPath, "{$templateCode}_TEMPLATE.md");
         }
 
         return ApiResponse::notFound('لم يتم العثور على ملفات القالب.');
+    }
+
+    /**
+     * استخلاص بيانات الترويسة للمدرسة والدورة وإصدار المعايير والمقيّم والمدير للتعبئة التلقائية في القالب.
+     *
+     * @return array<string, string|null>
+     */
+    private function resolveTemplateHeaderMetadata(Request $request, ?string $templateCode = null): array
+    {
+        $user = $request->user();
+        $school = ($user && $user->school_id) ? School::find((int) $user->school_id) : null;
+
+        $activeCycle = EvaluationCycle::where('status', 'Active')
+            ->when($school && $school->governorate, function ($q) use ($school) {
+                $q->where(function ($sub) use ($school) {
+                    $sub->whereNull('scope_governorate')
+                        ->orWhere('scope_governorate', $school->governorate);
+                });
+            })
+            ->latest('cycle_id')
+            ->first()
+            ?? EvaluationCycle::latest('cycle_id')->first();
+
+        $standardVersion = ($activeCycle && $activeCycle->version_id)
+            ? StandardVersion::find((int) $activeCycle->version_id)
+            : (StandardVersion::where('status', StandardVersion::STATUS_ACTIVE)->orderByDesc('version_id')->first()
+                ?? StandardVersion::orderByDesc('version_id')->first());
+
+        $locationParts = array_filter([
+            $school?->governorate,
+            $school?->educational_district,
+        ], fn ($v) => is_string($v) && trim($v) !== '');
+
+        $cycleLabel = null;
+        if ($activeCycle) {
+            $cycleLabel = trim($activeCycle->name . ($activeCycle->academic_year ? " ({$activeCycle->academic_year})" : ''));
+        }
+
+        $evaluatorName = null;
+        $principalName = null;
+
+        if ($school) {
+            if ($user && $user->hasRole('school_evaluator')) {
+                $evaluatorName = $user->full_name;
+            } else {
+                $evaluatorName = User::where('school_id', $school->school_id)
+                    ->where('status', 'Active')
+                    ->whereHas('roles', fn ($q) => $q->where('role_name', 'school_evaluator'))
+                    ->value('full_name');
+            }
+
+            if ($user && $user->hasRole('school_principal')) {
+                $principalName = $user->full_name;
+            } else {
+                $principalName = User::where('school_id', $school->school_id)
+                    ->where('status', 'Active')
+                    ->whereHas('roles', fn ($q) => $q->where('role_name', 'school_principal'))
+                    ->value('full_name');
+            }
+        }
+
+        $requirementsLabel = null;
+        if ($templateCode !== null) {
+            $resolver = app(\App\Services\AI\EvidenceTemplateResolver::class);
+            $ctx = $resolver->resolveContext(null, $templateCode);
+            $reqTitles = array_map(fn ($r) => $r['title'], $ctx['requirements'] ?? []);
+            if (!empty($reqTitles)) {
+                $requirementsLabel = implode(' + ', $reqTitles);
+            }
+        }
+
+        return [
+            'schoolName'        => $school?->school_name,
+            'schoolCode'        => $school?->identification_data,
+            'location'          => !empty($locationParts) ? implode(' — ', $locationParts) : null,
+            'cycleLabel'        => $cycleLabel,
+            'standardVersion'   => $standardVersion?->version_no,
+            'evaluatorName'     => $evaluatorName,
+            'principalName'     => $principalName,
+            'requirementsLabel' => $requirementsLabel,
+        ];
     }
 }

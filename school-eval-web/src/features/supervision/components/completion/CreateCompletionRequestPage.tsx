@@ -37,6 +37,7 @@ interface CreateCompletionRequestPageProps {
   submissionId?: number;
   schoolId?: number;
   preloadedItems?: PreloadedCompletionItem[];
+  initialTab?: 'tracker' | 'composer';
   onNavigate: (
     screen: SupervisionScreenKey,
     params?: {
@@ -52,18 +53,22 @@ export const CreateCompletionRequestPage: React.FC<CreateCompletionRequestPagePr
   submissionId: initialSubmissionId,
   schoolId: initialSchoolId,
   preloadedItems,
+  initialTab,
   onNavigate,
 }) => {
   // التبويب النشط: إذا تم التحويل بطلب أو مخرج معين يتم فتح الصياغة، عدا ذلك يفتح سجل المتابعة
   const [activeTab, setActiveTab] = useState<'tracker' | 'composer'>(() => {
+    if (initialTab) return initialTab;
     return preloadedItems && preloadedItems.length > 0 ? 'composer' : 'tracker';
   });
 
   useEffect(() => {
-    if (preloadedItems && preloadedItems.length > 0) {
+    if (initialTab) {
+      void Promise.resolve().then(() => setActiveTab(initialTab));
+    } else if (preloadedItems && preloadedItems.length > 0) {
       void Promise.resolve().then(() => setActiveTab('composer'));
     }
-  }, [preloadedItems]);
+  }, [initialTab, preloadedItems]);
 
   const [currentSubmissionId, setCurrentSubmissionId] = useState<number | undefined>(
     initialSubmissionId

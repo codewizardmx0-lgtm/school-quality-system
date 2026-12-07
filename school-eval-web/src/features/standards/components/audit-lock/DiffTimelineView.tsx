@@ -209,7 +209,7 @@ export const DiffTimelineView: React.FC<DiffTimelineViewProps> = ({ diffData }) 
           <span className="text-slate-400 shrink-0">SHA-256 Seal:</span>
           <span className="text-[var(--brand-primary)] font-bold truncate max-w-sm sm:max-w-md">{hash}</span>
         </div>
-        <span className="text-[10px] text-[var(--brand-primary)] bg-[var(--brand-primary)] px-2 py-0.5 rounded border border-[var(--brand-primary)] shrink-0">
+        <span className="text-[10px] text-white bg-[var(--brand-primary)] px-2 py-0.5 rounded border border-white/20 shrink-0">
           بصمة رقمية صالحة وموثقة ✓
         </span>
       </div>
