@@ -1,0 +1,80 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#f3f4f6', 'primaryTextColor': '#111827', 'primaryBorderColor': '#374151', 'lineColor': '#374151', 'secondaryColor': '#ffffff', 'tertiaryColor': '#e5e7eb', 'background': '#ffffff', 'mainBkg': '#ffffff', 'textColor': '#111827'}}}%%
+erDiagram
+    schools {
+    }
+    evaluation_cycles {
+    }
+    users {
+    }
+    evaluation_results {
+    }
+    indicators {
+    }
+    evidence_links {
+    }
+
+    improvement_areas {
+        int area_id PK
+        int result_id FK "nullable (CHECK result_id IS NOT NULL OR indicator_id IS NOT NULL)"
+        int indicator_id FK "nullable"
+        string name
+        text description "nullable"
+        string priority "Low | Medium | High"
+        int target_score "default 3 (nullable)"
+        string status "pending_action | in_progress | completed"
+        datetime created_at
+        datetime updated_at
+    }
+
+    improvement_plans {
+        int plan_id PK
+        int cycle_id FK
+        int school_id FK
+        int created_by_user_id FK
+        string plan_type "default QualityImprovement"
+        int version_number "default 1"
+        int parent_plan_id FK "nullable (set null)"
+        string version_tag "nullable"
+        string title
+        date start_date
+        date end_date
+        string status "Draft | Active | Submitted | Completed | Cancelled | Archived"
+        text progress_description "التصنيف الوصفي المحتسب آلياً"
+        datetime created_at
+        datetime updated_at
+    }
+
+    plan_improvement_areas {
+        int plan_id PK,FK
+        int area_id PK,FK
+        datetime created_at
+    }
+
+    improvement_actions {
+        int action_id PK
+        int plan_id FK "COMPOSITE FK -> plan_improvement_areas"
+        int area_id FK "COMPOSITE FK -> plan_improvement_areas"
+        string title
+        string responsible_person_description
+        date start_date
+        date due_date
+        string status "Pending | InProgress | Done | Cancelled"
+        int completion_percentage "0..100 بمضاعفات 5"
+        int baseline_score "nullable"
+        int baseline_target_score "nullable"
+        int baseline_gap "nullable"
+        text progress_description "nullable"
+        datetime created_at
+        datetime updated_at
+    }
+
+    evaluation_results |o--o{ improvement_areas : "مصدر المجال (نتيجة)"
+    indicators |o--o{ improvement_areas : "مصدر المجال (مؤشر مباشر)"
+    schools ||--o{ improvement_plans : "تدير خطط التحسين"
+    evaluation_cycles ||--o{ improvement_plans : "سياق دورة التقييم"
+    users ||--o{ improvement_plans : "منشئ الخطة"
+    improvement_plans |o--o{ improvement_plans : "إصدارات متعاقبة (parent_plan_id)"
+    improvement_plans ||--|{ plan_improvement_areas : "تستهدف مجالات"
+    improvement_areas ||--o{ plan_improvement_areas : "يُربط بالخطط"
+    plan_improvement_areas ||--o{ improvement_actions : "القيد المركب (plan_id, area_id)"
+    improvement_actions |o--o{ evidence_links : "شواهد التنفيذ الاختيارية"

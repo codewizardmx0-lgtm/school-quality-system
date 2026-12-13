@@ -1,0 +1,70 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#f3f4f6', 'primaryTextColor': '#111827', 'primaryBorderColor': '#374151', 'lineColor': '#374151', 'secondaryColor': '#ffffff', 'tertiaryColor': '#e5e7eb', 'background': '#ffffff', 'mainBkg': '#ffffff', 'textColor': '#111827'}}}%%
+erDiagram
+    evaluations {
+    }
+    users {
+    }
+    schools {
+    }
+    document_versions {
+    }
+    indicators {
+    }
+    improvement_actions {
+    }
+
+    ai_analysis {
+        int analysis_id PK
+        int evaluation_id FK
+        int requested_by_user_id FK
+        datetime analysis_date
+        string input_scope
+        string ai_provider "nullable"
+        text summary "nullable"
+        string status "Pending | Completed | Failed"
+        datetime created_at
+        datetime updated_at
+    }
+
+    ai_recommendations {
+        int recommendation_id PK
+        int analysis_id FK
+        int improvement_action_id FK "nullable"
+        string type
+        string title
+        text description
+        string priority
+        text human_modifications "nullable"
+        string status "PendingReview | Accepted | Modified | Ignored"
+        datetime created_at
+        datetime updated_at
+    }
+
+    ai_evidence_inspections {
+        int inspection_id PK
+        int school_id FK
+        int document_version_id FK
+        int indicator_id FK "nullable"
+        int requested_by_user_id FK
+        string template_id "nullable"
+        string ai_provider "default deterministic-fallback"
+        text extracted_summary "nullable"
+        string compliance_status "compliant | partial | non_compliant | unreadable"
+        int compliance_score "default 0"
+        json matched_elements "nullable"
+        json missing_elements "nullable"
+        json raw_response_meta "nullable"
+        datetime inspected_at
+        datetime created_at
+        datetime updated_at
+    }
+
+    evaluations ||--o{ ai_analysis : "تحليل ذكي مساعد"
+    users ||--o{ ai_analysis : "طالب التحليل"
+    ai_analysis ||--o{ ai_recommendations : "توصيات غير ملزمة"
+    improvement_actions |o--o{ ai_recommendations : "دعم إجراء بعد المراجعة"
+
+    schools ||--o{ ai_evidence_inspections : "سياق المدرسة"
+    document_versions ||--o{ ai_evidence_inspections : "فحص قالب .docx (FR-AI-07)"
+    indicators |o--o{ ai_evidence_inspections : "المؤشر المستهدف"
+    users ||--o{ ai_evidence_inspections : "طالب الفحص"

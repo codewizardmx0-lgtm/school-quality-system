@@ -1,0 +1,27 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#f3f4f6', 'primaryTextColor': '#111827', 'primaryBorderColor': '#374151', 'lineColor': '#374151', 'secondaryColor': '#ffffff', 'tertiaryColor': '#e5e7eb', 'background': '#ffffff', 'mainBkg': '#ffffff', 'textColor': '#111827', 'clusterBkg': '#f9fafb', 'clusterBorder': '#4b5563'}}}%%
+flowchart TB
+    subgraph ClientNode["عقدة العميل (Client Browser Node)"]
+        Browser["متصفح الويب الحديث (RTL)<br/>تطبيق React 19 SPA (مبني عبر Vite 8.3)<br/>تخزين السمة ورمز الجلسة بالمتصفح"]
+    end
+
+    subgraph AppNode["خادم التطبيق والويب (Application & Web Server Node)"]
+        direction TB
+        WebServer["خادم الويب (Nginx / Apache Reverse Proxy + HTTPS / TLS)"]
+        LaravelRuntime["بيئة تشغيل PHP 8.4 (FPM) — Laravel 13 API (/api/v1)<br/>وسائط الصيانة والأمان (SecurityHeaders / EnforceSessionTimeout)<br/>محرك التقارير (mPDF / Maatwebsite Excel) + Queue Worker"]
+        WebServer --> LaravelRuntime
+    end
+
+    subgraph DataNodes["طبقة قواعد البيانات والتخزين المحمي (Data & Storage Nodes)"]
+        direction LR
+        DBNode[("خادم قاعدة البيانات (Database Server)<br/>MySQL 8.4 (InnoDB • utf8mb4_unicode_ci)<br/>49 جدولاً نطاقياً + 7 جداول تشغيلية")]
+        StorageNode[("التخزين المحلي المحمي (Private File Storage)<br/>storage/app/documents (ملفات UUID)<br/>storage/app/backups (أرشيف .enc المشفر بـ AES-256-CBC)")]
+    end
+
+    subgraph ExternalNode["الخدمات السحابية (External AI Gateway)"]
+        CloudAI["مزودو الذكاء الاصطناعي الاستشاري<br/>Google Gemini / Vertex AI Express / OpenAI-Compatible<br/>(مع المسار الاحتياطي المحلي deterministic-fallback)"]
+    end
+
+    Browser <-->|"HTTPS (JSON / Multipart / PDF & Excel Stream)<br/>Bearer Token Authentication"| WebServer
+    LaravelRuntime <-->|"TCP / PDO (UTF-8mb4 + Transactions)"| DBNode
+    LaravelRuntime <-->|"Local Private Disk I/O (محجوب عن Web Root)"| StorageNode
+    LaravelRuntime -.->|"HTTPS REST + JSON (نصوص معقمة من PII فقط)"| CloudAI

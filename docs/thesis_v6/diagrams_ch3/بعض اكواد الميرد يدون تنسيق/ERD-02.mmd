@@ -1,0 +1,108 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#f3f4f6', 'primaryTextColor': '#111827', 'primaryBorderColor': '#374151', 'lineColor': '#374151', 'secondaryColor': '#ffffff', 'tertiaryColor': '#e5e7eb', 'background': '#ffffff', 'mainBkg': '#ffffff', 'textColor': '#111827'}}}%%
+erDiagram
+    standard_versions {
+        int version_id PK
+        string version_no UK "رقم الإصدار الفريد"
+        date issue_date
+        string source_organization
+        string source_number "nullable"
+        text source_description "nullable"
+        string status "Draft | Approved | Active | Archived"
+        datetime created_at
+        datetime updated_at
+    }
+
+    standards {
+        int standard_id PK
+        int version_id FK
+        string code
+        string name
+        text description "nullable"
+        decimal weight "nullable (5,2)"
+        datetime created_at
+        datetime updated_at
+    }
+
+    sub_standards {
+        int sub_standard_id PK
+        int standard_id FK
+        string code
+        string name
+        text description "nullable"
+        decimal weight "nullable (5,2)"
+        datetime created_at
+        datetime updated_at
+    }
+
+    indicators {
+        int indicator_id PK
+        int sub_standard_id FK
+        string code
+        string name
+        text description "nullable"
+        decimal weight "nullable (5,2)"
+        string status "Active | Inactive"
+        datetime created_at
+        datetime updated_at
+    }
+
+    score_levels {
+        int score_level_id PK
+        int standard_version_id FK
+        int score_value "0..3"
+        string label
+        text general_description "nullable"
+        int display_order
+    }
+
+    indicator_score_descriptors {
+        int descriptor_id PK
+        int indicator_id FK
+        int score_level_id FK
+        int standard_version_id FK
+        string label
+        text description
+        int display_order
+        bool is_active
+    }
+
+    indicator_evidence_requirements {
+        int requirement_id PK
+        int indicator_id FK
+        int standard_version_id FK
+        string title
+        text description "nullable"
+        bool required
+        int display_order
+    }
+
+    verification_tools {
+        int tool_id PK
+        string name
+        string tool_type
+        text description "nullable"
+        bool approved
+        datetime created_at
+        datetime updated_at
+    }
+
+    indicator_verification_methods {
+        int id PK
+        int indicator_id FK
+        int tool_id FK
+        bool required
+        string usage_guidance "nullable"
+        datetime created_at
+    }
+
+    standard_versions ||--|{ standards : "يحتوي المعايير"
+    standards ||--|{ sub_standards : "يحتوي المعايير الفرعية"
+    sub_standards ||--|{ indicators : "يحتوي المؤشرات"
+    standard_versions ||--|{ score_levels : "يحدد سلم التقدير (0-3)"
+    standard_versions ||--o{ indicator_score_descriptors : "مرجع الإصدار للوصف"
+    standard_versions ||--o{ indicator_evidence_requirements : "مرجع الإصدار للمتطلب"
+    score_levels ||--o{ indicator_score_descriptors : "يصنف مستوى التقدير"
+    indicators ||--|{ indicator_score_descriptors : "يمتلك 4 أوصاف تقدير"
+    indicators ||--o{ indicator_evidence_requirements : "يحدد متطلبات الشواهد"
+    indicators ||--o{ indicator_verification_methods : "يحدد أساليب التحقق"
+    verification_tools ||--o{ indicator_verification_methods : "أداة التحقق المخصصة"
