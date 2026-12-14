@@ -1,0 +1,131 @@
+%%{init: {'theme': 'default'}}%%
+classDiagram
+    class School {
+        +int schoolId
+        +string schoolName
+        +string status
+        +viewPlans()
+        +trackProgress()
+    }
+
+    class EvaluationCycle {
+        +int cycleId
+        +string name
+        +string academicYear
+    }
+
+    class EvaluationResult {
+        +int resultId
+        +int evaluationId
+        +int indicatorId
+        +int score
+        +string textualResult
+        +string completionStatus
+    }
+
+    class Indicator {
+        +int indicatorId
+        +string code
+        +string name
+    }
+
+    class EvidenceLink {
+        +int id
+        +int documentVersionId
+        +int actionId
+        +string status
+    }
+
+    class ImprovementArea {
+        +int areaId
+        +int resultId
+        +int indicatorId
+        +string name
+        +string description
+        +string priority
+        +int targetScore
+        +AreaStatus status
+        +syncStatus()
+    }
+
+    class ImprovementPlan {
+        +int planId
+        +int cycleId
+        +int schoolId
+        +int createdByUserId
+        +string title
+        +string planType
+        +int versionNumber
+        +int parentPlanId
+        +string versionTag
+        +date startDate
+        +date endDate
+        +PlanStatus status
+        +string progressDescription
+        +calculateOverallProgress() string
+    }
+
+    class PlanImprovementArea {
+        +int planId
+        +int areaId
+        +datetime createdAt
+    }
+
+    class ImprovementAction {
+        +int actionId
+        +int planId
+        +int areaId
+        +string title
+        +string responsiblePersonDescription
+        +date startDate
+        +date dueDate
+        +ActionStatus status
+        +int completionPercentage
+        +string progressDescription
+        +int baselineScore
+        +int baselineTargetScore
+        +int baselineGap
+        +updateStatus()
+    }
+
+    class PlanStatus {
+        <<enumeration>>
+        Draft
+        Active
+        Submitted
+        Completed
+        Cancelled
+        Archived
+    }
+
+    class ActionStatus {
+        <<enumeration>>
+        Pending
+        InProgress
+        Done
+        Cancelled
+    }
+
+    class AreaStatus {
+        <<enumeration>>
+        pending_action
+        in_progress
+        completed
+    }
+
+    School "1" --> "0..*" ImprovementPlan : تدير خطط التحسين
+    EvaluationCycle "1" --> "0..*" ImprovementPlan : تحدد سياق الخطط
+    ImprovementPlan "0..1" --> "0..*" ImprovementPlan : إصدارات متعاقبة (parentPlanId)
+    EvaluationResult "0..1" --> "0..*" ImprovementArea : يحدد مجال تحسين
+    Indicator "0..1" --> "0..*" ImprovementArea : مصدر مباشر للمجال
+    ImprovementPlan "1" *-- "1..*" PlanImprovementArea : يستهدف مجالات
+    ImprovementArea "1" --> "0..*" PlanImprovementArea : يُربط بالخطط
+    PlanImprovementArea "1" *-- "0..*" ImprovementAction : يحكم الإجراءات بالقيد المركب (planId, areaId)
+    ImprovementArea "1" --> "0..*" ImprovementAction : تُعالج بإجراءات
+    ImprovementAction "0..1" --> "0..*" EvidenceLink : شواهد تنفيذ اختيارية (actionId)
+
+    ImprovementPlan ..> PlanStatus
+    ImprovementAction ..> ActionStatus
+    ImprovementArea ..> AreaStatus
+
+    note for ImprovementAction "يُدخل المقيّم نسبة الإنجاز المساعدة completionPercentage (0-100 بمضاعفات 5)، ويحتسب النظام تلقائياً progressDescription للخطة."

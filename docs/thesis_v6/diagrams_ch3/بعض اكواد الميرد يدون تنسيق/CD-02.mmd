@@ -1,0 +1,123 @@
+%%{init: {'theme': 'default'}}%%
+classDiagram
+    class StandardVersion {
+        +int versionId
+        +string versionNo
+        +date issueDate
+        +string sourceOrganization
+        +string sourceNumber
+        +string sourceDescription
+        +VersionStatus status
+        +approve()
+        +activate()
+        +archive()
+        +cloneVersion()
+        +isDraft() bool
+        +isApproved() bool
+        +isArchived() bool
+    }
+
+    class Standard {
+        +int standardId
+        +int versionId
+        +string code
+        +string name
+        +string description
+        +decimal weight
+    }
+
+    class SubStandard {
+        +int subStandardId
+        +int standardId
+        +string code
+        +string name
+        +string description
+        +decimal weight
+    }
+
+    class Indicator {
+        +int indicatorId
+        +int subStandardId
+        +string code
+        +string name
+        +string description
+        +decimal weight
+        +RecordStatus status
+    }
+
+    class ScoreLevel {
+        +int scoreLevelId
+        +int standardVersionId
+        +int scoreValue
+        +string label
+        +string generalDescription
+        +int displayOrder
+    }
+
+    class IndicatorScoreDescriptor {
+        +int descriptorId
+        +int indicatorId
+        +int scoreLevelId
+        +int standardVersionId
+        +string label
+        +string description
+        +int displayOrder
+        +bool isActive
+    }
+
+    class IndicatorEvidenceRequirement {
+        +int requirementId
+        +int indicatorId
+        +int standardVersionId
+        +string title
+        +string description
+        +bool required
+        +int displayOrder
+    }
+
+    class VerificationTool {
+        +int toolId
+        +string name
+        +string toolType
+        +string description
+        +bool approved
+    }
+
+    class IndicatorVerificationMethod {
+        +int id
+        +int indicatorId
+        +int toolId
+        +bool required
+        +string usageGuidance
+        +datetime createdAt
+    }
+
+    class VersionStatus {
+        <<enumeration>>
+        Draft
+        Approved
+        Active
+        Archived
+    }
+
+    class RecordStatus {
+        <<enumeration>>
+        Active
+        Inactive
+    }
+
+    StandardVersion "1" *-- "1..*" Standard : يحتوي على المعايير
+    Standard "1" *-- "1..*" SubStandard : يحتوي على المعايير الفرعية
+    SubStandard "1" *-- "1..*" Indicator : يحتوي على المؤشرات
+    StandardVersion "1" --> "4" ScoreLevel : يحدد مستويات التقدير (0-3)
+    ScoreLevel "1" --> "0..*" IndicatorScoreDescriptor : تصنيف
+    Indicator "1" *-- "4" IndicatorScoreDescriptor : يحدد أوصاف التقدير
+    Indicator "1" *-- "0..*" IndicatorEvidenceRequirement : يحدد متطلبات الأدلة
+    Indicator "1" *-- "0..*" IndicatorVerificationMethod : يحدد أساليب التحقق
+    VerificationTool "1" --> "0..*" IndicatorVerificationMethod : يُستخدم في أساليب التحقق
+
+    StandardVersion ..> VersionStatus
+    Indicator ..> RecordStatus
+
+    note for StandardVersion "الإصدار الرسمي يحتوي على حزمة المعايير بأوزان مجموعها 100%، ولا يُعدّل بعد إقراره؛ ويُستخدم إصدار نشط واحد للدورات الجديدة."
+    note for IndicatorScoreDescriptor "يحفظ الوصف الرسمي الخاص بكل درجة (0-3) لكل مؤشر ضمن الإصدار المرجعي."

@@ -1,0 +1,160 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#f3f4f6', 'primaryTextColor': '#111827', 'primaryBorderColor': '#374151', 'lineColor': '#374151', 'secondaryColor': '#ffffff', 'tertiaryColor': '#e5e7eb', 'background': '#ffffff', 'mainBkg': '#ffffff', 'textColor': '#111827'}}}%%
+erDiagram
+    governorates {
+        int governorate_id PK
+        string name_ar UK "اسم المحافظة بالعربية"
+        string name_en "اسم المحافظة بالإنجليزية"
+        string code UK "رمز المحافظة"
+        datetime created_at
+        datetime updated_at
+    }
+
+    directorates {
+        int directorate_id PK
+        int governorate_id FK "UNIQUE(governorate_id, name_ar)"
+        string name_ar "اسم المديرية"
+        string name_en "nullable"
+        string code "nullable"
+        bool is_active
+        datetime created_at
+        datetime updated_at
+    }
+
+    schools {
+        int school_id PK
+        int governorate_id FK "nullable"
+        int directorate_id FK "nullable"
+        string school_name
+        string school_type "default government"
+        string educational_stage
+        string identification_data UK "الرقم الإحصائي (nullable)"
+        string governorate
+        string educational_district
+        string educational_admin "nullable"
+        string status "Active | Inactive"
+        string address "nullable"
+        string phone "nullable"
+        string email "nullable"
+        string building_type "nullable"
+        string shift_type "nullable"
+        decimal total_area "nullable (10,2)"
+        decimal built_up_area "nullable (10,2)"
+    }
+
+    school_staff_metrics {
+        int id PK
+        int school_id FK "UNIQUE(school_id, academic_year)"
+        string academic_year
+        int total_teachers
+        int qualified_teachers_count
+        int permanent_teachers_count
+        int matched_specialization_count
+        int total_admin_staff
+        int total_service_staff
+        datetime created_at
+        datetime updated_at
+    }
+
+    school_enrollment_metrics {
+        int id PK
+        int school_id FK "UNIQUE(school_id, academic_year, education_level, grade_level)"
+        string academic_year
+        string education_level
+        string grade_level
+        int classes_count
+        int male_students_count
+        int female_students_count
+        int special_needs_count
+        int talented_count
+        datetime created_at
+        datetime updated_at
+    }
+
+    school_facilities {
+        int facility_id PK
+        int school_id FK
+        string facility_type
+        string name
+        int count
+        bool is_usable
+        json details "nullable"
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at "SoftDeletes"
+    }
+
+    ministries {
+        int ministry_id PK
+        string ministry_name
+        string description "nullable"
+    }
+
+    users {
+        int user_id PK
+        int school_id FK "nullable"
+        int ministry_id FK "nullable"
+        int directorate_id FK "nullable"
+        string governorate "nullable"
+        string username UK
+        string password_hash
+        string full_name
+        string email
+        string user_type "school | ministry | system"
+        string status "Active | Disabled"
+        string preferred_theme "nullable"
+        datetime created_at
+        datetime updated_at
+    }
+
+    roles {
+        int role_id PK
+        string role_name UK
+        string description "nullable"
+    }
+
+    permissions {
+        int permission_id PK
+        string permission_code UK
+        string permission_name
+        string description "nullable"
+    }
+
+    user_roles {
+        int user_id PK,FK
+        int role_id PK,FK
+        datetime assigned_at
+        datetime revoked_at "nullable"
+        bool active
+    }
+
+    role_permissions {
+        int role_id PK,FK
+        int permission_id PK,FK
+        datetime assigned_at
+    }
+
+    sessions {
+        int session_id PK
+        int user_id FK
+        string session_token UK
+        datetime started_at
+        datetime ended_at "nullable"
+        bool active
+        datetime created_at
+        datetime updated_at
+    }
+
+    governorates ||--o{ directorates : "تضم مديريات"
+    governorates |o--o{ schools : "نطاق جغرافي"
+    directorates |o--o{ schools : "تتبع لها"
+    directorates |o--o{ users : "نطاق مستخدم المديرية"
+    schools |o--o{ users : "school_id اختياري"
+    ministries |o--o{ users : "ministry_id اختياري"
+    schools ||--o{ school_staff_metrics : "إحصاءات الكادر"
+    schools ||--o{ school_enrollment_metrics : "إحصاءات الطلبة"
+    schools ||--o{ school_facilities : "المرافق والتجهيزات"
+    users ||--o{ sessions : "سجل الجلسات"
+    users ||--o{ user_roles : "يمتلك أدواراً"
+    roles ||--o{ user_roles : "يُسند للمستخدم"
+    roles ||--o{ role_permissions : "يحتوي صلاحيات"
+    permissions ||--o{ role_permissions : "تُمنح للأدوار"

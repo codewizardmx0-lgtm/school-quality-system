@@ -1,0 +1,199 @@
+%%{init: {'theme': 'default'}}%%
+classDiagram
+    class StandardVersion {
+        +int versionId
+        +string versionNo
+        +VersionStatus status
+    }
+
+    class School {
+        +int schoolId
+        +string schoolName
+        +string status
+    }
+
+    class EvaluationCycle {
+        +int cycleId
+        +int versionId
+        +string name
+        +string academicYear
+        +string scopeGovernorate
+        +date startDate
+        +date endDate
+        +int maxCompletionDays
+        +CycleStatus status
+        +open()
+        +close()
+    }
+
+    class CycleParticipation {
+        +int cycleId
+        +int schoolId
+        +datetime createdAt
+        +datetime updatedAt
+    }
+
+    class Evaluation {
+        +int evaluationId
+        +int cycleId
+        +int schoolId
+        +int createdByUserId
+        +EvaluationStatus status
+        +json schoolContextSnapshot
+        +datetime createdAt
+    }
+
+    class Indicator {
+        +int indicatorId
+        +string code
+        +string name
+    }
+
+    class IndicatorScoreDescriptor {
+        +int descriptorId
+        +int indicatorId
+        +int scoreLevelId
+        +int standardVersionId
+        +string description
+    }
+
+    class EvaluationResult {
+        +int resultId
+        +int evaluationId
+        +int indicatorId
+        +int scoreDescriptorId
+        +int standardVersionId
+        +int evaluatorUserId
+        +int score
+        +string textualResult
+        +ResultStatus completionStatus
+        +bool isExcluded
+        +datetime excludedAt
+        +enterScore()
+        +validateScore() bool
+        +saveDraft()
+    }
+
+    class VerificationTool {
+        +int toolId
+        +string name
+        +string toolType
+        +string description
+    }
+
+    class EvaluationResultVerificationMethod {
+        +int id
+        +int evaluationResultId
+        +int toolId
+    }
+
+    class Note {
+        +int noteId
+        +int resultId
+        +int authorUserId
+        +string text
+        +datetime createdAt
+    }
+
+    class SchoolDocument {
+        +int id
+        +int schoolId
+        +string title
+        +string documentType
+        +string description
+        +int createdByUserId
+        +datetime createdAt
+    }
+
+    class DocumentVersion {
+        +int id
+        +int schoolId
+        +int schoolDocumentId
+        +int versionNo
+        +bool isCurrent
+        +string fileName
+        +string storageUri
+        +long fileSize
+        +string mimeType
+        +string notes
+        +preserve()
+    }
+
+    class EvidenceLink {
+        +int id
+        +int schoolId
+        +int evaluationId
+        +int evaluationResultId
+        +int indicatorId
+        +int actionId
+        +int documentVersionId
+        +string justification
+        +json coveredRequirements
+        +string status
+    }
+
+    class Attachment {
+        +int attachmentId
+        +string targetType
+        +int targetId
+        +string fileName
+        +string fileType
+        +long fileSize
+        +string storageUri
+        +validateFile() bool
+    }
+
+    class VersionStatus {
+        <<enumeration>>
+        Draft
+        Approved
+        Active
+        Archived
+    }
+
+    class CycleStatus {
+        <<enumeration>>
+        Active
+        Closed
+    }
+
+    class EvaluationStatus {
+        <<enumeration>>
+        InProgress
+        Submitted
+        UnderReview
+        NeedsCompletion
+        Completed
+    }
+
+    class ResultStatus {
+        <<enumeration>>
+        Pending
+        Completed
+    }
+
+    StandardVersion "1" --> "0..*" EvaluationCycle : يحكم دورات التقييم
+    EvaluationCycle "1" --> "0..*" CycleParticipation : تضم مشاركات
+    School "1" --> "0..*" CycleParticipation : تشارك في الدورة
+    EvaluationCycle "1" --> "0..*" Evaluation : تتضمن تقييمات
+    School "1" --> "0..*" Evaluation : تملك تقييماً واحداً بالدورة
+    Evaluation "1" *-- "0..*" EvaluationResult : يمتلك نتائج
+    Indicator "1" --> "0..*" EvaluationResult : يُقيَّم في النتائج
+    IndicatorScoreDescriptor "0..1" --> "0..*" EvaluationResult : يحدد وصف التقدير المختار
+    EvaluationResult "1" *-- "0..*" Note : تمتلك ملاحظات
+    EvaluationResult "1" *-- "0..*" EvaluationResultVerificationMethod : تسجل أدوات التحقق
+    VerificationTool "1" --> "0..*" EvaluationResultVerificationMethod : تُستخدم في التقييم
+    School "1" --> "0..*" SchoolDocument : تملك مستودع وثائق
+    SchoolDocument "1" *-- "1..*" DocumentVersion : يحفظ النسخ التاريخية
+    DocumentVersion "1" --> "0..*" EvidenceLink : يُربط كشاهد
+    Evaluation "1" --> "0..*" EvidenceLink : يوثق شواهده
+    EvaluationResult "0..1" --> "0..*" EvidenceLink : تدعمه روابط الشواهد
+    Indicator "1" --> "0..*" EvidenceLink : يحدد سياق الشاهد
+    DocumentVersion "0..1" ..> "0..*" Attachment : مرفق إضافي (متعدد الأشكال)
+
+    StandardVersion ..> VersionStatus
+    EvaluationCycle ..> CycleStatus
+    Evaluation ..> EvaluationStatus
+    EvaluationResult ..> ResultStatus
+
+    note for DocumentVersion "يجب أن تكون نسخة واحدة فقط (isCurrent = true) لكل وثيقة، وتُحفظ النسخ السابقة دون حذف عند الاستبدال أثناء الاستكمال."
