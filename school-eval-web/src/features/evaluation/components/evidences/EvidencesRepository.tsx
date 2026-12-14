@@ -1,5 +1,5 @@
 ﻿import { exportMultiSheetExcel, formatExportFilename } from '../../../admin/utils/exportUtils';
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useEvidences } from '../../hooks/useEvidences';
 import { useCompletionRequest } from '../../hooks/useCompletionRequest';
 import { EvaluationWorkflowStepper } from '../common/EvaluationWorkflowStepper';
@@ -23,23 +23,18 @@ import {
 import { useAuth } from '../../../auth/AuthContext';
 import { extractApiErrorMessage } from '../../../../api/apiTypes';
 import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 import type { EvidenceItem, EvaluatorScreen } from '../../api/evaluationTypes';
 import {
   FolderLock,
   Lock,
   UploadCloud,
-  Search,
   Download,
   FileText,
   Table as TableIcon,
   LayoutGrid,
   RefreshCw,
-  RotateCcw,
   History,
-  ArrowUpDown,
-  Filter,
-  ChevronDown,
-  X,
 } from 'lucide-react';
 
 const STANDARD_OPTIONS = [
@@ -113,8 +108,6 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
   const [needsReplacementOnly, setNeedsReplacementOnly] = useState(false);
   const [sortField, setSortField] = useState<SortField>('standard');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
-  const [activeDropdown, setActiveDropdown] = useState<'standards' | 'formats' | 'types' | null>(null);
-  const filterDropdownRef = useRef<HTMLDivElement>(null);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [replaceDocId, setReplaceDocId] = useState<number | undefined>(undefined);
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('table');
@@ -164,20 +157,6 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
       fetchVersionsArchive();
     }
   }, [activeTab, fetchVersionsArchive]);
-
-  useEffect(() => {
-    const handleOutsideClick = (e: MouseEvent) => {
-      if (filterDropdownRef.current && !filterDropdownRef.current.contains(e.target as Node)) {
-        setActiveDropdown(null);
-      }
-    };
-    if (activeDropdown) {
-      document.addEventListener('mousedown', handleOutsideClick);
-    }
-    return () => {
-      document.removeEventListener('mousedown', handleOutsideClick);
-    };
-  }, [activeDropdown]);
 
   const handleOpenLinkModal = (evidence: EvidenceItem) => {
     setSelectedEvidenceForLinking(evidence);
@@ -579,678 +558,213 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
         totalIndicators={totalIndicators}
       />
 
-      {/* 2. Controls & Filter Bar */}
-      <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: '14px',
-          padding: '20px 24px',
-          border: '1px solid #E2E8F0',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '14px',
+      {/* 2. شريط البحث والفلاتر والفرز الموحد */}
+      <UnifiedFilterSortBar
+        searchValue={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="بحث في الشواهد أو المؤشرات..."
+        totalResultsCount={sortedEvidences.length}
+        onResetAll={() => {
+          setSearchTerm('');
+          setSelectedStandardIds([]);
+          setSelectedFormats([]);
+          setSelectedDocumentTypes([]);
+          setLinkFilter('all');
+          setNeedsReplacementOnly(false);
+          setSortField('standard');
+          setSortDirection('asc');
         }}
-      >
-        <div ref={filterDropdownRef} style={{ display: 'flex', flexDirection: 'column', gap: '12px', flex: 1, minWidth: '300px' }}>
-          {/* Row 1: Search & Multi-Select Filter Popovers & Link Filter & Grid Sort */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            {/* Search */}
-            <div style={{ position: 'relative', width: '100%', maxWidth: '240px' }}>
-              <Search size={15} color="#94A3B8" style={{ position: 'absolute', right: '10px', top: '10px' }} />
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="بحث في الشواهد أو المؤشرات..."
-                style={{
-                  width: '100%',
-                  padding: '7px 32px 7px 10px',
-                  borderRadius: '8px',
-                  border: '1px solid #CBD5E1',
-                  fontSize: '12.5px',
-                  outline: 'none',
-                  boxSizing: 'border-box',
-                }}
-              />
-              {searchTerm && (
-                <X
-                  size={14}
-                  color="#94A3B8"
-                  onClick={() => setSearchTerm('')}
-                  style={{ position: 'absolute', left: '8px', top: '10px', cursor: 'pointer' }}
-                />
-              )}
-            </div>
-
-            {/* Standards Multi-Select Popover */}
-            <div style={{ position: 'relative' }}>
-              <button
-                type="button"
-                onClick={() => setActiveDropdown((prev) => (prev === 'standards' ? null : 'standards'))}
-                style={{
-                  padding: '7px 12px',
-                  borderRadius: '8px',
-                  border: `1px solid ${selectedStandardIds.length > 0 ? 'var(--brand-primary)' : '#CBD5E1'}`,
-                  backgroundColor: selectedStandardIds.length > 0 ? 'var(--brand-soft)' : '#FFFFFF',
-                  color: selectedStandardIds.length > 0 ? 'var(--brand-text)' : '#334155',
-                  fontSize: '12.5px',
-                  fontWeight: selectedStandardIds.length > 0 ? 700 : 500,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
-                <Filter size={13} color={selectedStandardIds.length > 0 ? 'var(--brand-primary)' : '#64748B'} />
-                <span>
-                  {selectedStandardIds.length === 0
-                    ? 'المعايير الوطنية'
-                    : selectedStandardIds.length === 1
-                    ? STANDARD_OPTIONS.find((s) => s.id === selectedStandardIds[0])?.code || 'معيار محدد'
-                    : `${selectedStandardIds.length} معايير محددة`}
-                </span>
-                <ChevronDown size={13} />
-              </button>
-
-              {activeDropdown === 'standards' && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 'calc(100% + 4px)',
-                    right: 0,
-                    zIndex: 100,
-                    backgroundColor: '#FFFFFF',
-                    border: '1px solid #CBD5E1',
-                    borderRadius: '10px',
-                    boxShadow: '0 10px 25px -5px rgba(0,0,0,0.15)',
-                    padding: '8px',
-                    width: '280px',
-                    maxHeight: '320px',
-                    overflowY: 'auto',
-                    textAlign: 'right',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 6px 8px', borderBottom: '1px solid #F1F5F9', marginBottom: '6px' }}>
-                    <span style={{ fontSize: '11px', fontWeight: 800, color: '#475569' }}>تصفية المعايير الوطنية</span>
-                    <div style={{ display: 'flex', gap: '8px' }}>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedStandardIds(STANDARD_OPTIONS.map((s) => s.id))}
-                        style={{ border: 'none', background: 'none', color: 'var(--brand-primary)', fontSize: '10.5px', fontWeight: 700, cursor: 'pointer', padding: 0 }}
-                      >
-                        الكل
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedStandardIds([])}
-                        style={{ border: 'none', background: 'none', color: '#EF4444', fontSize: '10.5px', fontWeight: 700, cursor: 'pointer', padding: 0 }}
-                      >
-                        مسح
-                      </button>
-                    </div>
-                  </div>
-                  {STANDARD_OPTIONS.map((opt) => {
-                    const isChecked = selectedStandardIds.includes(opt.id);
-                    return (
-                      <label
-                        key={opt.id}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                          padding: '6px 8px',
-                          borderRadius: '8px',
-                          cursor: 'pointer',
-                          backgroundColor: isChecked ? '#F0FDF4' : 'transparent',
-                          fontSize: '11.5px',
-                          color: '#334155',
-                        }}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={() => {
-                            setSelectedStandardIds((prev) =>
-                              prev.includes(opt.id) ? prev.filter((id) => id !== opt.id) : [...prev, opt.id]
-                            );
-                          }}
-                        />
-                        <span style={{ fontWeight: 700, color: 'var(--brand-primary)' }}>{opt.code}</span>
-                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{opt.label.split(':')[1] || opt.label}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Formats Multi-Select Popover */}
-            <div style={{ position: 'relative' }}>
-              <button
-                type="button"
-                onClick={() => setActiveDropdown((prev) => (prev === 'formats' ? null : 'formats'))}
-                style={{
-                  padding: '7px 12px',
-                  borderRadius: '8px',
-                  border: `1px solid ${selectedFormats.length > 0 ? 'var(--brand-primary)' : '#CBD5E1'}`,
-                  backgroundColor: selectedFormats.length > 0 ? 'var(--brand-soft)' : '#FFFFFF',
-                  color: selectedFormats.length > 0 ? 'var(--brand-text)' : '#334155',
-                  fontSize: '12.5px',
-                  fontWeight: selectedFormats.length > 0 ? 700 : 500,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
-                <span>
-                  {selectedFormats.length === 0
-                    ? 'صيغ الملفات'
-                    : selectedFormats.length === 1
-                    ? FORMAT_OPTIONS.find((f) => f.key === selectedFormats[0])?.label || selectedFormats[0]
-                    : `${selectedFormats.length} صيغ محددة`}
-                </span>
-                <ChevronDown size={13} />
-              </button>
-
-              {activeDropdown === 'formats' && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 'calc(100% + 4px)',
-                    right: 0,
-                    zIndex: 100,
-                    backgroundColor: '#FFFFFF',
-                    border: '1px solid #CBD5E1',
-                    borderRadius: '10px',
-                    boxShadow: '0 10px 25px -5px rgba(0,0,0,0.15)',
-                    padding: '8px',
-                    width: '200px',
-                    textAlign: 'right',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 6px 8px', borderBottom: '1px solid #F1F5F9', marginBottom: '6px' }}>
-                    <span style={{ fontSize: '11px', fontWeight: 800, color: '#475569' }}>الصيغ المتاحة</span>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedFormats([])}
-                      style={{ border: 'none', background: 'none', color: '#EF4444', fontSize: '10.5px', fontWeight: 700, cursor: 'pointer', padding: 0 }}
-                    >
-                      مسح
-                    </button>
-                  </div>
-                  {FORMAT_OPTIONS.map((opt) => {
-                    const isChecked = selectedFormats.includes(opt.key);
-                    return (
-                      <label
-                        key={opt.key}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                          padding: '6px 8px',
-                          borderRadius: '8px',
-                          cursor: 'pointer',
-                          backgroundColor: isChecked ? 'var(--brand-soft)' : 'transparent',
-                          fontSize: '11.5px',
-                          color: '#334155',
-                        }}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={() => {
-                            setSelectedFormats((prev) =>
-                              prev.includes(opt.key) ? prev.filter((k) => k !== opt.key) : [...prev, opt.key]
-                            );
-                          }}
-                        />
-                        <span>{opt.label}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Document Types Multi-Select Popover */}
-            <div style={{ position: 'relative' }}>
-              <button
-                type="button"
-                onClick={() => setActiveDropdown((prev) => (prev === 'types' ? null : 'types'))}
-                style={{
-                  padding: '7px 12px',
-                  borderRadius: '8px',
-                  border: `1px solid ${selectedDocumentTypes.length > 0 ? 'var(--brand-primary)' : '#CBD5E1'}`,
-                  backgroundColor: selectedDocumentTypes.length > 0 ? 'var(--brand-soft)' : '#FFFFFF',
-                  color: selectedDocumentTypes.length > 0 ? 'var(--brand-text)' : '#334155',
-                  fontSize: '12.5px',
-                  fontWeight: selectedDocumentTypes.length > 0 ? 700 : 500,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
-                <span>
-                  {selectedDocumentTypes.length === 0
-                    ? 'أنواع الوثائق'
-                    : selectedDocumentTypes.length === 1
-                    ? DOC_TYPE_OPTIONS.find((t) => t.key === selectedDocumentTypes[0])?.label || selectedDocumentTypes[0]
-                    : `${selectedDocumentTypes.length} أنواع محددة`}
-                </span>
-                <ChevronDown size={13} />
-              </button>
-
-              {activeDropdown === 'types' && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 'calc(100% + 4px)',
-                    right: 0,
-                    zIndex: 100,
-                    backgroundColor: '#FFFFFF',
-                    border: '1px solid #CBD5E1',
-                    borderRadius: '10px',
-                    boxShadow: '0 10px 25px -5px rgba(0,0,0,0.15)',
-                    padding: '8px',
-                    width: '210px',
-                    maxHeight: '280px',
-                    overflowY: 'auto',
-                    textAlign: 'right',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 6px 8px', borderBottom: '1px solid #F1F5F9', marginBottom: '6px' }}>
-                    <span style={{ fontSize: '11px', fontWeight: 800, color: '#475569' }}>أنواع الوثائق</span>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedDocumentTypes([])}
-                      style={{ border: 'none', background: 'none', color: '#EF4444', fontSize: '10.5px', fontWeight: 700, cursor: 'pointer', padding: 0 }}
-                    >
-                      مسح
-                    </button>
-                  </div>
-                  {DOC_TYPE_OPTIONS.map((opt) => {
-                    const isChecked = selectedDocumentTypes.includes(opt.key);
-                    return (
-                      <label
-                        key={opt.key}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                          padding: '6px 8px',
-                          borderRadius: '8px',
-                          cursor: 'pointer',
-                          backgroundColor: isChecked ? 'var(--brand-soft)' : 'transparent',
-                          fontSize: '11.5px',
-                          color: '#334155',
-                        }}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={() => {
-                            setSelectedDocumentTypes((prev) =>
-                              prev.includes(opt.key) ? prev.filter((k) => k !== opt.key) : [...prev, opt.key]
-                            );
-                          }}
-                        />
-                        <span>{opt.label}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Link Status Select */}
-            <select
-              value={linkFilter}
-              onChange={(e) => setLinkFilter(e.target.value as 'all' | 'linked' | 'unlinked')}
-              style={{
-                padding: '7px 10px',
-                borderRadius: '8px',
-                border: '1px solid #CBD5E1',
-                fontSize: '12.5px',
-                backgroundColor: '#FFFFFF',
-                color: '#334155',
-                outline: 'none',
-                cursor: 'pointer',
-              }}
-            >
-              <option value="all">كافة حالات الربط</option>
-              <option value="linked">مرتبطة بمؤشرات</option>
-              <option value="unlinked">غير مرتبطة بأي مؤشر</option>
-            </select>
-
-            {/* Sort Dropdown (Visible in Grid View) */}
-            {viewMode === 'grid' && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <ArrowUpDown size={14} color="#64748B" />
-                <select
-                  value={`${sortField}_${sortDirection}`}
-                  onChange={(e) => {
-                    const [f, d] = e.target.value.split('_') as [SortField, SortDirection];
-                    setSortField(f);
-                    setSortDirection(d);
-                  }}
-                  style={{
-                    padding: '7px 10px',
-                    borderRadius: '8px',
-                    border: '1px solid #CBD5E1',
-                    fontSize: '12.5px',
-                    backgroundColor: '#FFFFFF',
-                    color: '#334155',
-                    outline: 'none',
-                    cursor: 'pointer',
-                    fontWeight: 600,
-                  }}
-                  title="ترتيب وفرز الشواهد"
-                >
-                  <option value="standard_asc">الترتيب المعياري</option>
-                  <option value="date_desc">الأحدث رفعاً</option>
-                  <option value="date_asc">الأقدم رفعاً</option>
-                  <option value="size_desc">حجم الملف (الأكبر أولاً)</option>
-                  <option value="size_asc">حجم الملف (الأصغر أولاً)</option>
-                  <option value="title_asc">أبجدياً (أ-ي)</option>
-                  <option value="version_desc">رقم الإصدار (الأحدث)</option>
-                </select>
-              </div>
-            )}
-          </div>
-
-          {/* Row 2: Quick Presets */}
+        filterSections={[
+          {
+            id: 'standards',
+            label: 'المعايير الوطنية',
+            mode: 'multi',
+            searchable: true,
+            selectedValues: selectedStandardIds.map(String),
+            onChange: (vals) => setSelectedStandardIds(vals.map(Number)),
+            options: STANDARD_OPTIONS.map((opt) => ({
+              value: String(opt.id),
+              label: opt.label,
+            })),
+          },
+          {
+            id: 'formats',
+            label: 'صيغ الملفات',
+            mode: 'multi',
+            selectedValues: selectedFormats,
+            onChange: setSelectedFormats,
+            options: FORMAT_OPTIONS.map((f) => ({ value: f.key, label: f.label })),
+          },
+          {
+            id: 'types',
+            label: 'تصنيفات الوثائق',
+            mode: 'multi',
+            selectedValues: selectedDocumentTypes,
+            onChange: setSelectedDocumentTypes,
+            options: DOC_TYPE_OPTIONS.map((t) => ({ value: t.key, label: t.label })),
+          },
+          {
+            id: 'linkStatus',
+            label: 'حالة الربط بالمؤشرات',
+            mode: 'single',
+            selectedValues: linkFilter === 'all' ? [] : [linkFilter],
+            onChange: (vals) => setLinkFilter((vals[0] as 'all' | 'linked' | 'unlinked') ?? 'all'),
+            options: [
+              { value: 'linked', label: 'مرتبطة بمؤشرات' },
+              { value: 'unlinked', label: 'غير مرتبطة بأي مؤشر' },
+            ],
+          },
+        ]}
+        quickToggles={[
+          {
+            id: 'needsReplacement',
+            label: `بحاجة لتحديث (${stats.needsReplacement})`,
+            active: needsReplacementOnly,
+            onToggle: () => setNeedsReplacementOnly((p) => !p),
+            count: stats.needsReplacement,
+          },
+        ]}
+        sortOptions={[
+          { key: 'standard', label: 'الترتيب المعياري', defaultDirection: 'asc' },
+          { key: 'date', label: 'تاريخ الرفع', defaultDirection: 'desc' },
+          { key: 'size', label: 'حجم الملف', defaultDirection: 'desc' },
+          { key: 'title', label: 'عنوان الشاهد (أبجدياً)', defaultDirection: 'asc' },
+          { key: 'version', label: 'رقم الإصدار', defaultDirection: 'desc' },
+        ]}
+        sortKey={sortField}
+        sortDirection={sortDirection}
+        onSortChange={(key, dir) => {
+          setSortField(key as SortField);
+          setSortDirection(dir);
+        }}
+        extraActions={
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '11px', color: '#64748B', fontWeight: 700 }}>مرشحات سريعة:</span>
-            <button
-              type="button"
-              onClick={() => {
-                setSearchTerm('');
-                setSelectedStandardIds([]);
-                setSelectedFormats([]);
-                setSelectedDocumentTypes([]);
-                setLinkFilter('all');
-                setNeedsReplacementOnly(false);
-              }}
-              style={{
-                padding: '3px 9px',
-                borderRadius: '8px',
-                fontSize: '11px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                border: selectedStandardIds.length === 0 && selectedFormats.length === 0 && selectedDocumentTypes.length === 0 && linkFilter === 'all' && !needsReplacementOnly && !searchTerm ? '1px solid var(--brand-primary)' : '1px solid #E2E8F0',
-                backgroundColor: selectedStandardIds.length === 0 && selectedFormats.length === 0 && selectedDocumentTypes.length === 0 && linkFilter === 'all' && !needsReplacementOnly && !searchTerm ? 'var(--brand-soft)' : '#FFFFFF',
-                color: selectedStandardIds.length === 0 && selectedFormats.length === 0 && selectedDocumentTypes.length === 0 && linkFilter === 'all' && !needsReplacementOnly && !searchTerm ? 'var(--brand-text)' : '#64748B',
-              }}
-            >
-              الكل ({evidences.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedStandardIds([]);
-                setSelectedFormats([]);
-                setSelectedDocumentTypes([]);
-                setNeedsReplacementOnly(false);
-                setLinkFilter('unlinked');
-              }}
-              style={{
-                padding: '3px 9px',
-                borderRadius: '8px',
-                fontSize: '11px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                border: linkFilter === 'unlinked' ? '1px solid #D97706' : '1px solid #E2E8F0',
-                backgroundColor: linkFilter === 'unlinked' ? '#FFFBEB' : '#FFFFFF',
-                color: linkFilter === 'unlinked' ? '#92400E' : '#64748B',
-              }}
-            >
-              غير مرتبطة بأي مؤشر
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedStandardIds([]);
-                setSelectedDocumentTypes([]);
-                setLinkFilter('all');
-                setNeedsReplacementOnly(false);
-                setSelectedFormats(['pdf']);
-              }}
-              style={{
-                padding: '3px 9px',
-                borderRadius: '8px',
-                fontSize: '11px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                border: selectedFormats.length === 1 && selectedFormats[0] === 'pdf' ? '1px solid #DC2626' : '1px solid #E2E8F0',
-                backgroundColor: selectedFormats.length === 1 && selectedFormats[0] === 'pdf' ? '#FEF2F2' : '#FFFFFF',
-                color: selectedFormats.length === 1 && selectedFormats[0] === 'pdf' ? '#991B1B' : '#64748B',
-              }}
-            >
-              ملفات PDF
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedStandardIds([]);
-                setSelectedFormats([]);
-                setSelectedDocumentTypes([]);
-                setLinkFilter('all');
-                setNeedsReplacementOnly(true);
-              }}
-              style={{
-                padding: '3px 9px',
-                borderRadius: '8px',
-                fontSize: '11px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                border: needsReplacementOnly ? '1px solid #D97706' : '1px solid #E2E8F0',
-                backgroundColor: needsReplacementOnly ? '#FEF3C7' : '#FFFFFF',
-                color: needsReplacementOnly ? '#92400E' : '#64748B',
-              }}
-            >
-              بحاجة لتحديث / استبدال ({stats.needsReplacement})
-            </button>
-          </div>
-
-          {/* Row 3: Active Filter Chips */}
-          {(searchTerm || selectedStandardIds.length > 0 || selectedFormats.length > 0 || selectedDocumentTypes.length > 0 || linkFilter !== 'all' || needsReplacementOnly) && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', paddingTop: '6px', borderTop: '1px dashed #E2E8F0' }}>
-              <span style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>الفلاتر النشطة:</span>
-              {searchTerm && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '8px', backgroundColor: '#F1F5F9', border: '1px solid #CBD5E1', fontSize: '11px', color: '#334155' }}>
-                  بحث: &quot;{searchTerm}&quot;
-                  <X size={11} style={{ cursor: 'pointer' }} onClick={() => setSearchTerm('')} />
-                </span>
-              )}
-              {selectedStandardIds.map((sid) => (
-                <span key={sid} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '8px', backgroundColor: 'var(--brand-soft)', border: '1px solid var(--brand-border)', fontSize: '11px', color: 'var(--brand-text)', fontWeight: 700 }}>
-                  {STANDARD_OPTIONS.find((s) => s.id === sid)?.code || `STD-${sid}`}
-                  <X size={11} style={{ cursor: 'pointer' }} onClick={() => setSelectedStandardIds((prev) => prev.filter((id) => id !== sid))} />
-                </span>
-              ))}
-              {selectedFormats.map((fmt) => (
-                <span key={fmt} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '8px', backgroundColor: 'var(--brand-soft)', border: '1px solid var(--brand-border)', fontSize: '11px', color: 'var(--brand-text)', fontWeight: 700 }}>
-                  {FORMAT_OPTIONS.find((f) => f.key === fmt)?.label || fmt}
-                  <X size={11} style={{ cursor: 'pointer' }} onClick={() => setSelectedFormats((prev) => prev.filter((k) => k !== fmt))} />
-                </span>
-              ))}
-              {selectedDocumentTypes.map((type) => (
-                <span key={type} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '8px', backgroundColor: 'var(--brand-soft)', border: '1px solid var(--brand-border)', fontSize: '11px', color: 'var(--brand-text)', fontWeight: 700 }}>
-                  {DOC_TYPE_OPTIONS.find((t) => t.key === type)?.label || type}
-                  <X size={11} style={{ cursor: 'pointer' }} onClick={() => setSelectedDocumentTypes((prev) => prev.filter((t) => t !== type))} />
-                </span>
-              ))}
-              {linkFilter !== 'all' && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '8px', backgroundColor: '#FFFBEB', border: '1px solid #FDE68A', fontSize: '11px', color: '#92400E', fontWeight: 700 }}>
-                  {linkFilter === 'unlinked' ? 'غير مرتبطة' : 'مرتبطة'}
-                  <X size={11} style={{ cursor: 'pointer' }} onClick={() => setLinkFilter('all')} />
-                </span>
-              )}
-              {needsReplacementOnly && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '8px', backgroundColor: '#FEF3C7', border: '1px solid #FDE68A', fontSize: '11px', color: '#92400E', fontWeight: 700 }}>
-                  بحاجة لتحديث
-                  <X size={11} style={{ cursor: 'pointer' }} onClick={() => setNeedsReplacementOnly(false)} />
-                </span>
-              )}
+            <div style={{ display: 'flex', backgroundColor: '#F1F5F9', borderRadius: '8px', padding: '3px' }}>
               <button
                 type="button"
-                onClick={() => {
-                  setSearchTerm('');
-                  setSelectedStandardIds([]);
-                  setSelectedFormats([]);
-                  setSelectedDocumentTypes([]);
-                  setLinkFilter('all');
-                  setNeedsReplacementOnly(false);
+                onClick={() => setViewMode('table')}
+                style={{
+                  padding: '6px 10px',
+                  borderRadius: '8px',
+                  backgroundColor: viewMode === 'table' ? '#FFFFFF' : 'transparent',
+                  color: viewMode === 'table' ? 'var(--brand-primary)' : '#64748B',
+                  border: 'none',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
                 }}
+                title="عرض كجدول"
+              >
+                <TableIcon size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('grid')}
+                style={{
+                  padding: '6px 10px',
+                  borderRadius: '8px',
+                  backgroundColor: viewMode === 'grid' ? '#FFFFFF' : 'transparent',
+                  color: viewMode === 'grid' ? 'var(--brand-primary)' : '#64748B',
+                  border: 'none',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+                title="عرض كبطاقات"
+              >
+                <LayoutGrid size={16} />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '7px 12px',
+                borderRadius: '8px',
+                backgroundColor: '#FFFFFF',
+                color: '#475569',
+                border: '1px solid #CBD5E1',
+                fontSize: '12px',
+                fontWeight: 600,
+                cursor: isRefreshing ? 'wait' : 'pointer',
+              }}
+              title="تحديث قائمة الشواهد والأدلة"
+            >
+              <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} />
+              <span>تحديث</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleExportExcel}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '7px 12px',
+                borderRadius: '8px',
+                backgroundColor: '#F8FAFC',
+                color: '#334155',
+                border: '1px solid #CBD5E1',
+                fontSize: '12px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              <Download size={14} />
+              <span>Excel</span>
+            </button>
+
+            {!effectiveReadOnly ? (
+              <button
+                type="button"
+                onClick={() => handleOpenUpload()}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '8px 14px',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--brand-primary)',
+                  color: '#FFFFFF',
+                  fontSize: '12.5px',
+                  fontWeight: 700,
+                  border: 'none',
+                  cursor: 'pointer',
+                  boxShadow: 'var(--brand-glow)',
+                }}
+              >
+                <UploadCloud size={15} />
+                <span>رفع شاهد جديد</span>
+              </button>
+            ) : (
+              <div
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '3px',
-                  padding: '2px 8px',
+                  gap: '6px',
+                  padding: '7px 12px',
                   borderRadius: '8px',
-                  backgroundColor: '#FEF2F2',
-                  border: '1px solid #FECACA',
-                  color: '#DC2626',
-                  fontSize: '11px',
+                  backgroundColor: '#FEF3C7',
+                  border: '1px solid #FCD34D',
+                  color: '#92400E',
+                  fontSize: '11.5px',
                   fontWeight: 700,
-                  cursor: 'pointer',
                 }}
-                title="مسح كافة الفلاتر"
+                title="رفع وتعديل الشواهد محصور بمقيم المدرسة المعتمد"
               >
-                <RotateCcw size={11} />
-                مسح الكل
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* View Mode & Actions */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          {/* Switch Grid/Table */}
-          <div style={{ display: 'flex', backgroundColor: '#F1F5F9', borderRadius: '8px', padding: '3px' }}>
-            <button
-              onClick={() => setViewMode('table')}
-              style={{
-                padding: '6px 10px',
-                borderRadius: '8px',
-                backgroundColor: viewMode === 'table' ? '#FFFFFF' : 'transparent',
-                color: viewMode === 'table' ? 'var(--brand-primary)' : '#64748B',
-                border: 'none',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-              title="عرض كجدول"
-            >
-              <TableIcon size={16} />
-            </button>
-            <button
-              onClick={() => setViewMode('grid')}
-              style={{
-                padding: '6px 10px',
-                borderRadius: '8px',
-                backgroundColor: viewMode === 'grid' ? '#FFFFFF' : 'transparent',
-                color: viewMode === 'grid' ? 'var(--brand-primary)' : '#64748B',
-                border: 'none',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-              title="عرض كبطاقات"
-            >
-              <LayoutGrid size={16} />
-            </button>
+                <Lock size={13} />
+                <span>وضع استعراض الشواهد</span>
+              </div>
+            )}
           </div>
-
-          <button
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '8px 12px',
-              borderRadius: '8px',
-              backgroundColor: '#FFFFFF',
-              color: '#475569',
-              border: '1px solid #CBD5E1',
-              fontSize: '12.5px',
-              fontWeight: 600,
-              cursor: isRefreshing ? 'wait' : 'pointer',
-            }}
-            title="تحديث قائمة الشواهد والأدلة"
-          >
-            <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} />
-            تحديث
-          </button>
-
-          <button
-            onClick={handleExportExcel}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '8px 14px',
-              borderRadius: '8px',
-              backgroundColor: '#F8FAFC',
-              color: '#334155',
-              border: '1px solid #CBD5E1',
-              fontSize: '12.5px',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            <Download size={14} />
-            تصدير Excel (.xlsx)
-          </button>
-
-          {!effectiveReadOnly ? (
-            <button
-              onClick={() => handleOpenUpload()}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '8px 16px',
-                borderRadius: '8px',
-                backgroundColor: 'var(--brand-primary)',
-                color: '#FFFFFF',
-                fontSize: '13px',
-                fontWeight: 700,
-                border: 'none',
-                cursor: 'pointer',
-                boxShadow: 'var(--brand-glow)',
-              }}
-            >
-              <UploadCloud size={16} />
-              رفع شاهد جديد
-            </button>
-          ) : (
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '7px 14px',
-                borderRadius: '8px',
-                backgroundColor: '#FEF3C7',
-                border: '1px solid #FCD34D',
-                color: '#92400E',
-                fontSize: '12px',
-                fontWeight: 700,
-              }}
-              title="رفع وتعديل الشواهد محصور بمقيم المدرسة المعتمد"
-            >
-              <Lock size={13} />
-              <span>وضع استعراض الشواهد</span>
-            </div>
-          )}
-        </div>
-      </div>
+        }
+      />
 
       {/* 3. Evidences Presentation (Table or Grid) */}
       <EvidencePresentationSection

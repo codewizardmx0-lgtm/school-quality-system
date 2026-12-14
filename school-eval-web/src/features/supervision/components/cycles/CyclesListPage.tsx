@@ -13,7 +13,6 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Calendar,
   Layers,
-  Search,
   CheckCircle2,
   Clock,
   ArrowRight,
@@ -21,7 +20,6 @@ import {
   Building2,
   Copy,
   BarChart3,
-  X,
   Loader2,
   Edit3,
   Lock,
@@ -34,9 +32,12 @@ import { supervisionApi } from '../../api/supervisionApi';
 import { useAuth } from '../../../auth/AuthContext';
 import { EmptySupervisionState } from '../common/EmptySupervisionState';
 import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 import { CycleFormTab, type FormMode } from './CycleFormTab';
 import { ParticipatingSchoolsModal } from './ParticipatingSchoolsModal';
 import { CloseCycleModal } from './CloseCycleModal';
+import { ToastNotification } from '../../../admin/components/common/ToastNotification';
+import { useToast } from '../../../admin/components/common/useToast';
 import type {
   SupervisionScreenKey,
   CycleLaunchPayload,
@@ -87,6 +88,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
   onNavigate,
 }) => {
   const { user } = useAuth();
+  const { toasts, addToast, dismissToast } = useToast();
   const userGov = user?.governorate || null;
   const isCentralSupervisor = !userGov;
 
@@ -153,8 +155,9 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
           version: ver
             ? {
                 versionId: Number(ver.versionId ?? ver.version_id ?? 0),
-                versionName: String(ver.versionName ?? ver.version_name ?? 'الإصدار المعتمد'),
-                versionNumber: String(ver.versionNumber ?? ver.version_number ?? '1.0.0'),
+                versionNo: (ver.versionNo ?? ver.version_no) ? String(ver.versionNo ?? ver.version_no) : undefined,
+                versionName: String(ver.versionName ?? ver.version_name ?? ver.sourceDescription ?? ver.source_description ?? 'الإصدار المعتمد'),
+                versionNumber: String(ver.versionNo ?? ver.version_no ?? ver.versionNumber ?? ver.version_number ?? '1.0.0'),
               }
             : undefined,
           participatingSchools: mapSchools(c.participatingSchools),
@@ -629,93 +632,30 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
             </div>
           </div>
 
-          {/* شريط الفلاتر والبحث في الجدول */}
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '12px',
-              border: '1px solid #E2E8F0',
-              padding: '16px 20px',
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '14px',
-              boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
+          {/* شريط الفلاتر والبحث والفرز الموحد */}
+          <UnifiedFilterSortBar
+            searchValue={searchTerm}
+            onSearchChange={setSearchTerm}
+            searchPlaceholder="ابحث باسم الدورة، العام الدراسي، النطاق الجغرافي، أو الإصدار..."
+            totalResultsCount={filteredCycles.length}
+            onResetAll={() => {
+              setSearchTerm('');
+              setStatusFilter('all');
             }}
-          >
-            {/* البحث السريع */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                backgroundColor: '#F8FAFC',
-                border: '1px solid #CBD5E1',
-                borderRadius: '8px',
-                padding: '8px 12px',
-                width: '100%',
-                maxWidth: '380px',
-              }}
-            >
-              <Search size={16} color="#94A3B8" />
-              <input
-                type="text"
-                placeholder="ابحث باسم الدورة، العام الدراسي، أو الإصدار..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                style={{
-                  border: 'none',
-                  backgroundColor: 'transparent',
-                  outline: 'none',
-                  fontSize: '13px',
-                  color: '#0F172A',
-                  width: '100%',
-                }}
-              />
-              {searchTerm && (
-                <button
-                  type="button"
-                  onClick={() => setSearchTerm('')}
-                  style={{ border: 'none', backgroundColor: 'transparent', cursor: 'pointer', padding: 0 }}
-                >
-                  <X size={14} color="#94A3B8" />
-                </button>
-              )}
-            </div>
-
-            {/* فلاتر الحالة */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748B' }}>الحالة:</span>
-              {[
-                { id: 'all', label: 'الكل' },
-                { id: 'active', label: 'نشطة وجارية' },
-                { id: 'closed', label: 'مؤرشفة' },
-              ].map((filter) => {
-                const isSelected = statusFilter === filter.id;
-                return (
-                  <button
-                    key={filter.id}
-                    type="button"
-                    onClick={() => setStatusFilter(filter.id)}
-                    style={{
-                      padding: '6px 12px',
-                      borderRadius: '8px',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      border: isSelected ? '1px solid var(--brand-primary)' : '1px solid #E2E8F0',
-                      backgroundColor: isSelected ? 'var(--brand-soft)' : '#FFFFFF',
-                      color: isSelected ? 'var(--brand-primary-hover)' : '#64748B',
-                      transition: 'all 0.15s ease',
-                    }}
-                  >
-                    {filter.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+            filterSections={[
+              {
+                id: 'status',
+                label: 'حالة الدورة',
+                mode: 'single',
+                selectedValues: statusFilter === 'all' ? [] : [statusFilter],
+                onChange: (vals) => setStatusFilter(vals[0] ?? 'all'),
+                options: [
+                  { value: 'active', label: 'نشطة وجارية', count: cycles.filter((c) => c.status === 'Active').length },
+                  { value: 'closed', label: 'مؤرشفة ومغلقة', count: cycles.filter((c) => c.status === 'Closed').length },
+                ],
+              },
+            ]}
+          />
 
           {/* شريط تنبيه العد التنازلي عند اقتراب انتهاء الدورة النشطة (<= 7 أيام) */}
           {activeCycle && kpiStats.daysRemaining <= 7 && (
@@ -893,7 +833,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                               </span>
                             </div>
                             <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>
-                              رقم الإصدار: {cycle.version?.versionNumber || '1.0.0'} (مُقر نظامياً)
+                              رقم الإصدار: {cycle.version?.versionNo || cycle.version?.versionNumber || '1.0.0'} (مُقر نظامياً)
                             </div>
                           </td>
 
@@ -1126,6 +1066,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
           selectedEditCycleId={selectedEditCycleId}
           prefillData={prefillData}
           onSuccess={fetchCycles}
+          onLaunchToast={(message) => addToast('success', message)}
           onRequestCloseCycle={handleRequestCloseCycle}
           onSwitchToListTab={() => setActiveTab('list')}
         />
@@ -1163,6 +1104,8 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
         onCancel={() => setCycleToClose(null)}
         onConfirm={handleConfirmCloseCycle}
       />
+
+      <ToastNotification toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 };

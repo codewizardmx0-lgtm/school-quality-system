@@ -117,7 +117,24 @@ export const StandardsProgressBar: React.FC<StandardsProgressBarProps> = ({
                   <span style={{ fontSize: '13px', fontWeight: 800, color: barColor, minWidth: '40px', textAlign: 'left' }}>
                     {std.percentage}%
                   </span>
-                  {onSelectStandard && <ChevronLeft size={16} color="#94A3B8" />}
+                  {onSelectStandard && (
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '3px',
+                        fontSize: '11px',
+                        fontWeight: 800,
+                        color: 'var(--brand-primary)',
+                        backgroundColor: 'var(--brand-soft)',
+                        padding: '2px 8px',
+                        borderRadius: '999px',
+                      }}
+                    >
+                      <span>عرض التفاصيل</span>
+                      <ChevronLeft size={13} />
+                    </span>
+                  )}
                 </div>
               </div>
 

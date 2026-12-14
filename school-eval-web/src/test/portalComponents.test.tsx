@@ -142,8 +142,7 @@ describe('Portal and Split Components', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('renders PlanSummaryCards and triggers filter status change', () => {
-    const onSelect = vi.fn();
+  it('renders PlanSummaryCards as static non-clickable KPI cards', () => {
     render(
       <PlanSummaryCards
         summary={{
@@ -152,13 +151,12 @@ describe('Portal and Split Components', () => {
           doneActions: 5,
           pendingActions: 3,
         }}
-        filterStatus="ALL"
-        onSelectFilterStatus={onSelect}
       />
     );
 
     expect(screen.getByText('12')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('إجراءات مكتملة بنجاح'));
-    expect(onSelect).toHaveBeenCalledWith('Done');
+    const cardLabel = screen.getByText('إجراءات مكتملة بنجاح');
+    expect(cardLabel).toBeInTheDocument();
+    expect(cardLabel.closest('button')).toBeNull();
   });
 });

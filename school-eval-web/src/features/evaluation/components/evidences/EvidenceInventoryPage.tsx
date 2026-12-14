@@ -10,8 +10,11 @@ import {
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
+  FolderLock,
+  Layers,
 } from 'lucide-react';
 import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
+import { StaticKpiCard } from '../../../../components/ui/StaticKpiCard';
 import { evaluatorApi } from '../../api/evaluatorApi';
 import type {
   EvidenceInventoryData,
@@ -147,119 +150,58 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
 
   return (
     <div style={{ direction: 'rtl', padding: '0 4px' }}>
-      {/* Top Banner / Summary KPIs */}
+      {/* Top Banner / Summary Static KPIs */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
           gap: '14px',
           marginBottom: '20px',
         }}
       >
-        <div
-          style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '12px',
-            padding: '16px',
-            border: '1px solid #e2e8f0',
-            borderRight: '4px solid var(--brand-primary)',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-          }}
-        >
-          <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600, marginBottom: '6px' }}>
-            نسبة استيفاء الشواهد الإجمالية
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 800, color: '#1e293b' }}>
-            {data.overallEvidenceCompletionRate}%
-          </div>
-          <div style={{ fontSize: '11px', color: '#16a34a', marginTop: '4px' }}>
-            حالة السجل: {data.inventoryStatus === 'InProgress' ? 'قيد التوثيق والاستيفاء' : 'مستوفٍ بالكامل'}
-          </div>
-        </div>
+        <StaticKpiCard
+          title="نسبة استيفاء الشواهد الإجمالية"
+          value={`${data.overallEvidenceCompletionRate}%`}
+          subtitle={`حالة السجل: ${data.inventoryStatus === 'InProgress' ? 'قيد التوثيق والاستيفاء' : 'مستوفٍ بالكامل'}`}
+          icon={<Layers size={18} />}
+          accentColor="var(--brand-primary)"
+          borderAccentRight
+        />
 
-        <div
-          onClick={() =>
-            setSelectedStatuses((prev) =>
-              prev.length === 1 && prev[0] === 'sufficient' ? [] : ['sufficient']
-            )
-          }
-          style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '12px',
-            padding: '16px',
-            border:
-              selectedStatuses.length === 1 && selectedStatuses[0] === 'sufficient'
-                ? '2px solid var(--brand-primary)'
-                : '1px solid #e2e8f0',
-            borderRight: '4px solid var(--brand-primary)',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-            cursor: 'pointer',
-          }}
-        >
-          <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600, marginBottom: '6px' }}>
-            مؤشرات مستوفية الشواهد
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 800, color: 'var(--brand-primary)' }}>
-            {summary.indicatorsWithSufficientEvidence}{' '}
-            <span style={{ fontSize: '14px', color: '#94a3b8', fontWeight: 500 }}>
-              من {summary.totalIndicators}
-            </span>
-          </div>
-          <div style={{ fontSize: '11px', color: '#64748b', marginTop: '4px' }}>
-            انقر للتصفية حسب المستوفية
-          </div>
-        </div>
+        <StaticKpiCard
+          title="مؤشرات مستوفية الشواهد"
+          value={summary.indicatorsWithSufficientEvidence}
+          suffix={`من ${summary.totalIndicators}`}
+          subtitle="تمت تغطية متطلباتها الإلزامية بالكامل"
+          icon={<CheckCircle2 size={18} />}
+          accentColor="#059669"
+          iconBgColor="#ECFDF5"
+          iconColor="#059669"
+          valueColor="var(--brand-primary)"
+          borderAccentRight
+        />
 
-        <div
-          onClick={() =>
-            setSelectedStatuses((prev) =>
-              prev.length === 1 && prev[0] === 'missing' ? [] : ['missing']
-            )
-          }
-          style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '12px',
-            padding: '16px',
-            border:
-              selectedStatuses.length === 1 && selectedStatuses[0] === 'missing'
-                ? '2px solid #ef4444'
-                : '1px solid #e2e8f0',
-            borderRight: '4px solid #ef4444',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-            cursor: 'pointer',
-          }}
-        >
-          <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600, marginBottom: '6px' }}>
-            مؤشرات بحاجة لاستكمال الشواهد
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 800, color: '#dc2626' }}>
-            {summary.indicatorsMissingEvidence}
-          </div>
-          <div style={{ fontSize: '11px', color: '#dc2626', marginTop: '4px' }}>
-            انقر للتصفية حسب الناقصة
-          </div>
-        </div>
+        <StaticKpiCard
+          title="مؤشرات بحاجة لاستكمال الشواهد"
+          value={summary.indicatorsMissingEvidence}
+          suffix="مؤشراً"
+          subtitle="استخدم شريط التصفية أدناه لعرضها"
+          icon={<AlertTriangle size={18} />}
+          accentColor="#EF4444"
+          iconBgColor="#FEF2F2"
+          iconColor="#DC2626"
+          valueColor="#DC2626"
+          borderAccentRight
+        />
 
-        <div
-          style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '12px',
-            padding: '16px',
-            border: '1px solid #e2e8f0',
-            borderRight: '4px solid var(--brand-primary)',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-          }}
-        >
-          <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600, marginBottom: '6px' }}>
-            إجمالي الشواهد والوثائق المودعة
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 800, color: 'var(--brand-primary)' }}>
-            {summary.totalEvidencesUploaded}
-          </div>
-          <div style={{ fontSize: '11px', color: '#64748b', marginTop: '4px' }}>
-            {summary.totalValidEvidences} معتمدة | {summary.totalDraftEvidences} مسودة
-          </div>
-        </div>
+        <StaticKpiCard
+          title="إجمالي الشواهد والوثائق المودعة"
+          value={summary.totalEvidencesUploaded}
+          subtitle={`${summary.totalValidEvidences} موثقة | ${summary.totalDraftEvidences} مسودة`}
+          icon={<FolderLock size={18} />}
+          accentColor="var(--brand-primary)"
+          borderAccentRight
+        />
       </div>
 
       {/* Unified Filter & Sort Bar */}

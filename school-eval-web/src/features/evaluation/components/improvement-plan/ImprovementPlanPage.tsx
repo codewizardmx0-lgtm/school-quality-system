@@ -6,6 +6,7 @@ import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog
 import { AddActionModal } from './AddActionModal';
 import { AddPlanModal } from './AddPlanModal';
 import { ActionProgressModal } from './ActionProgressModal';
+import { ActionEvidenceModal } from './ActionEvidenceModal';
 import { PlanExplanationsCard } from './PlanExplanationsCard';
 import { MasterPlansSection } from './MasterPlansSection';
 import { PlanSummaryCards } from './PlanSummaryCards';
@@ -83,6 +84,7 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isAddPlanModalOpen, setIsAddPlanModalOpen] = useState(false);
+  const [evidenceModalAction, setEvidenceModalAction] = useState<ImprovementPlanAction | null>(null);
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
   const [filterAreaId, setFilterAreaId] = useState<string>('ALL');
   const [filterPriority, setFilterPriority] = useState<string>('ALL');
@@ -96,6 +98,9 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
   const [isExportingWorkbook, setIsExportingWorkbook] = useState(false);
   const [isCloningVersion, setIsCloningVersion] = useState(false);
   const [showExplanations, setShowExplanations] = useState(false);
+  const [isSidePanelOpen, setIsSidePanelOpen] = useState(false);
+  const [sideContextTab, setSideContextTab] = useState<'plans' | 'notes'>('plans');
+  const [showUnscheduledList, setShowUnscheduledList] = useState(false);
   const [completionRequest, setCompletionRequest] = useState<CompletionRequestData | null>(null);
   const [preselectedAreaId, setPreselectedAreaId] = useState<number | null>(null);
   const [showCloneConfirm, setShowCloneConfirm] = useState(false);
@@ -433,211 +438,21 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
   };
 
   return (
-    <div style={{ padding: '24px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '22px', direction: 'rtl' }}>
+    <div style={{ padding: '20px 24px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '16px', direction: 'rtl' }}>
       <EvaluationWorkflowStepper currentStage="improvement-plan" onNavigate={onNavigate} />
-      
-      {/* Supervisor Completion Request / Plan Version Status Banner */}
-      {completionRequest && (
-        isLockedByCompletionPermissions ? (
-          <div
-            style={{
-              padding: '16px 20px',
-              borderRadius: '12px',
-              backgroundColor: '#FFFBEB',
-              border: '1.5px solid #FCD34D',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-            }}
-          >
-            <Lock size={22} color="#D97706" />
-            <div>
-              <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: 800, color: '#92400E' }}>
-                خطة التحسين مقفلة أثناء طلب الاستكمال (للقراءة فقط)
-              </h4>
-              <p style={{ margin: '3px 0 0 0', fontSize: '12.5px', color: '#B45309' }}>
-                طلب الاستكمال النشط من المشرف الوزاري ({completionRequest.supervisorName}) لا يتضمن صلاحية ربط أو تعديل خطة التحسين (`link_improvement_plan`).
-              </p>
-            </div>
-          </div>
-        ) : isCurrentVersionActive ? (
-          <div
-            style={{
-              padding: '16px 20px',
-              borderRadius: '12px',
-              backgroundColor: '#F0FDF4',
-              border: '1.5px solid #86EFAC',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '12px',
-              boxShadow: 'var(--brand-glow)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div
-                style={{
-                  width: '40px',
-                  height: '40px',
-                  borderRadius: '10px',
-                  backgroundColor: '#DCFCE7',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'var(--brand-primary)',
-                }}
-              >
-                <CheckCircle2 size={22} />
-              </div>
-              <div>
-                <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: 800, color: '#166534' }}>
-                  طلب استكمال نشط — أنت تعمل الآن على الإصدار الأحدث المستنسخ (v{planData?.versionNumber || 1})
-                </h4>
-                <p style={{ margin: '3px 0 0 0', fontSize: '12.5px', color: '#15803D' }}>
-                  الخطة الحالية مفتوحة للتعديل استجابةً لملاحظات المشرف الوزاري ({completionRequest.supervisorName}). يمكنك استكمال وإضافة الإجراءات التنفيذية لمعالجة الفجوات قبل إعادة الرفع للمراجعة الإشرافية.
-                </p>
-              </div>
-            </div>
-          </div>
-        ) : newerVersion ? (
-          <div
-            style={{
-              padding: '16px 20px',
-              borderRadius: '12px',
-              backgroundColor: 'var(--brand-soft)',
-              border: '1.5px solid var(--brand-border)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '12px',
-              boxShadow: 'var(--brand-glow)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div
-                style={{
-                  width: '40px',
-                  height: '40px',
-                  borderRadius: '10px',
-                  backgroundColor: 'var(--brand-soft-hover)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'var(--brand-primary)',
-                }}
-              >
-                <Lock size={22} />
-              </div>
-              <div>
-                <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: 800, color: 'var(--brand-text)' }}>
-                  نسخة سابقة مؤرشفة — تم استنساخ إصدار أحدث بالفعل (v{newerVersion.versionNumber})
-                </h4>
-                <p style={{ margin: '3px 0 0 0', fontSize: '12.5px', color: 'var(--brand-primary-hover)' }}>
-                  هذه النسخة (v{planData?.versionNumber || 1}) مقفلة ومؤرشفة للقراءة فقط بعد استنساخ الإصدار الجديد لمعالجة ملاحظات المشرف الوزاري ({completionRequest.supervisorName}).
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                switchPlan(newerVersion.planType, newerVersion.planId);
-              }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '9px 18px',
-                borderRadius: '8px',
-                backgroundColor: 'var(--brand-primary)',
-                color: '#FFFFFF',
-                border: 'none',
-                fontSize: '13px',
-                fontWeight: 800,
-                cursor: 'pointer',
-                boxShadow: 'var(--brand-glow)',
-              }}
-            >
-              <GitBranch size={16} />
-              <span>الانتقال إلى النسخة الأحدث (v{newerVersion.versionNumber})</span>
-            </button>
-          </div>
-        ) : (
-          <div
-            style={{
-              padding: '16px 20px',
-              borderRadius: '12px',
-              backgroundColor: '#FFFBEB',
-              border: '1.5px solid #F59E0B',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '12px',
-              boxShadow: '0 2px 8px rgba(245, 158, 11, 0.15)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div
-                style={{
-                  width: '40px',
-                  height: '40px',
-                  borderRadius: '10px',
-                  backgroundColor: '#FEF3C7',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#D97706',
-                }}
-              >
-                <ShieldAlert size={22} />
-              </div>
-              <div>
-                <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: 800, color: '#92400E' }}>
-                  طلب استكمال رسمي من المشرف الوزاري ({completionRequest.supervisorName})
-                </h4>
-                <p style={{ margin: '3px 0 0 0', fontSize: '12.5px', color: '#B45309' }}>
-                  الخطة الحالية مقفلة بعد التسليم السابق. يمكنك الضغط على «إنشاء نسخة جديدة (v{(planData?.versionNumber || 1) + 1})» لاستنساخ الخطة ومتابعة التعديلات المطلوبة.
-                </p>
-              </div>
-            </div>
-            {!isPrincipal && (
-              <button
-                type="button"
-                onClick={handleCloneVersion}
-                disabled={isCloningVersion}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '9px 18px',
-                  borderRadius: '8px',
-                  backgroundColor: '#D97706',
-                  color: '#FFFFFF',
-                  border: 'none',
-                  fontSize: '13px',
-                  fontWeight: 800,
-                  cursor: isCloningVersion ? 'not-allowed' : 'pointer',
-                  boxShadow: 'var(--brand-glow)',
-                }}
-              >
-                <GitBranch size={16} />
-                <span>{isCloningVersion ? 'جاري الاستنساخ...' : `إنشاء نسخة جديدة (v${(planData?.versionNumber || 1) + 1})`}</span>
-              </button>
-            )}
-          </div>
-        )
-      )}
 
-      {/* ReadOnly banner for archived/submitted plans without completion request */}
-      {!completionRequest && (planData?.status === 'Archived' || planData?.status === 'Submitted') && (
+      {/* شريط الحالة الموحد المضغوط (يدمج تنبيه الاستكمال + حالة النسخة والقفل في صف واحد) */}
+      {(completionRequest || planData?.status === 'Archived' || planData?.status === 'Submitted') && (
         <div
           style={{
-            padding: '14px 18px',
-            borderRadius: '10px',
-            backgroundColor: '#F8FAFC',
-            border: '1.5px solid #CBD5E1',
+            padding: '12px 18px',
+            borderRadius: '12px',
+            backgroundColor: completionRequest
+              ? (isLockedByCompletionPermissions ? '#FFFBEB' : isCurrentVersionActive ? '#F0FDF4' : '#FFFBEB')
+              : '#F8FAFC',
+            border: completionRequest
+              ? `1px solid ${isLockedByCompletionPermissions || !isCurrentVersionActive ? '#FCD34D' : '#86EFAC'}`
+              : '1px solid #CBD5E1',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -645,42 +460,102 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
             gap: '12px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Lock size={18} color="#64748B" />
-            <span style={{ fontSize: '13px', color: '#475569', fontWeight: 600 }}>
-              {planData?.status === 'Archived'
-                ? '🔒 هذه النسخة من خطة التحسين مؤرشفة كمرجع تاريخي للقراءة فقط.'
-                : '📤 هذه الخطة مرفوعة للمراجعة الإشرافية ومقفلة عن التعديل.'}
-            </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: '1 1 320px' }}>
+            {completionRequest ? (
+              isCurrentVersionActive && !isLockedByCompletionPermissions ? (
+                <CheckCircle2 size={18} color="var(--brand-primary)" />
+              ) : (
+                <ShieldAlert size={18} color="#D97706" />
+              )
+            ) : (
+              <Lock size={17} color="#64748B" />
+            )}
+            <div style={{ fontSize: '12.5px', lineHeight: 1.45, color: '#0F172A' }}>
+              {completionRequest ? (
+                isLockedByCompletionPermissions ? (
+                  <>
+                    <strong>خطة التحسين مقفلة أثناء الاستكمال:</strong>{' '}
+                    <span style={{ color: '#92400E' }}>
+                      طلب المشرف ({completionRequest.supervisorName}) لا يشمل صلاحية تعديل الخطة.
+                    </span>
+                  </>
+                ) : isCurrentVersionActive ? (
+                  <>
+                    <strong>طلب استكمال نشط — الإصدار المستنسخ (v{planData?.versionNumber || 1}):</strong>{' '}
+                    <span style={{ color: '#15803D' }}>مفتوح للتعديل استجابةً لملاحظات ({completionRequest.supervisorName}).</span>
+                  </>
+                ) : newerVersion ? (
+                  <>
+                    <strong>نسخة مؤرشفة (v{planData?.versionNumber || 1}):</strong>{' '}
+                    <span style={{ color: '#475569' }}>تم استنساخ إصدار أحدث (v{newerVersion.versionNumber}).</span>
+                  </>
+                ) : (
+                  <>
+                    <strong>طلب استكمال من ({completionRequest.supervisorName}):</strong>{' '}
+                    <span style={{ color: '#92400E' }}>هذه النسخة مقفلة؛ أنشئ نسخة جديدة لاستكمال التعديلات.</span>
+                  </>
+                )
+              ) : (
+                <span style={{ color: '#475569', fontWeight: 600 }}>
+                  {planData?.status === 'Archived'
+                    ? 'نسخة مؤرشفة تاريخياً (للقراءة فقط).'
+                    : 'خطة مرفوعة للمراجعة الإشرافية ومقفلة عن التعديل.'}
+                </span>
+              )}
+            </div>
           </div>
-          {newerVersion && (
-            <button
-              type="button"
-              onClick={() => {
-                switchPlan(newerVersion.planType, newerVersion.planId);
-              }}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '6px 14px',
-                borderRadius: '8px',
-                backgroundColor: 'var(--brand-primary)',
-                color: '#FFFFFF',
-                border: 'none',
-                fontSize: '12px',
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
-            >
-              <GitBranch size={14} />
-              الانتقال للنسخة الأحدث (v{newerVersion.versionNumber})
-            </button>
-          )}
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            {newerVersion && (
+              <button
+                type="button"
+                onClick={() => switchPlan(newerVersion.planType, newerVersion.planId)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '6px 13px',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--brand-primary)',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                <GitBranch size={14} />
+                <span>الانتقال للنسخة الأحدث (v{newerVersion.versionNumber})</span>
+              </button>
+            )}
+            {completionRequest && !isLockedByCompletionPermissions && !isCurrentVersionActive && !newerVersion && !isPrincipal && (
+              <button
+                type="button"
+                onClick={handleCloneVersion}
+                disabled={isCloningVersion}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '7px 14px',
+                  borderRadius: '8px',
+                  backgroundColor: '#D97706',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  fontSize: '12px',
+                  fontWeight: 800,
+                  cursor: isCloningVersion ? 'not-allowed' : 'pointer',
+                }}
+              >
+                <GitBranch size={14} />
+                <span>{isCloningVersion ? 'جاري الاستنساخ...' : `إنشاء نسخة جديدة (v${(planData?.versionNumber || 1) + 1})`}</span>
+              </button>
+            )}
+          </div>
         </div>
       )}
 
-      {/* 0. Top Plan Type Tabs & Selector */}
+      {/* 0. Top Plan Type Tabs + Smart Info Popover (?) */}
       <div
         style={{
           display: 'flex',
@@ -688,133 +563,65 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
           alignItems: 'center',
           flexWrap: 'wrap',
           gap: '12px',
-          borderBottom: '2px solid #E2E8F0',
-          paddingBottom: '14px',
+          borderBottom: '1px solid #E2E8F0',
+          paddingBottom: '12px',
+          position: 'relative',
         }}
       >
-        <UnifiedTabs
-          activeId={selectedPlanType}
-          onChange={(tabId) => switchPlan(tabId as PlanType, null)}
-          items={planTypeTabs.map((tab) => ({
-            id: tab.id,
-            label: tab.label,
-          }))}
-        />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <UnifiedTabs
+            activeId={selectedPlanType}
+            onChange={(tabId) => switchPlan(tabId as PlanType, null)}
+            items={planTypeTabs.map((tab) => ({
+              id: tab.id,
+              label: tab.label,
+            }))}
+          />
 
-        <button
-          type="button"
-          onClick={() => setShowExplanations(!showExplanations)}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '7px 14px',
-            borderRadius: '8px',
-            backgroundColor: '#F8FAFC',
-            border: '1px solid #CBD5E1',
-            color: '#334155',
-            fontSize: '12px',
-            fontWeight: 700,
-            cursor: 'pointer',
-          }}
-        >
-          <BookOpen size={14} style={{ color: 'var(--brand-primary)' }} />
-          <span>دليل مسارات الخطط الموثقة</span>
-          {showExplanations ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-        </button>
-      </div>
-
-      {/* Institutional Explanations Card */}
-      <PlanExplanationsCard visible={showExplanations} />
-
-      {/* Master Plans Table (Prototype Parity) */}
-      <MasterPlansSection
-        plansList={plansList}
-        tabPlansList={tabPlansList}
-        planData={planData}
-        summary={summary}
-        isMasterTableExpanded={isMasterTableExpanded}
-        onToggleExpand={setIsMasterTableExpanded}
-        onRefreshPlansList={refreshPlansList}
-        onSwitchPlan={switchPlan}
-      />
-
-      {/* 1. Header & Actions for Current Plan */}
-      <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: '14px',
-          padding: '24px',
-          border: '1px solid #E2E8F0',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '16px',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div
-            style={{
-              width: '46px',
-              height: '46px',
-              borderRadius: '12px',
-              backgroundColor: 'var(--brand-soft)',
-              color: 'var(--brand-primary)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Target size={24} />
-          </div>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-                {planData?.title || 'خطة التحسين والتطوير المدرسي'}
-              </h2>
-              {planData?.versionNumber && (
-                <span
-                  style={{
-                    padding: '2px 8px',
-                    borderRadius: '12px',
-                    backgroundColor: 'var(--brand-soft)',
-                    color: 'var(--brand-text)',
-                    fontSize: '11px',
-                    fontWeight: 800,
-                    border: '1px solid var(--brand-border)',
-                  }}
-                >
-                  v{planData.versionNumber}
-                </span>
-              )}
-              {planData?.versionTag && (
-                <span
-                  style={{
-                    padding: '2px 8px',
-                    borderRadius: '8px',
-                    backgroundColor: 'var(--brand-soft)',
-                    color: 'var(--brand-primary-hover)',
-                    fontSize: '11px',
-                    fontWeight: 700,
-                  }}
-                >
-                  {planData.versionTag}
-                </span>
-              )}
-            </div>
-            <div style={{ fontSize: '12.5px', color: '#64748B', marginTop: '4px', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-              <span>الفترة: {planData?.startDate || '2026-10-01'} إلى {planData?.endDate || '2027-03-31'}</span>
-              <span>•</span>
-              <span style={{ color: planData?.status === 'Active' ? 'var(--brand-primary)' : 'var(--brand-primary)', fontWeight: 700 }}>
-                الحالة: {planData?.status === 'Active' ? 'نشطة ومعتمدة للمتابعة' : planData?.status === 'Submitted' ? 'مرفوعة للمراجعة الوزارية' : planData?.status === 'Archived' ? 'نسخة سابقة مؤرشفة (للقراءة فقط)' : 'مسودة'}
-              </span>
-            </div>
+          <div style={{ position: 'relative' }}>
+            <button
+              type="button"
+              onClick={() => setShowExplanations((p) => !p)}
+              title="شرح أنواع الخطط الثلاث"
+              aria-label="شرح أنواع الخطط الثلاث"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '5px',
+                padding: '6px 10px',
+                borderRadius: '999px',
+                backgroundColor: showExplanations ? 'var(--brand-soft)' : '#F8FAFC',
+                border: `1px solid ${showExplanations ? 'var(--brand-primary)' : '#CBD5E1'}`,
+                color: showExplanations ? 'var(--brand-primary)' : '#475569',
+                fontSize: '11.5px',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              <BookOpen size={13} />
+              <span>؟</span>
+            </button>
+            {showExplanations && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 'calc(100% + 8px)',
+                  right: 0,
+                  zIndex: 60,
+                  width: 'min(760px, 90vw)',
+                  boxShadow: '0 16px 36px rgba(15, 23, 42, 0.16)',
+                  borderRadius: '14px',
+                }}
+              >
+                <PlanExplanationsCard visible={true} />
+              </div>
+            )}
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+        {/* Action Toolbar */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <button
             type="button"
             onClick={async () => {
@@ -825,43 +632,41 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '6px',
-              padding: '9px 14px',
+              gap: '5px',
+              padding: '7px 12px',
               borderRadius: '8px',
               backgroundColor: '#FFFFFF',
               color: '#334155',
               border: '1px solid #CBD5E1',
-              fontSize: '13px',
+              fontSize: '12px',
               fontWeight: 600,
               cursor: 'pointer',
             }}
-            title="تحديث بيانات الخطة والإجراءات"
           >
-            <RefreshCw size={15} />
-            تحديث
+            <RefreshCw size={14} />
+            <span>تحديث</span>
           </button>
 
           <button
+            type="button"
             onClick={handleExportUnifiedWorkbook}
             disabled={isExportingWorkbook}
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '6px',
-              padding: '9px 16px',
+              gap: '5px',
+              padding: '7px 12px',
               borderRadius: '8px',
               backgroundColor: 'var(--brand-soft)',
               color: 'var(--brand-primary-hover)',
               border: '1px solid var(--brand-border)',
-              fontSize: '13px',
+              fontSize: '12px',
               fontWeight: 700,
               cursor: isExportingWorkbook ? 'not-allowed' : 'pointer',
-              opacity: isExportingWorkbook ? 0.7 : 1,
             }}
-            title="تصدير مصنف إكسل رسمي موحد يتضمن 3 أوراق (الخطط، مصفوفة الإجراءات، مقترحات الفجوات)"
           >
-            <FileSpreadsheet size={15} color="var(--brand-primary-hover)" />
-            <span>{isExportingWorkbook ? 'جاري التصدير...' : '📗 تصدير إكسل شامل (المصنف الموحد)'}</span>
+            <FileSpreadsheet size={14} />
+            <span>{isExportingWorkbook ? 'جاري التصدير...' : 'تصدير إكسل موحد'}</span>
           </button>
 
           {!isPlanReadOnly && (
@@ -872,22 +677,22 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '6px',
-                  padding: '9px 16px',
+                  gap: '5px',
+                  padding: '7px 12px',
                   borderRadius: '8px',
                   backgroundColor: 'var(--brand-soft)',
                   color: 'var(--brand-primary-hover)',
                   border: '1px solid var(--brand-border)',
-                  fontSize: '13px',
+                  fontSize: '12px',
                   fontWeight: 700,
                   cursor: 'pointer',
                 }}
               >
-                <FolderPlus size={16} />
-                إنشاء خطة جديدة
+                <FolderPlus size={14} />
+                <span>خطة جديدة</span>
               </button>
-
               <button
+                type="button"
                 onClick={() => {
                   setPreselectedAreaId(null);
                   setIsAddModalOpen(true);
@@ -895,305 +700,352 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '6px',
-                  padding: '9px 18px',
+                  gap: '5px',
+                  padding: '8px 14px',
                   borderRadius: '8px',
                   backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
-                  fontSize: '13px',
+                  fontSize: '12.5px',
                   fontWeight: 700,
                   border: 'none',
                   cursor: 'pointer',
-                  boxShadow: 'var(--brand-glow)',
                 }}
               >
-                <Plus size={16} />
-                إضافة إجراء تنفيذي
+                <Plus size={15} />
+                <span>إضافة إجراء</span>
               </button>
             </>
           )}
         </div>
       </div>
 
-      {/* 2. Summary Cards dynamically recalculating */}
-      <PlanSummaryCards
-        summary={summary}
-        filterStatus={filterStatus}
-        onSelectFilterStatus={setFilterStatus}
-      />
-
-      {/* 2.5 Unscheduled Adopted Areas Alert Banner (شريط تنبيهي: مجالات متبناة بانتظار صياغة إجراءاتها التنفيذية - الخيار ب) */}
-      {areasWithoutActions.length > 0 && (
-        <div
-          data-testid="unscheduled-areas-banner"
-          style={{
-            backgroundColor: '#FFFBEB',
-            border: '1px solid #FCD34D',
-            borderRadius: '14px',
-            padding: '18px 22px',
-            marginBottom: '20px',
-            boxShadow: 'var(--brand-glow)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-              <div
-                style={{
-                  width: '38px',
-                  height: '38px',
-                  borderRadius: '10px',
-                  backgroundColor: '#FEF3C7',
-                  border: '1px solid #FDE68A',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  marginTop: '2px',
-                }}
-              >
-                <AlertTriangle size={20} color="#D97706" />
-              </div>
-              <div>
-                <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 800, color: '#92400E' }}>
-                  يوجد ({areasWithoutActions.length}) مجالات تحسين متبناة بانتظار صياغة إجراءاتها التنفيذية
-                </h4>
-                <p style={{ margin: '4px 0 0', fontSize: '12.5px', color: '#B45309', lineHeight: 1.5 }}>
-                  تم إقرار هذه المجالات من نتائج ومقترحات التقييم الذاتي ولكن لم تُحدد لها بعد مهام أو مسؤولين لتنفيذها ميدانياً. يمكنك صياغة إجراء تنفيذي مباشر لكل مجال لتفعيله ضمن مصفوفة العمل أدناه.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '16px' }}>
-            {areasWithoutActions.map((area) => (
-              <div
-                key={area.areaId}
-                style={{
-                  backgroundColor: '#FFFFFF',
-                  borderRadius: '10px',
-                  border: '1px solid #FDE68A',
-                  padding: '12px 16px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '12px',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: '1 1 340px' }}>
-                  {area.indicatorCode && (
-                    <span
-                      style={{
-                        padding: '3px 8px',
-                        borderRadius: '8px',
-                        backgroundColor: '#F1F5F9',
-                        color: '#334155',
-                        fontSize: '11px',
-                        fontWeight: 800,
-                        border: '1px solid #E2E8F0',
-                        fontFamily: 'monospace',
-                        flexShrink: 0,
-                      }}
-                    >
-                      {area.indicatorCode}
-                    </span>
-                  )}
-                  <div>
-                    <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A' }}>
-                      {area.name}
-                    </div>
-                    {area.description && (
-                      <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
-                        {area.description}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                  {/* شارة الحالة الصريحة للمجال */}
-                  <span
-                    style={{
-                      padding: '4px 10px',
-                      borderRadius: '8px',
-                      fontSize: '11px',
-                      fontWeight: 800,
-                      backgroundColor:
-                        area.status === 'completed'
-                          ? 'var(--brand-soft)'
-                          : area.status === 'in_progress'
-                          ? 'var(--brand-soft)'
-                          : '#FEF3C7',
-                      color:
-                        area.status === 'completed'
-                          ? 'var(--brand-primary)'
-                          : area.status === 'in_progress'
-                          ? 'var(--brand-primary)'
-                          : '#D97706',
-                      border:
-                        area.status === 'completed'
-                          ? '1px solid var(--brand-border)'
-                          : area.status === 'in_progress'
-                          ? '1px solid var(--brand-border)'
-                          : '1px solid #FDE68A',
-                    }}
-                  >
-                    {area.status === 'completed'
-                      ? '✓ مكتمل التنفيذ'
-                      : area.status === 'in_progress'
-                      ? '🔄 قيد التنفيذ'
-                      : '⏳ بانتظار صياغة إجراء'}
-                  </span>
-
-                  <span
-                    style={{
-                      padding: '4px 10px',
-                      borderRadius: '8px',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      backgroundColor:
-                        area.priority === 'High' ? '#FEF2F2' : area.priority === 'Medium' ? 'var(--brand-soft)' : '#F8FAFC',
-                      color:
-                        area.priority === 'High' ? '#DC2626' : area.priority === 'Medium' ? 'var(--brand-primary)' : '#64748B',
-                      border:
-                        area.priority === 'High' ? '1px solid #FECACA' : area.priority === 'Medium' ? '1px solid var(--brand-border)' : '1px solid #E2E8F0',
-                    }}
-                  >
-                    أولوية {area.priority === 'High' ? 'عالية' : area.priority === 'Medium' ? 'متوسطة' : 'منخفضة'}
-                  </span>
-
-                  {!isPlanReadOnly ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPreselectedAreaId(area.areaId);
-                        setIsAddModalOpen(true);
-                      }}
-                      style={{
-                        padding: '7px 14px',
-                        borderRadius: '8px',
-                        backgroundColor: 'var(--brand-primary)',
-                        color: '#FFFFFF',
-                        border: 'none',
-                        fontSize: '12px',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        boxShadow: 'var(--brand-glow)',
-                      }}
-                    >
-                      <Plus size={14} />
-                      <span>صياغة إجراء تنفيذي لهذا المجال</span>
-                    </button>
-                  ) : (
-                    <span
-                      style={{
-                        padding: '6px 12px',
-                        borderRadius: '8px',
-                        backgroundColor: '#FEF3C7',
-                        color: '#92400E',
-                        border: '1px solid #FDE68A',
-                        fontSize: '11.5px',
-                        fontWeight: 700,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                      }}
-                      title="وضع الملاحظة والإقرار: صياغة الإجراءات محصورة بالمقيم المكلّف"
-                    >
-                      <Lock size={12} />
-                      <span>للاطلاع الإداري (بانتظار جدولة المقيم)</span>
-                    </span>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* 3. Actions Management Table */}
+      {/* 1. Compact Active Plan Title Bar */}
       <div
         style={{
           backgroundColor: '#FFFFFF',
-          borderRadius: '14px',
+          borderRadius: '12px',
+          padding: '14px 18px',
           border: '1px solid #E2E8F0',
-          overflow: 'hidden',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '10px',
         }}
       >
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-          <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-            مصفوفة الإجراءات والمسؤوليات الميدانية ({filteredActions.length} إجراء)
-          </h3>
-          <span style={{ fontSize: '12px', color: '#64748B' }}>
-            التغيير في حالة الإجراء يُعيد حساب مؤشرات الخطة فورياً
-          </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <Target size={20} color="var(--brand-primary)" />
+          <h2 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
+            {planData?.title || 'خطة التحسين والتطوير المدرسي'}
+          </h2>
+          {planData?.versionNumber && (
+            <span style={{ padding: '2px 8px', borderRadius: '999px', backgroundColor: 'var(--brand-soft)', color: 'var(--brand-text)', fontSize: '11px', fontWeight: 800 }}>
+              v{planData.versionNumber}
+            </span>
+          )}
         </div>
-
-        {/* شريط أدوات البحث وتصفية الإجراءات وشارات التصفية */}
-        <PlanActionFilterBar
-          actions={actions}
-          sortedCount={sortedActions.length}
-          availableAreasForFilter={availableAreasForFilter}
-          planAreas={planData?.areas}
-          searchActionTerm={searchActionTerm}
-          onSearchActionTermChange={setSearchActionTerm}
-          filterAreaId={filterAreaId}
-          onFilterAreaIdChange={setFilterAreaId}
-          filterPriority={filterPriority}
-          onFilterPriorityChange={setFilterPriority}
-          filterGap={filterGap}
-          onFilterGapChange={setFilterGap}
-          filterTimeRemaining={filterTimeRemaining}
-          onFilterTimeRemainingChange={setFilterTimeRemaining}
-          filterStatus={filterStatus}
-          onFilterStatusChange={setFilterStatus}
-          sortBy={sortBy}
-          onSortByChange={setSortBy}
-          onResetAll={() => {
-            setSearchActionTerm('');
-            setFilterAreaId('ALL');
-            setFilterPriority('ALL');
-            setFilterGap('ALL');
-            setFilterTimeRemaining('ALL');
-            setFilterStatus('ALL');
-            setSortBy('default');
-          }}
-        />
-
-        <PlanActionsTable
-          actions={actions}
-          sortedActions={sortedActions}
-          areasWithoutActions={areasWithoutActions}
-          planData={planData}
-          isPlanReadOnly={isPlanReadOnly}
-          formatArabicDateWithDay={formatArabicDateWithDay}
-          getRemainingDaysInfo={getRemainingDaysInfo}
-          isActionOverdue={isActionOverdue}
-          onSortColumn={handleActionHeaderSort}
-          renderSortIcon={renderActionSortIcon}
-          onSelectFirstAreaForAction={(areaId) => {
-            setPreselectedAreaId(areaId);
-            setIsAddModalOpen(true);
-          }}
-          onEditAction={setEditingAction}
-          onNavigate={onNavigate}
-        />
+        <div style={{ fontSize: '12px', color: '#64748B', display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <span>الفترة: {planData?.startDate || '2026-10-01'} إلى {planData?.endDate || '2027-03-31'}</span>
+          <span>•</span>
+          <span style={{ color: 'var(--brand-primary)', fontWeight: 700 }}>
+            {planData?.status === 'Active' ? 'نشطة للمتابعة' : planData?.status === 'Submitted' ? 'مرفوعة للمراجعة' : planData?.status === 'Archived' ? 'مؤرشفة للقراءة' : 'مسودة'}
+          </span>
+          <button
+            type="button"
+            onClick={() => setIsSidePanelOpen((prev) => !prev)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '5px 11px',
+              borderRadius: '8px',
+              border: isSidePanelOpen ? '1px solid var(--brand-primary)' : '1px solid #CBD5E1',
+              backgroundColor: isSidePanelOpen ? 'var(--brand-soft)' : '#F8FAFC',
+              color: isSidePanelOpen ? 'var(--brand-text)' : '#334155',
+              fontSize: '12px',
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+            title="إظهار أو طي لوحة خطط الدورة والمراجعة والمذكرات"
+          >
+            <span>{isSidePanelOpen ? 'طي خطط الدورة والمراجعة' : `خطط الدورة (${tabPlansList.length}) والمراجعة`}</span>
+            {isSidePanelOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+          </button>
+        </div>
       </div>
 
-      {/* 4. Plan Internal Review Notes */}
-      <PlanReviewNotesSection
-        planData={planData}
-        readOnly={readOnly}
-        isPrincipal={isPrincipal}
-        newReviewNoteText={newReviewNoteText}
-        isSubmittingReviewNote={isSubmittingReviewNote}
-        onReviewNoteTextChange={setNewReviewNoteText}
-        onSubmitReviewNote={handleAddReviewNoteSubmit}
-      />
+      {/* 2. Static Summary Cards (ساكنة تماماً بدون نقر أو فلترة) */}
+      <PlanSummaryCards summary={summary} />
+
+      {/* 3. Workspace (توسيع تلقائي للجدول بالكامل عند طي اللوحة الجانبية) */}
+      <div
+        style={
+          isSidePanelOpen
+            ? {
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
+                gap: '18px',
+                alignItems: 'start',
+              }
+            : {
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '14px',
+              }
+        }
+      >
+        {/* Main Column (Actions Matrix) */}
+        <div
+          style={{
+            gridColumn: isSidePanelOpen ? 'span 2' : undefined,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '14px',
+            minWidth: 0,
+            width: '100%',
+          }}
+        >
+          {areasWithoutActions.length > 0 && (
+            <div
+              data-testid="unscheduled-areas-banner"
+              style={{
+                backgroundColor: '#FFFBEB',
+                border: '1px solid #FCD34D',
+                borderRadius: '12px',
+                padding: '12px 16px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <AlertTriangle size={17} color="#D97706" />
+                  <span style={{ fontSize: '13px', fontWeight: 800, color: '#92400E' }}>
+                    يوجد ({areasWithoutActions.length}) مجالات متبناة بانتظار صياغة إجراءاتها التنفيذية
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowUnscheduledList((p) => !p)}
+                  style={{
+                    padding: '4px 10px',
+                    borderRadius: '8px',
+                    border: '1px solid #FDE68A',
+                    backgroundColor: '#FFFFFF',
+                    color: '#92400E',
+                    fontSize: '11.5px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                  }}
+                >
+                  <span>{showUnscheduledList ? 'طي القائمة' : 'عرض المجالات وجدولتها'}</span>
+                  {showUnscheduledList ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                </button>
+              </div>
+
+              {showUnscheduledList && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px' }}>
+                  {areasWithoutActions.map((area) => (
+                    <div
+                      key={area.areaId}
+                      style={{
+                        backgroundColor: '#FFFFFF',
+                        borderRadius: '8px',
+                        border: '1px solid #FDE68A',
+                        padding: '10px 12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
+                        gap: '8px',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        {area.indicatorCode && (
+                          <span style={{ padding: '2px 7px', borderRadius: '6px', backgroundColor: '#F1F5F9', fontSize: '11px', fontWeight: 800 }}>
+                            {area.indicatorCode}
+                          </span>
+                        )}
+                        <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#0F172A' }}>{area.name}</span>
+                      </div>
+                      {!isPlanReadOnly && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPreselectedAreaId(area.areaId);
+                            setIsAddModalOpen(true);
+                          }}
+                          style={{
+                            padding: '5px 11px',
+                            borderRadius: '7px',
+                            backgroundColor: 'var(--brand-primary)',
+                            color: '#FFFFFF',
+                            border: 'none',
+                            fontSize: '11.5px',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                          }}
+                        >
+                          <Plus size={13} />
+                          <span>صياغة إجراء</span>
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '14px',
+              border: '1px solid #E2E8F0',
+              overflow: 'hidden',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+            }}
+          >
+            <div style={{ padding: '14px 18px', borderBottom: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+              <h3 style={{ fontSize: '14.5px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
+                مصفوفة الإجراءات والمسؤوليات الميدانية ({filteredActions.length} إجراء)
+              </h3>
+              <span style={{ fontSize: '11.5px', color: '#64748B' }}>
+                التغيير في حالة الإجراء يُعيد حساب مؤشرات الخطة فورياً
+              </span>
+            </div>
+
+            <PlanActionFilterBar
+              actions={actions}
+              sortedCount={sortedActions.length}
+              availableAreasForFilter={availableAreasForFilter}
+              planAreas={planData?.areas}
+              searchActionTerm={searchActionTerm}
+              onSearchActionTermChange={setSearchActionTerm}
+              filterAreaId={filterAreaId}
+              onFilterAreaIdChange={setFilterAreaId}
+              filterPriority={filterPriority}
+              onFilterPriorityChange={setFilterPriority}
+              filterGap={filterGap}
+              onFilterGapChange={setFilterGap}
+              filterTimeRemaining={filterTimeRemaining}
+              onFilterTimeRemainingChange={setFilterTimeRemaining}
+              filterStatus={filterStatus}
+              onFilterStatusChange={setFilterStatus}
+              sortBy={sortBy}
+              onSortByChange={setSortBy}
+              onResetAll={() => {
+                setSearchActionTerm('');
+                setFilterAreaId('ALL');
+                setFilterPriority('ALL');
+                setFilterGap('ALL');
+                setFilterTimeRemaining('ALL');
+                setFilterStatus('ALL');
+                setSortBy('default');
+              }}
+            />
+
+            <PlanActionsTable
+              actions={actions}
+              sortedActions={sortedActions}
+              areasWithoutActions={areasWithoutActions}
+              planData={planData}
+              isPlanReadOnly={isPlanReadOnly}
+              formatArabicDateWithDay={formatArabicDateWithDay}
+              getRemainingDaysInfo={getRemainingDaysInfo}
+              isActionOverdue={isActionOverdue}
+              onSortColumn={handleActionHeaderSort}
+              renderSortIcon={renderActionSortIcon}
+              onSelectFirstAreaForAction={(areaId) => {
+                setPreselectedAreaId(areaId);
+                setIsAddModalOpen(true);
+              }}
+              onEditAction={setEditingAction}
+              onAttachEvidence={setEvidenceModalAction}
+              onNavigate={onNavigate}
+            />
+          </div>
+        </div>
+
+        {/* Collapsible Sticky Side Context Panel (Plans of Cycle + Internal & Supervisory Review Notes) */}
+        {isSidePanelOpen && (
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '14px',
+              border: '1px solid #E2E8F0',
+              padding: '16px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '14px',
+              position: 'sticky',
+              top: '84px',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+              <UnifiedTabs
+                size="sm"
+                variant="pill"
+                activeId={sideContextTab}
+                onChange={(id) => setSideContextTab(id as 'plans' | 'notes')}
+                items={[
+                  { id: 'plans', label: `خطط الدورة (${tabPlansList.length})` },
+                  { id: 'notes', label: 'المراجعة والمذكرات' },
+                ]}
+              />
+              <button
+                type="button"
+                onClick={() => setIsSidePanelOpen(false)}
+                title="طي اللوحة الجانبية"
+                style={{
+                  padding: '5px 8px',
+                  borderRadius: '8px',
+                  border: '1px solid #E2E8F0',
+                  backgroundColor: '#F8FAFC',
+                  color: '#475569',
+                  fontSize: '11.5px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                }}
+              >
+                <span>طي</span>
+                <ChevronUp size={13} />
+              </button>
+            </div>
+
+            {sideContextTab === 'plans' ? (
+              <MasterPlansSection
+                plansList={plansList}
+                tabPlansList={tabPlansList}
+                planData={planData}
+                summary={summary}
+                isMasterTableExpanded={isMasterTableExpanded}
+                onToggleExpand={setIsMasterTableExpanded}
+                onRefreshPlansList={refreshPlansList}
+                onSwitchPlan={switchPlan}
+              />
+            ) : (
+              <PlanReviewNotesSection
+                planData={planData}
+                readOnly={readOnly}
+                isPrincipal={isPrincipal}
+                newReviewNoteText={newReviewNoteText}
+                isSubmittingReviewNote={isSubmittingReviewNote}
+                onReviewNoteTextChange={setNewReviewNoteText}
+                onSubmitReviewNote={handleAddReviewNoteSubmit}
+              />
+            )}
+          </div>
+        )}
+      </div>
 
       {/* Add Plan Modal */}
       <AddPlanModal
@@ -1247,6 +1099,18 @@ export const ImprovementPlanPage: React.FC<ImprovementPlanPageProps> = ({
         }}
         isSubmitting={isSubmitting}
         readOnly={isPlanReadOnly}
+      />
+
+      <ActionEvidenceModal
+        isOpen={!!evidenceModalAction}
+        action={evidenceModalAction}
+        readOnly={isPlanReadOnly}
+        onClose={() => setEvidenceModalAction(null)}
+        onSuccess={async (message) => {
+          await refreshPlan();
+          addToast('success', message);
+        }}
+        onError={(msg) => addToast('error', msg)}
       />
 
       {/* Toasts */}

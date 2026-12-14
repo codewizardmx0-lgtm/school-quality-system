@@ -21,6 +21,7 @@ interface SupervisionDecisionTabProps {
   submissionId?: number;
   onDecisionSuccess?: () => void;
   onNavigateToCompletionRequest?: () => void;
+  onNavigateToIndicator?: (indicatorId: number) => void;
 }
 
 export const SupervisionDecisionTab: React.FC<SupervisionDecisionTabProps> = ({
@@ -29,6 +30,7 @@ export const SupervisionDecisionTab: React.FC<SupervisionDecisionTabProps> = ({
   submissionId: _submissionId,
   onDecisionSuccess,
   onNavigateToCompletionRequest,
+  onNavigateToIndicator,
 }) => {
   const [closureNotes, setClosureNotes] = useState('');
   const [isSubmittingClosure, setIsSubmittingClosure] = useState(false);
@@ -48,13 +50,21 @@ export const SupervisionDecisionTab: React.FC<SupervisionDecisionTabProps> = ({
   const isCompleted = status === 'Completed';
   const isNeedsCompletion = status === 'NeedsCompletion';
   const openReq = data.openCompletionRequest;
+  const hasResubmittedCompletionRequest = Boolean(
+    openReq && (openReq.status === 'UnderReview' || (data.isReReview && openReq.status !== 'Resolved' && !isNeedsCompletion))
+  );
+  const canCloseEvaluationDirectly = hasResubmittedCompletionRequest || deficiencies.length === 0;
 
-  // إكمال المراجعة وقفل المخرج نهائياً
+  // إكمال المراجعة أو إغلاق طلب الاستكمال وقفل المخرج نهائياً
   const handleCompleteReview = async () => {
     setIsSubmittingClosure(true);
     setClosureError(null);
     try {
-      await supervisionApi.closeEvaluation(evaluationId, closureNotes);
+      if (hasResubmittedCompletionRequest && openReq) {
+        await supervisionApi.closeCompletionRequest(openReq.requestId, closureNotes);
+      } else {
+        await supervisionApi.closeEvaluation(evaluationId, closureNotes);
+      }
       setShowConfirmModal(false);
       onDecisionSuccess?.();
     } catch (e: unknown) {
@@ -318,6 +328,11 @@ export const SupervisionDecisionTab: React.FC<SupervisionDecisionTabProps> = ({
                     <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: 700, color: '#475569' }}>
                       التوجيهات المطلوبة للمدرسة
                     </th>
+                    {onNavigateToIndicator && (
+                      <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: 700, color: '#475569', textAlign: 'center', width: '130px' }}>
+                        الانتقال للمؤشر
+                      </th>
+                    )}
                   </tr>
                 </thead>
                 <tbody>
@@ -379,6 +394,32 @@ export const SupervisionDecisionTab: React.FC<SupervisionDecisionTabProps> = ({
                       <td style={{ padding: '14px 16px', fontSize: '12px', color: 'var(--brand-primary)', maxWidth: '280px' }}>
                         {def.directives || 'استيفاء الوثائق والشواهد اللازمة وفق أداة التحقق المقررة.'}
                       </td>
+
+                      {onNavigateToIndicator && (
+                        <td style={{ padding: '14px 16px', textAlign: 'center' }}>
+                          <button
+                            type="button"
+                            onClick={() => onNavigateToIndicator(def.indicatorId)}
+                            style={{
+                              padding: '5px 10px',
+                              borderRadius: '7px',
+                              border: '1px solid var(--brand-border)',
+                              backgroundColor: 'var(--brand-soft)',
+                              color: 'var(--brand-primary)',
+                              fontSize: '11.5px',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            <Target size={12} />
+                            <span>الانتقال للمؤشر</span>
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -530,6 +571,110 @@ export const SupervisionDecisionTab: React.FC<SupervisionDecisionTabProps> = ({
           </div>
         )}
 
+        {/* ملخص استجابة المدرسة لبنود طلب الاستكمال عند إعادة الرفع (فك الحلقة المفرغة) */}
+        {!isCompleted && hasResubmittedCompletionRequest && openReq && (
+          <div
+            style={{
+              padding: '18px 20px',
+              borderRadius: '12px',
+              backgroundColor: '#F0FDF4',
+              border: '1.5px solid #86EFAC',
+              marginBottom: '16px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '12px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <CheckCircle2 size={20} color="#16A34A" />
+                <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: 800, color: '#166534' }}>
+                  استجابة المدرسة لطلب الاستكمال (#{openReq.requestId}) — جاهز للإغلاق وإنهاء المراجعة (مكتمل)
+                </h4>
+              </div>
+              <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#15803D', backgroundColor: '#DCFCE7', padding: '3px 10px', borderRadius: '999px' }}>
+                {openReq.itemsCount} بنود مستوفاة • المحاولة {data.attemptNo}
+              </span>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {openReq.items.map((item) => (
+                <div
+                  key={item.indicatorId}
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    borderRadius: '8px',
+                    border: '1px solid #BBF7D0',
+                    padding: '10px 14px',
+                    fontSize: '12px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '4px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                    <span style={{ fontWeight: 800, color: '#0F172A' }}>
+                      [{item.code}] {item.title}
+                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '11px', fontWeight: 700, color: '#15803D', backgroundColor: '#DCFCE7', padding: '2px 8px', borderRadius: '6px' }}>
+                        {item.status === 'Resolved' ? '✓ تمت المعالجة' : item.status || 'مستوفى'}
+                      </span>
+                      {onNavigateToIndicator && (
+                        <button
+                          type="button"
+                          onClick={() => onNavigateToIndicator(item.indicatorId)}
+                          style={{
+                            padding: '4px 10px',
+                            borderRadius: '7px',
+                            border: '1px solid var(--brand-border)',
+                            backgroundColor: 'var(--brand-soft)',
+                            color: 'var(--brand-primary)',
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                          }}
+                        >
+                          <Target size={12} />
+                          <span>الانتقال للمؤشر</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  {item.resolutionNotes && (
+                    <div style={{ color: '#334155', lineHeight: 1.5 }}>
+                      <strong>رد المدرسة:</strong> {item.resolutionNotes}
+                    </div>
+                  )}
+                  {item.evidences && item.evidences.length > 0 && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '2px' }}>
+                      <strong style={{ color: '#475569' }}>الشواهد المرفقة:</strong>
+                      {item.evidences.map((ev, idx) => (
+                        <span
+                          key={ev.versionId ?? idx}
+                          style={{
+                            fontSize: '11px',
+                            backgroundColor: '#F8FAFC',
+                            border: '1px solid #CBD5E1',
+                            padding: '2px 8px',
+                            borderRadius: '6px',
+                            color: '#1E293B',
+                          }}
+                        >
+                          {ev.title} ({ev.fileName})
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* إذا كان المخرج نشطاً وقابلاً لاتخاذ القرار (Submitted أو UnderReview) */}
         {!isCompleted && !isNeedsCompletion && (
           <div
@@ -606,28 +751,32 @@ export const SupervisionDecisionTab: React.FC<SupervisionDecisionTabProps> = ({
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                   <CheckCircle2 size={18} color="#16A34A" />
                   <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 800, color: '#166534' }}>
-                    الخيار الثاني: إكمال المراجعة الإشرافية وقفل المخرج
+                    {hasResubmittedCompletionRequest
+                      ? 'الخيار الثاني: إغلاق طلب الاستكمال وإنهاء المراجعة (مكتمل)'
+                      : 'الخيار الثاني: إكمال المراجعة الإشرافية وقفل المخرج'}
                   </h4>
                 </div>
                 <p style={{ margin: 0, fontSize: '12px', lineHeight: '1.6', color: '#14532D' }}>
-                  عند استيفاء المدرسة لكافة المعايير والشواهد الميدانية، يتم إكمال المراجعة وقفل المخرج التقييمي رقمياً ليصبح مقفلاً وموثقاً رسمياً في السجل المركزي.
+                  {hasResubmittedCompletionRequest
+                    ? 'بعد التحقق من ردود المدرسة والشواهد المستوفاة، يتم إغلاق طلب الاستكمال ونقل المخرج إلى حالة مكتمل (Completed) وفق قاعدة العمل BR-MIN-03.'
+                    : 'عند استيفاء المدرسة لكافة المعايير والشواهد الميدانية، يتم إكمال المراجعة وقفل المخرج التقييمي رقمياً ليصبح مقفلاً وموثقاً رسمياً في السجل المركزي.'}
                 </p>
               </div>
 
               <button
                 type="button"
-                disabled={deficiencies.length > 0}
+                disabled={!canCloseEvaluationDirectly}
                 onClick={() => setShowConfirmModal(true)}
-                title={deficiencies.length > 0 ? 'لا يمكن إكمال المراجعة أثناء وجود نواقص مرصودة لم تستكمل' : undefined}
+                title={!canCloseEvaluationDirectly ? 'لا يمكن إكمال المراجعة أثناء وجود نواقص مرصودة لم يُصدر بها طلب استكمال' : undefined}
                 style={{
                   padding: '11px 20px',
                   borderRadius: '8px',
                   fontSize: '13px',
                   fontWeight: 700,
-                  backgroundColor: deficiencies.length > 0 ? '#94A3B8' : '#16A34A',
+                  backgroundColor: !canCloseEvaluationDirectly ? '#94A3B8' : '#16A34A',
                   color: '#FFFFFF',
                   border: 'none',
-                  cursor: deficiencies.length > 0 ? 'not-allowed' : 'pointer',
+                  cursor: !canCloseEvaluationDirectly ? 'not-allowed' : 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -635,7 +784,9 @@ export const SupervisionDecisionTab: React.FC<SupervisionDecisionTabProps> = ({
                 }}
               >
                 <CheckCircle2 size={16} />
-                إكمال المراجعة الإشرافية وقفل المخرج نهائياً
+                {hasResubmittedCompletionRequest
+                  ? 'إغلاق طلب الاستكمال وإنهاء المراجعة (مكتمل)'
+                  : 'إكمال المراجعة الإشرافية وقفل المخرج نهائياً'}
               </button>
             </div>
           </div>

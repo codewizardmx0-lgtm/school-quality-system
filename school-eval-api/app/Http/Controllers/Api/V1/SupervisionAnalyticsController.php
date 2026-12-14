@@ -83,10 +83,29 @@ class SupervisionAnalyticsController extends Controller
     }
 
     /**
-     * التحقق من صلاحية الوصول للمدارس المختارة في النطاق الجغرافي للمشرف.
+     * التحقق من صلاحية الوصول للمدارس والنطاق الجغرافي (المحافظة/المديرية) للمشرف الإقليمي (BR-GEN-03).
      */
     protected function checkSelectedSchoolsScope(Request $request, ?string $supervisorGovernorate): ?JsonResponse
     {
+        $requestedGov = trim((string) ($request->query('governorate') ?? ''));
+        $requestedDir = trim((string) ($request->query('directorate') ?? ''));
+
+        if ($supervisorGovernorate) {
+            if ($requestedGov !== '' && $requestedGov !== trim($supervisorGovernorate)) {
+                return ApiResponse::forbidden("غير مصرح: المحافظة المطلوبة تقع خارج النطاق الجغرافي المسند إليك ({$supervisorGovernorate}).");
+            }
+
+            if ($requestedDir !== '') {
+                $inScope = School::where('governorate', $supervisorGovernorate)
+                    ->where('educational_district', $requestedDir)
+                    ->exists();
+                $existsElsewhere = School::where('educational_district', $requestedDir)->exists();
+                if ($existsElsewhere && !$inScope) {
+                    return ApiResponse::forbidden("غير مصرح: المديرية المحددة تقع خارج النطاق الجغرافي المسند إليك ({$supervisorGovernorate}).");
+                }
+            }
+        }
+
         $schoolIdsParam = $request->query('school_ids') ?? $request->query('schoolIds');
         if (!empty($schoolIdsParam) && $supervisorGovernorate) {
             $rawIds = is_array($schoolIdsParam) ? $schoolIdsParam : explode(',', (string) $schoolIdsParam);
@@ -129,6 +148,8 @@ class SupervisionAnalyticsController extends Controller
 
         $cycleId = $request->query('cycle_id') ?? $request->query('cycleId');
         $stage = $request->query('stage');
+        $governorateFilter = trim((string) ($request->query('governorate') ?? ''));
+        $directorateFilter = trim((string) ($request->query('directorate') ?? ''));
         $schoolIdsParam = $request->query('school_ids') ?? $request->query('schoolIds');
 
         $selectedSchoolIds = [];
@@ -164,6 +185,11 @@ class SupervisionAnalyticsController extends Controller
         $schoolsQuery = School::query();
         if ($supervisorGovernorate) {
             $schoolsQuery->where('governorate', $supervisorGovernorate);
+        } elseif ($governorateFilter !== '') {
+            $schoolsQuery->where('governorate', $governorateFilter);
+        }
+        if ($directorateFilter !== '') {
+            $schoolsQuery->where('educational_district', $directorateFilter);
         }
         if ($stage && in_array($stage, ['أساسي (1-9)', 'ثانوي (10-12)', 'أساسي وثانوي (1-12)'], true)) {
             $schoolsQuery->where('educational_stage', $stage);
@@ -185,17 +211,39 @@ class SupervisionAnalyticsController extends Controller
 
         $totalSchools = $schools->count();
 
-        $allSupervisorSchools = School::query()
+        $scopeSchoolsRaw = School::query()
             ->when($supervisorGovernorate, fn ($q) => $q->where('governorate', $supervisorGovernorate))
             ->orderBy('school_name')
-            ->get()
+            ->get();
+
+        $allSupervisorSchools = $scopeSchoolsRaw
             ->map(fn ($s) => [
                 'schoolId'    => $s->school_id,
                 'schoolCode'  => $s->school_code ?? "SCH-{$s->school_id}",
                 'schoolName'  => $s->school_name ?? $s->name,
                 'stage'       => $s->educational_stage,
-                'directorate' => $s->directorate,
+                'governorate' => $s->governorate,
+                'directorate' => $s->directorate ?? $s->educational_district,
             ])->toArray();
+
+        $availableGovernorates = $scopeSchoolsRaw
+            ->pluck('governorate')
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values()
+            ->toArray();
+
+        $availableDirectorates = $scopeSchoolsRaw
+            ->filter(fn ($s) => !empty($s->educational_district ?? $s->directorate))
+            ->map(fn ($s) => [
+                'directorate' => $s->educational_district ?? $s->directorate,
+                'governorate' => $s->governorate,
+            ])
+            ->unique(fn ($d) => ($d['governorate'] ?? '') . '|' . $d['directorate'])
+            ->sortBy('directorate')
+            ->values()
+            ->toArray();
 
         $centralSchoolsReport = [];
         $overdueSchoolsCount = 0;
@@ -505,8 +553,10 @@ class SupervisionAnalyticsController extends Controller
                 'topGaps'      => array_slice($bottomGaps, 0, 3),
                 'policyNote'   => $policySynthesisNote,
             ],
-            'availableCycles'    => $availableCycles,
-            'availableSchools'   => $allSupervisorSchools,
+            'availableCycles'       => $availableCycles,
+            'availableSchools'      => $allSupervisorSchools,
+            'availableGovernorates' => $availableGovernorates,
+            'availableDirectorates' => $availableDirectorates,
             'activeCycleId'      => $activeCycle?->cycle_id,
             'academicYear'       => $activeCycle?->academic_year ?? '2026/2027',
             'activeVersionTitle' => $activeVersion?->title ?? 'المعايير الوطنية لجودة التعليم المدرسي',
@@ -946,12 +996,23 @@ class SupervisionAnalyticsController extends Controller
             return null;
         }
 
+        // الأولوية 1: المطابقة الدقيقة برقم الدورة الفعلي (cycle_id) لتفادي تداخل دورتين في نفس العام الدراسي
+        $exactById = $schoolEvals->first(function ($ev) use ($param, $excludeEvaluationId) {
+            if ($excludeEvaluationId !== null && (int) $ev->evaluation_id === $excludeEvaluationId) {
+                return false;
+            }
+            return (string) $ev->cycle?->cycle_id === (string) $param;
+        });
+        if ($exactById) {
+            return $exactById;
+        }
+
+        // الأولوية 2: المطابقة بالعام الدراسي أو مسمى الدورة
         return $schoolEvals->first(function ($ev) use ($param, $excludeEvaluationId) {
             if ($excludeEvaluationId !== null && (int) $ev->evaluation_id === $excludeEvaluationId) {
                 return false;
             }
-            return (string) $ev->cycle?->cycle_id === (string) $param
-                || (string) $ev->cycle?->academic_year === (string) $param
+            return (string) $ev->cycle?->academic_year === (string) $param
                 || (string) $ev->cycle?->name === (string) $param;
         });
     }
@@ -1513,23 +1574,14 @@ HTML;
             return false;
         }
 
-        $baseEval = null;
-        if (!empty($baseCycleParam)) {
-            $baseEval = $schoolEvals->first(function ($ev) use ($baseCycleParam) {
-                return (string) $ev->cycle?->cycle_id === (string) $baseCycleParam
-                    || (string) $ev->cycle?->academic_year === (string) $baseCycleParam
-                    || (string) $ev->cycle?->name === (string) $baseCycleParam;
-            });
-        }
+        $baseEval = !empty($baseCycleParam)
+            ? $this->findMatchingEvaluation($schoolEvals, $baseCycleParam)
+            : $schoolEvals->first();
         if (!$baseEval) {
             $baseEval = $schoolEvals->first();
         }
 
-        $compEval = $schoolEvals->first(function ($ev) use ($compareCycleParam) {
-            return (string) $ev->cycle?->cycle_id === (string) $compareCycleParam
-                || (string) $ev->cycle?->academic_year === (string) $compareCycleParam
-                || (string) $ev->cycle?->name === (string) $compareCycleParam;
-        });
+        $compEval = $this->findMatchingEvaluation($schoolEvals, $compareCycleParam);
 
         if ($baseEval && $compEval && $baseEval->cycle_id && $compEval->cycle_id && $baseEval->cycle_id === $compEval->cycle_id) {
             return true;

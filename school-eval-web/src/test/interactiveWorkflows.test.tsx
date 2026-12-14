@@ -172,11 +172,33 @@ describe('Interactive Portal Workflows', () => {
     fireEvent.click(markAllBtn);
     expect(mockMarkAllAsRead).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByText('طلب استكمال جديد'));
+    fireEvent.click(screen.getAllByText('انتقال سريع')[0]);
     await waitFor(() => {
       expect(mockMarkAsRead).toHaveBeenCalledWith(101);
       expect(onNavigate).toHaveBeenCalledWith('completion-request', 42);
       expect(onClose).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('UniversalNotificationsDrawer opens full notification log with notificationId query', async () => {
+    const onClose = vi.fn();
+    const onNavigate = vi.fn();
+    const pushStateSpy = vi.spyOn(window.history, 'pushState');
+
+    render(
+      <UniversalNotificationsDrawer
+        isOpen={true}
+        onClose={onClose}
+        onNavigate={onNavigate}
+      />
+    );
+
+    fireEvent.click(screen.getAllByText('عرض التفاصيل في سجل الإشعارات')[0]);
+    await waitFor(() => {
+      expect(mockMarkAsRead).toHaveBeenCalledWith(101);
+      expect(pushStateSpy).toHaveBeenCalledWith({}, '', expect.stringContaining('notificationId=101'));
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+    pushStateSpy.mockRestore();
   });
 });

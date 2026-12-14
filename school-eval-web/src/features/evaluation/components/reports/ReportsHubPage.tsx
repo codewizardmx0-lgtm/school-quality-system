@@ -42,6 +42,10 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
   const totalIndicators = dashboardData?.kpis?.totalIndicators ?? 109;
   const scoredIndicators = dashboardData?.kpis?.scoredIndicators ?? 0;
   const hasDigitalHash = Boolean(dashboardData?.schoolInfo?.digitalHash);
+  const exportContext = {
+    evaluationId: dashboardData?.schoolInfo?.evaluationId,
+    cycleId: dashboardData?.schoolInfo?.evaluationCycle?.cycleId,
+  };
 
   const handleDownload = async (id: string, exportFn: () => Promise<void>, name: string) => {
     try {
@@ -242,7 +246,7 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingTop: '10px', borderTop: '1px solid #F1F5F9' }}>
               <button
-                onClick={() => handleDownload('dossier-pdf', () => evaluatorApi.exportDetailedReportPdf(), 'التقرير التقييمي الشامل (PDF)')}
+                onClick={() => handleDownload('dossier-pdf', () => evaluatorApi.exportDetailedReportPdf(exportContext), 'التقرير التقييمي الشامل (PDF)')}
                 disabled={Boolean(downloadingId)}
                 style={{
                   display: 'flex',
@@ -266,7 +270,7 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
               </button>
 
               <button
-                onClick={() => handleDownload('card-pdf', () => evaluatorApi.exportReportPdf(), 'بطاقة الأداء المختصرة (PDF)')}
+                onClick={() => handleDownload('card-pdf', () => evaluatorApi.exportReportPdf(exportContext), 'بطاقة الأداء المختصرة (PDF)')}
                 disabled={Boolean(downloadingId)}
                 style={{
                   display: 'flex',
@@ -327,7 +331,7 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingTop: '10px', borderTop: '1px solid #F1F5F9' }}>
               <button
-                onClick={() => handleDownload('matrix-excel', () => evaluatorApi.exportDetailedReportExcel(), 'مصفوفة التقييم الشاملة (Excel)')}
+                onClick={() => handleDownload('matrix-excel', () => evaluatorApi.exportDetailedReportExcel(exportContext), 'مصفوفة التقييم الشاملة (Excel)')}
                 disabled={Boolean(downloadingId)}
                 style={{
                   display: 'flex',
@@ -431,7 +435,7 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
             {/* Two Distinct ZIP Download Options */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingTop: '10px', borderTop: '1px solid #F1F5F9' }}>
               <button
-                onClick={() => handleDownload('evidence-zip-latest', () => evaluatorApi.exportEvidenceZip('latest'), 'حزمة الشواهد (الإصدار الأخير فقط)')}
+                onClick={() => handleDownload('evidence-zip-latest', () => evaluatorApi.exportEvidenceZip('latest', exportContext), 'حزمة الشواهد (الإصدار الأخير فقط)')}
                 disabled={Boolean(downloadingId)}
                 style={{
                   display: 'flex',
@@ -455,7 +459,7 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
               </button>
 
               <button
-                onClick={() => handleDownload('evidence-zip-all', () => evaluatorApi.exportEvidenceZip('all'), 'حزمة الشواهد الكاملة (كافة الإصدارات)')}
+                onClick={() => handleDownload('evidence-zip-all', () => evaluatorApi.exportEvidenceZip('all', exportContext), 'حزمة الشواهد الكاملة (كافة الإصدارات)')}
                 disabled={Boolean(downloadingId)}
                 style={{
                   display: 'flex',
@@ -516,7 +520,7 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingTop: '10px', borderTop: '1px solid #F1F5F9' }}>
               <button
-                onClick={() => handleDownload('evidence-excel', () => evaluatorApi.exportEvidenceInventoryExcel(), 'إكسل جرد ومطابقة الشواهد')}
+                onClick={() => handleDownload('evidence-excel', () => evaluatorApi.exportEvidenceInventoryExcel(exportContext), 'إكسل جرد ومطابقة الشواهد')}
                 disabled={Boolean(downloadingId)}
                 style={{
                   display: 'flex',
@@ -619,7 +623,7 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingTop: '10px', borderTop: '1px solid #F1F5F9' }}>
               <button
-                onClick={() => handleDownload('improvement-workbook', () => evaluatorApi.exportImprovementWorkbook(), 'خطة التحسين والتطوير (Excel)')}
+                onClick={() => handleDownload('improvement-workbook', () => evaluatorApi.exportImprovementWorkbook(exportContext), 'خطة التحسين والتطوير (Excel)')}
                 disabled={Boolean(downloadingId)}
                 style={{
                   display: 'flex',
@@ -705,7 +709,7 @@ export const ReportsHubPage: React.FC<ReportsHubPageProps> = ({ onNavigate }) =>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingTop: '10px', borderTop: '1px solid #F1F5F9' }}>
               <button
-                onClick={() => handleDownload('seal-certificate', () => evaluatorApi.exportSealCertificatePdf(), 'شهادة الختم الرقمي (PDF)')}
+                onClick={() => handleDownload('seal-certificate', () => evaluatorApi.exportSealCertificatePdf(exportContext), 'شهادة الختم الرقمي (PDF)')}
                 disabled={Boolean(downloadingId)}
                 style={{
                   display: 'flex',

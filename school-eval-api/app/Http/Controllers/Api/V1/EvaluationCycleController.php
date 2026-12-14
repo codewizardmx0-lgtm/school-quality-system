@@ -243,14 +243,19 @@ class EvaluationCycleController extends Controller
         });
 
         // إرسال إشعارات الدورة للمدارس المشاركة
+        $notificationStats = ['notifiedSchoolsCount' => 0, 'notifiedRecipientsCount' => 0];
         if ($cycle->participations()->count() > 0) {
-            $this->notificationService->notifyCycleLaunched($cycle);
+            $notificationStats = $this->notificationService->notifyCycleLaunched($cycle);
         }
 
         $cycle->load(['version', 'schools']);
+        $cyclePayload = (new EvaluationCycleResource($cycle))->resolve($request);
+        $cyclePayload['notified_count'] = $notificationStats['notifiedSchoolsCount'];
+        $cyclePayload['notifiedCount'] = $notificationStats['notifiedSchoolsCount'];
+        $cyclePayload['notifiedRecipientsCount'] = $notificationStats['notifiedRecipientsCount'];
 
         return ApiResponse::success(
-            data: (new EvaluationCycleResource($cycle))->resolve($request),
+            data: $cyclePayload,
             message: 'تم إطلاق دورة التقييم بنجاح وربطها تلقائياً بالإصدار المُقرّ.',
             status: 201
         );
@@ -508,14 +513,17 @@ class EvaluationCycleController extends Controller
         CycleParticipation::insertOrIgnore($rows);
 
         // إرسال الإشعارات للمدارس المسجلة
-        $this->notificationService->notifyCycleLaunched($cycle);
+        $notificationStats = $this->notificationService->notifyCycleLaunched($cycle);
 
         $enrolledCount = $cycle->participations()->count();
 
         return ApiResponse::success(
             data: [
-                'cycleId'       => $cycle->cycle_id,
-                'enrolledCount' => $enrolledCount,
+                'cycleId'                 => $cycle->cycle_id,
+                'enrolledCount'           => $enrolledCount,
+                'notified_count'          => $notificationStats['notifiedSchoolsCount'],
+                'notifiedCount'           => $notificationStats['notifiedSchoolsCount'],
+                'notifiedRecipientsCount' => $notificationStats['notifiedRecipientsCount'],
             ],
             message: 'تم تسجيل المدارس في دورة التقييم بنجاح وإرسال الإشعارات لهم.'
         );

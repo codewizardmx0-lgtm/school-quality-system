@@ -5,6 +5,7 @@ import { StandardsProgressBar } from './StandardsProgressBar';
 import { PendingIndicatorsTable } from './PendingIndicatorsTable';
 import { InteractiveDonutChart } from '../../../../components/ui/InteractiveDonutChart';
 import { InteractiveBarChart } from '../../../../components/ui/InteractiveBarChart';
+import { InteractiveActionCard } from '../../../../components/ui/InteractiveActionCard';
 import type { EvaluatorScreen } from '../../api/evaluationTypes';
 import {
   CheckCircle,
@@ -42,6 +43,7 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
   const [selectedStandardIds, setSelectedStandardIds] = useState<number[]>([]);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [isDetailedModalOpen, setIsDetailedModalOpen] = useState(false);
+  const [showMemosDrawer, setShowMemosDrawer] = useState(false);
   const { toasts, addToast, dismissToast } = useToast();
 
   const handleExportPdf = async () => {
@@ -358,368 +360,169 @@ export const EvaluatorDashboard: React.FC<EvaluatorDashboardProps> = ({
         </div>
       </div>
 
-      {/* 2. Top Notice Alert Banner if Supervisor Requested Completion */}
-      {dashboardData?.completionAlert && (
-        <div
-          style={{
-            backgroundColor: '#FFFBEB',
-            borderRadius: '12px',
-            border: '1px solid #FDE68A',
-            padding: '16px 20px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '16px',
-            flexWrap: 'wrap',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div
-              style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '8px',
-                backgroundColor: '#FDE68A',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#B45309',
-              }}
-            >
-              <ShieldAlert size={20} />
-            </div>
-            <div>
-              <div style={{ fontSize: '14px', fontWeight: 800, color: '#92400E' }}>
-                {dashboardData.completionAlert.message}
-              </div>
-              <div style={{ fontSize: '12px', color: '#B45309', marginTop: '2px' }}>
-                المهلة المحددة: حتى {dashboardData.completionAlert.deadline} ({dashboardData.completionAlert.itemsCount} عناصر مطلوبة)
-              </div>
-            </div>
-          </div>
-
-          <button
-            onClick={() => onNavigate('completion-request')}
+      {/* 2. شريط التنبيهات والمذكرات المضغوط (Collapsible Strip) */}
+      {(dashboardData?.completionAlert || (dashboardData?.supervisorNotes && dashboardData.supervisorNotes.length > 0)) && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div
             style={{
-              padding: '8px 16px',
-              borderRadius: '8px',
-              backgroundColor: '#D97706',
-              color: '#FFFFFF',
-              fontWeight: 700,
-              fontSize: '13px',
-              border: 'none',
-              cursor: 'pointer',
-              boxShadow: 'var(--brand-glow)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '12px',
+              padding: '12px 18px',
+              borderRadius: '12px',
+              backgroundColor: dashboardData?.completionAlert ? '#FFFBEB' : '#F8FAFC',
+              border: dashboardData?.completionAlert ? '1px solid #FCD34D' : '1px solid #CBD5E1',
             }}
           >
-            فتح طلب الاستكمال
-          </button>
-        </div>
-      )}
-
-      {/* 2.1. Supervisor Memos Visible to School */}
-      {dashboardData?.supervisorNotes && dashboardData.supervisorNotes.length > 0 && (
-        <div
-          style={{
-            backgroundColor: '#F8FAFC',
-            borderRadius: '12px',
-            border: '1px solid #CBD5E1',
-            padding: '16px 20px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '10px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 800, color: '#1E293B' }}>
-            <Info size={18} color="var(--brand-primary)" />
-            <span>المذكرات والتوجيهات الإشرافية الميدانية الموجهة للمدرسة ({dashboardData.supervisorNotes.length})</span>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '10px' }}>
-            {dashboardData.supervisorNotes.map((note) => (
-              <div
-                key={note.noteId}
-                style={{
-                  backgroundColor: '#FFFFFF',
-                  padding: '10px 14px',
-                  borderRadius: '8px',
-                  border: '1px solid #E2E8F0',
-                  fontSize: '12px',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                  <span style={{ fontWeight: 800, color: '#0F172A' }}>{note.subject}</span>
-                  <span style={{ fontSize: '10px', color: '#64748B', backgroundColor: '#F1F5F9', padding: '1px 6px', borderRadius: '4px' }}>
-                    {note.memoType}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              {dashboardData?.completionAlert && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <ShieldAlert size={18} color="#B45309" />
+                  <span style={{ fontSize: '13px', fontWeight: 800, color: '#92400E' }}>
+                    {dashboardData.completionAlert.message}
+                  </span>
+                  <span style={{ fontSize: '11.5px', color: '#B45309' }}>
+                    (المهلة: {dashboardData.completionAlert.deadline} • {dashboardData.completionAlert.itemsCount} عناصر)
                   </span>
                 </div>
-                <p style={{ color: '#475569', margin: '0 0 6px 0', lineHeight: 1.4 }}>{note.details}</p>
-                <span style={{ fontSize: '10px', color: '#94A3B8' }}>{note.createdAt ? note.createdAt.slice(0, 10) : ''}</span>
-              </div>
-            ))}
+              )}
+
+              {dashboardData?.supervisorNotes && dashboardData.supervisorNotes.length > 0 && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Info size={16} color="var(--brand-primary)" />
+                  <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#1E293B' }}>
+                    مذكرات إشرافية للمدرسة ({dashboardData.supervisorNotes.length})
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              {dashboardData?.supervisorNotes && dashboardData.supervisorNotes.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowMemosDrawer((prev) => !prev)}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '8px',
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #CBD5E1',
+                    color: '#334155',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {showMemosDrawer ? 'إخفاء المذكرات' : 'استعراض المذكرات'}
+                </button>
+              )}
+
+              {dashboardData?.completionAlert && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('completion-request')}
+                  style={{
+                    padding: '7px 14px',
+                    borderRadius: '8px',
+                    backgroundColor: '#D97706',
+                    color: '#FFFFFF',
+                    fontWeight: 700,
+                    fontSize: '12.5px',
+                    border: 'none',
+                    cursor: 'pointer',
+                  }}
+                >
+                  فتح طلب الاستكمال
+                </button>
+              )}
+            </div>
           </div>
+
+          {showMemosDrawer && dashboardData?.supervisorNotes && dashboardData.supervisorNotes.length > 0 && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '10px' }}>
+              {dashboardData.supervisorNotes.map((note) => (
+                <div
+                  key={note.noteId}
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    padding: '12px 14px',
+                    borderRadius: '10px',
+                    border: '1px solid #E2E8F0',
+                    fontSize: '12px',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                    <span style={{ fontWeight: 800, color: '#0F172A' }}>{note.subject}</span>
+                    <span style={{ fontSize: '10px', color: '#64748B', backgroundColor: '#F1F5F9', padding: '1px 6px', borderRadius: '4px' }}>
+                      {note.memoType}
+                    </span>
+                  </div>
+                  <p style={{ color: '#475569', margin: '0 0 6px 0', lineHeight: 1.45 }}>{note.details}</p>
+                  <span style={{ fontSize: '10px', color: '#94A3B8' }}>{note.createdAt ? note.createdAt.slice(0, 10) : ''}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
-      {/* 3. Four Core Stat Cards */}
+      {/* 3. Four Interactive Action Cards (دلالة تفاعلية موحدة للانتقال السريع) */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-          gap: '18px',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+          gap: '16px',
         }}
       >
-        {/* Card 1: نسبة اكتمال رصد المؤشرات */}
-        <div
+        <InteractiveActionCard
+          title="نسبة اكتمال رصد المؤشرات"
+          value={`${kpis.completionPercentage}%`}
+          suffix={`(تم رصد ${kpis.scoredIndicators} من ${kpis.totalIndicators || 109} مؤشراً)`}
+          description="مؤشرات تم رصدها بغض النظر عن مستوى الأداء أو التقدير"
+          progressPercent={kpis.completionPercentage}
+          icon={<CheckCircle size={20} />}
+          actionLabel={isLocked ? 'استعراض شاشة الرصد' : 'متابعة رصد المؤشرات'}
           onClick={() => onNavigate('rubric-assessment', kpis.firstUnscoredIndicatorId || undefined)}
-          style={{
-            backgroundColor: '#FFFFFF',
-            borderRadius: '14px',
-            padding: '20px',
-            border: '1px solid #E2E8F0',
-            cursor: 'pointer',
-            transition: 'transform 0.15s, box-shadow 0.15s',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'translateY(-2px)';
-            e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.08)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.05)';
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '13px', fontWeight: 700, color: '#64748B' }}>
-              نسبة اكتمال رصد المؤشرات
-            </span>
-            <div
-              style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '10px',
-                backgroundColor: 'var(--brand-soft)',
-                color: 'var(--brand-primary)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <CheckCircle size={20} />
-            </div>
-          </div>
+        />
 
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '12px' }}>
-            <span style={{ fontSize: '32px', fontWeight: 900, color: '#0F172A', letterSpacing: '-0.5px' }}>
-              {kpis.completionPercentage}%
-            </span>
-            <span style={{ fontSize: '13px', color: 'var(--brand-primary)', fontWeight: 700 }}>
-              (تم رصد {kpis.scoredIndicators} من {kpis.totalIndicators || 109} مؤشراً)
-            </span>
-          </div>
-
-          <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '6px' }}>
-            مؤشرات تم رصدها بغض النظر عن مستوى الأداء أو التقدير
-          </div>
-
-          {/* Progress bar inside card */}
-          <div
-            style={{
-              height: '6px',
-              backgroundColor: '#F1F5F9',
-              borderRadius: '4px',
-              overflow: 'hidden',
-              marginTop: '10px',
-            }}
-          >
-            <div
-              style={{
-                height: '100%',
-                width: `${kpis.completionPercentage}%`,
-                backgroundColor: 'var(--brand-primary)',
-                borderRadius: '4px',
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Card 2: الشواهد والمرفقات الموثقة */}
-        <div
+        <InteractiveActionCard
+          title="تغطية الشواهد الموثقة"
+          value={kpis.documentedEvidences}
+          suffix={`ربط / ${kpis.targetEvidences} متطلباً`}
+          description={`عبر ${kpis.uniqueDocumentsCount ?? 0} وثيقة • تغطي ${kpis.coveredIndicatorsCount ?? 0} من ${kpis.totalIndicators || 109} مؤشراً`}
+          icon={<FileText size={20} />}
+          accentTextColor="#475569"
+          actionLabel="فتح مستودع الشواهد"
           onClick={() => onNavigate('evidences')}
-          style={{
-            backgroundColor: '#FFFFFF',
-            borderRadius: '14px',
-            padding: '20px',
-            border: '1px solid #E2E8F0',
-            cursor: 'pointer',
-            transition: 'transform 0.15s, box-shadow 0.15s',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'translateY(-2px)';
-            e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.08)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.05)';
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '13px', fontWeight: 700, color: '#64748B' }}>
-              تغطية الشواهد الموثقة
-            </span>
-            <div
-              style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '10px',
-                backgroundColor: 'var(--brand-soft)',
-                color: 'var(--brand-primary)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <FileText size={20} />
-            </div>
-          </div>
+        />
 
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '12px' }}>
-            <span style={{ fontSize: '32px', fontWeight: 900, color: '#0F172A', letterSpacing: '-0.5px' }}>
-              {kpis.documentedEvidences}
-            </span>
-            <span style={{ fontSize: '13px', color: '#64748B', fontWeight: 600 }}>
-              تغطية ربط / {kpis.targetEvidences} متطلباً معيارياً
-            </span>
-          </div>
-
-          <div style={{ fontSize: '12px', color: 'var(--brand-primary)', marginTop: '8px', fontWeight: 600 }}>
-            مغطاة عبر {kpis.uniqueDocumentsCount ?? 0} وثيقة وملفاً فعلياً في مستودع المدرسة
-          </div>
-          <div
-            style={{
-              fontSize: '11.5px',
-              color:
-                (kpis.coveredIndicatorsCount ?? 0) < (kpis.totalIndicators || 109) && (kpis.coveredIndicatorsCount ?? 0) > 0
-                  ? '#D97706'
-                  : '#475569',
-              marginTop: '4px',
-              fontWeight: 700,
-            }}
-          >
-            تغطي فعلياً {kpis.coveredIndicatorsCount ?? 0} من أصل {kpis.totalIndicators || 109} مؤشراً
-          </div>
-        </div>
-
-        {/* Card 3: نقاط القوة المحددة (المستويات 2 و 3) */}
-        <div
+        <InteractiveActionCard
+          title="نقاط القوة المحددة (المستويات 2-3)"
+          value={kpis.strengthsCount}
+          suffix="عنصراً فاعلاً"
+          description="تستوفي اشتراطات المعايير الوطنية وتؤهل للتحليل النوعي"
+          valueColor="var(--brand-primary)"
+          accentTextColor="#475569"
+          icon={<TrendingUp size={20} />}
+          actionLabel="تحليل الفجوات والمقترحات"
           onClick={() => onNavigate('ai-assistant')}
-          style={{
-            backgroundColor: '#FFFFFF',
-            borderRadius: '14px',
-            padding: '20px',
-            border: '1px solid #E2E8F0',
-            cursor: 'pointer',
-            transition: 'transform 0.15s, box-shadow 0.15s',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'translateY(-2px)';
-            e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.08)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.05)';
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '13px', fontWeight: 700, color: '#64748B' }}>
-              نقاط القوة المحددة (المستويات 2-3)
-            </span>
-            <div
-              style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '10px',
-                backgroundColor: 'var(--brand-soft)',
-                color: 'var(--brand-primary)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <TrendingUp size={20} />
-            </div>
-          </div>
+        />
 
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '12px' }}>
-            <span style={{ fontSize: '32px', fontWeight: 900, color: 'var(--brand-primary)', letterSpacing: '-0.5px' }}>
-              {kpis.strengthsCount}
-            </span>
-            <span style={{ fontSize: '13px', color: '#64748B', fontWeight: 600 }}>
-              عنصراً (أداء فاعل أو متحقق كلياً)
-            </span>
-          </div>
-
-          <div style={{ fontSize: '12px', color: 'var(--brand-primary)', marginTop: '10px', fontWeight: 600 }}>
-            تستوفي اشتراطات المعايير الوطنية
-          </div>
-        </div>
-
-        {/* Card 4: فرص التحسين والفجوات (المستويات 0 و 1) */}
-        <div
+        <InteractiveActionCard
+          title="فرص التحسين والفجوات (المستويات 0-1)"
+          value={kpis.gapsCount}
+          suffix="عنصراً يتطلب معالجة"
+          description="مؤشرات ذات أولوية للربط بمبادرات خطة التحسين المدرسية"
+          valueColor="#EF4444"
+          accentTextColor="#475569"
+          iconBgColor="#FEF2F2"
+          iconColor="#EF4444"
+          icon={<AlertTriangle size={20} />}
+          actionLabel="إدارة خطة التحسين"
           onClick={() => onNavigate('improvement-plan')}
-          style={{
-            backgroundColor: '#FFFFFF',
-            borderRadius: '14px',
-            padding: '20px',
-            border: '1px solid #E2E8F0',
-            cursor: 'pointer',
-            transition: 'transform 0.15s, box-shadow 0.15s',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'translateY(-2px)';
-            e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.08)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.05)';
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '13px', fontWeight: 700, color: '#64748B' }}>
-              فرص التحسين والفجوات (المستويات 0-1)
-            </span>
-            <div
-              style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '10px',
-                backgroundColor: '#FEF2F2',
-                color: '#EF4444',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <AlertTriangle size={20} />
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '12px' }}>
-            <span style={{ fontSize: '32px', fontWeight: 900, color: '#EF4444', letterSpacing: '-0.5px' }}>
-              {kpis.gapsCount}
-            </span>
-            <span style={{ fontSize: '13px', color: '#64748B', fontWeight: 600 }}>
-              عنصراً (تتطلب إدراجاً بخطة التحسين)
-            </span>
-          </div>
-
-          <div style={{ fontSize: '12px', color: '#DC2626', marginTop: '10px', fontWeight: 600 }}>
-            تم ربطها بمبادرات خطة التحسين المدرسية
-          </div>
-        </div>
+        />
       </div>
 
       {/* 4. Core Widget: رحلة دورة الجودة الوطنية (8 محطات) */}

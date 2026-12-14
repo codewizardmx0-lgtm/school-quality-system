@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   Clock,
   AlertCircle,
-  AlertTriangle,
   FileCheck2,
   Target,
   ArrowUpDown,
@@ -24,6 +23,7 @@ import { extractApiErrorMessage } from '../../../../api/apiTypes';
 import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
+import { StaticKpiCard } from '../../../../components/ui/StaticKpiCard';
 import type {
   AuditHubData,
   AuditHubIndicator,
@@ -356,7 +356,77 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
         }
       />
 
-      {/* Tabs Navigation (Directly below Header) */}
+      {/* Static KPI Summary Cards (4 بطاقات إحصاء ساكنة صرفة بدون نقر أو فلترة) */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(215px, 1fr))',
+          gap: '14px',
+        }}
+      >
+        <StaticKpiCard
+          title="المؤشرات الوطنية"
+          value={summary.totalIndicators}
+          suffix="مؤشراً"
+          subtitle="موزعة عبر 7 معايير وطنية"
+          icon={<BookOpen size={18} />}
+          accentColor="var(--brand-primary)"
+          borderAccentRight
+        />
+
+        <StaticKpiCard
+          title="تغطية المراجعة الإدارية"
+          value={summary.reviewedIndicatorsCount}
+          suffix={`من ${summary.totalIndicators}`}
+          badge={
+            <span style={{ backgroundColor: '#DCFCE7', color: '#15803D', fontSize: '11px', fontWeight: 700, padding: '2px 7px', borderRadius: '6px' }}>
+              {summary.reviewCoveragePercentage}% تغطية
+            </span>
+          }
+          subtitle={`${summary.pendingIndicatorsCount} مؤشرات بانتظار المراجعة`}
+          icon={<CheckCircle2 size={18} />}
+          accentColor="#059669"
+          iconBgColor="#ECFDF5"
+          iconColor="#059669"
+          valueColor="var(--brand-primary)"
+          borderAccentRight
+        />
+
+        <StaticKpiCard
+          title="خطط التحسين والإجراءات"
+          value={summary.plansCount}
+          suffix="خطط"
+          badge={
+            <span style={{ backgroundColor: (summary.overdueActionsCount || 0) > 0 ? '#FEE2E2' : 'var(--brand-soft)', color: (summary.overdueActionsCount || 0) > 0 ? '#DC2626' : 'var(--brand-primary)', fontSize: '11px', fontWeight: 700, padding: '2px 7px', borderRadius: '6px' }}>
+              {(summary.overdueActionsCount || 0) > 0 ? `${summary.overdueActionsCount} متأخرة` : 'منتظمة'}
+            </span>
+          }
+          subtitle={`${summary.reviewedPlansCount} خطط تمت مراجعتها إدارياً`}
+          icon={<Target size={18} />}
+          accentColor={(summary.overdueActionsCount || 0) > 0 ? '#EF4444' : 'var(--brand-primary)'}
+          borderAccentRight
+        />
+
+        <StaticKpiCard
+          title="حالة الاستكمال والإقرار"
+          value={summary.hasOpenCompletionRequest ? 'طلب مفتوح' : summary.finalReviewAcknowledged ? 'تم الإقرار' : 'بانتظار الإقرار'}
+          valueColor={summary.hasOpenCompletionRequest ? '#DC2626' : summary.finalReviewAcknowledged ? '#047857' : '#B45309'}
+          subtitle={
+            completionRequest
+              ? `${completionRequest.pendingItems} بنود استكمال متبقية`
+              : finalReview.isLocked
+              ? 'التقرير مقفل ومختوم'
+              : 'كافة متطلبات الاستكمال مستوفاة'
+          }
+          icon={<FileCheck2 size={18} />}
+          accentColor={summary.hasOpenCompletionRequest ? '#EF4444' : summary.finalReviewAcknowledged ? '#059669' : '#D97706'}
+          iconBgColor={summary.hasOpenCompletionRequest ? '#FEF2F2' : '#FFFBEB'}
+          iconColor={summary.hasOpenCompletionRequest ? '#DC2626' : '#D97706'}
+          borderAccentRight
+        />
+      </div>
+
+      {/* Tabs Navigation */}
       <UnifiedTabs
         activeId={activeTab}
         onChange={setActiveTab}
@@ -386,201 +456,9 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
         ]}
       />
 
-      {/* KPI Summary Cards (Interactive Toggle Synced with Filters & Tabs) */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
-          gap: '16px',
-        }}
-      >
-        {/* Card 1: Total Indicators */}
-        <div
-          onClick={() => {
-            setActiveTab('indicators');
-            setSelectedReviewStatuses([]);
-          }}
-          style={{
-            backgroundColor: '#FFFFFF',
-            border: activeTab === 'indicators' && selectedReviewStatuses.length === 0 ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
-            borderRadius: '12px',
-            padding: '16px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-            cursor: 'pointer',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>المؤشرات الوطنية</span>
-            <BookOpen size={18} style={{ color: 'var(--brand-primary)' }} />
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 800, color: '#0F172A' }}>{summary.totalIndicators}</div>
-          <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>موزعة عبر 7 معايير وطنية</div>
-        </div>
-
-        {/* Card 2: Reviewed Indicators (Toggle) */}
-        <div
-          onClick={() => {
-            setActiveTab('indicators');
-            setSelectedReviewStatuses((prev) =>
-              prev.length === 1 && prev[0] === 'reviewed' ? [] : ['reviewed']
-            );
-          }}
-          style={{
-            backgroundColor: '#FFFFFF',
-            border:
-              selectedReviewStatuses.length === 1 && selectedReviewStatuses[0] === 'reviewed'
-                ? '2px solid var(--brand-primary)'
-                : '1px solid #E2E8F0',
-            borderRadius: '12px',
-            padding: '16px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-            cursor: 'pointer',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>تمت مراجعتها</span>
-            <CheckCircle2 size={18} style={{ color: 'var(--brand-primary)' }} />
-          </div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-            <span style={{ fontSize: '26px', fontWeight: 800, color: 'var(--brand-primary)' }}>{summary.reviewedIndicatorsCount}</span>
-            <span style={{ backgroundColor: '#DCFCE7', color: '#15803D', fontSize: '11px', fontWeight: 700, padding: '2px 6px', borderRadius: '4px' }}>
-              {summary.reviewCoveragePercentage}% تغطية
-            </span>
-          </div>
-          <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>تحتوي على ملاحظات مراجعة إدارية</div>
-        </div>
-
-        {/* Card 3: Pending Review (Toggle) */}
-        <div
-          onClick={() => {
-            setActiveTab('indicators');
-            setSelectedReviewStatuses((prev) =>
-              prev.length === 1 && prev[0] === 'pending' ? [] : ['pending']
-            );
-          }}
-          style={{
-            backgroundColor: '#FFFFFF',
-            border:
-              selectedReviewStatuses.length === 1 && selectedReviewStatuses[0] === 'pending'
-                ? '2px solid #D97706'
-                : '1px solid #E2E8F0',
-            borderRadius: '12px',
-            padding: '16px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-            cursor: 'pointer',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>بانتظار المراجعة</span>
-            <Clock size={18} style={{ color: '#F59E0B' }} />
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 800, color: summary.pendingIndicatorsCount > 0 ? '#D97706' : 'var(--brand-primary)' }}>
-            {summary.pendingIndicatorsCount}
-          </div>
-          <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>مؤشرات بحاجة لتدقيق المدير</div>
-        </div>
-
-        {/* Card 4: Plans Status */}
-        <div
-          onClick={() => setActiveTab('plans')}
-          style={{
-            backgroundColor: '#FFFFFF',
-            border: activeTab === 'plans' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
-            borderRadius: '12px',
-            padding: '16px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-            cursor: 'pointer',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>خطط التحسين</span>
-            <Target size={18} style={{ color: 'var(--brand-primary)' }} />
-          </div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-            <span style={{ fontSize: '26px', fontWeight: 800, color: 'var(--brand-primary)' }}>{summary.plansCount}</span>
-            <span style={{ backgroundColor: 'var(--brand-soft)', color: 'var(--brand-primary-hover)', fontSize: '11px', fontWeight: 700, padding: '2px 6px', borderRadius: '4px' }}>
-              {summary.reviewedPlansCount} مراجعة
-            </span>
-          </div>
-          <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>الخطط الثلاث الأساسية</div>
-        </div>
-
-        {/* Card 5: Overdue Actions (FR-SCH-24) */}
-        <div
-          onClick={() => setActiveTab('plans')}
-          style={{
-            backgroundColor: '#FFFFFF',
-            border: '1px solid #E2E8F0',
-            borderRadius: '12px',
-            padding: '16px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-            cursor: 'pointer',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>الإجراءات المتأخرة</span>
-            <AlertTriangle size={18} style={{ color: (summary.overdueActionsCount || 0) > 0 ? '#EF4444' : 'var(--brand-primary)' }} />
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 800, color: (summary.overdueActionsCount || 0) > 0 ? '#DC2626' : 'var(--brand-primary)' }}>
-            {summary.overdueActionsCount ?? 0}
-          </div>
-          <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>
-            {(summary.overdueActionsCount || 0) > 0 ? 'تجاوزت تاريخ الاستحقاق' : 'لا توجد إجراءات متأخرة'}
-          </div>
-        </div>
-
-        {/* Card 6: Completion Requests */}
-        <div
-          onClick={() => setActiveTab('completion')}
-          style={{
-            backgroundColor: '#FFFFFF',
-            border: activeTab === 'completion' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
-            borderRadius: '12px',
-            padding: '16px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-            cursor: 'pointer',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>طلبات الاستكمال</span>
-            <AlertCircle size={18} style={{ color: summary.hasOpenCompletionRequest ? '#EF4444' : 'var(--brand-primary)' }} />
-          </div>
-          <div style={{ fontSize: '18px', fontWeight: 800, color: summary.hasOpenCompletionRequest ? '#DC2626' : 'var(--brand-primary)' }}>
-            {summary.hasOpenCompletionRequest ? 'يوجد طلب مفتوح' : 'لا توجد طلبات'}
-          </div>
-          <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>
-            {completionRequest ? `${completionRequest.pendingItems} بنود غير مكتملة` : 'كافة المتطلبات مستوفاة'}
-          </div>
-        </div>
-
-        {/* Card 7: Final Signoff */}
-        <div
-          onClick={() => setActiveTab('final-signoff')}
-          style={{
-            backgroundColor: '#FFFFFF',
-            border: activeTab === 'final-signoff' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
-            borderRadius: '12px',
-            padding: '16px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-            cursor: 'pointer',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>الإقرار الإداري</span>
-            <FileCheck2 size={18} style={{ color: summary.finalReviewAcknowledged ? 'var(--brand-primary)' : '#F59E0B' }} />
-          </div>
-          <div style={{ fontSize: '18px', fontWeight: 800, color: summary.finalReviewAcknowledged ? 'var(--brand-primary)' : '#D97706' }}>
-            {summary.finalReviewAcknowledged ? 'تم الإقرار الإداري' : 'بانتظار الإقرار'}
-          </div>
-          <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>
-            {finalReview.isLocked ? 'التقرير مقفل ومختوم' : 'المراجعة قيد التنفيذ'}
-          </div>
-        </div>
-      </div>
-
-      {/* TAB 1: INDICATORS TABLE WITH FILTERS & SORT */}
+      {/* TAB 1: FULL-WIDTH INDICATORS AUDIT TABLE */}
       {activeTab === 'indicators' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', minWidth: 0 }}>
           {/* Unified Filter & Sort Bar */}
           <UnifiedFilterSortBar
             searchValue={searchTerm}

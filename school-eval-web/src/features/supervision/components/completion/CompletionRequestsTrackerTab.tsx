@@ -20,7 +20,8 @@ import {
 import { supervisionApi } from '../../api/supervisionApi';
 import { CompletionItemDetailsModal } from './CompletionItemDetailsModal';
 import { ExtendDeadlineModal } from './ExtendDeadlineModal';
-import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
+import { UnifiedFilterSortBar, type FilterSectionConfig } from '../../../../components/ui/UnifiedFilterSortBar';
+import { StaticKpiCard } from '../../../../components/ui/StaticKpiCard';
 import type {
   CompletionTrackerResponse,
   CompletionTrackerItem,
@@ -28,11 +29,15 @@ import type {
 } from '../../api/supervisionTypes';
 
 interface CompletionRequestsTrackerTabProps {
+  scopeMode?: 'central' | 'school';
+  schoolId?: number;
   onNavigateToComposer: () => void;
-  onNavigateToReview: (submissionId: number, schoolId: number) => void;
+  onNavigateToReview: (submissionId: number, schoolId: number, targetTab?: 'standards' | 'decision', targetIndicatorId?: number) => void;
 }
 
 export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTabProps> = ({
+  scopeMode = 'central',
+  schoolId,
   onNavigateToComposer,
   onNavigateToReview,
 }) => {
@@ -42,6 +47,8 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
 
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
   const [selectedAttempts, setSelectedAttempts] = useState<string[]>([]);
+  const [selectedSchools, setSelectedSchools] = useState<string[]>([]);
+  const [selectedCycles, setSelectedCycles] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortKey, setSortKey] = useState<'issuedAt' | 'deadline' | 'itemsCount' | 'schoolName'>('issuedAt');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
@@ -51,10 +58,22 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
   const [selectedExtendRequest, setSelectedExtendRequest] = useState<CompletionTrackerItem | null>(null);
 
   const fetchData = async () => {
+    if (scopeMode === 'school' && !schoolId) {
+      setData({
+        summary: { totalRequests: 0, openRequests: 0, resubmittedRequests: 0, overdueRequests: 0, resolvedRequests: 0 },
+        requests: [],
+      });
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     setError(null);
     try {
-      const res = await supervisionApi.getCompletionRequestsTracker();
+      const res = await supervisionApi.getCompletionRequestsTracker(
+        scopeMode === 'school'
+          ? { schoolId, includeAllCycles: true }
+          : { includeAllCycles: true }
+      );
       setData(res);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'تعذر تحميل سجل طلبات الاستكمال.');
@@ -65,14 +84,38 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
 
   useEffect(() => {
     void Promise.resolve().then(() => fetchData());
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scopeMode, schoolId]);
 
   const summary: CompletionTrackerSummary = data?.summary || {
     totalRequests: 0,
     openRequests: 0,
     resubmittedRequests: 0,
     overdueRequests: 0,
+    resolvedRequests: 0,
   };
+
+  const availableSchoolOptions = useMemo(() => {
+    if (data?.availableSchools && data.availableSchools.length > 0) {
+      return data.availableSchools.map((s) => ({ value: String(s.schoolId), label: s.schoolName }));
+    }
+    const map = new Map<string, string>();
+    (data?.requests || []).forEach((r) => {
+      if (r.schoolId) map.set(String(r.schoolId), r.schoolName);
+    });
+    return Array.from(map.entries()).map(([value, label]) => ({ value, label }));
+  }, [data]);
+
+  const availableCycleOptions = useMemo(() => {
+    if (data?.availableCycles && data.availableCycles.length > 0) {
+      return data.availableCycles.map((c) => ({ value: String(c.cycleId), label: c.cycleName }));
+    }
+    const map = new Map<string, string>();
+    (data?.requests || []).forEach((r) => {
+      if (r.cycleId) map.set(String(r.cycleId), r.cycleName || `دورة ${r.cycleId}`);
+    });
+    return Array.from(map.entries()).map(([value, label]) => ({ value, label }));
+  }, [data]);
 
   const filteredRequests = useMemo(() => {
     if (!data?.requests) return [];
@@ -81,23 +124,33 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
 
     const filtered = data.requests.filter((req) => {
       if (selectedStatuses.length > 0) {
+        const isResolved = req.status === 'Resolved' || req.status === 'Closed';
         const matchOpen = selectedStatuses.includes('open') && req.status === 'Open' && !req.isOverdue;
         const matchResub = selectedStatuses.includes('resubmitted') && req.isResubmitted;
         const matchOverdue = selectedStatuses.includes('overdue') && req.isOverdue;
-        if (!matchOpen && !matchResub && !matchOverdue) return false;
+        const matchResolved = selectedStatuses.includes('resolved') && isResolved;
+        if (!matchOpen && !matchResub && !matchOverdue && !matchResolved) return false;
       }
 
       if (selectedAttempts.length > 0 && !selectedAttempts.includes(String(req.attemptNo || 1))) {
         return false;
       }
 
-      // فلترة البحث
+      if (scopeMode === 'central' && selectedSchools.length > 0 && !selectedSchools.includes(String(req.schoolId))) {
+        return false;
+      }
+
+      if (selectedCycles.length > 0 && !selectedCycles.includes(String(req.cycleId || ''))) {
+        return false;
+      }
+
       if (q) {
         const matchesSchool = req.schoolName?.toLowerCase().includes(q);
         const matchesCode = req.schoolCode?.toLowerCase().includes(q);
         const matchesGov = req.governorate?.toLowerCase().includes(q);
+        const matchesCycle = req.cycleName?.toLowerCase().includes(q);
         const matchesItem = req.items?.some((i) => i.code?.toLowerCase().includes(q) || i.title?.toLowerCase().includes(q));
-        if (!matchesSchool && !matchesCode && !matchesGov && !matchesItem) return false;
+        if (!matchesSchool && !matchesCode && !matchesGov && !matchesCycle && !matchesItem) return false;
       }
 
       return true;
@@ -116,230 +169,133 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
       }
       return sortDirection === 'asc' ? diff : -diff;
     });
-  }, [data, selectedStatuses, selectedAttempts, searchQuery, sortKey, sortDirection]);
+  }, [data, selectedStatuses, selectedAttempts, selectedSchools, selectedCycles, scopeMode, searchQuery, sortKey, sortDirection]);
+
+  const filterSections: FilterSectionConfig[] = [
+    ...(scopeMode === 'central' && availableSchoolOptions.length > 0
+      ? [
+          {
+            id: 'school',
+            label: 'المدرسة',
+            mode: 'multi' as const,
+            searchable: true,
+            selectedValues: selectedSchools,
+            onChange: setSelectedSchools,
+            options: availableSchoolOptions,
+          },
+        ]
+      : []),
+    ...(availableCycleOptions.length > 0
+      ? [
+          {
+            id: 'cycle',
+            label: 'الدورة التقييمية',
+            mode: 'multi' as const,
+            selectedValues: selectedCycles,
+            onChange: setSelectedCycles,
+            options: availableCycleOptions,
+          },
+        ]
+      : []),
+    {
+      id: 'status',
+      label: 'حالة الطلب',
+      mode: 'multi',
+      selectedValues: selectedStatuses,
+      onChange: setSelectedStatuses,
+      options: [
+        { value: 'open', label: 'قيد الاستيفاء بالمدرسة', count: summary.openRequests },
+        { value: 'resubmitted', label: 'أُعيد رفعها للمراجعة', count: summary.resubmittedRequests },
+        { value: 'overdue', label: 'متأخرة عن المهلة', count: summary.overdueRequests },
+        { value: 'resolved', label: 'مكتمل الاستيفاء ومغلق', count: summary.resolvedRequests ?? 0 },
+      ],
+    },
+    {
+      id: 'attempt',
+      label: 'رقم المحاولة',
+      mode: 'multi',
+      selectedValues: selectedAttempts,
+      onChange: setSelectedAttempts,
+      options: [
+        { value: '1', label: 'المحاولة الأولى (1)' },
+        { value: '2', label: 'المحاولة الثانية (2)' },
+        { value: '3', label: 'المحاولة الثالثة (3)' },
+      ],
+    },
+  ];
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {/* 1. بطاقات المؤشرات الرئيسية (4 KPIs) */}
+      {/* 1. بطاقات المؤشرات الرئيسية الساكنة (4 Static KPIs بدون نقر أو فلترة) */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
           gap: '16px',
         }}
       >
-        {/* إجمالي الطلبات */}
-        <div
-          onClick={() => setSelectedStatuses([])}
-          style={{
-            padding: '18px 20px',
-            backgroundColor: '#FFFFFF',
-            borderRadius: '12px',
-            border: selectedStatuses.length === 0 ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
-            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-            cursor: 'pointer',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 700, color: '#64748B' }}>
-              إجمالي طلبات الاستكمال
-            </span>
-            <div
-              style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '8px',
-                backgroundColor: 'var(--brand-soft)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'var(--brand-primary)',
-              }}
-            >
-              <FileText size={18} />
-            </div>
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 900, color: '#0F172A' }}>
-            {summary.totalRequests}
-          </div>
-          <div style={{ fontSize: '11px', color: '#64748B', marginTop: '4px' }}>
-            لكافة المدارس في النطاق الجغرافي
-          </div>
-        </div>
+        <StaticKpiCard
+          title="إجمالي طلبات الاستكمال"
+          value={summary.totalRequests}
+          subtitle={scopeMode === 'central' ? 'لكافة المدارس في النطاق الجغرافي' : 'كافة الطلبات عبر الدورات لهذه المدرسة'}
+          icon={<FileText size={18} />}
+          accentColor="var(--brand-primary)"
+          borderAccentRight
+        />
 
-        {/* قيد الاستيفاء بالمدرسة */}
-        <div
-          onClick={() =>
-            setSelectedStatuses((prev) =>
-              prev.length === 1 && prev[0] === 'open' ? [] : ['open']
-            )
-          }
-          style={{
-            padding: '18px 20px',
-            backgroundColor: '#FFFFFF',
-            borderRadius: '12px',
-            border: selectedStatuses.length === 1 && selectedStatuses[0] === 'open' ? '2px solid #D97706' : '1px solid #E2E8F0',
-            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-            cursor: 'pointer',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 700, color: '#B45309' }}>
-              قيد الاستيفاء بالمدرسة
-            </span>
-            <div
-              style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '8px',
-                backgroundColor: '#FEF3C7',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#D97706',
-              }}
-            >
-              <Clock size={18} />
-            </div>
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 900, color: '#B45309' }}>
-            {summary.openRequests}
-          </div>
-          <div style={{ fontSize: '11px', color: '#92400E', marginTop: '4px' }}>
-            تنتظر استكمال الشواهد من إدارة المدرسة
-          </div>
-        </div>
+        <StaticKpiCard
+          title="قيد الاستيفاء بالمدرسة"
+          value={summary.openRequests}
+          valueColor="#B45309"
+          subtitle="تنتظر استكمال الشواهد من إدارة المدرسة"
+          icon={<Clock size={18} />}
+          accentColor="#D97706"
+          iconBgColor="#FEF3C7"
+          iconColor="#D97706"
+          borderAccentRight
+        />
 
-        {/* أُعيد رفعها للمراجعة */}
-        <div
-          onClick={() =>
-            setSelectedStatuses((prev) =>
-              prev.length === 1 && prev[0] === 'resubmitted' ? [] : ['resubmitted']
-            )
-          }
-          style={{
-            padding: '18px 20px',
-            backgroundColor: '#FFFFFF',
-            borderRadius: '12px',
-            border: selectedStatuses.length === 1 && selectedStatuses[0] === 'resubmitted' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
-            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-            cursor: 'pointer',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-primary)' }}>
-              أُعيد رفعها للمراجعة
-            </span>
-            <div
-              style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '8px',
-                backgroundColor: 'var(--brand-soft)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'var(--brand-primary)',
-              }}
-            >
-              <RotateCcw size={18} />
-            </div>
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 900, color: 'var(--brand-primary)' }}>
-            {summary.resubmittedRequests}
-          </div>
-          <div style={{ fontSize: '11px', color: 'var(--brand-primary)', marginTop: '4px' }}>
-            مخرجات محدّثة تنتظر إعادة تدقيق المشرف
-          </div>
-        </div>
+        <StaticKpiCard
+          title="أُعيد رفعها للمراجعة"
+          value={summary.resubmittedRequests}
+          valueColor="var(--brand-primary)"
+          subtitle="مخرجات محدّثة جاهزة للفحص والإغلاق"
+          icon={<RotateCcw size={18} />}
+          accentColor="#059669"
+          iconBgColor="#ECFDF5"
+          iconColor="#059669"
+          borderAccentRight
+        />
 
-        {/* متأخرة عن المهلة */}
-        <div
-          onClick={() =>
-            setSelectedStatuses((prev) =>
-              prev.length === 1 && prev[0] === 'overdue' ? [] : ['overdue']
-            )
-          }
-          style={{
-            padding: '18px 20px',
-            backgroundColor: '#FFFFFF',
-            borderRadius: '12px',
-            border: selectedStatuses.length === 1 && selectedStatuses[0] === 'overdue' ? '2px solid #DC2626' : '1px solid #E2E8F0',
-            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-            cursor: 'pointer',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 700, color: '#991B1B' }}>
-              متأخرة عن المهلة
-            </span>
-            <div
-              style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '8px',
-                backgroundColor: '#FEE2E2',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#DC2626',
-              }}
-            >
-              <AlertTriangle size={18} />
-            </div>
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 900, color: '#DC2626' }}>
-            {summary.overdueRequests}
-          </div>
-          <div style={{ fontSize: '11px', color: '#991B1B', marginTop: '4px' }}>
-            تجاوزت التاريخ النهائي المحدد للمهلة
-          </div>
-        </div>
+        <StaticKpiCard
+          title="متأخرة عن المهلة"
+          value={summary.overdueRequests}
+          valueColor="#DC2626"
+          subtitle="تجاوزت التاريخ النهائي المحدد للمهلة"
+          icon={<AlertTriangle size={18} />}
+          accentColor="#DC2626"
+          iconBgColor="#FEE2E2"
+          iconColor="#DC2626"
+          borderAccentRight
+        />
       </div>
 
       {/* 2. شريط الأدوات والبحث والفلترة والفرز الموحد */}
       <UnifiedFilterSortBar
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
-        searchPlaceholder="بحث بالمدرسة أو الكود أو المؤشر..."
+        searchPlaceholder={scopeMode === 'central' ? 'بحث بالمدرسة أو الدورة أو الكود أو المؤشر...' : 'بحث بالدورة أو المؤشر...'}
         totalResultsCount={filteredRequests.length}
         onResetAll={() => {
           setSelectedStatuses([]);
           setSelectedAttempts([]);
+          setSelectedSchools([]);
+          setSelectedCycles([]);
           setSearchQuery('');
           setSortKey('issuedAt');
           setSortDirection('desc');
         }}
-        filterSections={[
-          {
-            id: 'status',
-            label: 'حالة الطلب',
-            mode: 'multi',
-            selectedValues: selectedStatuses,
-            onChange: setSelectedStatuses,
-            options: [
-              { value: 'open', label: 'قيد الاستيفاء', count: summary.openRequests },
-              { value: 'resubmitted', label: 'أُعيد رفعها للمراجعة', count: summary.resubmittedRequests },
-              { value: 'overdue', label: 'متأخرة عن المهلة', count: summary.overdueRequests },
-            ],
-          },
-          {
-            id: 'attempt',
-            label: 'رقم المحاولة',
-            mode: 'multi',
-            selectedValues: selectedAttempts,
-            onChange: setSelectedAttempts,
-            options: [
-              { value: '1', label: 'المحاولة الأولى (1)' },
-              { value: '2', label: 'المحاولة الثانية (2)' },
-              { value: '3', label: 'المحاولة الثالثة (3)' },
-            ],
-          },
-        ]}
+        filterSections={filterSections}
         sortKey={sortKey}
         sortDirection={sortDirection}
         onSortChange={(key, dir) => {
@@ -731,29 +687,52 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
                           </button>
                         )}
 
-                        {/* زر مراجعة المخرج المحدّث (إذا أُعيد الرفع) */}
+                        {/* أزرار المراجعة والإغلاق إذا أُعيد الرفع */}
                         {req.isResubmitted && (
-                          <button
-                            type="button"
-                            onClick={() => onNavigateToReview(req.submissionId, req.schoolId)}
-                            title="الانتقال لمراجعة وتدقيق المخرج المحدّث في الشاشة 4"
-                            style={{
-                              padding: '6px 10px',
-                              backgroundColor: 'var(--brand-primary)',
-                              border: 'none',
-                              borderRadius: '8px',
-                              color: '#FFFFFF',
-                              fontSize: '11px',
-                              fontWeight: 700,
-                              cursor: 'pointer',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                            }}
-                          >
-                            <RotateCcw size={13} />
-                            <span>مراجعة</span>
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => onNavigateToReview(req.submissionId, req.schoolId, 'standards')}
+                              title="مراجعة المؤشرات والشواهد المحدثة"
+                              style={{
+                                padding: '6px 10px',
+                                backgroundColor: '#FFFFFF',
+                                border: '1px solid var(--brand-border)',
+                                borderRadius: '8px',
+                                color: 'var(--brand-primary)',
+                                fontSize: '11px',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                              }}
+                            >
+                              <RotateCcw size={13} />
+                              <span>مراجعة</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onNavigateToReview(req.submissionId, req.schoolId, 'decision')}
+                              title="الانتقال لتبويب القرار وإغلاق طلب الاستكمال وإنهاء المراجعة (مكتمل)"
+                              style={{
+                                padding: '6px 10px',
+                                backgroundColor: 'var(--brand-primary)',
+                                border: 'none',
+                                borderRadius: '8px',
+                                color: '#FFFFFF',
+                                fontSize: '11px',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                              }}
+                            >
+                              <CheckCircle2 size={13} />
+                              <span>فحص وإغلاق (مكتمل)</span>
+                            </button>
+                          </>
                         )}
                       </div>
                     </td>
@@ -769,7 +748,8 @@ export const CompletionRequestsTrackerTab: React.FC<CompletionRequestsTrackerTab
       <CompletionItemDetailsModal
         request={selectedDetailsRequest}
         onClose={() => setSelectedDetailsRequest(null)}
-        onReviewUpdatedSubmission={onNavigateToReview}
+        onReviewUpdatedSubmission={(subId, schId) => onNavigateToReview(subId, schId, 'standards')}
+        onNavigateToIndicator={(subId, schId, indicatorId) => onNavigateToReview(subId, schId, 'standards', indicatorId)}
       />
 
       <ExtendDeadlineModal

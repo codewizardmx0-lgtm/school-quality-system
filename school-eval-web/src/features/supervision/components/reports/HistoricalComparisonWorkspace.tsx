@@ -61,7 +61,7 @@ interface HistoricalComparisonWorkspaceProps {
 }
 
 const getCycleKey = (c: AvailableCycleSummary): string =>
-  String(c.academicYear || c.academic_year || c.name || c.cycleId || c.id || '');
+  String(c.cycleId || c.id || c.academicYear || c.academic_year || c.name || '');
 
 export const HistoricalComparisonWorkspace: React.FC<HistoricalComparisonWorkspaceProps> = ({
   portalMode,
