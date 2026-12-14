@@ -17,6 +17,7 @@ import {
   Search,
   X,
   Loader2,
+  MapPin,
 } from 'lucide-react';
 
 interface CentralReportsFilterStripProps {
@@ -32,11 +33,20 @@ interface CentralReportsFilterStripProps {
   selectedStage: string;
   onSelectStage: (stage: string) => void;
 
+  availableGovernorates?: string[];
+  selectedGovernorate?: string;
+  onSelectGovernorate?: (governorate: string) => void;
+
+  availableDirectorates?: Array<{ directorate: string; governorate?: string }>;
+  selectedDirectorate?: string;
+  onSelectDirectorate?: (directorate: string) => void;
+
   availableSchools?: Array<{
     schoolId: number;
     schoolCode: string;
     schoolName: string;
     stage?: string;
+    governorate?: string;
     directorate?: string;
   }>;
   selectedSchoolIds: number[];
@@ -61,6 +71,12 @@ export const CentralReportsFilterStrip: React.FC<CentralReportsFilterStripProps>
   onSelectCycleId,
   selectedStage,
   onSelectStage,
+  availableGovernorates = [],
+  selectedGovernorate = '',
+  onSelectGovernorate,
+  availableDirectorates = [],
+  selectedDirectorate = '',
+  onSelectDirectorate,
   availableSchools = [],
   selectedSchoolIds,
   onSelectSchoolIds,
@@ -84,7 +100,17 @@ export const CentralReportsFilterStrip: React.FC<CentralReportsFilterStripProps>
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const filteredDirectorates = availableDirectorates.filter(
+    (d) => !selectedGovernorate || !d.governorate || d.governorate === selectedGovernorate
+  );
+
   const filteredSchools = availableSchools.filter((s) => {
+    if (selectedGovernorate && s.governorate && s.governorate !== selectedGovernorate) {
+      return false;
+    }
+    if (selectedDirectorate && s.directorate && s.directorate !== selectedDirectorate) {
+      return false;
+    }
     const q = schoolSearchQuery.trim().toLowerCase();
     if (!q) return true;
     return (
@@ -112,6 +138,8 @@ export const CentralReportsFilterStrip: React.FC<CentralReportsFilterStripProps>
 
   const hasActiveFilters =
     Boolean(selectedStage) ||
+    Boolean(selectedGovernorate) ||
+    Boolean(selectedDirectorate) ||
     selectedSchoolIds.length > 0;
 
   return (
@@ -223,6 +251,97 @@ export const CentralReportsFilterStrip: React.FC<CentralReportsFilterStripProps>
             ))}
           </select>
         </div>
+
+        {/* 2.ب محدد المحافظة */}
+        {onSelectGovernorate && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <label
+              htmlFor="governorate-select"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                fontSize: '12px',
+                fontWeight: 700,
+                color: '#475569',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <MapPin size={15} color="var(--brand-primary)" />
+              <span>المحافظة:</span>
+            </label>
+            <select
+              id="governorate-select"
+              value={selectedGovernorate}
+              onChange={(e) => onSelectGovernorate(e.target.value)}
+              disabled={availableGovernorates.length <= 1 && Boolean(selectedGovernorate)}
+              style={{
+                padding: '7px 12px',
+                borderRadius: '8px',
+                border: '1px solid #CBD5E1',
+                backgroundColor: '#F8FAFC',
+                fontSize: '13px',
+                fontWeight: 600,
+                color: '#0F172A',
+                cursor: 'pointer',
+                outline: 'none',
+                minWidth: '150px',
+              }}
+            >
+              <option value="">كافة المحافظات</option>
+              {availableGovernorates.map((gov) => (
+                <option key={gov} value={gov}>
+                  {gov}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {/* 2.ج محدد المديرية */}
+        {onSelectDirectorate && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <label
+              htmlFor="directorate-select"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                fontSize: '12px',
+                fontWeight: 700,
+                color: '#475569',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <MapPin size={15} color="#64748B" />
+              <span>المديرية:</span>
+            </label>
+            <select
+              id="directorate-select"
+              value={selectedDirectorate}
+              onChange={(e) => onSelectDirectorate(e.target.value)}
+              style={{
+                padding: '7px 12px',
+                borderRadius: '8px',
+                border: '1px solid #CBD5E1',
+                backgroundColor: '#F8FAFC',
+                fontSize: '13px',
+                fontWeight: 600,
+                color: '#0F172A',
+                cursor: 'pointer',
+                outline: 'none',
+                minWidth: '150px',
+              }}
+            >
+              <option value="">كافة المديريات</option>
+              {filteredDirectorates.map((dir) => (
+                <option key={`${dir.governorate || ''}-${dir.directorate}`} value={dir.directorate}>
+                  {dir.directorate}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {/* 3. محدد المدارس متعدد الخيارات (سقف 10 مدارس) */}
         <div ref={dropdownRef} style={{ position: 'relative' }}>

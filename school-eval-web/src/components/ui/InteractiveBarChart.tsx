@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ChevronLeft } from 'lucide-react';
 import { theme } from '../../styles/theme';
 
 export interface BarChartItem {
@@ -144,6 +145,22 @@ export const InteractiveBarChart: React.FC<InteractiveBarChartProps> = ({
                       ? `${Number(item.value).toFixed(2)} / 3.00 (${percentage}%)`
                       : `${percentage}%`}
                   </span>
+                  {onSelectItem && (
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '2px',
+                        fontSize: '11px',
+                        fontWeight: 800,
+                        color: 'var(--brand-primary)',
+                        opacity: isHovered ? 1 : 0.78,
+                      }}
+                    >
+                      <span>عرض التفاصيل</span>
+                      <ChevronLeft size={13} />
+                    </span>
+                  )}
                 </div>
               </div>
 

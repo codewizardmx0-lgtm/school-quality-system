@@ -265,12 +265,17 @@ class EvaluatorImprovementController extends Controller
             ->orderBy('action_id', 'desc')
             ->get();
 
+        $actionEvidencesMap = EvidenceLink::whereIn('action_id', $actions->pluck('action_id'))
+            ->with('documentVersion.document')
+            ->get()
+            ->groupBy('action_id');
+
         $totalActions = $actions->count();
         $inProgressActions = $actions->where('status', 'InProgress')->count();
         $doneActions = $actions->where('status', 'Done')->count();
         $pendingActions = $actions->where('status', 'Pending')->count();
 
-        $actionsFormatted = $actions->map(function ($act) use ($plan, $evaluation) {
+        $actionsFormatted = $actions->map(function ($act) use ($plan, $evaluation, $actionEvidencesMap) {
             $isNewInVersion = false;
             if (($plan->version_number ?? 1) > 1 && $plan->created_at && $act->created_at) {
                 $isNewInVersion = $act->created_at->gt($plan->created_at->addSeconds(2));
@@ -321,6 +326,12 @@ class EvaluatorImprovementController extends Controller
                 'completionPercentage' => $act->completion_percentage,
                 'progressDescription'  => $act->progress_description ?: 'لا يوجد وصف للتقدم بعد',
                 'isNewInVersion'       => $isNewInVersion,
+                'evidences'            => ($actionEvidencesMap->get($act->action_id) ?? collect())->map(fn ($ev) => [
+                    'evidenceId'     => (int) $ev->id,
+                    'evidenceLinkId' => (int) $ev->id,
+                    'title'          => $ev->documentVersion?->document?->title ?? $ev->documentVersion?->file_name ?? 'شاهد تنفيذ',
+                    'fileName'       => $ev->documentVersion?->file_name ?? '',
+                ])->values(),
             ];
         });
 
@@ -548,6 +559,15 @@ class EvaluatorImprovementController extends Controller
             'reviewer_role'  => $reviewerRole,
             'text'           => $request->input('text'),
         ]);
+
+        if ($reviewerRole === 'school_principal' && $user) {
+            app(\App\Services\NotificationService::class)->notifyInternalReviewNote(
+                $evaluation,
+                $user,
+                "ملاحظة على خطة التحسين «{$plan->title}»",
+                (string) $request->input('text')
+            );
+        }
 
         return ApiResponse::created([
             'noteId'         => $note->note_id,

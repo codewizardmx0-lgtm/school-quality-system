@@ -1,0 +1,127 @@
+%%{init: {'theme': 'default'}}%%
+classDiagram
+    class Evaluation {
+        +int evaluationId
+        +int schoolId
+        +string status
+    }
+
+    class User {
+        +int userId
+        +string fullName
+    }
+
+    class Indicator {
+        +int indicatorId
+        +string code
+        +string name
+    }
+
+    class DocumentVersion {
+        +int id
+        +string fileName
+        +string mimeType
+    }
+
+    class ImprovementAction {
+        +int actionId
+        +string title
+        +ActionStatus status
+    }
+
+    class AiAnalysis {
+        +int analysisId
+        +int evaluationId
+        +int requestedByUserId
+        +datetime analysisDate
+        +string inputScope
+        +string aiProvider
+        +string summary
+        +AnalysisStatus status
+        +analyze()
+        +extractStrengths()
+        +extractImprovementAreas()
+        +generateRecommendations()
+    }
+
+    class AiRecommendation {
+        +int recommendationId
+        +int analysisId
+        +int improvementActionId
+        +string type
+        +string title
+        +string description
+        +string priority
+        +string humanModifications
+        +AIRecommendationStatus status
+        +updateAfterHumanReview()
+        +accept()
+        +ignore()
+    }
+
+    class AiEvidenceInspection {
+        +int inspectionId
+        +int schoolId
+        +int documentVersionId
+        +int indicatorId
+        +int requestedByUserId
+        +string templateId
+        +string aiProvider
+        +string extractedSummary
+        +ComplianceStatus complianceStatus
+        +int complianceScore
+        +json matchedElements
+        +json missingElements
+        +json rawResponseMeta
+        +datetime inspectedAt
+        +inspectVersion()
+        +formatInspectionResponse()
+    }
+
+    class AnalysisStatus {
+        <<enumeration>>
+        Pending
+        Completed
+        Failed
+    }
+
+    class AIRecommendationStatus {
+        <<enumeration>>
+        PendingReview
+        Accepted
+        Modified
+        Ignored
+    }
+
+    class ComplianceStatus {
+        <<enumeration>>
+        compliant
+        partial
+        non_compliant
+        unreadable
+    }
+
+    class ActionStatus {
+        <<enumeration>>
+        Pending
+        InProgress
+        Done
+        Cancelled
+    }
+
+    Evaluation "1" --> "0..*" AiAnalysis : يُحلَّل بالذكاء الاصطناعي
+    User "1" --> "0..*" AiAnalysis : يطلب التحليل
+    AiAnalysis "1" *-- "0..*" AiRecommendation : ينتج توصيات
+    AiRecommendation "0..*" --> "0..1" ImprovementAction : قد يدعم إجراء تحسين بعد المراجعة
+
+    DocumentVersion "1" --> "0..*" AiEvidenceInspection : يُفحص قالب .docx (FR-AI-07)
+    Indicator "0..1" --> "0..*" AiEvidenceInspection : مؤشر القالب المستهدف
+    User "1" --> "0..*" AiEvidenceInspection : يطلب الفحص
+
+    AiAnalysis ..> AnalysisStatus
+    AiRecommendation ..> AIRecommendationStatus
+    AiEvidenceInspection ..> ComplianceStatus
+    ImprovementAction ..> ActionStatus
+
+    note for AiEvidenceInspection "يفحص قوالب .docx الخمسة فقط بعد تعقيم الهوية (PiiSanitizer — BR-AI-02) ومع مسار احتياطي (deterministic-fallback) دون تعديل التقديرات الرسمية (BR-AI-01)."
+    note for AiRecommendation "جميع التوصيات تخضع للمراجعة البشرية الإلزامية، ولا تتحول تلقائياً إلى إجراء رسمي."

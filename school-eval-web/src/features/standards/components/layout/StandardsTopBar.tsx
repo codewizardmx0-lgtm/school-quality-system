@@ -28,6 +28,8 @@ import { ConfirmationDialog } from '../../../admin/components/common/Confirmatio
 import { ToastNotification } from '../../../admin/components/common/ToastNotification';
 import { useToast } from '../../../admin/components/common/useToast';
 import { UniversalNotificationsDrawer } from '../../../../components/notifications/UniversalNotificationsDrawer';
+import { NOTIFICATIONS_UPDATED_EVENT } from '../../../../hooks/useNotifications';
+import { getPortalPath, syncBrowserPath } from '../../../../utils/portalRouting';
 import { ColorModeToggle } from '../../../../components/ui/ColorModeToggle';
 import { get } from '../../../../api/apiClient';
 
@@ -47,6 +49,7 @@ const screenTitles: Record<StandardsScreenKey, string> = {
   tree: 'بناء وهيكلة الشجرة المعيارية والمؤشرات',
   weights: 'معايرة الأوزان وسلالم التقدير',
   'audit-lock': 'تدقيق الفروقات وقفل الإقرار المعياري',
+  notifications: 'سجل الإشعارات والتنبيهات',
 };
 
 export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
@@ -78,7 +81,7 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Fetch unread notifications count
+  // Fetch and sync unread notifications count
   useEffect(() => {
     let isMounted = true;
     get<{ unreadCount: number }>('/notifications/unread-count')
@@ -88,10 +91,19 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
         }
       })
       .catch(() => {});
+
+    const handleSync = (e: Event) => {
+      const custom = e as CustomEvent<{ unreadCount?: number }>;
+      if (typeof custom.detail?.unreadCount === 'number') {
+        setUnreadCount(custom.detail.unreadCount);
+      }
+    };
+    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, handleSync);
     return () => {
       isMounted = false;
+      window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, handleSync);
     };
-  }, []);
+  }, [isNotificationsDrawerOpen]);
 
   const handleLogout = () => {
     setIsMenuOpen(false);
@@ -479,6 +491,7 @@ export const StandardsTopBar: React.FC<StandardsTopBarProps> = ({
       <UniversalNotificationsDrawer
         isOpen={isNotificationsDrawerOpen}
         onClose={() => setIsNotificationsDrawerOpen(false)}
+        onNavigate={(screen) => syncBrowserPath(getPortalPath('standards', screen), 'push')}
       />
       <ToastNotification toasts={toasts} onDismiss={dismissToast} />
     </>

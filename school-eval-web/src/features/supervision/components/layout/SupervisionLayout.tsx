@@ -16,7 +16,8 @@ import { SupervisionTopBar } from './SupervisionTopBar';
 import { SchoolContextBar } from './SchoolContextBar';
 import { SupervisionErrorBoundary } from '../common/SupervisionErrorBoundary';
 import { PortalLoader } from '../../../../components/ui/PortalLoader';
-import { PORTAL_SCREEN_KEYS, getSavedPortalScreen, savePortalScreen } from '../../../../utils/portalScreenStorage';
+import { PORTAL_SCREEN_KEYS } from '../../../../utils/portalScreenStorage';
+import { usePortalScreen } from '../../../../utils/usePortalScreen';
 import { useAuth } from '../../../../features/auth/AuthContext';
 import { supervisionApi } from '../../api/supervisionApi';
 
@@ -27,6 +28,7 @@ const CreateCompletionRequestPage = lazy(() => import('../completion/CreateCompl
 const SchoolTrackingLogPage = lazy(() => import('../tracking/SchoolTrackingLogPage').then((m) => ({ default: m.SchoolTrackingLogPage })));
 const CentralReportsPage = lazy(() => import('../reports/CentralReportsPage').then((m) => ({ default: m.CentralReportsPage })));
 const HistoricalComparisonPage = lazy(() => import('../reports/HistoricalComparisonPage').then((m) => ({ default: m.HistoricalComparisonPage })));
+const UniversalNotificationsPage = lazy(() => import('../../../../components/notifications/UniversalNotificationsPage').then((m) => ({ default: m.UniversalNotificationsPage })));
 import type {
   SupervisionScreenKey,
   PreloadedCompletionItem,
@@ -35,20 +37,22 @@ import type {
 
 interface SupervisionLayoutProps {
   initialScreen?: SupervisionScreenKey;
+  routeScreen?: SupervisionScreenKey;
   onLogout?: () => void;
 }
 
 export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
   initialScreen = 'dashboard',
+  routeScreen,
   onLogout,
 }) => {
   const { user } = useAuth();
-  const [activeScreen, setActiveScreen] = useState<SupervisionScreenKey>(() =>
-    getSavedPortalScreen<SupervisionScreenKey>(PORTAL_SCREEN_KEYS.supervision, initialScreen)
-  );
-  useEffect(() => {
-    savePortalScreen(PORTAL_SCREEN_KEYS.supervision, activeScreen);
-  }, [activeScreen]);
+  const [activeScreen, setActiveScreen] = usePortalScreen<SupervisionScreenKey>({
+    portal: 'supervision',
+    storageKey: PORTAL_SCREEN_KEYS.supervision,
+    initialScreen,
+    routeScreen,
+  });
 
   // سياق الانتقال بين الشاشات
   const [selectedSubmissionId, setSelectedSubmissionId] = useState<number | undefined>(undefined);
@@ -57,6 +61,7 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
   const [selectedCycleId, setSelectedCycleId] = useState<number | undefined>(undefined);
   const [prefillCycleLaunch, setPrefillCycleLaunch] = useState<Record<string, unknown> | undefined>(undefined);
   const [selectedTargetTab, setSelectedTargetTab] = useState<string | undefined>(undefined);
+  const [selectedTargetIndicatorId, setSelectedTargetIndicatorId] = useState<number | undefined>(undefined);
   const [preloadedItems, setPreloadedItems] = useState<PreloadedCompletionItem[] | undefined>(
     undefined
   );
@@ -142,6 +147,7 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
       preloadedItems?: PreloadedCompletionItem[];
       prefillCycleLaunch?: Record<string, unknown>;
       targetTab?: string;
+      targetIndicatorId?: number;
     }
   ) => {
     if (params?.cycleId !== undefined) {
@@ -165,6 +171,7 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
     if (params?.targetTab !== undefined) {
       setSelectedTargetTab(params.targetTab);
     }
+    setSelectedTargetIndicatorId(params?.targetIndicatorId);
 
     setActiveScreen(screen);
     if (isMobile) {
@@ -219,6 +226,7 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
             submissionId={selectedSubmissionId}
             schoolId={selectedSchoolId}
             initialTab={selectedTargetTab === 'standards-tree' ? 'standards' : (selectedTargetTab as 'standards' | 'vault' | 'plan' | 'decision' | undefined)}
+            initialTargetIndicatorId={selectedTargetIndicatorId}
             onSelectSchool={(schoolId, schoolName) => {
               setSelectedSchoolId(schoolId);
               setSelectedSchoolName(schoolName);
@@ -227,9 +235,19 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
           />
         );
 
+      case 'completion-tracker':
+        return (
+          <CreateCompletionRequestPage
+            scopeMode="central"
+            initialTab="tracker"
+            onNavigate={(screen, params) => navigateToScreen(screen, params)}
+          />
+        );
+
       case 'completion-requests':
         return (
           <CreateCompletionRequestPage
+            scopeMode="school"
             submissionId={selectedSubmissionId}
             schoolId={selectedSchoolId}
             preloadedItems={preloadedItems}
@@ -259,6 +277,14 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
           <HistoricalComparisonPage
             schoolId={selectedSchoolId}
             onNavigate={(screen, params) => navigateToScreen(screen, params)}
+          />
+        );
+
+      case 'notifications':
+        return (
+          <UniversalNotificationsPage
+            portal="supervision"
+            onNavigate={(screen) => navigateToScreen(screen as SupervisionScreenKey)}
           />
         );
 

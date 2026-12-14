@@ -23,6 +23,7 @@ use App\Models\SupervisorNote;
 use App\Models\SupervisionDeficiencyNote;
 use App\Models\User;
 use App\Services\EvidenceSufficiencyService;
+use App\Services\NotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -105,6 +106,20 @@ class SupervisionReviewController extends Controller
 
         $evaluation = $submission?->report?->evaluation;
 
+        if ($evaluation && $submission && $submission->status === 'NeedsCompletion') {
+            $latestSubmission = $evaluation->reports()
+                ->with('submissions')
+                ->get()
+                ->flatMap->submissions
+                ->sortByDesc('attempt_no')
+                ->first();
+
+            if ($latestSubmission && $latestSubmission->attempt_no > $submission->attempt_no) {
+                $submission = $latestSubmission;
+                $submission->loadMissing(['completionRequests.items', 'supervisorNotes']);
+            }
+        }
+
         if (!$evaluation) {
             $evaluation = Evaluation::with([
                 'school',
@@ -141,10 +156,9 @@ class SupervisionReviewController extends Controller
             ->get()
             ->groupBy('indicator_id');
 
-        $openItems = CompletionRequestItem::whereHas('request', function ($q) use ($submission) {
-            if ($submission) {
-                $q->where('submission_id', $submission->submission_id)->where('status', 'Open');
-            }
+        $openItems = CompletionRequestItem::whereHas('request', function ($q) use ($evaluation) {
+            $q->whereHas('submission.report', fn ($sq) => $sq->where('evaluation_id', $evaluation->evaluation_id))
+                ->whereIn('status', ['Open', 'UnderReview']);
         })->get()->keyBy('indicator_id');
 
         $savedDeficiencies = SupervisionDeficiencyNote::where('evaluation_id', $evaluation->evaluation_id)
@@ -152,14 +166,8 @@ class SupervisionReviewController extends Controller
             ->keyBy('indicator_id');
 
         $openCompletionRequest = CompletionRequest::with('items.indicator')
-            ->where(function ($q) use ($submission, $evaluation) {
-                if ($submission) {
-                    $q->where('submission_id', $submission->submission_id);
-                } else {
-                    $q->whereHas('submission.report', fn ($sq) => $sq->where('evaluation_id', $evaluation->evaluation_id));
-                }
-            })
-            ->where('status', 'Open')
+            ->whereHas('submission.report', fn ($sq) => $sq->where('evaluation_id', $evaluation->evaluation_id))
+            ->whereIn('status', ['Open', 'UnderReview'])
             ->latest('request_id')
             ->first();
 
@@ -169,17 +177,38 @@ class SupervisionReviewController extends Controller
             $daysRemaining = $deadline ? max(0, (int) now()->diffInDays(Carbon::parse($deadline), false)) : 0;
             $openCompletionRequestData = [
                 'requestId'     => $openCompletionRequest->request_id,
+                'status'        => $openCompletionRequest->status,
                 'notes'         => $openCompletionRequest->notes,
                 'issuedAt'      => $openCompletionRequest->created_at->toIso8601String(),
+                'resubmittedAt' => $submission?->submitted_at?->toIso8601String(),
                 'deadline'      => $deadline ? Carbon::parse($deadline)->toDateString() : null,
                 'daysRemaining' => $daysRemaining,
                 'itemsCount'    => $openCompletionRequest->items->count(),
-                'items'         => $openCompletionRequest->items->map(fn ($item) => [
-                    'indicatorId'        => $item->indicator_id,
-                    'code'               => $item->indicator?->code ?? '',
-                    'title'              => $item->indicator?->name ?? $item->indicator?->title ?? 'مؤشر تقييمي',
-                    'missingDescription' => $item->missing_description,
-                ])->toArray(),
+                'items'         => $openCompletionRequest->items->map(function ($item) use ($linksByIndicator) {
+                    $indLinks = $linksByIndicator->get($item->indicator_id, collect());
+                    $evidences = $indLinks->map(function ($lnk) {
+                        $ver = $lnk->documentVersion;
+                        $doc = $ver?->document;
+                        return $ver ? [
+                            'documentId'    => $doc?->document_id,
+                            'versionId'     => $ver->version_id,
+                            'title'         => $doc?->title ?? 'شاهد توثيقي',
+                            'fileName'      => $ver->file_name ?? 'evidence_file',
+                            'versionNumber' => (int) ($ver->version_no ?? 1),
+                        ] : null;
+                    })->filter()->values()->toArray();
+
+                    return [
+                        'itemId'             => $item->request_item_id,
+                        'indicatorId'        => $item->indicator_id,
+                        'code'               => $item->indicator?->code ?? '',
+                        'title'              => $item->indicator?->name ?? $item->indicator?->title ?? 'مؤشر تقييمي',
+                        'missingDescription' => $item->missing_description,
+                        'status'             => $item->status,
+                        'resolutionNotes'    => $item->resolution_notes ?? '',
+                        'evidences'          => $evidences,
+                    ];
+                })->toArray(),
             ];
         }
 
@@ -821,7 +850,11 @@ class SupervisionReviewController extends Controller
             'exportPdfUrl'           => "/api/v1/evaluations/{$evaluation->evaluation_id}/export-pdf",
             'exportExcelUrl'         => "/api/v1/evaluations/{$evaluation->evaluation_id}/export-excel",
             'packageDownloadUrl'     => "/api/v1/evaluations/{$evaluation->evaluation_id}/export-pdf",
+            'cycleId'                => $cycle?->cycle_id,
+            'cycleName'              => $cycle?->name ?? ($cycle?->academic_year ? "الدورة {$cycle->academic_year}" : 'الدورة التقييمية'),
+            'cycleStartDate'         => $cycle?->start_date ? Carbon::parse($cycle->start_date)->toDateString() : null,
             'cycleEndDate'           => $cycle?->end_date ? Carbon::parse($cycle->end_date)->toDateString() : null,
+            'cycleRemainingDays'     => $cycle?->end_date ? max(0, (int) now()->startOfDay()->diffInDays(Carbon::parse($cycle->end_date)->startOfDay(), false)) : null,
             'cycleMaxCompletionDays' => (int) ($cycle?->max_completion_days ?? 14),
         ], 'تم تحميل حزمة مراجعة المخرج بنجاح.');
     }
@@ -1231,6 +1264,10 @@ class SupervisionReviewController extends Controller
             'user_agent'     => $request->userAgent(),
             'created_at'     => now(),
         ]);
+
+        if ($note->is_visible_to_school) {
+            app(NotificationService::class)->notifySupervisorMemo($note, $school);
+        }
 
         return ApiResponse::success([
             'id'                => $note->note_id,

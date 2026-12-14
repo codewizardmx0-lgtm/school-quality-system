@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Concerns;
 
+use App\Models\CycleParticipation;
 use App\Models\Evaluation;
 use App\Models\EvaluationCycle;
 use App\Models\School;
@@ -15,8 +16,9 @@ trait ResolvesEvaluatorContext
 {
     /**
      * الحصول على التقييم الحالي للمدرسة والمستخدم.
+     * عند تمرير $createIfMissing = false (مثل مسارات القراءة والتصدير) يُمنع إنشاء تقييم فارغ تلقائياً.
      */
-    protected function getActiveEvaluation(Request $request): ?Evaluation
+    protected function getActiveEvaluation(Request $request, bool $createIfMissing = true): ?Evaluation
     {
         $user = $request->user();
         $schoolId = $user ? $user->school_id : null;
@@ -25,59 +27,116 @@ trait ResolvesEvaluatorContext
             abort(403, 'هذا المسار مخصص لحسابات المدارس المرتبطة بمدرسة محددة فقط.');
         }
 
-        $requestedEvalId = $request->query('evaluationId') ?? $request->header('X-Evaluation-Id');
+        $requestedEvalId = $request->query('evaluationId')
+            ?? $request->query('evaluation_id')
+            ?? $request->header('X-Evaluation-Id');
+
         if ($requestedEvalId && is_numeric($requestedEvalId)) {
-            $selected = Evaluation::where('school_id', $schoolId)
+            return Evaluation::where('school_id', $schoolId)
                 ->where('evaluation_id', (int) $requestedEvalId)
                 ->first();
-            if ($selected) {
-                return $selected;
-            }
         }
 
         $school = School::find($schoolId);
 
-        $activeCycle = EvaluationCycle::where('status', 'Active')
+        $requestedCycleId = $request->query('cycleId')
+            ?? $request->query('cycle_id')
+            ?? $request->header('X-Cycle-Id');
+
+        if ($requestedCycleId && is_numeric($requestedCycleId)) {
+            $evalInCycle = Evaluation::where('school_id', $schoolId)
+                ->where('cycle_id', (int) $requestedCycleId)
+                ->latest('evaluation_id')
+                ->first();
+
+            if ($evalInCycle || !$createIfMissing) {
+                return $evalInCycle;
+            }
+
+            $cycle = EvaluationCycle::where('cycle_id', (int) $requestedCycleId)
+                ->where('status', 'Active')
+                ->first();
+
+            if ($cycle) {
+                return Evaluation::create([
+                    'school_id'          => $schoolId,
+                    'cycle_id'           => $cycle->cycle_id,
+                    'created_by_user_id' => $user?->user_id ?? 1,
+                    'status'             => 'InProgress',
+                ]);
+            }
+
+            return null;
+        }
+
+        $activeCycles = EvaluationCycle::where('status', 'Active')
             ->where(function ($q) use ($school) {
                 $q->whereNull('scope_governorate');
                 if ($school && $school->governorate) {
                     $q->orWhere('scope_governorate', $school->governorate);
                 }
             })
-            ->latest('cycle_id')
-            ->first();
+            ->orderByDesc('cycle_id')
+            ->get();
 
-        if ($activeCycle) {
-            $evaluationInActiveCycle = Evaluation::where('school_id', $schoolId)
-                ->where('cycle_id', $activeCycle->cycle_id)
-                ->latest('evaluation_id')
+        if ($activeCycles->isNotEmpty()) {
+            $activeCycleIds = $activeCycles->pluck('cycle_id')->all();
+
+            // تفضيل التقييم القائم بالفعل في أي دورة نشطة مطابقة لنطاق المدرسة
+            $existingActiveEval = Evaluation::where('school_id', $schoolId)
+                ->whereIn('cycle_id', $activeCycleIds)
+                ->orderByDesc('cycle_id')
+                ->orderByDesc('evaluation_id')
                 ->first();
 
-            if ($evaluationInActiveCycle) {
-                return $evaluationInActiveCycle;
+            if ($existingActiveEval) {
+                return $existingActiveEval;
             }
 
-            return Evaluation::create([
-                'school_id'          => $schoolId,
-                'cycle_id'           => $activeCycle->cycle_id,
-                'created_by_user_id' => $user?->user_id ?? 1,
-                'status'             => 'InProgress',
-            ]);
+            if (!$createIfMissing) {
+                return Evaluation::where('school_id', $schoolId)
+                    ->orderByDesc('evaluation_id')
+                    ->first();
+            }
+
+            // عند الإنشاء الأولي: نختار الدورة التي تضم المدرسة في cycle_participations أو أحدث دورة مطابقة لا تحدد قائمة مشاركات أخرى
+            $enrolledCycleId = CycleParticipation::where('school_id', $schoolId)
+                ->whereIn('cycle_id', $activeCycleIds)
+                ->orderByDesc('cycle_id')
+                ->value('cycle_id');
+
+            $targetCycleId = $enrolledCycleId;
+            if (!$targetCycleId) {
+                $eligibleCycle = $activeCycles->first(function (EvaluationCycle $cycle) {
+                    return !CycleParticipation::where('cycle_id', $cycle->cycle_id)->exists();
+                }) ?? $activeCycles->first();
+                $targetCycleId = $eligibleCycle?->cycle_id;
+            }
+
+            if ($targetCycleId) {
+                return Evaluation::create([
+                    'school_id'          => $schoolId,
+                    'cycle_id'           => $targetCycleId,
+                    'created_by_user_id' => $user?->user_id ?? 1,
+                    'status'             => 'InProgress',
+                ]);
+            }
         }
 
         $evaluation = Evaluation::where('school_id', $schoolId)
-            ->orderBy('evaluation_id', 'desc')
+            ->orderByDesc('evaluation_id')
             ->first();
 
-        if (!$evaluation) {
+        if (!$evaluation && $createIfMissing) {
             $cycle = EvaluationCycle::where('status', 'Active')->first() ?? EvaluationCycle::first();
-            $cycleId = $cycle ? $cycle->cycle_id : 1;
-            $evaluation = Evaluation::create([
-                'school_id'          => $schoolId,
-                'cycle_id'           => $cycleId,
-                'created_by_user_id' => $user?->user_id ?? 1,
-                'status'             => 'InProgress',
-            ]);
+            if ($cycle) {
+                $evaluation = Evaluation::create([
+                    'school_id'          => $schoolId,
+                    'cycle_id'           => $cycle->cycle_id,
+                    'created_by_user_id' => $user?->user_id ?? 1,
+                    'status'             => 'InProgress',
+                ]);
+            }
         }
 
         return $evaluation;

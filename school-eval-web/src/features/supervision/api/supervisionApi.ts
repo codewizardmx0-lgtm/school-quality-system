@@ -298,11 +298,42 @@ export const supervisionApi = {
   },
 
   /**
+   * إغلاق طلب الاستكمال وإنهاء المراجعة الإشرافية بحالة مكتمل (Completed)
+   * POST /api/v1/completion-requests/{id}/close
+   */
+  async closeCompletionRequest(
+    requestId: number,
+    supervisorNotes?: string
+  ): Promise<{ requestId: number; status: string; evaluationStatus: string }> {
+    const response = await post<{ requestId: number; status: string; evaluationStatus: string }>(
+      `/completion-requests/${requestId}/close`,
+      supervisorNotes ? { supervisor_notes: supervisorNotes } : {}
+    );
+    if (!response?.data) {
+      throw new Error(response?.message || 'تعذر إغلاق طلب الاستكمال وإنهاء المراجعة.');
+    }
+    return response.data;
+  },
+
+  /**
    * 5.1. سجل ومتابعة طلبات الاستكمال في النطاق الجغرافي للمشرف (Screen 5 Tracker)
    * GET /api/v1/supervision/completion-requests
    */
-  async getCompletionRequestsTracker(cycleId?: number): Promise<CompletionTrackerResponse> {
-    const url = cycleId ? `/supervision/completion-requests?cycle_id=${cycleId}` : '/supervision/completion-requests';
+  async getCompletionRequestsTracker(params?: {
+    cycleId?: number;
+    schoolId?: number;
+    includeAllCycles?: boolean;
+  } | number): Promise<CompletionTrackerResponse> {
+    const search = new URLSearchParams();
+    if (typeof params === 'number') {
+      search.set('cycle_id', String(params));
+    } else if (params) {
+      if (params.cycleId) search.set('cycle_id', String(params.cycleId));
+      if (params.schoolId) search.set('school_id', String(params.schoolId));
+      if (params.includeAllCycles) search.set('include_all_cycles', '1');
+    }
+    const qs = search.toString();
+    const url = qs ? `/supervision/completion-requests?${qs}` : '/supervision/completion-requests';
     const response = await get<CompletionTrackerResponse>(url);
     if (!response?.data) {
       throw new Error(response?.message || 'تعذر استرجاع سجل طلبات الاستكمال.');
@@ -417,6 +448,8 @@ export const supervisionApi = {
     const q = new URLSearchParams();
     if (params?.cycle_id) q.append('cycle_id', String(params.cycle_id));
     if (params?.stage) q.append('stage', params.stage);
+    if (params?.governorate) q.append('governorate', params.governorate);
+    if (params?.directorate) q.append('directorate', params.directorate);
     if (params?.school_ids && params.school_ids.length > 0) {
       q.append('school_ids', params.school_ids.slice(0, 10).join(','));
     }
@@ -456,6 +489,8 @@ export const supervisionApi = {
     const q = new URLSearchParams();
     if (params?.cycle_id) q.append('cycle_id', String(params.cycle_id));
     if (params?.stage) q.append('stage', params.stage);
+    if (params?.governorate) q.append('governorate', params.governorate);
+    if (params?.directorate) q.append('directorate', params.directorate);
     if (params?.school_ids && params.school_ids.length > 0) {
       q.append('school_ids', params.school_ids.slice(0, 10).join(','));
     }

@@ -1,0 +1,32 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#f3f4f6', 'primaryTextColor': '#111827', 'primaryBorderColor': '#374151', 'lineColor': '#374151', 'secondaryColor': '#ffffff', 'tertiaryColor': '#e5e7eb', 'background': '#ffffff', 'mainBkg': '#ffffff', 'textColor': '#111827', 'clusterBkg': '#f9fafb', 'clusterBorder': '#4b5563'}}}%%
+flowchart TD
+    Entry["بوابة الدخول الموحّدة (AppContent.tsx)<br/>LoginPage + ResetPasswordPage<br/>+ حارس وضع الصيانة MaintenancePage (503)"]
+    AuthCheck{"التوجيه القائم على الدور والصلاحيات<br/>auth.me (Role + 19 Permissions)"}
+
+    Entry --> AuthCheck
+
+    subgraph P1["1. بوابة مسؤول النظام (AdminLayout — admin)"]
+        P1_Screens["• لوحة التحكم الرئيسية والإحصاءات<br/>• إدارة المستخدمين والأدوار (2 صلاحية: users.manage, schools.manage)<br/>• دليل المدارس والمديريات (Governorates/Directorates)<br/>• الأمان وسجل التدقيق (AuditLogs + Blocked IPs)<br/>• النسخ الاحتياطي وإعدادات الصيانة (503)"]
+    end
+
+    subgraph P2["2. بوابة مسؤول المعايير (StandardsLayout — ministry_standards_manager)"]
+        P2_Screens["• سجل إصدارات المعايير (Draft/Approved/Active/Archived)<br/>• بيئة عمل الإصدار (7 معايير / 14 فرعياً / 109 مؤشرات)<br/>• توزيع الأوزان (100%) ومصفوفة الواصفات (436 واصفة)<br/>• أدوات التحقق (6) ومتطلبات الشواهد (278)<br/>• سجل الفروقات والقفل والتصدير PDF"]
+    end
+
+    subgraph P3["3. بوابة مقيّم المدرسة (EvaluatorLayout — school_evaluator | 11 صلاحية)"]
+        P3_Screens["• لوحة التحكم وتقدم التقييم<br/>• التقييم الذاتي ورصد الدرجات (0-3) والملاحظات<br/>• مستودع الشواهد ثلاثي المستويات + قوالب .docx الخمسة<br/>• الفحص والمبادرات الذكية (Stage 1 & Stage 2 AI)<br/>• خطط التحسين وإجراءاتها + معالجة طلبات الاستكمال<br/>• المراجعة النهائية والإرسال (حتى 3 محاولات)<br/>• مركز التقارير (PDF/Excel/ZIP) والمقارنة التاريخية"]
+    end
+
+    subgraph P4["4. بوابة مدير المدرسة (EvaluatorLayout — school_principal | وضع قراءة فقط + مراجعة داخلية)"]
+        P4_Screens["• لوحة المتابعة الإدارية (effectiveReadOnly = true)<br/>• استعراض شجرة المعايير والنتائج وأرشيف الدورات<br/>• الاطلاع على مستودع الشواهد ومركز التقارير<br/>• مراجعة التقرير والخطة وكتابة الملاحظات الداخلية (reviews.write)<br/>• محظور من تعديل الدرجات أو الإرسال أو سجل التدقيق"]
+    end
+
+    subgraph P5["5. بوابة المشرف الوزاري (SupervisionLayout — ministry_supervisor | 7 صلاحيات)"]
+        P5_Screens["• لوحة المتابعة الإشرافية للمدارس (النطاق الجغرافي)<br/>• إطلاق وإغلاق الدورات التقييمية (cycles.launch)<br/>• استلام ومراجعة المخرجات (إغلاق مباشر / رصد نواقص)<br/>• إصدار طلبات الاستكمال وتمديد المهل الزمنية<br/>• سجل إجراءات المتابعة والمذكرات الإشرافية (FR-SUP-16)<br/>• التقارير التحليلية المركزية والمقارنة التاريخية (PDF/Excel)"]
+    end
+
+    AuthCheck -->|"admin"| P1
+    AuthCheck -->|"ministry_standards_manager"| P2
+    AuthCheck -->|"school_evaluator"| P3
+    AuthCheck -->|"school_principal"| P4
+    AuthCheck -->|"ministry_supervisor"| P5

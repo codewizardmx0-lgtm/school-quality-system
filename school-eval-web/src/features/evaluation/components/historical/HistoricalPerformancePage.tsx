@@ -54,11 +54,11 @@ export const HistoricalPerformancePage: React.FC<HistoricalPerformancePageProps>
       try {
         const res = await supervisionApi.getHistoricalComparison(schoolId, baseCycle, compareCycle);
         setData(res);
-        if (!baseCycle && res.baseCycle?.academicYear) {
-          setSelectedBaseCycle(res.baseCycle.academicYear);
+        if (!baseCycle && (res.baseCycle?.cycleId || res.baseCycle?.academicYear)) {
+          setSelectedBaseCycle(String(res.baseCycle.cycleId ?? res.baseCycle.academicYear));
         }
-        if (!compareCycle && res.comparedCycle?.academicYear) {
-          setSelectedCompareCycle(res.comparedCycle.academicYear);
+        if (!compareCycle && res.hasPreviousCycle && (res.comparedCycle?.cycleId || res.comparedCycle?.academicYear)) {
+          setSelectedCompareCycle(String(res.comparedCycle.cycleId ?? res.comparedCycle.academicYear));
         }
       } catch (err: unknown) {
         setError(extractApiErrorMessage(err, 'تعذر تحميل بيانات المقارنة التاريخية للمدرسة.'));
@@ -129,8 +129,8 @@ export const HistoricalPerformancePage: React.FC<HistoricalPerformancePageProps>
     try {
       await supervisionApi.exportHistoricalComparisonPdf(
         schoolId,
-        data.baseCycle?.academicYear ?? selectedBaseCycle,
-        data.comparedCycle?.academicYear ?? selectedCompareCycle,
+        data.baseCycle?.cycleId ? String(data.baseCycle.cycleId) : (data.baseCycle?.academicYear ?? selectedBaseCycle),
+        data.comparedCycle?.cycleId ? String(data.comparedCycle.cycleId) : (data.comparedCycle?.academicYear ?? selectedCompareCycle),
         data.school?.schoolName
       );
       setExportSuccessMessage('تم توليد وتنزيل تقرير المقارنة التاريخية PDF بنجاح.');

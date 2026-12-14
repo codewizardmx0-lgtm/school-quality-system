@@ -24,6 +24,7 @@ import { useCompletionManagement } from '../../hooks/useCompletionManagement';
 import { useSubmissionsReview } from '../../hooks/useSubmissionsReview';
 import { supervisionApi } from '../../api/supervisionApi';
 import { CompletionGovernanceBox } from './CompletionGovernanceBox';
+import { CycleDeadlineContextCard } from './CycleDeadlineContextCard';
 import { CompletionItemsSelector } from './CompletionItemsSelector';
 import { CompletionRequestsTrackerTab } from './CompletionRequestsTrackerTab';
 import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
@@ -34,6 +35,7 @@ import type {
 } from '../../api/supervisionTypes';
 
 interface CreateCompletionRequestPageProps {
+  scopeMode?: 'central' | 'school';
   submissionId?: number;
   schoolId?: number;
   preloadedItems?: PreloadedCompletionItem[];
@@ -45,30 +47,35 @@ interface CreateCompletionRequestPageProps {
       schoolId?: number;
       preloadedItems?: PreloadedCompletionItem[];
       targetTab?: string;
+      targetIndicatorId?: number;
     }
   ) => void;
 }
 
 export const CreateCompletionRequestPage: React.FC<CreateCompletionRequestPageProps> = ({
+  scopeMode = 'school',
   submissionId: initialSubmissionId,
   schoolId: initialSchoolId,
   preloadedItems,
   initialTab,
   onNavigate,
 }) => {
-  // التبويب النشط: إذا تم التحويل بطلب أو مخرج معين يتم فتح الصياغة، عدا ذلك يفتح سجل المتابعة
+  // في الوضع المركزي الشامل (القسم 1) يفتح سجل المتابعة فقط؛ وفي وضع المدرسة (القسم 2) يتوفر السجل والصياغة للمدرسة المحددة
   const [activeTab, setActiveTab] = useState<'tracker' | 'composer'>(() => {
+    if (scopeMode === 'central') return 'tracker';
     if (initialTab) return initialTab;
     return preloadedItems && preloadedItems.length > 0 ? 'composer' : 'tracker';
   });
 
   useEffect(() => {
-    if (initialTab) {
+    if (scopeMode === 'central') {
+      void Promise.resolve().then(() => setActiveTab('tracker'));
+    } else if (initialTab) {
       void Promise.resolve().then(() => setActiveTab(initialTab));
     } else if (preloadedItems && preloadedItems.length > 0) {
       void Promise.resolve().then(() => setActiveTab('composer'));
     }
-  }, [initialTab, preloadedItems]);
+  }, [scopeMode, initialTab, preloadedItems]);
 
   const [currentSubmissionId, setCurrentSubmissionId] = useState<number | undefined>(
     initialSubmissionId
@@ -177,11 +184,15 @@ export const CreateCompletionRequestPage: React.FC<CreateCompletionRequestPagePr
   const isAttemptCapReached = attemptNo >= 3;
   const hasExistingOpenRequest = !!reviewData?.openCompletionRequest;
 
-  // نهاية الدورة التقييمية لتقييد تاريخ المهلة
-  const cycleEndDate = (reviewData as { cycleEndDate?: string } | null | undefined)?.cycleEndDate || null;
+  // نهاية الدورة التقييمية وسقف المهلة المتاح فعلياً
+  const cycleName = reviewData?.cycleName || null;
+  const cycleStartDate = reviewData?.cycleStartDate || null;
+  const cycleEndDate = reviewData?.cycleEndDate || null;
+  const cycleRemainingDays = reviewData?.cycleRemainingDays ?? null;
+  const cycleMaxDays: number = reviewData?.cycleMaxCompletionDays || 14;
+  const maxAllowedDays: number =
+    typeof cycleRemainingDays === 'number' ? Math.max(0, Math.min(cycleMaxDays, cycleRemainingDays)) : cycleMaxDays;
 
-  // سقف مهلة الاستكمال من الدورة التقييمية (الافتراضي: 14 يوماً وفق الحوكمة)
-  const maxAllowedDays: number = (reviewData as { cycleMaxCompletionDays?: number } | null | undefined)?.cycleMaxCompletionDays || 14;
   const [mountTimestamp] = useState<number>(() => Date.now());
   const todayStr = new Date(mountTimestamp).toISOString().split('T')[0];
   const maxAllowedDateStr = new Date(mountTimestamp + maxAllowedDays * 86400000).toISOString().split('T')[0];
@@ -231,37 +242,49 @@ export const CreateCompletionRequestPage: React.FC<CreateCompletionRequestPagePr
               </span>
             </div>
             <h1 style={{ fontSize: '22px', fontWeight: 900, color: '#0F172A', margin: 0 }}>
-              طلبات الاستكمال والفك الجزئي للمؤشرات
+              {scopeMode === 'central'
+                ? 'متابعة طلبات الاستكمال — العرض المركزي الشامل'
+                : `طلبات الاستكمال — ${schoolName}`}
             </h1>
           </div>
         </div>
 
-        {/* 3. التبديل بين التبويبين */}
-        <UnifiedTabs
-          size="sm"
-          activeId={activeTab}
-          onChange={setActiveTab}
-          items={[
-            {
-              id: 'tracker',
-              label: 'سجل ومتابعة طلبات الاستكمال',
-              icon: <FileText size={15} />,
-            },
-            {
-              id: 'composer',
-              label: 'صياغة وإصدار طلب استكمال موجه',
-              icon: <Plus size={15} />,
-            },
-          ]}
-        />
+        {/* التبديل بين التبويبين (في وضع المدرسة فقط؛ وفي الوضع المركزي يظهر السجل المركزي) */}
+        {scopeMode === 'school' && (
+          <UnifiedTabs
+            size="sm"
+            activeId={activeTab}
+            onChange={setActiveTab}
+            items={[
+              {
+                id: 'tracker',
+                label: 'سجل طلبات الاستكمال للمدرسة',
+                icon: <FileText size={15} />,
+              },
+              {
+                id: 'composer',
+                label: 'صياغة وإصدار طلب استكمال موجه',
+                icon: <Plus size={15} />,
+              },
+            ]}
+          />
+        )}
       </div>
 
-      {/* 2. محتوى التبويب الأول: سجل ومتابعة طلبات الاستكمال */}
+      {/* محتوى التبويب الأول: سجل ومتابعة طلبات الاستكمال */}
       {activeTab === 'tracker' && (
         <CompletionRequestsTrackerTab
-          onNavigateToComposer={() => setActiveTab('composer')}
-          onNavigateToReview={(subId, schId) => {
-            onNavigate('submissions', { submissionId: subId, schoolId: schId });
+          scopeMode={scopeMode}
+          schoolId={scopeMode === 'school' ? currentSchoolId : undefined}
+          onNavigateToComposer={() => {
+            if (scopeMode === 'central') {
+              onNavigate('completion-requests', { targetTab: 'composer' });
+            } else {
+              setActiveTab('composer');
+            }
+          }}
+          onNavigateToReview={(subId, schId, targetTab, targetIndicatorId) => {
+            onNavigate('submissions', { submissionId: subId, schoolId: schId, targetTab: targetTab || 'standards', targetIndicatorId });
           }}
         />
       )}
@@ -394,24 +417,32 @@ export const CreateCompletionRequestPage: React.FC<CreateCompletionRequestPagePr
               </p>
             </div>
 
-            {/* محدد المهلة النظامية المقيد بسقف الدورة */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '14px',
-                backgroundColor: '#FFFBEB',
-                border: '1px solid #FDE68A',
-                padding: '12px 18px',
-                borderRadius: '10px',
-                maxWidth: '460px',
-              }}
-            >
-              <Calendar size={22} color="#D97706" style={{ flexShrink: 0 }} />
-              <div>
-                <span style={{ fontSize: '11px', color: '#92400E', fontWeight: 700, display: 'block' }}>
-                  مهلة الاستجابة المحددة للمدرسة
-                </span>
+            {/* محدد المهلة النظامية المقيد بسقف الدورة مع بطاقة السياق الزمني للدورة */}
+            <div style={{ maxWidth: '480px', width: '100%' }}>
+              <CycleDeadlineContextCard
+                cycleName={cycleName}
+                cycleStartDate={cycleStartDate}
+                cycleEndDate={cycleEndDate}
+                cycleRemainingDays={cycleRemainingDays}
+                maxAllowedDays={cycleMaxDays}
+                selectedDeadlineDate={deadlineDate}
+              />
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '14px',
+                  backgroundColor: '#FFFBEB',
+                  border: '1px solid #FDE68A',
+                  padding: '12px 18px',
+                  borderRadius: '10px',
+                }}
+              >
+                <Calendar size={22} color="#D97706" style={{ flexShrink: 0 }} />
+                <div>
+                  <span style={{ fontSize: '11px', color: '#92400E', fontWeight: 700, display: 'block' }}>
+                    مهلة الاستجابة المحددة للمدرسة
+                  </span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', flexWrap: 'wrap' }}>
                   <input
                     type="date"
@@ -500,8 +531,9 @@ export const CreateCompletionRequestPage: React.FC<CreateCompletionRequestPagePr
                     lineHeight: 1.4,
                   }}
                 >
-                  الحد الأقصى لمهلة طلب الاستكمال المعتمد في هذه الدورة هو {maxAllowedDays} يوماً (أو تاريخ إغلاق الدورة أيهما أقرب)، ولتعديل الحد الأقصى يتم ذلك من إعدادات الدورة التقييمية.
+                  الحد الأقصى المتاح لمهلة طلب الاستكمال هو {maxAllowedDays} يوماً (أو تاريخ إغلاق الدورة أيهما أقرب).
                 </span>
+              </div>
               </div>
             </div>
           </div>

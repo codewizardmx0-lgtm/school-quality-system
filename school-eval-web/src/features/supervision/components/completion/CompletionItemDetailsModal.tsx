@@ -9,6 +9,7 @@ import {
   X,
   FileText,
   RotateCcw,
+  Target,
 } from 'lucide-react';
 import type { CompletionTrackerItem } from '../../api/supervisionTypes';
 
@@ -16,12 +17,14 @@ interface CompletionItemDetailsModalProps {
   request: CompletionTrackerItem | null;
   onClose: () => void;
   onReviewUpdatedSubmission?: (submissionId: number, schoolId: number) => void;
+  onNavigateToIndicator?: (submissionId: number, schoolId: number, indicatorId: number) => void;
 }
 
 export const CompletionItemDetailsModal: React.FC<CompletionItemDetailsModalProps> = ({
   request,
   onClose,
   onReviewUpdatedSubmission,
+  onNavigateToIndicator,
 }) => {
   if (!request) return null;
 
@@ -274,6 +277,11 @@ export const CompletionItemDetailsModal: React.FC<CompletionItemDetailsModalProp
                     <th style={{ padding: '10px 14px', fontWeight: 700, color: '#475569', width: '90px' }}>
                       الحالة
                     </th>
+                    {onNavigateToIndicator && (
+                      <th style={{ padding: '10px 14px', fontWeight: 700, color: '#475569', width: '130px', textAlign: 'center' }}>
+                        المؤشر
+                      </th>
+                    )}
                   </tr>
                 </thead>
                 <tbody>
@@ -346,6 +354,34 @@ export const CompletionItemDetailsModal: React.FC<CompletionItemDetailsModalProp
                           {item.status === 'Resolved' ? 'مستوفى' : 'قيد الانتظار'}
                         </span>
                       </td>
+                      {onNavigateToIndicator && (
+                        <td style={{ padding: '10px 14px', textAlign: 'center' }}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onClose();
+                              onNavigateToIndicator(request.submissionId, request.schoolId, item.indicatorId);
+                            }}
+                            style={{
+                              padding: '4px 10px',
+                              borderRadius: '7px',
+                              border: '1px solid var(--brand-border)',
+                              backgroundColor: 'var(--brand-soft)',
+                              color: 'var(--brand-primary)',
+                              fontSize: '11px',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            <Target size={12} />
+                            <span>الانتقال للمؤشر</span>
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>

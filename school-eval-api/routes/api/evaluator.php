@@ -71,4 +71,5 @@ Route::get('/evaluations/current/preflight-check', [EvaluatorSubmissionControlle
 Route::post('/evaluation-submissions/submit', [EvaluatorSubmissionController::class, 'submitEvaluation'])->middleware('permission:evaluations.submit')->name('api.v1.evaluation-submissions.submit');
 
 Route::get('/completion-requests/current', [EvaluatorSubmissionController::class, 'getCurrentCompletionRequest'])->middleware('permission:evaluations.view')->name('api.v1.completion-requests.current');
+Route::get('/completion-requests/history', [EvaluatorSubmissionController::class, 'getCompletionRequestHistory'])->middleware('permission:evaluations.view')->name('api.v1.completion-requests.history');
 Route::post('/completion-request-items/{id}/resolve', [EvaluatorSubmissionController::class, 'resolveCompletionRequestItem'])->middleware('permission:evaluations.edit,evidence.manage')->name('api.v1.completion-request-items.resolve');

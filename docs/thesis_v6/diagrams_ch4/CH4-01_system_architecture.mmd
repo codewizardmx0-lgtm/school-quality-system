@@ -1,0 +1,43 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#f3f4f6', 'primaryTextColor': '#111827', 'primaryBorderColor': '#374151', 'lineColor': '#374151', 'secondaryColor': '#ffffff', 'tertiaryColor': '#e5e7eb', 'background': '#ffffff', 'mainBkg': '#ffffff', 'textColor': '#111827', 'clusterBkg': '#f9fafb', 'clusterBorder': '#4b5563'}}}%%
+flowchart TB
+    subgraph Client["طبقة العرض والعميل — school-eval-web (React 19.2.8 + TypeScript + Vite 8.3)"]
+        direction LR
+        UI_Portals["البوابات الخمس القائمة على الأدوار (SPA RTL)<br/>Admin | Standards | Evaluator | Principal (Read-Only) | Supervision"]
+        UI_State["إدارة الحالة والاتصال<br/>TanStack React Query v5 + Axios (Bearer Token)"]
+        UI_Portals --> UI_State
+    end
+
+    subgraph Security["طبقة الوسائط والأمان — HTTP Middleware Pipeline"]
+        direction LR
+        MW_Maint["CheckMaintenanceMode<br/>(حجب غير المدير بـ 503)"]
+        MW_Auth["auth:sanctum<br/>(Laravel Sanctum Bearer Token)"]
+        MW_Timeout["EnforceSessionTimeout<br/>(مهلة خمول 30 دقيقة)"]
+        MW_RBAC["CheckPermission / CheckRole<br/>(19 صلاحية × 5 أدوار)"]
+        MW_Headers["SecurityHeadersMiddleware<br/>(X-Frame-Options, nosniff, HSTS)"]
+        MW_Maint --> MW_Auth --> MW_Timeout --> MW_RBAC --> MW_Headers
+    end
+
+    subgraph AppLayer["طبقة التطبيق والمنطق — school-eval-api (PHP 8.4.20 + Laravel 13.39.0)"]
+        direction TB
+        Ctrl["المتحكمات وطلبات التحقق والتفويض<br/>32 متحكماً (/api/v1 — 228 مساراً)<br/>22 FormRequest + 5 Policies (عزل مؤسسي 404) + 7 Resources"]
+        Services["طبقة الخدمات المركزية (21 خدمة)<br/>EvaluationLockChecker (BR-SCH-03) • AuditLoggerService<br/>ReportsAnalyticsService • EvaluationTrendService<br/>StandardManagementService • AI Pipeline (7 خدمات)"]
+        Exports["طبقة التقارير والملفات<br/>mPDF 8.3 (PDF) • Maatwebsite Excel 4.0 (9 ملفات تصدير)<br/>DocxTemplateService (ZipArchive)"]
+        Ctrl --> Services
+        Services --> Exports
+    end
+
+    subgraph DataLayer["طبقة الوصول والتخزين الفيزيائي"]
+        direction LR
+        Models["طبقة النماذج<br/>49 Eloquent Model"]
+        DB[("MySQL 8.4 (InnoDB / utf8mb4)<br/>49 جدولاً نطاقياً + 7 جداول تشغيلية<br/>CHECK + Composite FK + Append-Only Audit")]
+        Storage[("التخزين المحمي المحلي<br/>storage/app/documents (UUID)<br/>النسخ الاحتياطي للملفات (.sql/.zip)")]
+        ExtAI["بوابة الذكاء الاصطناعي الاستشاري<br/>AiGatewayService (Gemini / Vertex / Fallback)<br/>بعد تنقية PiiSanitizer (BR-AI-02)"]
+        Models --> DB
+    end
+
+    UI_State -->|"HTTPS JSON (camelCase) + Accept: application/json"| MW_Maint
+    MW_Headers -->|"ApiResponse الموحّد (200/201/401/403/404/422/503)"| Ctrl
+    Services --> Models
+    Services -.->|"نصوص معقّمة خالية من الهوية فقط"| ExtAI
+    Exports --> Storage
+    Ctrl --> Storage

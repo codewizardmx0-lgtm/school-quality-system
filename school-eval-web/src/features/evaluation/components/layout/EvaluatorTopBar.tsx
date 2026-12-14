@@ -14,6 +14,7 @@ import { evaluatorApi } from '../../api/evaluatorApi';
 import { useAuth } from '../../../auth/AuthContext';
 import { ConfirmationDialog } from '../../../admin/components/common/ConfirmationDialog';
 import { UniversalNotificationsDrawer } from '../../../../components/notifications/UniversalNotificationsDrawer';
+import { NOTIFICATIONS_UPDATED_EVENT } from '../../../../hooks/useNotifications';
 import { ColorModeToggle } from '../../../../components/ui/ColorModeToggle';
 
 interface EvaluatorTopBarProps {
@@ -100,7 +101,16 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
     evaluatorApi.getUnreadNotificationsCount()
       .then((count) => setUnreadNotificationsCount(count))
       .catch(() => {});
-  }, [notifRefreshKey]);
+
+    const handleSync = (e: Event) => {
+      const custom = e as CustomEvent<{ unreadCount?: number }>;
+      if (typeof custom.detail?.unreadCount === 'number') {
+        setUnreadNotificationsCount(custom.detail.unreadCount);
+      }
+    };
+    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, handleSync);
+    return () => window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, handleSync);
+  }, [notifRefreshKey, isNotificationsDrawerOpen]);
 
   const getScreenTitle = (screen: EvaluatorScreen) => {
     switch (screen) {

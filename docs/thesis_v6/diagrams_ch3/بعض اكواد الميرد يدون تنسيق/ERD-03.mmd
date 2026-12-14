@@ -1,0 +1,159 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#f3f4f6', 'primaryTextColor': '#111827', 'primaryBorderColor': '#374151', 'lineColor': '#374151', 'secondaryColor': '#ffffff', 'tertiaryColor': '#e5e7eb', 'background': '#ffffff', 'mainBkg': '#ffffff', 'textColor': '#111827'}}}%%
+erDiagram
+    standard_versions {
+    }
+    schools {
+    }
+    users {
+    }
+    indicators {
+    }
+    indicator_score_descriptors {
+    }
+    verification_tools {
+    }
+    improvement_actions {
+    }
+
+    evaluation_cycles {
+        int cycle_id PK
+        int version_id FK
+        string name "nullable"
+        string academic_year
+        string scope_governorate "nullable"
+        date start_date
+        date end_date
+        int max_completion_days "default 14"
+        string status "Active | Closed"
+        datetime created_at
+        datetime updated_at
+    }
+
+    cycle_participations {
+        int cycle_id PK,FK
+        int school_id PK,FK
+        datetime created_at
+        datetime updated_at
+    }
+
+    evaluations {
+        int evaluation_id PK
+        int cycle_id FK "UNIQUE(cycle_id, school_id)"
+        int school_id FK
+        int created_by_user_id FK
+        string status "InProgress | Completed"
+        json school_context_snapshot "nullable"
+        datetime created_at
+        datetime updated_at
+    }
+
+    evaluation_results {
+        int result_id PK
+        int evaluation_id FK
+        int indicator_id FK
+        int score_descriptor_id FK "nullable"
+        int standard_version_id FK
+        int evaluator_user_id FK
+        int score "nullable (0..3)"
+        text textual_result "nullable"
+        string completion_status "Pending | Completed"
+        bool is_excluded "default false"
+        datetime excluded_at "nullable"
+        datetime created_at
+        datetime updated_at
+    }
+
+    evaluation_result_verification_methods {
+        int id PK
+        int evaluation_result_id FK
+        int tool_id FK
+    }
+
+    notes {
+        int note_id PK
+        int result_id FK
+        int author_user_id FK
+        text text
+        datetime created_at
+        datetime updated_at
+    }
+
+    school_documents {
+        int id PK
+        int school_id FK
+        string title
+        string document_type
+        text description "nullable"
+        int created_by_user_id FK "nullable"
+        datetime created_at
+        datetime updated_at
+    }
+
+    document_versions {
+        int id PK
+        int school_id FK
+        int school_document_id FK "UNIQUE(school_document_id, version_no)"
+        int version_no
+        bool is_current
+        string file_name
+        string storage_uri
+        bigint file_size
+        string mime_type
+        text notes "nullable"
+        datetime created_at
+        datetime updated_at
+    }
+
+    evidence_links {
+        int id PK
+        int school_id FK
+        int evaluation_id FK "UNIQUE(evaluation_id, indicator_id, document_version_id)"
+        int evaluation_result_id FK "nullable"
+        int indicator_id FK
+        int action_id FK "nullable"
+        int document_version_id FK
+        text justification "nullable"
+        json covered_requirements "nullable"
+        string status "draft | completed"
+        datetime created_at
+        datetime updated_at
+    }
+
+    attachments {
+        int attachment_id PK
+        string target_type "index(target_type, target_id)"
+        int target_id
+        string file_name
+        string file_type
+        bigint file_size
+        string storage_uri
+        datetime created_at
+        datetime updated_at
+    }
+
+    standard_versions ||--o{ evaluation_cycles : "تحكم الدورات"
+    standard_versions ||--o{ evaluation_results : "مرجع التقييم"
+    evaluation_cycles ||--o{ cycle_participations : "مشاركات الدورة"
+    schools ||--o{ cycle_participations : "تشارك في الدورة"
+    evaluation_cycles ||--o{ evaluations : "تتضمن تقييمات"
+    schools ||--o{ evaluations : "تقييم واحد لكل دورة"
+    users ||--o{ evaluations : "ينشئ التقييم"
+    evaluations ||--o{ evaluation_results : "يحتوي نتائج"
+    indicators ||--o{ evaluation_results : "يُقيَّم في النتيجة"
+    indicator_score_descriptors |o--o{ evaluation_results : "وصف التقدير المختار"
+    users ||--o{ evaluation_results : "المقيّم"
+    evaluation_results ||--o{ evaluation_result_verification_methods : "أدوات التحقق المطبقة"
+    verification_tools ||--o{ evaluation_result_verification_methods : "أداة التحقق"
+    evaluation_results ||--o{ notes : "ملاحظات التقييم"
+    users ||--o{ notes : "يكتب الملاحظة"
+    schools ||--o{ school_documents : "مستودع وثائق المدرسة"
+    users |o--o{ school_documents : "منشئ الوثيقة"
+    school_documents ||--|{ document_versions : "يحفظ النسخ التاريخية (restrict)"
+    schools ||--o{ document_versions : "عزل مؤسسي"
+    schools ||--o{ evidence_links : "عزل مؤسسي"
+    evaluations ||--o{ evidence_links : "شواهد التقييم"
+    evaluation_results |o--o{ evidence_links : "يدعم النتيجة (اختياري)"
+    indicators ||--o{ evidence_links : "المؤشر المدعوم"
+    improvement_actions |o--o{ evidence_links : "ربط بإجراء تحسين (nullOnDelete)"
+    document_versions ||--o{ evidence_links : "النسخة المربوطة (restrict)"
+    document_versions |o..o{ attachments : "مرفق متعدد الأشكال"

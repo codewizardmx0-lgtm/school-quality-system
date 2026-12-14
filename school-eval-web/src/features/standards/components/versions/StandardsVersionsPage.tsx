@@ -488,22 +488,8 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
           </div>
         </div>
 
-        {/* Card 3: Drafts under review */}
-        <div
-          className="std-kpi-card"
-          onClick={() =>
-            setSelectedStatuses((prev) =>
-              prev.length === 1 && prev[0] === 'draft' ? [] : ['draft']
-            )
-          }
-          style={{
-            cursor: 'pointer',
-            border:
-              selectedStatuses.length === 1 && selectedStatuses[0] === 'draft'
-                ? '2px solid var(--brand-primary)'
-                : undefined,
-          }}
-        >
+        {/* Card 3: Drafts under review (Static KPI) */}
+        <div className="std-kpi-card" style={{ cursor: 'default' }}>
           <div className="std-kpi-card-stripe" style={{ backgroundColor: 'var(--brand-primary)' }} />
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
             <div>
@@ -513,9 +499,9 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
               <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
                 {draftVersionsCount > 0 ? `${draftVersionsCount} مسودة نشطة` : 'لا توجد مسودات حالياً'}
               </h3>
-              <p style={{ fontSize: '12px', color: 'var(--brand-primary)', fontWeight: 600, marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}>
+              <p style={{ fontSize: '12px', color: '#64748B', fontWeight: 600, marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}>
                 <Clock size={14} color="var(--brand-primary)" />
-                <span>انقر لتصفية المسودات</span>
+                <span>قابلة للتحرير قبل القفل الرسمي</span>
               </p>
             </div>
             <div

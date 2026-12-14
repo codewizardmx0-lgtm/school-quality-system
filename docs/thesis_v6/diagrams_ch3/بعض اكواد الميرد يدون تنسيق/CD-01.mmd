@@ -1,0 +1,178 @@
+%%{init: {'theme': 'default'}}%%
+classDiagram
+    class Governorate {
+        +int governorateId
+        +string nameAr
+        +string nameEn
+        +string code
+    }
+
+    class Directorate {
+        +int directorateId
+        +int governorateId
+        +string nameAr
+        +string nameEn
+        +string code
+        +bool isActive
+    }
+
+    class School {
+        +int schoolId
+        +string schoolName
+        +string schoolType
+        +string educationalStage
+        +string identificationData
+        +int governorateId
+        +int directorateId
+        +string governorate
+        +string educationalDistrict
+        +OrganizationStatus status
+        +string address
+        +string phone
+        +string email
+        +string buildingType
+        +string shiftType
+        +decimal totalArea
+        +decimal builtUpArea
+        +getSchoolCode() string
+    }
+
+    class SchoolStaffMetric {
+        +int id
+        +int schoolId
+        +string academicYear
+        +int totalTeachers
+        +int qualifiedTeachersCount
+        +int permanentTeachersCount
+        +int matchedSpecializationCount
+        +int totalAdminStaff
+        +int totalServiceStaff
+    }
+
+    class SchoolEnrollmentMetric {
+        +int id
+        +int schoolId
+        +string academicYear
+        +string educationLevel
+        +string gradeLevel
+        +int classesCount
+        +int maleStudentsCount
+        +int femaleStudentsCount
+        +int specialNeedsCount
+        +int talentedCount
+    }
+
+    class SchoolFacility {
+        +int facilityId
+        +int schoolId
+        +string facilityType
+        +string name
+        +int count
+        +bool isUsable
+        +json details
+    }
+
+    class Ministry {
+        +int ministryId
+        +string ministryName
+        +string description
+    }
+
+    class User {
+        +int userId
+        +int schoolId
+        +int ministryId
+        +string governorate
+        +int directorateId
+        +string username
+        +string passwordHash
+        +string fullName
+        +string email
+        +UserType userType
+        +UserStatus status
+        +string preferredTheme
+        +datetime createdAt
+        +authenticate()
+        +logout()
+        +hasRole(string roleName) bool
+        +hasPermission(string permissionCode) bool
+    }
+
+    class Session {
+        +int sessionId
+        +int userId
+        +string sessionToken
+        +datetime startedAt
+        +datetime endedAt
+        +bool active
+        +startSession()
+        +endSession()
+        +isValid() bool
+    }
+
+    class Role {
+        +int roleId
+        +string roleName
+        +string description
+    }
+
+    class Permission {
+        +int permissionId
+        +string permissionCode
+        +string permissionName
+        +string description
+    }
+
+    class UserRole {
+        +int userId
+        +int roleId
+        +datetime assignedAt
+        +datetime revokedAt
+        +bool active
+    }
+
+    class RolePermission {
+        +int roleId
+        +int permissionId
+        +datetime assignedAt
+    }
+
+    class OrganizationStatus {
+        <<enumeration>>
+        Active
+        Inactive
+    }
+
+    class UserType {
+        <<enumeration>>
+        school
+        ministry
+        system
+    }
+
+    class UserStatus {
+        <<enumeration>>
+        Active
+        Disabled
+    }
+
+    Governorate "1" --> "0..*" Directorate : تضم مديريات
+    Governorate "0..1" --> "0..*" School : تضم مدارس
+    Directorate "0..1" --> "0..*" School : تتبع لها مدارس
+    Directorate "0..1" --> "0..*" User : نطاق جغرافي للمستخدم
+    School "0..1" --> "0..*" User : تضم مستخدمي المدرسة
+    School "1" *-- "0..*" SchoolStaffMetric : إحصاءات الكادر
+    School "1" *-- "0..*" SchoolEnrollmentMetric : إحصاءات الطلبة
+    School "1" *-- "0..*" SchoolFacility : المرافق والتجهيزات
+    Ministry "0..1" --> "0..*" User : تضم مستخدمي الوزارة
+    User "1" --> "0..*" Session : ينشئ جلسات
+    User "1" --> "0..*" UserRole : يمتلك أدواراً
+    Role "1" --> "0..*" UserRole : يُسند للمستخدمين
+    Role "1" --> "0..*" RolePermission : يتضمن صلاحيات
+    Permission "1" --> "0..*" RolePermission : تُمنح عبر الأدوار
+
+    School ..> OrganizationStatus
+    User ..> UserType
+    User ..> UserStatus
+
+    note for User "كل مستخدم يرتبط بجهة واحدة كحد أقصى (مدرسة أو وزارة)، أو لا يرتبط بهما ويعمل على مستوى النظام العام؛ ولا يجوز تكرار الدور النشط لنفس المستخدم."

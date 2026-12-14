@@ -49,6 +49,7 @@ const centralNavItems: NavItemConfig[] = [
   { key: 'dashboard', label: 'لوحة المتابعة', icon: LayoutDashboard },
   { key: 'cycles-list', label: 'إدارة الدورات التقييمية', icon: Calendar },
   { key: 'reports', label: 'التقارير والتحليل', icon: BarChart3 },
+  { key: 'completion-tracker', label: 'متابعة طلبات الاستكمال', icon: FileEdit },
 ];
 
 // القسم 2: ملفات المدارس الفردية (متابعة مدرسة محددة)

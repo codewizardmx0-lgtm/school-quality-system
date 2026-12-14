@@ -42,8 +42,9 @@ class EvaluationCycleResource extends JsonResource
             'updatedAt'           => $this->updated_at?->toIso8601ZuluString(),
             'version'             => $this->version ? [
                 'versionId'     => $this->version->version_id,
-                'versionName'   => $this->version->version_name,
-                'versionNumber' => $this->version->version_number,
+                'versionNo'     => $this->version->version_no,
+                'versionName'   => $this->version->source_description ?? $this->version->version_name ?? ('الإصدار الوطني ' . ($this->version->version_no ?? '')),
+                'versionNumber' => $this->version->version_no ?? $this->version->version_number,
                 'status'        => $this->version->status,
             ] : null,
             'participationsCount' => $this->participations()->count(),

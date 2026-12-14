@@ -825,6 +825,8 @@ class EvaluationController extends Controller
             );
         });
 
+        app(NotificationService::class)->notifySubmissionStatusChanged($evaluation, 'Completed', $user);
+
         return ApiResponse::success(
             data: [
                 'evaluationId' => $evaluation->evaluation_id,
@@ -838,7 +840,7 @@ class EvaluationController extends Controller
                 ],
                 'isLocked' => true,
             ],
-            message: 'تم الإغلاق النهائي لملف التقييم بنجاح واعتماده مكتملاً.'
+            message: 'تم الإغلاق النهائي لملف التقييم بنجاح وتحديث حالته إلى مكتمل.'
         );
     }
 

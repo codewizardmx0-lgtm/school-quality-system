@@ -33,6 +33,7 @@ export interface EvaluationCycleSummary {
 }
 
 export interface EvaluatorSchoolInfo {
+  evaluationId?: number;
   schoolId: number;
   schoolName: string;
   schoolCode?: string;
@@ -753,6 +754,46 @@ export interface CompletionRequestData {
   remainingDays: number;
   supervisorGeneralNotes: string;
   flaggedItems: FlaggedCompletionItem[];
+}
+
+export interface CompletionHistoryEvidence {
+  documentId?: number;
+  versionId?: number;
+  title: string;
+  fileName: string;
+  versionNumber: number;
+}
+
+export interface CompletionHistoryItemDetail {
+  itemId: number;
+  indicatorId: number;
+  indicatorCode: string;
+  indicatorTitle: string;
+  standardTitle: string;
+  missingDescription: string;
+  allowedActions: string[];
+  status: string;
+  resolutionNotes: string;
+  evidences: CompletionHistoryEvidence[];
+}
+
+export interface CompletionHistoryRequest {
+  requestId: number;
+  evaluationId?: number;
+  cycleId?: number;
+  cycleName: string;
+  academicYear: string;
+  status: string;
+  statusArabic: string;
+  attemptNo: number;
+  supervisorName: string;
+  issuedAt?: string | null;
+  completionDeadline?: string | null;
+  resolvedAt?: string | null;
+  extensionsCount: number;
+  supervisorGeneralNotes: string;
+  itemsCount: number;
+  items: CompletionHistoryItemDetail[];
 }
 
 export type EvaluatorScreen =

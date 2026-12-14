@@ -15,6 +15,8 @@ import { useAuth } from '../../../auth/AuthContext';
 import { ConfirmationDialog } from '../common/ConfirmationDialog';
 import { ProfileModal } from '../../../auth/ProfileModal';
 import { UniversalNotificationsDrawer } from '../../../../components/notifications/UniversalNotificationsDrawer';
+import { NOTIFICATIONS_UPDATED_EVENT } from '../../../../hooks/useNotifications';
+import { getPortalPath, syncBrowserPath } from '../../../../utils/portalRouting';
 import { ColorModeToggle } from '../../../../components/ui/ColorModeToggle';
 import { get } from '../../../../api/apiClient';
 import type { AdminScreen } from '../../types/admin.types';
@@ -39,6 +41,7 @@ const SCREEN_TITLES: Record<AdminScreen, { title: string; breadcrumb: string }> 
   schools: { title: 'دليل المدارس والربط الإداري', breadcrumb: 'لوحة التحكم / المدارس والمديريات' },
   audit: { title: 'سجل الأمان والتدقيق الأمني ومراقبة النزاهة', breadcrumb: 'لوحة التحكم / الأمان والتدقيق' },
   backup: { title: 'النسخ الاحتياطي وتهيئة الخدمات المركزية', breadcrumb: 'لوحة التحكم / النسخ والتهيئة' },
+  notifications: { title: 'سجل الإشعارات والتنبيهات', breadcrumb: 'لوحة التحكم / سجل الإشعارات' },
 };
 
 export const AdminTopBar: React.FC<AdminTopBarProps> = ({
@@ -72,7 +75,7 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Fetch unread notifications count
+  // Fetch and sync unread notifications count
   useEffect(() => {
     let isMounted = true;
     get<{ unreadCount: number }>('/notifications/unread-count')
@@ -82,10 +85,19 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
         }
       })
       .catch(() => {});
+
+    const handleSync = (e: Event) => {
+      const custom = e as CustomEvent<{ unreadCount?: number }>;
+      if (typeof custom.detail?.unreadCount === 'number') {
+        setUnreadCount(custom.detail.unreadCount);
+      }
+    };
+    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, handleSync);
     return () => {
       isMounted = false;
+      window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, handleSync);
     };
-  }, []);
+  }, [isNotificationsDrawerOpen]);
   const current = SCREEN_TITLES[activeScreen] || SCREEN_TITLES.dashboard;
 
   const { user: authUser } = useAuth();
@@ -531,6 +543,7 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
       <UniversalNotificationsDrawer
         isOpen={isNotificationsDrawerOpen}
         onClose={() => setIsNotificationsDrawerOpen(false)}
+        onNavigate={(screen) => syncBrowserPath(getPortalPath('admin', screen), 'push')}
       />
 
       {/* Prominent Confirmation Dialog for Maintenance Mode Toggle */}

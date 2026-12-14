@@ -29,6 +29,7 @@ import { ConfirmationDialog } from '../../../admin/components/common/Confirmatio
 import { ToastNotification } from '../../../admin/components/common/ToastNotification';
 import { useToast } from '../../../admin/components/common/useToast';
 import { UniversalNotificationsDrawer } from '../../../../components/notifications/UniversalNotificationsDrawer';
+import { NOTIFICATIONS_UPDATED_EVENT } from '../../../../hooks/useNotifications';
 import { ColorModeToggle } from '../../../../components/ui/ColorModeToggle';
 import { get } from '../../../../api/apiClient';
 
@@ -47,11 +48,13 @@ const screenTitleMap: Record<SupervisionScreenKey, string> = {
   dashboard: 'لوحة المتابعة الميدانية',
   'cycles-list': 'سجل الدورات التقييمية',
   'cycles-new': 'إطلاق دورة تقييم جديدة',
+  'completion-tracker': 'متابعة طلبات الاستكمال',
   submissions: 'استلام ومراجعة المخرجات',
   'completion-requests': 'طلبات الاستكمال الموجهة',
   'tracking-log': 'سجل إجراءات المتابعة',
   reports: 'التقارير والتحليلات المركزية',
   historical: 'المقارنة التاريخية التراكمية',
+  notifications: 'سجل الإشعارات والتنبيهات',
 };
 
 const getInitials = (name: string): string => {
@@ -98,7 +101,7 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // استرجاع عدد الإشعارات غير المقروءة
+  // استرجاع ومزامنة عدد الإشعارات غير المقروءة لحظياً
   useEffect(() => {
     let isMounted = true;
     get<{ unreadCount: number }>('/notifications/unread-count')
@@ -108,10 +111,19 @@ export const SupervisionTopBar: React.FC<SupervisionTopBarProps> = ({
         }
       })
       .catch(() => {});
+
+    const handleSync = (e: Event) => {
+      const custom = e as CustomEvent<{ unreadCount?: number }>;
+      if (typeof custom.detail?.unreadCount === 'number') {
+        setUnreadCount(custom.detail.unreadCount);
+      }
+    };
+    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, handleSync);
     return () => {
       isMounted = false;
+      window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, handleSync);
     };
-  }, []);
+  }, [isNotificationsDrawerOpen]);
 
   const handleLogout = () => {
     setIsMenuOpen(false);

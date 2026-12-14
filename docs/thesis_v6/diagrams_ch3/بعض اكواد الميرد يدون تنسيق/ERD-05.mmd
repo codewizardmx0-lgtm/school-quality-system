@@ -1,0 +1,169 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#f3f4f6', 'primaryTextColor': '#111827', 'primaryBorderColor': '#374151', 'lineColor': '#374151', 'secondaryColor': '#ffffff', 'tertiaryColor': '#e5e7eb', 'background': '#ffffff', 'mainBkg': '#ffffff', 'textColor': '#111827'}}}%%
+erDiagram
+    users {
+    }
+    schools {
+    }
+    evaluation_cycles {
+    }
+    evaluations {
+    }
+    indicators {
+    }
+    evidence_links {
+    }
+    improvement_plans {
+    }
+
+    reports {
+        int report_id PK
+        int evaluation_id FK
+        datetime generated_at
+        datetime updated_at
+        string status "Draft | Final"
+    }
+
+    evaluation_submissions {
+        int submission_id PK
+        int report_id FK "UNIQUE(report_id, attempt_no) | max 3"
+        int submitted_by_user_id FK
+        int attempt_no
+        datetime submitted_at "nullable في Draft"
+        datetime updated_at
+        string status "Draft | Submitted | UnderReview | NeedsCompletion | Completed"
+        string tracking_code "nullable (index)"
+        string digital_hash "nullable"
+    }
+
+    internal_review_notes {
+        int note_id PK
+        int report_id FK
+        int author_user_id FK
+        text text
+        datetime created_at
+        datetime updated_at
+    }
+
+    plan_review_notes {
+        int note_id PK
+        int plan_id FK
+        int author_user_id FK
+        string reviewer_role "default school_principal"
+        text text
+        datetime created_at
+        datetime updated_at
+    }
+
+    supervisor_notes {
+        int note_id PK
+        int submission_id FK "nullable (nullOnDelete)"
+        int school_id FK "nullable (cascadeOnDelete)"
+        int cycle_id FK "nullable (cascadeOnDelete)"
+        int completion_request_id FK "nullable (nullOnDelete)"
+        int author_user_id FK
+        string memo_type "default supervisor_memo"
+        string subject "nullable"
+        text text
+        bool is_visible_to_school "default true"
+        datetime created_at
+        datetime updated_at
+    }
+
+    supervision_deficiency_notes {
+        int id PK
+        int evaluation_id FK "UNIQUE(evaluation_id, indicator_id)"
+        int submission_id FK "nullable (nullOnDelete)"
+        int indicator_id FK
+        string deficiency_category
+        json deficiency_categories "nullable"
+        text supervisor_note "nullable"
+        text directives "nullable"
+        json allowed_actions "nullable"
+        int created_by FK "users.user_id"
+        datetime created_at
+        datetime updated_at
+    }
+
+    completion_requests {
+        int request_id PK
+        int submission_id FK
+        int issued_by_user_id FK
+        datetime completion_deadline "nullable"
+        text notes "nullable"
+        datetime deadline_extended_at "nullable"
+        int deadline_extensions_count "default 0"
+        string status "Open | UnderReview | Resolved"
+        datetime created_at
+        datetime resolved_at "nullable"
+        datetime updated_at
+    }
+
+    completion_request_items {
+        int request_item_id PK
+        int request_id FK
+        int indicator_id FK "NOT NULL (chk_completion_item_indicator)"
+        int evidence_link_id FK "nullable (nullOnDelete)"
+        text missing_description
+        json allowed_actions "nullable"
+        text resolution_notes "nullable"
+        string status "Pending | Resolved"
+        datetime created_at
+        datetime updated_at
+    }
+
+    notifications {
+        int notification_id PK
+        int recipient_user_id FK
+        string title
+        text message
+        string type
+        string related_entity_type
+        int related_entity_id
+        bool is_read "default false"
+        datetime created_at
+        datetime read_at "nullable"
+    }
+
+    audit_logs {
+        int log_id PK "Append-Only Immutable (NFR-INT-02)"
+        int user_id FK "nullable (set null)"
+        int school_id FK "nullable (set null)"
+        string action
+        string description_ar "nullable"
+        string target_type "nullable"
+        int target_id "nullable"
+        json old_values "nullable"
+        json new_values "nullable"
+        string ip_address "nullable"
+        text user_agent "nullable"
+        datetime created_at
+    }
+
+    evaluations ||--o| reports : "ينتج تقريراً"
+    reports ||--|{ evaluation_submissions : "محاولات الإرسال (1..3)"
+    users ||--o{ evaluation_submissions : "يرفع المحاولة"
+    reports ||--o{ internal_review_notes : "ملاحظات المراجعة الداخلية"
+    users ||--o{ internal_review_notes : "يكتب"
+    improvement_plans ||--o{ plan_review_notes : "ملاحظات مراجعة الخطة"
+    users ||--o{ plan_review_notes : "يكتب"
+
+    evaluation_submissions |o--o{ supervisor_notes : "ملاحظات المحاولة (اختياري)"
+    schools |o--o{ supervisor_notes : "متابعة المدرسة (FR-SUP-16)"
+    evaluation_cycles |o--o{ supervisor_notes : "سياق الدورة"
+    completion_requests |o--o{ supervisor_notes : "ملاحظة طلب الاستكمال"
+    users ||--o{ supervisor_notes : "المشرف الكاتب"
+
+    evaluations ||--o{ supervision_deficiency_notes : "نواقص التقييم"
+    evaluation_submissions |o--o{ supervision_deficiency_notes : "ربط اختياري بالمحاولة"
+    indicators ||--o{ supervision_deficiency_notes : "المؤشر الناقص"
+    users ||--o{ supervision_deficiency_notes : "created_by"
+
+    evaluation_submissions ||--o{ completion_requests : "طلب الاستكمال"
+    users ||--o{ completion_requests : "مُصدر الطلب"
+    completion_requests ||--|{ completion_request_items : "بنود النقص"
+    indicators ||--o{ completion_request_items : "المؤشر المستهدف (إلزامي)"
+    evidence_links |o--o{ completion_request_items : "رابط الشاهد (اختياري)"
+
+    users ||--o{ notifications : "يستلم الإشعارات"
+    users |o--o{ audit_logs : "يوثّق أفعال المستخدم"
+    schools |o--o{ audit_logs : "سجل تدقيق المدرسة"

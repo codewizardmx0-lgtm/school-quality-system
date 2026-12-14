@@ -1,10 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
 import { evaluatorApi } from '../api/evaluatorApi';
-import type { CompletionRequestData, ResubmitCompletionResponse } from '../api/evaluationTypes';
+import type {
+  CompletionHistoryRequest,
+  CompletionRequestData,
+  ResubmitCompletionResponse,
+} from '../api/evaluationTypes';
 
 export function useCompletionRequest() {
   const [completionData, setCompletionData] = useState<CompletionRequestData | null>(null);
+  const [historyRequests, setHistoryRequests] = useState<CompletionHistoryRequest[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLoadingHistory, setIsLoadingHistory] = useState<boolean>(false);
   const [isResolving, setIsResolving] = useState<boolean>(false);
   const [isResubmitting, setIsResubmitting] = useState<boolean>(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -22,9 +28,22 @@ export function useCompletionRequest() {
     }
   }, []);
 
+  const fetchCompletionHistory = useCallback(async () => {
+    setIsLoadingHistory(true);
+    try {
+      const list = await evaluatorApi.getCompletionRequestHistory();
+      setHistoryRequests(Array.isArray(list) ? list : []);
+    } catch (err) {
+      console.error('Failed to load completion request history:', err);
+    } finally {
+      setIsLoadingHistory(false);
+    }
+  }, []);
+
   useEffect(() => {
     void Promise.resolve().then(() => fetchCompletionRequest());
-  }, [fetchCompletionRequest]);
+    void Promise.resolve().then(() => fetchCompletionHistory());
+  }, [fetchCompletionRequest, fetchCompletionHistory]);
 
   const isNeedsCompletionMode = Boolean(completionData && completionData.status === 'Open');
 
@@ -159,7 +178,9 @@ export function useCompletionRequest() {
 
   return {
     completionData,
+    historyRequests,
     isLoading,
+    isLoadingHistory,
     isResolving,
     isResubmitting,
     successMessage,
@@ -171,5 +192,6 @@ export function useCompletionRequest() {
     resolveItem,
     resubmitToMinistry,
     refreshCompletion: fetchCompletionRequest,
+    refreshHistory: fetchCompletionHistory,
   };
 }

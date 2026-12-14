@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 
-export type StandardsScreenKey = 'versions' | 'workspace' | 'diff-log' | 'tree' | 'weights' | 'audit-lock';
+export type StandardsScreenKey = 'versions' | 'workspace' | 'diff-log' | 'tree' | 'weights' | 'audit-lock' | 'notifications';
 
 interface StandardsSidebarProps {
   activeScreen: StandardsScreenKey;

@@ -58,7 +58,7 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Layers size={18} style={{ color: 'var(--brand-primary)' }} />
           <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-            سجل الخطط المدرسية المعتمدة والجارية ({plansList.length} خطة مسجلة)
+            سجل الخطط المدرسية الجارية والمنشورة ({plansList.length} خطة مسجلة)
           </h3>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -130,8 +130,8 @@ export const MasterPlansSection: React.FC<MasterPlansSectionProps> = ({
                 <th style={{ padding: '11px 14px', width: '150px' }}>الفترة الزمنية</th>
                 <th style={{ padding: '11px 14px', width: '90px', textAlign: 'center' }}>الحالة</th>
                 <th style={{ padding: '11px 14px', width: '110px', textAlign: 'center' }}>نسبة الإنجاز</th>
-                <th style={{ padding: '11px 14px', width: '90px', textAlign: 'center' }} title="عدد مجالات ومؤشرات التحسين المستهدفة التي تشتمل على إجراءات معتمدة في الخطة">المجالات المستهدفة</th>
-                <th style={{ padding: '11px 14px', width: '80px', textAlign: 'center' }} title="إجمالي عدد الإجراءات التنفيذية المعتمدة في الخطة">الإجراءات</th>
+                <th style={{ padding: '11px 14px', width: '90px', textAlign: 'center' }} title="عدد مجالات ومؤشرات التحسين المستهدفة التي تشتمل على إجراءات مُدرجة في الخطة">المجالات المستهدفة</th>
+                <th style={{ padding: '11px 14px', width: '80px', textAlign: 'center' }} title="إجمالي عدد الإجراءات التنفيذية المُدرجة في الخطة">الإجراءات</th>
                 <th style={{ padding: '11px 14px', width: '70px', textAlign: 'center' }}>المتأخرة</th>
                 <th style={{ padding: '11px 14px', width: '110px', textAlign: 'center' }}>الإجراء</th>
               </tr>

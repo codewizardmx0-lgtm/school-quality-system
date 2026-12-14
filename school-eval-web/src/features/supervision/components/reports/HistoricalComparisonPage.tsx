@@ -63,12 +63,14 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
   useEffect(() => {
     if (cyclesList && cyclesList.length > 1 && (!compareCycle || compareCycle === baseCycle)) {
       const priorCycle = cyclesList.find((c) => {
-        const y = String(c.academicYear || c.academic_year || c.name || '');
-        return y && y !== baseCycle;
+        const key = String(c.cycleId || c.id || c.academicYear || c.academic_year || c.name || '');
+        return key && key !== baseCycle;
       });
       if (priorCycle) {
-        setCompareCycle(String(priorCycle.academicYear || priorCycle.academic_year || priorCycle.name || ''));
+        setCompareCycle(String(priorCycle.cycleId || priorCycle.id || priorCycle.academicYear || priorCycle.academic_year || priorCycle.name || ''));
       }
+    } else if (cyclesList && cyclesList.length <= 1 && compareCycle !== '') {
+      setCompareCycle('');
     }
   }, [cyclesList, baseCycle, compareCycle, setCompareCycle]);
 
@@ -76,11 +78,11 @@ export const HistoricalComparisonPage: React.FC<HistoricalComparisonPageProps> =
     setBaseCycle(newBase);
     if (compareCycle === newBase) {
       const remaining = cyclesList.filter((c) => {
-        const y = String(c.academicYear || c.academic_year || c.name || '');
-        return y && y !== newBase;
+        const key = String(c.cycleId || c.id || c.academicYear || c.academic_year || c.name || '');
+        return key && key !== newBase;
       });
       if (remaining.length > 0) {
-        setCompareCycle(String(remaining[0].academicYear || remaining[0].academic_year || remaining[0].name || ''));
+        setCompareCycle(String(remaining[0].cycleId || remaining[0].id || remaining[0].academicYear || remaining[0].academic_year || remaining[0].name || ''));
       }
     }
   };

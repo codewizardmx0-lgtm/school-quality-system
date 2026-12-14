@@ -28,6 +28,14 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { useNotifications, type AppNotificationItem } from '../../hooks/useNotifications';
+import { useAuth } from '../../features/auth/AuthContext';
+import {
+  getPortalPath,
+  parsePortalRoute,
+  resolveNotificationTarget,
+  resolveUserPortalAccess,
+  syncBrowserPath,
+} from '../../utils/portalRouting';
 import { UnifiedTabs } from '../ui/UnifiedTabs';
 import { SYSTEM_SHORT_NAME } from '../../constants/systemConstants';
 
@@ -44,6 +52,7 @@ export const UniversalNotificationsDrawer: React.FC<UniversalNotificationsDrawer
   onClose,
   onNavigate,
 }) => {
+  const { user } = useAuth();
   const {
     notifications,
     unreadCount,
@@ -122,6 +131,7 @@ export const UniversalNotificationsDrawer: React.FC<UniversalNotificationsDrawer
   const getNotificationStyle = (type: string) => {
     switch (type) {
       case 'completion_requested':
+      case 'completion_request':
         return {
           icon: <AlertTriangle size={17} color="#D97706" />,
           bgColor: '#FEF3C7',
@@ -129,6 +139,24 @@ export const UniversalNotificationsDrawer: React.FC<UniversalNotificationsDrawer
           badgeText: 'طلب استكمال',
           badgeColor: '#B45309',
           badgeBg: '#FEF3C7',
+        };
+      case 'supervisor_memo':
+        return {
+          icon: <FileCheck2 size={17} color="#0284C7" />,
+          bgColor: '#E0F2FE',
+          borderColor: '#BAE6FD',
+          badgeText: 'مذكرة إشرافية',
+          badgeColor: '#0369A1',
+          badgeBg: '#E0F2FE',
+        };
+      case 'internal_review_note':
+        return {
+          icon: <FileCheck2 size={17} color="#7C3AED" />,
+          bgColor: '#F5F3FF',
+          borderColor: '#DDD6FE',
+          badgeText: 'مراجعة داخلية',
+          badgeColor: '#6D28D9',
+          badgeBg: '#F5F3FF',
         };
       case 'cycle_launched':
         return {
@@ -160,6 +188,7 @@ export const UniversalNotificationsDrawer: React.FC<UniversalNotificationsDrawer
         };
       case 'submission_reviewed':
       case 'evaluation_submitted':
+      case 'evaluation_initiated':
         return {
           icon: <FileCheck2 size={17} color="var(--brand-primary)" />,
           bgColor: 'var(--brand-soft)',
@@ -185,8 +214,13 @@ export const UniversalNotificationsDrawer: React.FC<UniversalNotificationsDrawer
     return notifications.filter((item) => {
       // 1. تصفية التبويبات
       if (activeTab === 'unread' && item.isRead) return false;
-      if (activeTab === 'completion' && item.type !== 'completion_requested') return false;
-      if (activeTab === 'supervision' && !['submission_reviewed', 'evaluation_submitted', 'cycle_launched'].includes(item.type)) return false;
+      if (activeTab === 'completion' && !['completion_requested', 'completion_request'].includes(item.type)) return false;
+      if (
+        activeTab === 'supervision' &&
+        !['submission_reviewed', 'evaluation_submitted', 'evaluation_initiated', 'cycle_launched', 'supervisor_memo', 'internal_review_note'].includes(item.type)
+      ) {
+        return false;
+      }
       if (activeTab === 'standards' && item.type !== 'version_activated') return false;
       if (activeTab === 'system' && !['security_alert', 'action_due_soon'].includes(item.type)) return false;
 
@@ -202,31 +236,39 @@ export const UniversalNotificationsDrawer: React.FC<UniversalNotificationsDrawer
     });
   }, [notifications, activeTab, searchTerm]);
 
-  // التفاعل عند النقر على بطاقة الإشعار
-  const handleItemClick = async (item: AppNotificationItem) => {
+  // التفاعل عند النقر على زر الانتقال السريع لشاشة العمل
+  const handleQuickWorkNavigate = async (item: AppNotificationItem, e?: React.MouseEvent) => {
+    e?.stopPropagation();
     if (!item.isRead) {
       await markAsRead(item.notificationId);
     }
 
-    if (!onNavigate) {
-      return;
+    const currentRoute = typeof window !== 'undefined' ? parsePortalRoute(window.location.pathname) : null;
+    const portal = currentRoute?.portal ?? resolveUserPortalAccess(user).primaryPortal;
+    const target = resolveNotificationTarget(portal, item.type, item.relatedEntityType);
+
+    if (onNavigate) {
+      onNavigate(target.screen, item.relatedEntityId);
+    } else {
+      syncBrowserPath(target.path, 'push');
+    }
+    onClose();
+  };
+
+  // فتح الإشعار داخل صفحة سجل الإشعارات الكاملة مع تمرير ?notificationId=
+  const handleOpenInNotificationsLog = async (item?: AppNotificationItem, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (item && !item.isRead) {
+      await markAsRead(item.notificationId);
     }
 
-    // التوجيه الذكي للشاشة المعنية بحسب نوع الإشعار
-    const isSupervisionRoute = typeof window !== 'undefined' && window.location.pathname.includes('supervision');
-    if (item.type === 'completion_requested') {
-      onNavigate(isSupervisionRoute ? 'completion-requests' : 'completion-request', item.relatedEntityId);
-      onClose();
-    } else if (item.type === 'cycle_launched') {
-      onNavigate('dashboard');
-      onClose();
-    } else if (item.type === 'version_activated') {
-      onNavigate('standards-tree');
-      onClose();
-    } else if (item.type === 'submission_reviewed' || item.type === 'evaluation_submitted') {
-      onNavigate('submissions', item.relatedEntityId);
-      onClose();
-    }
+    const currentRoute = typeof window !== 'undefined' ? parsePortalRoute(window.location.pathname) : null;
+    const portal = currentRoute?.portal ?? resolveUserPortalAccess(user).primaryPortal;
+    const baseLogPath = getPortalPath(portal, 'notifications');
+    const targetUrl = item ? `${baseLogPath}?notificationId=${item.notificationId}` : baseLogPath;
+
+    syncBrowserPath(targetUrl, 'push');
+    onClose();
   };
 
   if (!isOpen) return null;
@@ -521,7 +563,7 @@ export const UniversalNotificationsDrawer: React.FC<UniversalNotificationsDrawer
               return (
                 <div
                   key={item.notificationId}
-                  onClick={() => handleItemClick(item)}
+                  onClick={() => void handleOpenInNotificationsLog(item)}
                   style={{
                     padding: '12px 14px',
                     borderRadius: '12px',
@@ -604,24 +646,61 @@ export const UniversalNotificationsDrawer: React.FC<UniversalNotificationsDrawer
                     {cleanMessage}
                   </div>
 
-                  {/* Action clue if clickable */}
-                  {onNavigate && (
-                    <div
+                  {/* Dual Action Row: Open in Full Log + Quick Jump to Work Screen */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '8px',
+                      marginTop: '4px',
+                      paddingTop: '6px',
+                      borderTop: '1px dashed #E2E8F0',
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={(e) => void handleOpenInNotificationsLog(item, e)}
                       style={{
-                        display: 'flex',
+                        border: 'none',
+                        background: 'none',
+                        padding: 0,
+                        display: 'inline-flex',
                         alignItems: 'center',
                         gap: '4px',
                         fontSize: '11px',
                         fontWeight: 700,
                         color: 'var(--brand-text)',
-                        marginTop: '2px',
-                        alignSelf: 'flex-start',
+                        cursor: 'pointer',
                       }}
                     >
-                      <span>عرض الإجراء والتفاصيل</span>
-                      <ArrowLeft size={12} />
-                    </div>
-                  )}
+                      <span>عرض التفاصيل في سجل الإشعارات</span>
+                    </button>
+
+                    {onNavigate && (
+                      <button
+                        type="button"
+                        onClick={(e) => void handleQuickWorkNavigate(item, e)}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          padding: '3px 9px',
+                          borderRadius: '6px',
+                          backgroundColor: '#FFFFFF',
+                          border: '1px solid #CBD5E1',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          color: '#334155',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <span>انتقال سريع</span>
+                        <ArrowLeft size={11} />
+                      </button>
+                    )}
+                  </div>
                 </div>
               );
             })
@@ -642,7 +721,25 @@ export const UniversalNotificationsDrawer: React.FC<UniversalNotificationsDrawer
             flexShrink: 0,
           }}
         >
-          <span>سجل التنبيهات الدائم للمنظومة</span>
+          <button
+            type="button"
+            onClick={(e) => void handleOpenInNotificationsLog(undefined, e)}
+            style={{
+              border: 'none',
+              background: 'none',
+              color: 'var(--brand-primary)',
+              fontSize: '11.5px',
+              fontWeight: 800,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              padding: 0,
+            }}
+          >
+            <span>فتح سجل الإشعارات الكامل</span>
+            <ArrowLeft size={12} />
+          </button>
           <button
             type="button"
             onClick={() => fetchNotifications()}

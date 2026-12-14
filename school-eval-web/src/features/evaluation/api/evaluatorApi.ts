@@ -25,6 +25,7 @@ import type {
   UpdateImprovementActionPayload,
   PreflightCheckData,
   FinalSubmissionResponse,
+  CompletionHistoryRequest,
   CompletionRequestData,
   ResubmitCompletionResponse,
   EvidenceInventoryData,
@@ -421,6 +422,15 @@ export const evaluatorApi = {
   },
 
   /**
+   * 15.ب. GET /api/v1/completion-requests/history
+   * استرجاع سجل طلبات الاستكمال السابقة للمدرسة عبر الدورات
+   */
+  async getCompletionRequestHistory(): Promise<CompletionHistoryRequest[]> {
+    const response = await get<{ requests: CompletionHistoryRequest[] }>('/completion-requests/history');
+    return response?.data?.requests || [];
+  },
+
+  /**
    * 16. POST /api/v1/completion-request-items/{id}/resolve
    * Mark a single completion item as resolved
    */
@@ -430,7 +440,9 @@ export const evaluatorApi = {
     evidenceVersionId?: number
   ): Promise<void> {
     await post(`/completion-request-items/${itemId}/resolve`, {
+      resolutionNotes,
       resolution_notes: resolutionNotes,
+      evidenceVersionId,
       evidence_version_id: evidenceVersionId,
     });
   },
@@ -449,8 +461,9 @@ export const evaluatorApi = {
   /**
    * 18. Export Official Report PDF via dedicated evaluator route
    */
-  async exportReportPdf(): Promise<void> {
+  async exportReportPdf(context?: { evaluationId?: number; cycleId?: number }): Promise<void> {
     const response = await apiClient.get('/evaluator/export-report-pdf', {
+      params: context,
       responseType: 'blob',
     });
 
@@ -471,8 +484,9 @@ export const evaluatorApi = {
   /**
    * 18.b Export Detailed Dossier Report PDF (Batch 5 - FE-GAP-08 / BE-GAP-07 / U-44)
    */
-  async exportDetailedReportPdf(): Promise<void> {
+  async exportDetailedReportPdf(context?: { evaluationId?: number; cycleId?: number }): Promise<void> {
     const response = await apiClient.get('/evaluator/export-detailed-pdf', {
+      params: context,
       responseType: 'blob',
     });
 
@@ -493,8 +507,9 @@ export const evaluatorApi = {
   /**
    * 18.c Export Detailed Matrix Excel Workbook (Batch 5 - FE-GAP-08 / BE-GAP-07 / U-44)
    */
-  async exportDetailedReportExcel(): Promise<void> {
+  async exportDetailedReportExcel(context?: { evaluationId?: number; cycleId?: number }): Promise<void> {
     const response = await apiClient.get('/evaluator/export-detailed-excel', {
+      params: context,
       responseType: 'blob',
     });
 
@@ -517,8 +532,9 @@ export const evaluatorApi = {
   /**
    * 18.d Export Unified Improvement Workbook (Suggestions, Plans, Actions) Excel
    */
-  async exportImprovementWorkbook(): Promise<void> {
+  async exportImprovementWorkbook(context?: { evaluationId?: number; cycleId?: number }): Promise<void> {
     const response = await apiClient.get('/evaluator/export-improvement-workbook', {
+      params: context,
       responseType: 'blob',
     });
 
@@ -540,9 +556,12 @@ export const evaluatorApi = {
   /**
    * 18.e Export Evidences Archive ZIP package (mode: 'latest' or 'all')
    */
-  async exportEvidenceZip(mode: 'latest' | 'all' = 'latest'): Promise<void> {
+  async exportEvidenceZip(
+    mode: 'latest' | 'all' = 'latest',
+    context?: { evaluationId?: number; cycleId?: number }
+  ): Promise<void> {
     const response = await apiClient.get('/evaluator/export-evidences-zip', {
-      params: { mode },
+      params: { mode, ...context },
       responseType: 'blob',
     });
 
@@ -565,8 +584,9 @@ export const evaluatorApi = {
   /**
    * 18.e2 Export Evidence Inventory & Compliance Registry Excel (XLSX)
    */
-  async exportEvidenceInventoryExcel(): Promise<void> {
+  async exportEvidenceInventoryExcel(context?: { evaluationId?: number; cycleId?: number }): Promise<void> {
     const response = await apiClient.get('/evaluator/export-evidence-inventory-excel', {
+      params: context,
       responseType: 'blob',
     });
 
@@ -588,8 +608,9 @@ export const evaluatorApi = {
   /**
    * 18.f Export Digital Seal Certificate PDF with QR
    */
-  async exportSealCertificatePdf(): Promise<void> {
+  async exportSealCertificatePdf(context?: { evaluationId?: number; cycleId?: number }): Promise<void> {
     const response = await apiClient.get('/evaluator/export-seal-certificate-pdf', {
+      params: context,
       responseType: 'blob',
     });
 
@@ -895,11 +916,14 @@ export const evaluatorApi = {
    */
   async attachActionEvidence(actionId: number, payload: number | {
     evidenceId?: number;
+    evidenceLinkId?: number;
+    documentVersionId?: number;
     file?: File;
     title?: string;
   }): Promise<void> {
     if (typeof payload === 'number') {
       await post(`/improvement-actions/${actionId}/evidences`, {
+        evidenceLinkId: payload,
         evidenceId: payload,
       });
       return;
@@ -914,7 +938,9 @@ export const evaluatorApi = {
       });
     } else {
       await post(`/improvement-actions/${actionId}/evidences`, {
-        evidenceId: payload.evidenceId,
+        evidenceLinkId: payload.evidenceLinkId ?? payload.evidenceId,
+        evidenceId: payload.evidenceId ?? payload.evidenceLinkId,
+        documentVersionId: payload.documentVersionId,
       });
     }
   },

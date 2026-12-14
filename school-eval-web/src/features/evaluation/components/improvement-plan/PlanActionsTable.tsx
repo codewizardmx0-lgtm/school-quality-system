@@ -6,6 +6,7 @@ import {
   Clock,
   Edit2,
   ExternalLink,
+  Paperclip,
   Plus,
   User,
 } from 'lucide-react';
@@ -36,6 +37,7 @@ interface PlanActionsTableProps {
   renderSortIcon: (columnKey: string) => React.ReactNode;
   onSelectFirstAreaForAction: (areaId: number | null) => void;
   onEditAction: (action: ImprovementPlanAction) => void;
+  onAttachEvidence?: (action: ImprovementPlanAction) => void;
   onNavigate?: (screen: EvaluatorScreen, param?: number) => void;
 }
 
@@ -55,6 +57,7 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
   renderSortIcon,
   onSelectFirstAreaForAction,
   onEditAction,
+  onAttachEvidence,
   onNavigate,
 }) => {
   return (
@@ -544,27 +547,53 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
 
                   {/* 11. الإجراءات */}
                   <td style={{ padding: '14px 14px', textAlign: 'center', whiteSpace: 'nowrap' }}>
-                    <button
-                      onClick={() => onEditAction(action)}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        padding: '5px 12px',
-                        borderRadius: '8px',
-                        backgroundColor: '#F1F5F9',
-                        color: '#334155',
-                        border: '1px solid #CBD5E1',
-                        fontSize: '11px',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        transition: 'all 0.15s ease',
-                      }}
-                      title={isPlanReadOnly ? 'استعراض تفاصيل الإجراء (للقراءة فقط)' : 'تعديل كافة بيانات الإجراء والمتابعة الميدانية'}
-                    >
-                      <Edit2 size={12} />
-                      {isPlanReadOnly ? 'استعراض' : 'تعديل'}
-                    </button>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <button
+                        type="button"
+                        onClick={() => onEditAction(action)}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          padding: '5px 12px',
+                          borderRadius: '8px',
+                          backgroundColor: '#F1F5F9',
+                          color: '#334155',
+                          border: '1px solid #CBD5E1',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          transition: 'all 0.15s ease',
+                        }}
+                        title={isPlanReadOnly ? 'استعراض تفاصيل الإجراء (للقراءة فقط)' : 'تعديل كافة بيانات الإجراء والمتابعة الميدانية'}
+                      >
+                        <Edit2 size={12} />
+                        {isPlanReadOnly ? 'استعراض' : 'تعديل'}
+                      </button>
+                      {onAttachEvidence && (
+                        <button
+                          type="button"
+                          onClick={() => onAttachEvidence(action)}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            padding: '5px 10px',
+                            borderRadius: '8px',
+                            backgroundColor: (action.evidences?.length ?? 0) > 0 ? 'var(--brand-soft)' : '#FFFFFF',
+                            color: (action.evidences?.length ?? 0) > 0 ? 'var(--brand-primary)' : '#475569',
+                            border: '1px solid var(--brand-border)',
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                          title="ربط أو رفع شاهد تنفيذ لهذا الإجراء"
+                        >
+                          <Paperclip size={12} />
+                          <span>شاهد ({action.evidences?.length ?? 0})</span>
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               );

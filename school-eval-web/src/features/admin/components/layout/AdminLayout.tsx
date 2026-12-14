@@ -5,7 +5,8 @@ import { ToastNotification } from '../common/ToastNotification';
 import { useToast } from '../common/useToast';
 import { PortalLoader } from '../../../../components/ui/PortalLoader';
 import { PortalErrorBoundary } from '../../../../components/ui/PortalErrorBoundary';
-import { PORTAL_SCREEN_KEYS, getSavedPortalScreen, savePortalScreen } from '../../../../utils/portalScreenStorage';
+import { PORTAL_SCREEN_KEYS } from '../../../../utils/portalScreenStorage';
+import { usePortalScreen } from '../../../../utils/usePortalScreen';
 import { backupApi } from '../../api/backupApi';
 import type { AdminScreen } from '../../types/admin.types';
 
@@ -14,23 +15,26 @@ const UsersManagement = lazy(() => import('../users/UsersManagement').then((m) =
 const SchoolsDirectory = lazy(() => import('../schools/SchoolsDirectory').then((m) => ({ default: m.SchoolsDirectory })));
 const SecurityAudit = lazy(() => import('../audit/SecurityAudit').then((m) => ({ default: m.SecurityAudit })));
 const BackupAndSettings = lazy(() => import('../backup/BackupAndSettings').then((m) => ({ default: m.BackupAndSettings })));
+const UniversalNotificationsPage = lazy(() => import('../../../../components/notifications/UniversalNotificationsPage').then((m) => ({ default: m.UniversalNotificationsPage })));
 const ChangePasswordModal = lazy(() => import('../../../auth/ChangePasswordModal').then((m) => ({ default: m.ChangePasswordModal })));
 
 interface AdminLayoutProps {
   initialScreen?: AdminScreen;
+  routeScreen?: AdminScreen;
   onLogout?: () => void;
 }
 
 export const AdminLayout: React.FC<AdminLayoutProps> = ({
   initialScreen = 'dashboard',
+  routeScreen,
   onLogout,
 }) => {
-  const [activeScreen, setActiveScreen] = useState<AdminScreen>(() =>
-    getSavedPortalScreen<AdminScreen>(PORTAL_SCREEN_KEYS.admin, initialScreen)
-  );
-  useEffect(() => {
-    savePortalScreen(PORTAL_SCREEN_KEYS.admin, activeScreen);
-  }, [activeScreen]);
+  const [activeScreen, setActiveScreen] = usePortalScreen<AdminScreen>({
+    portal: 'admin',
+    storageKey: PORTAL_SCREEN_KEYS.admin,
+    initialScreen,
+    routeScreen,
+  });
   const [isMaintenanceMode, setIsMaintenanceMode] = useState(false);
   const [isTogglingMaintenance, setIsTogglingMaintenance] = useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
@@ -104,6 +108,13 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         return <SecurityAudit onNavigate={setActiveScreen} addToast={addToast} />;
       case 'backup':
         return <BackupAndSettings onNavigate={setActiveScreen} addToast={addToast} />;
+      case 'notifications':
+        return (
+          <UniversalNotificationsPage
+            portal="admin"
+            onNavigate={(screen) => setActiveScreen(screen as AdminScreen)}
+          />
+        );
       default:
         return <AdminDashboard onNavigate={setActiveScreen} addToast={addToast} />;
     }

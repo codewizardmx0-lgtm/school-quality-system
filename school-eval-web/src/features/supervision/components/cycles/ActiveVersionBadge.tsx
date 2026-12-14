@@ -67,7 +67,7 @@ export const ActiveVersionBadge: React.FC<ActiveVersionBadgeProps> = ({
                 borderRadius: '999px',
               }}
             >
-              {version?.versionNumber || '1.0.0'} مُقر نظامياً ونشط
+              {version?.versionNo || version?.versionNumber || '1.0.0'} مُقر نظامياً ونشط
             </span>
             {version?.checksum && (
               <span

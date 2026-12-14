@@ -24,6 +24,7 @@ use App\Models\ScoreLevel;
 use App\Models\Standard;
 use App\Models\StandardVersion;
 use App\Services\EvaluationLockChecker;
+use App\Services\NotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -485,6 +486,7 @@ class EvaluatorApiController extends Controller
 
         return ApiResponse::success([
             'schoolInfo' => [
+                'evaluationId' => $evaluation->evaluation_id,
                 'schoolId' => $school?->school_id ?? 1,
                 'schoolName' => $school?->school_name ?? 'المدرسة',
                 'schoolCode' => $school?->school_code ?? $school?->code ?? ('SCH-' . str_pad((string)($school?->school_id ?? 1), 3, '0', STR_PAD_LEFT)),
@@ -1218,6 +1220,16 @@ class EvaluatorApiController extends Controller
             'author_user_id' => $user->user_id,
             'text'           => $request->input('text'),
         ]);
+
+        if ($user->hasRole('school_principal')) {
+            $indicatorCode = Indicator::where('indicator_id', $indicatorId)->value('code') ?? "#{$indicatorId}";
+            app(NotificationService::class)->notifyInternalReviewNote(
+                $evaluation,
+                $user,
+                "ملاحظة مراجعة إدارية على المؤشر {$indicatorCode}",
+                (string) $request->input('text')
+            );
+        }
 
         return ApiResponse::success([
             'noteId'     => $note->note_id,
