@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useCompletionRequest } from '../../hooks/useCompletionRequest';
 import { useEvidences } from '../../hooks/useEvidences';
 import { WorkflowStepper } from '../../../../components/ui/WorkflowStepper';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
+import { PreviousCompletionRequestsTab } from './PreviousCompletionRequestsTab';
 import type { EvaluatorScreen, FlaggedCompletionItem } from '../../api/evaluationTypes';
 import {
   AlertTriangle,
@@ -17,6 +19,7 @@ import {
   Edit3,
   Target,
   FolderUp,
+  History,
 } from 'lucide-react';
 
 interface HandleCompletionPageProps {
@@ -28,16 +31,21 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
 }) => {
   const {
     completionData,
+    historyRequests,
     isLoading,
+    isLoadingHistory,
     isResolving,
     isResubmitting,
     successMessage,
     resubmitResult,
     resolveItem,
     resubmitToMinistry,
+    refreshHistory,
   } = useCompletionRequest();
 
   const { uploadEvidenceFile } = useEvidences();
+
+  const [activeTab, setActiveTab] = useState<'active' | 'history'>('active');
 
   const [resolutionNotes, setResolutionNotes] = useState<Record<number, string>>({});
   const [uploadedFiles, setUploadedFiles] = useState<Record<number, File>>({});
@@ -52,237 +60,6 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2500);
   };
-
-  if (isLoading && !completionData) {
-    return (
-      <div style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
-        <div style={{ height: '110px', borderRadius: '16px', backgroundColor: '#E2E8F0' }} className="animate-pulse" />
-        <div style={{ height: '240px', borderRadius: '14px', backgroundColor: '#E2E8F0' }} className="animate-pulse" />
-      </div>
-    );
-  }
-
-  // If successfully resubmitted, display the formal resubmission certificate card
-  if (resubmitResult) {
-    return (
-      <div style={{ padding: '24px', maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
-        <div
-          style={{
-            backgroundColor: '#FFFFFF',
-            borderRadius: '18px',
-            border: '2px solid var(--brand-primary)',
-            padding: '36px 30px',
-            boxShadow: 'var(--brand-glow)',
-            textAlign: 'center',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '18px',
-          }}
-        >
-          <div
-            style={{
-              width: '72px',
-              height: '72px',
-              borderRadius: '50%',
-              backgroundColor: 'var(--brand-soft)',
-              border: '2px solid var(--brand-border)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <CheckCircle2 size={44} color="var(--brand-primary)" />
-          </div>
-
-          <div>
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '4px 14px',
-                borderRadius: '20px',
-                backgroundColor: 'var(--brand-soft)',
-                color: 'var(--brand-text)',
-                fontSize: '12px',
-                fontWeight: 800,
-                marginBottom: '10px',
-              }}
-            >
-              <ShieldCheck size={16} />
-              <span>إعادة التسليم الرسمية — المحاولة رقم {resubmitResult.submissionAttempt ?? 2}</span>
-            </div>
-            <h2 style={{ fontSize: '22px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-              تمت إعادة رفع ملف التقييم إلى المشرف الوزاري بنجاح
-            </h2>
-            <p style={{ fontSize: '13.5px', color: '#64748B', maxWidth: '580px', margin: '8px auto 0', lineHeight: 1.6 }}>
-              {resubmitResult.message || 'تم قفل التعديل الجزئي وإرسال الشواهد والردود الرسمية المحدثة للمشرف الوزاري لمتابعة التحقق والمراجعة الإشرافية النهائية.'}
-            </p>
-          </div>
-
-          {/* Tracking Code & Hash Panel */}
-          <div
-            style={{
-              width: '100%',
-              maxWidth: '680px',
-              backgroundColor: '#F8FAFC',
-              borderRadius: '12px',
-              border: '1px solid #E2E8F0',
-              padding: '20px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '14px',
-              textAlign: 'right',
-            }}
-          >
-            <div>
-              <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748B', marginBottom: '6px' }}>
-                رمز التتبع الوطني للمحاولة (National Tracking Code):
-              </div>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  backgroundColor: '#FFFFFF',
-                  border: '1px solid #CBD5E1',
-                  borderRadius: '8px',
-                  padding: '10px 14px',
-                  fontFamily: 'monospace',
-                  fontSize: '14px',
-                  fontWeight: 800,
-                  color: 'var(--brand-primary)',
-                }}
-              >
-                <span>{resubmitResult.trackingCode || 'رمز استكمال موثق'}</span>
-                {resubmitResult.trackingCode && (
-                  <button
-                    onClick={() => copyToClipboard(resubmitResult.trackingCode!)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      padding: '4px 10px',
-                      borderRadius: '8px',
-                      border: '1px solid #E2E8F0',
-                      backgroundColor: '#F8FAFC',
-                      color: 'var(--brand-primary)',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                    }}
-                    title="نسخ رمز التتبع"
-                  >
-                    {copiedCode ? (
-                      <>
-                        <Check size={13} color="#16A34A" />
-                        <span style={{ color: '#16A34A' }}>تم النسخ</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy size={13} />
-                        <span>نسخ</span>
-                      </>
-                    )}
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {resubmitResult.digitalHash && (
-              <div>
-                <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748B', marginBottom: '6px' }}>
-                  البصمة الرقمية للبيانات المحدثة (SHA-256):
-                </div>
-                <div
-                  style={{
-                    backgroundColor: '#FFFFFF',
-                    border: '1px solid #CBD5E1',
-                    borderRadius: '8px',
-                    padding: '8px 12px',
-                    fontFamily: 'monospace',
-                    fontSize: '11px',
-                    color: '#475569',
-                    wordBreak: 'break-all',
-                    lineHeight: 1.4,
-                  }}
-                >
-                  {resubmitResult.digitalHash}
-                </div>
-              </div>
-            )}
-
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px', color: '#64748B', paddingTop: '6px', borderTop: '1px solid #E2E8F0' }}>
-              <span>تاريخ الإرسال: {resubmitResult.resubmittedAt ? new Date(resubmitResult.resubmittedAt).toLocaleString('ar-SA') : 'الآن'}</span>
-              <span>الحالة: <strong style={{ color: 'var(--brand-primary)' }}>بانتظار مراجعة المشرف الوزاري</strong></span>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <button
-              onClick={() => onNavigate('dashboard')}
-              style={{
-                padding: '11px 24px',
-                borderRadius: '8px',
-                backgroundColor: 'var(--brand-primary)',
-                color: '#FFFFFF',
-                fontWeight: 700,
-                fontSize: '13.5px',
-                border: 'none',
-                cursor: 'pointer',
-                boxShadow: 'var(--brand-glow)',
-              }}
-            >
-              العودة للوحة التحكم الرئيسية
-            </button>
-            <button
-              onClick={() => onNavigate('final-review')}
-              style={{
-                padding: '11px 20px',
-                borderRadius: '8px',
-                backgroundColor: '#F1F5F9',
-                color: '#334155',
-                fontWeight: 700,
-                fontSize: '13.5px',
-                border: '1px solid #CBD5E1',
-                cursor: 'pointer',
-              }}
-            >
-              عرض المراجعة والختم
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (!completionData && !isLoading) {
-    return (
-      <div style={{ padding: '60px 24px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', maxWidth: '800px', margin: '32px auto' }}>
-        <CheckCircle2 size={48} color="var(--brand-primary)" style={{ margin: '0 auto 12px' }} />
-        <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#0F172A' }}>لا توجد طلبات استكمال معلقة حالياً</h3>
-        <p style={{ fontSize: '13px', color: '#64748B', maxWidth: '480px', margin: '8px auto 20px', lineHeight: 1.6 }}>
-          ملف التقييم الذاتي للمدرسة يسير وفق المسار النظامي، ولم تصدر المراجعة الوزارية أي طلبات استكمال أو نواقص على ملف المدرسة.
-        </p>
-        <button
-          onClick={() => onNavigate('dashboard')}
-          style={{
-            padding: '10px 20px',
-            borderRadius: '8px',
-            backgroundColor: 'var(--brand-primary)',
-            color: '#FFFFFF',
-            fontWeight: 700,
-            fontSize: '13px',
-            border: 'none',
-            cursor: 'pointer',
-          }}
-        >
-          العودة للوحة التحكم
-        </button>
-      </div>
-    );
-  }
 
   const items = completionData?.flaggedItems || [];
   const pendingCount = items.filter((i) => i.status !== 'Resolved').length;
@@ -325,6 +102,7 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
     }
     try {
       await resubmitToMinistry(schoolGeneralNotes);
+      void refreshHistory();
     } catch (err: unknown) {
       setErrorMessage(err instanceof Error ? err.message : 'فشلت عملية إعادة الرفع للمشرف الوزاري.');
     }
@@ -335,7 +113,254 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
   const remainingAttempts = completionData?.remainingAttempts ?? Math.max(0, maxAttempts - currentAttemptNo);
 
   return (
-    <div style={{ padding: '24px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '22px' }}>
+    <div style={{ padding: '24px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '20px', direction: 'rtl' }}>
+      {/* شريط التبويبات الموحد: الطلبات النشطة vs السابقة */}
+      <UnifiedTabs
+        activeId={activeTab}
+        onChange={(id) => setActiveTab(id as 'active' | 'history')}
+        items={[
+          {
+            id: 'active',
+            label: 'طلبات الاستكمال النشطة',
+            icon: <Unlock size={15} />,
+            badge: completionData ? 'مفتوح' : undefined,
+            badgeVariant: 'warning',
+          },
+          {
+            id: 'history',
+            label: 'طلبات الاستكمال السابقة',
+            icon: <History size={15} />,
+            badge: historyRequests.length,
+          },
+        ]}
+      />
+
+      {activeTab === 'history' ? (
+        <PreviousCompletionRequestsTab
+          requests={historyRequests}
+          isLoading={isLoadingHistory}
+          onRefresh={() => void refreshHistory()}
+          onNavigateToIndicator={(indId) => onNavigate('rubric-assessment', indId)}
+        />
+      ) : isLoading && !completionData ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
+          <div style={{ height: '110px', borderRadius: '16px', backgroundColor: '#E2E8F0' }} className="animate-pulse" />
+          <div style={{ height: '240px', borderRadius: '14px', backgroundColor: '#E2E8F0' }} className="animate-pulse" />
+        </div>
+      ) : resubmitResult ? (
+        <div style={{ maxWidth: '1000px', margin: '0 auto', width: '100%', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '18px',
+              border: '2px solid var(--brand-primary)',
+              padding: '36px 30px',
+              boxShadow: 'var(--brand-glow)',
+              textAlign: 'center',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '18px',
+            }}
+          >
+            <div
+              style={{
+                width: '72px',
+                height: '72px',
+                borderRadius: '50%',
+                backgroundColor: 'var(--brand-soft)',
+                border: '2px solid var(--brand-border)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <CheckCircle2 size={44} color="var(--brand-primary)" />
+            </div>
+
+            <div>
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '4px 14px',
+                  borderRadius: '20px',
+                  backgroundColor: 'var(--brand-soft)',
+                  color: 'var(--brand-text)',
+                  fontSize: '12px',
+                  fontWeight: 800,
+                  marginBottom: '10px',
+                }}
+              >
+                <ShieldCheck size={16} />
+                <span>إعادة التسليم الرسمية — المحاولة رقم {resubmitResult.submissionAttempt ?? 2}</span>
+              </div>
+              <h2 style={{ fontSize: '22px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
+                تمت إعادة رفع ملف التقييم إلى المشرف الوزاري بنجاح
+              </h2>
+              <p style={{ fontSize: '13.5px', color: '#64748B', maxWidth: '580px', margin: '8px auto 0', lineHeight: 1.6 }}>
+                {resubmitResult.message || 'تم قفل التعديل الجزئي وإرسال الشواهد والردود الرسمية المحدثة للمشرف الوزاري لمتابعة التحقق والمراجعة الإشرافية النهائية.'}
+              </p>
+            </div>
+
+            <div
+              style={{
+                width: '100%',
+                maxWidth: '680px',
+                backgroundColor: '#F8FAFC',
+                borderRadius: '12px',
+                border: '1px solid #E2E8F0',
+                padding: '20px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '14px',
+                textAlign: 'right',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748B', marginBottom: '6px' }}>
+                  رمز التتبع الوطني للمحاولة (National Tracking Code):
+                </div>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #CBD5E1',
+                    borderRadius: '8px',
+                    padding: '10px 14px',
+                    fontFamily: 'monospace',
+                    fontSize: '14px',
+                    fontWeight: 800,
+                    color: 'var(--brand-primary)',
+                  }}
+                >
+                  <span>{resubmitResult.trackingCode || 'رمز استكمال موثق'}</span>
+                  {resubmitResult.trackingCode && (
+                    <button
+                      onClick={() => copyToClipboard(resubmitResult.trackingCode!)}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        padding: '4px 10px',
+                        borderRadius: '8px',
+                        border: '1px solid #E2E8F0',
+                        backgroundColor: '#F8FAFC',
+                        color: 'var(--brand-primary)',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                      title="نسخ رمز التتبع"
+                    >
+                      {copiedCode ? (
+                        <>
+                          <Check size={13} color="#16A34A" />
+                          <span style={{ color: '#16A34A' }}>تم النسخ</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={13} />
+                          <span>نسخ</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {resubmitResult.digitalHash && (
+                <div>
+                  <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748B', marginBottom: '6px' }}>
+                    البصمة الرقمية للبيانات المحدثة (SHA-256):
+                  </div>
+                  <div
+                    style={{
+                      backgroundColor: '#FFFFFF',
+                      border: '1px solid #CBD5E1',
+                      borderRadius: '8px',
+                      padding: '8px 12px',
+                      fontFamily: 'monospace',
+                      fontSize: '11px',
+                      color: '#475569',
+                      wordBreak: 'break-all',
+                      lineHeight: 1.4,
+                    }}
+                  >
+                    {resubmitResult.digitalHash}
+                  </div>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px', color: '#64748B', paddingTop: '6px', borderTop: '1px solid #E2E8F0' }}>
+                <span>تاريخ الإرسال: {resubmitResult.resubmittedAt ? new Date(resubmitResult.resubmittedAt).toLocaleString('ar-SA') : 'الآن'}</span>
+                <span>الحالة: <strong style={{ color: 'var(--brand-primary)' }}>بانتظار مراجعة المشرف الوزاري</strong></span>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <button
+                onClick={() => onNavigate('dashboard')}
+                style={{
+                  padding: '11px 24px',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--brand-primary)',
+                  color: '#FFFFFF',
+                  fontWeight: 700,
+                  fontSize: '13.5px',
+                  border: 'none',
+                  cursor: 'pointer',
+                  boxShadow: 'var(--brand-glow)',
+                }}
+              >
+                العودة للوحة التحكم الرئيسية
+              </button>
+              <button
+                onClick={() => onNavigate('final-review')}
+                style={{
+                  padding: '11px 20px',
+                  borderRadius: '8px',
+                  backgroundColor: '#F1F5F9',
+                  color: '#334155',
+                  fontWeight: 700,
+                  fontSize: '13.5px',
+                  border: '1px solid #CBD5E1',
+                  cursor: 'pointer',
+                }}
+              >
+                عرض المراجعة والختم
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : !completionData ? (
+        <div style={{ padding: '60px 24px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', maxWidth: '800px', margin: '12px auto', width: '100%' }}>
+          <CheckCircle2 size={48} color="var(--brand-primary)" style={{ margin: '0 auto 12px' }} />
+          <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#0F172A' }}>لا توجد طلبات استكمال معلقة حالياً</h3>
+          <p style={{ fontSize: '13px', color: '#64748B', maxWidth: '480px', margin: '8px auto 20px', lineHeight: 1.6 }}>
+            ملف التقييم الذاتي للمدرسة يسير وفق المسار النظامي، ويمكنك استعراض أي طلبات سابقة من تبويب «طلبات الاستكمال السابقة».
+          </p>
+          <button
+            onClick={() => onNavigate('dashboard')}
+            style={{
+              padding: '10px 20px',
+              borderRadius: '8px',
+              backgroundColor: 'var(--brand-primary)',
+              color: '#FFFFFF',
+              fontWeight: 700,
+              fontSize: '13px',
+              border: 'none',
+              cursor: 'pointer',
+            }}
+          >
+            العودة للوحة التحكم
+          </button>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
       <WorkflowStepper
         steps={[
           { id: 'notes', stepNumber: 1, title: 'ملاحظات المشرف والمهلة', status: 'completed', meta: 'مستلم' },
@@ -911,6 +936,8 @@ export const HandleCompletionPage: React.FC<HandleCompletionPageProps> = ({
           </button>
         </div>
       </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -2,7 +2,6 @@ import React, { useState, useMemo } from 'react';
 import {
   FolderGit2,
   FileText,
-  Search,
   Download,
   Eye,
   CheckCircle2,
@@ -21,6 +20,7 @@ import type {
 } from '../../api/supervisionTypes';
 import { supervisionApi } from '../../api/supervisionApi';
 import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 
 // معجم تعريب تصنيفات الوثائق الرسمية
 const translateDocType = (type?: string): string => {
@@ -345,95 +345,41 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
       {/* 3. محتوى التبويب الفرعي الأول: خزانة الوثائق المودعة */}
       {subTab === 'vault' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          {/* شريط أدوات الفلترة والبحث لخزانة الوثائق */}
-          <div
-            style={{
-              padding: '14px 18px',
-              backgroundColor: '#FFFFFF',
-              borderRadius: '10px',
-              border: '1px solid #E2E8F0',
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '12px',
+          {/* شريط البحث والفلترة الموحد لخزانة الوثائق */}
+          <UnifiedFilterSortBar
+            searchValue={searchQuery}
+            onSearchChange={setSearchQuery}
+            searchPlaceholder="ابحث باسم الوثيقة، المؤشر، أو الملف..."
+            totalResultsCount={filteredDocuments.length}
+            onResetAll={() => {
+              setSearchQuery('');
+              setSelectedType('all');
+              setSelectedFormat('all');
             }}
-          >
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', flex: 1 }}>
-              {/* البحث */}
-              <div style={{ position: 'relative', minWidth: '260px', flex: 1, maxWidth: '400px' }}>
-                <Search
-                  size={15}
-                  style={{
-                    position: 'absolute',
-                    right: '12px',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    color: '#94A3B8',
-                  }}
-                />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="ابحث باسم الوثيقة، المؤشر، أو الملف..."
-                  style={{
-                    width: '100%',
-                    padding: '8px 36px 8px 12px',
-                    borderRadius: '8px',
-                    border: '1px solid #CBD5E1',
-                    fontSize: '12px',
-                    boxSizing: 'border-box',
-                  }}
-                />
-              </div>
-
-              {/* فلتر نوع المستند بتعريب رسمي */}
-              <select
-                value={selectedType}
-                onChange={(e) => setSelectedType(e.target.value)}
-                style={{
-                  padding: '8px 12px',
-                  borderRadius: '8px',
-                  border: '1px solid #CBD5E1',
-                  fontSize: '12px',
-                  color: '#334155',
-                  backgroundColor: '#FFFFFF',
-                }}
-              >
-                <option value="all">كافة أنواع المستندات</option>
-                {availableTypes.map((t) => (
-                  <option key={t} value={t}>
-                    {translateDocType(t)}
-                  </option>
-                ))}
-              </select>
-
-              {/* فلتر صيغة الملف */}
-              <select
-                value={selectedFormat}
-                onChange={(e) => setSelectedFormat(e.target.value)}
-                style={{
-                  padding: '8px 12px',
-                  borderRadius: '8px',
-                  border: '1px solid #CBD5E1',
-                  fontSize: '12px',
-                  color: '#334155',
-                  backgroundColor: '#FFFFFF',
-                }}
-              >
-                <option value="all">كافة الصيغ (PDF, Word, Excel, صور)</option>
-                <option value="pdf">ملفات PDF</option>
-                <option value="word">مستندات Word</option>
-                <option value="excel">جداول Excel</option>
-                <option value="image">صور ميدانية</option>
-              </select>
-            </div>
-
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>
-              عرض {filteredDocuments.length} من أصل {documents.length} وثيقة
-            </div>
-          </div>
+            filterSections={[
+              {
+                id: 'docType',
+                label: 'تصنيف الوثيقة',
+                mode: 'single',
+                selectedValues: selectedType === 'all' ? [] : [selectedType],
+                onChange: (vals) => setSelectedType(vals[0] ?? 'all'),
+                options: availableTypes.map((t) => ({ value: t, label: translateDocType(t) })),
+              },
+              {
+                id: 'format',
+                label: 'صيغة الملف',
+                mode: 'single',
+                selectedValues: selectedFormat === 'all' ? [] : [selectedFormat],
+                onChange: (vals) => setSelectedFormat(vals[0] ?? 'all'),
+                options: [
+                  { value: 'pdf', label: 'ملفات PDF' },
+                  { value: 'word', label: 'مستندات Word' },
+                  { value: 'excel', label: 'جداول Excel' },
+                  { value: 'image', label: 'صور ميدانية' },
+                ],
+              },
+            ]}
+          />
 
           {/* جدول خزانة الوثائق المودعة */}
           {filteredDocuments.length === 0 ? (

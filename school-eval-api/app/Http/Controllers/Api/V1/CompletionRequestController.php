@@ -209,6 +209,14 @@ class CompletionRequestController extends Controller
             schoolId: $evaluation->school_id
         );
 
+        // إشعار مقيّم المدرسة ومدير المدرسة بطلب الاستكمال الجديد (FR-GEN-05 / TC-REV-02)
+        $evaluation->loadMissing('school');
+        app(\App\Services\NotificationService::class)->notifyCompletionRequestIssued(
+            $createdRequest,
+            $evaluation,
+            count($request->input('items'))
+        );
+
         $createdRequest->load(['items.indicator', 'items.evidenceLink', 'requestedBy', 'submission']);
 
         return ApiResponse::success(
@@ -545,6 +553,12 @@ class CompletionRequestController extends Controller
             schoolId: $evaluation->school_id
         );
 
+        app(\App\Services\NotificationService::class)->notifyCompletionResubmitted(
+            $evaluation,
+            $completionRequest,
+            $resubmitResult['trackingCode']
+        );
+
         return ApiResponse::success(
             data: [
                 'requestId' => $completionRequest->request_id,
@@ -594,10 +608,18 @@ class CompletionRequestController extends Controller
             ], 'طلب الاستكمال مغلق ومحلول نهائياً مسبقاً.');
         }
 
-        DB::transaction(function () use ($completionRequest, $user) {
+        $supervisorNotes = trim((string) ($request->input('supervisor_notes') ?? $request->input('notes') ?? ''));
+
+        DB::transaction(function () use ($completionRequest, $supervisorNotes) {
             // تحديث طلب الاستكمال إلى Resolved
             $completionRequest->status = 'Resolved';
             $completionRequest->resolved_at = now();
+            if ($supervisorNotes !== '') {
+                $existing = trim((string) ($completionRequest->notes ?? ''));
+                $completionRequest->notes = $existing !== ''
+                    ? $existing . "\n[ملاحظة الإغلاق]: " . $supervisorNotes
+                    : $supervisorNotes;
+            }
             $completionRequest->save();
 
             // تحديث التقييم إلى Completed
@@ -637,6 +659,14 @@ class CompletionRequestController extends Controller
             userId: $user->user_id,
             schoolId: $completionRequest->evaluation?->school_id
         );
+
+        if ($completionRequest->evaluation) {
+            app(\App\Services\NotificationService::class)->notifySubmissionStatusChanged(
+                $completionRequest->evaluation,
+                'Completed',
+                $user
+            );
+        }
 
         return ApiResponse::success(
             data: [

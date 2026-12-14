@@ -46,6 +46,10 @@ export const CentralReportsPage: React.FC<CentralReportsPageProps> = ({ cycleId,
     setSelectedCycleId,
     selectedStage,
     setSelectedStage,
+    selectedGovernorate,
+    setSelectedGovernorate,
+    selectedDirectorate,
+    setSelectedDirectorate,
     selectedSchoolIds,
     setSelectedSchoolIds,
     handleExportAnalyticsExcel,
@@ -133,6 +137,12 @@ export const CentralReportsPage: React.FC<CentralReportsPageProps> = ({ cycleId,
         onSelectCycleId={setSelectedCycleId}
         selectedStage={selectedStage}
         onSelectStage={setSelectedStage}
+        availableGovernorates={analyticsData?.availableGovernorates}
+        selectedGovernorate={selectedGovernorate}
+        onSelectGovernorate={setSelectedGovernorate}
+        availableDirectorates={analyticsData?.availableDirectorates}
+        selectedDirectorate={selectedDirectorate}
+        onSelectDirectorate={setSelectedDirectorate}
         availableSchools={analyticsData?.availableSchools}
         selectedSchoolIds={selectedSchoolIds}
         onSelectSchoolIds={setSelectedSchoolIds}
@@ -141,6 +151,8 @@ export const CentralReportsPage: React.FC<CentralReportsPageProps> = ({ cycleId,
         isExportingPdf={isExportingPdf}
         onResetFilters={() => {
           setSelectedStage('');
+          setSelectedGovernorate('');
+          setSelectedDirectorate('');
           setSelectedSchoolIds([]);
         }}
       />

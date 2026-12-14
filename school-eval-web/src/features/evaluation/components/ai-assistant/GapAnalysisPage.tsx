@@ -212,148 +212,35 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
         </div>
       )}
 
-      {/* 2. Observation Highlights: Strengths Green Card & Weaknesses Pink Card */}
+      {/* 2. Split AI View: Initiatives Main Column (2 cols) + Strengths/Weaknesses Context Column (1 col) */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-          gap: '20px',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
+          gap: '18px',
+          alignItems: 'start',
         }}
       >
-        {/* Strengths Card */}
         <div
           style={{
             backgroundColor: '#FFFFFF',
             borderRadius: '14px',
-            padding: '24px',
-            border: '1px solid var(--brand-border)',
-            boxShadow: 'var(--brand-glow)',
+            padding: '20px',
+            border: '1px solid #E2E8F0',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+            gridColumn: 'span 2',
+            minWidth: 0,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-            <div
-              style={{
-                width: '34px',
-                height: '34px',
-                borderRadius: '8px',
-                backgroundColor: 'var(--brand-soft)',
-                color: 'var(--brand-primary)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <TrendingUp size={18} />
-            </div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
             <div>
-              <h3 style={{ fontSize: '15px', fontWeight: 800, color: 'var(--brand-text)', margin: 0 }}>
-                نقاط القوة التمكينية الموثقة (المستويان 2 و 3)
+              <h3 style={{ fontSize: '15.5px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
+                المبادرات والإجراءات التنفيذية المقترحة للخطة ({recommendations?.initiatives.length || 0})
               </h3>
-              <p style={{ fontSize: '12px', color: 'var(--brand-primary-hover)', margin: '2px 0 0 0' }}>
-                الممارسات القيادية والتربوية التي حققت التميز المؤسسي المستدام
+              <p style={{ fontSize: '12px', color: '#64748B', margin: '3px 0 0 0' }}>
+                توصيات نوعية مستخرجة عبر الذكاء الاصطناعي من تحليل المعايير والشواهد
               </p>
             </div>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {recommendations?.strengths.map((str) => (
-              <div
-                key={str.id}
-                style={{
-                  padding: '12px 16px',
-                  borderRadius: '10px',
-                  backgroundColor: '#F0FDF4',
-                  border: '1px solid #DCFCE7',
-                }}
-              >
-                <div style={{ fontSize: '13px', fontWeight: 800, color: '#166534' }}>
-                  {str.title}
-                </div>
-                <div style={{ fontSize: '12px', color: '#15803D', marginTop: '4px', lineHeight: 1.4 }}>
-                  {str.description}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Weaknesses & Opportunities Card */}
-        <div
-          style={{
-            backgroundColor: '#FFFFFF',
-            borderRadius: '14px',
-            padding: '24px',
-            border: '1px solid #FECACA',
-            boxShadow: '0 2px 8px rgba(239, 68, 68, 0.05)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-            <div
-              style={{
-                width: '34px',
-                height: '34px',
-                borderRadius: '8px',
-                backgroundColor: '#FEF2F2',
-                color: '#EF4444',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <AlertTriangle size={18} />
-            </div>
-            <div>
-              <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#991B1B', margin: 0 }}>
-                فرص التحسين والفجوات المعيارية (المستويان 0 و 1)
-              </h3>
-              <p style={{ fontSize: '12px', color: '#B91C1C', margin: '2px 0 0 0' }}>
-                المؤشرات التي تتطلب تدخلاً عاجلاً وصياغة مبادرات تنفيذية لمعالجتها
-              </p>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {recommendations?.improvements.map((imp) => (
-              <div
-                key={imp.id}
-                style={{
-                  padding: '12px 16px',
-                  borderRadius: '10px',
-                  backgroundColor: '#FEF2F2',
-                  border: '1px solid #FEE2E2',
-                }}
-              >
-                <div style={{ fontSize: '13px', fontWeight: 800, color: '#991B1B' }}>
-                  {imp.title}
-                </div>
-                <div style={{ fontSize: '12px', color: '#B91C1C', marginTop: '4px', lineHeight: 1.4 }}>
-                  {imp.description}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* 4. Suggested Initiatives Section with direct transfer button */}
-      <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: '14px',
-          padding: '24px',
-          border: '1px solid #E2E8F0',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px', flexWrap: 'wrap', gap: '12px' }}>
-          <div>
-            <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-              المبادرات والإجراءات التنفيذية المقترحة للخطة ({recommendations?.initiatives.length || 0})
-            </h3>
-            <p style={{ fontSize: '12px', color: '#64748B', margin: '3px 0 0 0' }}>
-              توصيات نوعية ومشاريع تحسين مؤسسية مستخرجة عبر الذكاء الاصطناعي من تحليل المعايير والشواهد
-            </p>
-          </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             {/* View Mode Toggle: Table vs Cards */}
@@ -618,6 +505,58 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
             ))}
           </div>
         )}
+        </div>
+
+        {/* Sticky Side Context Column: Strengths & Weaknesses Highlights */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', position: 'sticky', top: '84px' }}>
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '14px',
+              padding: '16px',
+              border: '1px solid var(--brand-border)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+              <TrendingUp size={16} color="var(--brand-primary)" />
+              <h4 style={{ fontSize: '13.5px', fontWeight: 800, color: 'var(--brand-text)', margin: 0 }}>
+                نقاط القوة الموثقة ({recommendations?.strengths.length || 0})
+              </h4>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '220px', overflowY: 'auto' }}>
+              {recommendations?.strengths.map((str) => (
+                <div key={str.id} style={{ padding: '8px 10px', borderRadius: '8px', backgroundColor: '#F0FDF4', border: '1px solid #DCFCE7' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 800, color: '#166534' }}>{str.title}</div>
+                  <div style={{ fontSize: '11px', color: '#15803D', marginTop: '2px' }}>{str.description}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '14px',
+              padding: '16px',
+              border: '1px solid #FECACA',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+              <AlertTriangle size={16} color="#EF4444" />
+              <h4 style={{ fontSize: '13.5px', fontWeight: 800, color: '#991B1B', margin: 0 }}>
+                الفجوات ذات الأولوية ({recommendations?.improvements.length || 0})
+              </h4>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '220px', overflowY: 'auto' }}>
+              {recommendations?.improvements.map((imp) => (
+                <div key={imp.id} style={{ padding: '8px 10px', borderRadius: '8px', backgroundColor: '#FEF2F2', border: '1px solid #FEE2E2' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 800, color: '#991B1B' }}>{imp.title}</div>
+                  <div style={{ fontSize: '11px', color: '#B91C1C', marginTop: '2px' }}>{imp.description}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Unified Adoption Modal */}

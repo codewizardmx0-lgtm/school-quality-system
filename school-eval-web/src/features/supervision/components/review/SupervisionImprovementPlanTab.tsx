@@ -7,7 +7,6 @@ import {
   FileCheck,
   CheckCircle2,
   AlertCircle,
-  AlertTriangle,
   ExternalLink,
   Briefcase,
   GraduationCap,
@@ -21,6 +20,7 @@ import type {
 } from '../../api/supervisionTypes';
 import { supervisionApi } from '../../api/supervisionApi';
 import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 
 interface SupervisionImprovementPlanTabProps {
   planDetails?: SupervisionPlanDetails | null;
@@ -217,77 +217,24 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
             </div>
           </div>
 
-          {/* شريط الفلترة وجدول المصفوفة */}
-          <div
-            style={{
-              padding: '12px 18px',
-              backgroundColor: '#FFFFFF',
-              borderRadius: '10px',
-              border: '1px solid #E2E8F0',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <button
-                type="button"
-                onClick={() => setMatrixFilter('all')}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: '8px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  backgroundColor: matrixFilter === 'all' ? 'var(--brand-soft)' : '#FFFFFF',
-                  color: matrixFilter === 'all' ? 'var(--brand-primary-hover)' : '#64748B',
-                  border: matrixFilter === 'all' ? '1px solid var(--brand-primary)' : '1px solid #CBD5E1',
-                  cursor: 'pointer',
-                }}
-              >
-                كافة المؤشرات المنخفضة ({matrixStats.totalLow})
-              </button>
-              <button
-                type="button"
-                onClick={() => setMatrixFilter('unaddressed')}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: '8px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  backgroundColor: matrixFilter === 'unaddressed' ? '#FEF2F2' : '#FFFFFF',
-                  color: matrixFilter === 'unaddressed' ? '#DC2626' : '#64748B',
-                  border: matrixFilter === 'unaddressed' ? '1px solid #DC2626' : '1px solid #CBD5E1',
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                }}
-              >
-                <AlertTriangle size={13} />
-                فجوات غير مغطاة ({matrixStats.unaddressedCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setMatrixFilter('covered')}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: '8px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  backgroundColor: matrixFilter === 'covered' ? '#F0FDF4' : '#FFFFFF',
-                  color: matrixFilter === 'covered' ? '#15803D' : '#64748B',
-                  border: matrixFilter === 'covered' ? '1px solid #16A34A' : '1px solid #CBD5E1',
-                  cursor: 'pointer',
-                }}
-              >
-                فجوات مغطاة ({matrixStats.coveredCount})
-              </button>
-            </div>
-
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>
-              عرض {filteredMatrix.length} من أصل {matrixStats.totalLow} فجوة
-            </div>
-          </div>
+          {/* شريط الفلترة الموحد لمصفوفة الفجوات */}
+          <UnifiedFilterSortBar
+            totalResultsCount={filteredMatrix.length}
+            onResetAll={() => setMatrixFilter('all')}
+            filterSections={[
+              {
+                id: 'coverage',
+                label: 'حالة تغطية الفجوة',
+                mode: 'single',
+                selectedValues: matrixFilter === 'all' ? [] : [matrixFilter],
+                onChange: (vals) => setMatrixFilter((vals[0] as 'all' | 'unaddressed' | 'covered') ?? 'all'),
+                options: [
+                  { value: 'unaddressed', label: 'فجوات غير مغطاة', count: matrixStats.unaddressedCount },
+                  { value: 'covered', label: 'فجوات مغطاة', count: matrixStats.coveredCount },
+                ],
+              },
+            ]}
+          />
 
           {/* جدول مصفوفة الفجوات المعيارية */}
           <div

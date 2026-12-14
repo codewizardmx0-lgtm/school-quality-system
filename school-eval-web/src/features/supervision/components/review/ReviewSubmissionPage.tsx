@@ -43,10 +43,11 @@ interface ReviewSubmissionPageProps {
   submissionId?: number;
   schoolId?: number;
   initialTab?: 'standards' | 'vault' | 'plan' | 'decision';
+  initialTargetIndicatorId?: number;
   onSelectSchool?: (schoolId: number, schoolName: string) => void;
   onNavigate: (
     screen: SupervisionScreenKey,
-    params?: { submissionId?: number; schoolId?: number; preloadedItems?: PreloadedCompletionItem[]; targetTab?: string }
+    params?: { submissionId?: number; schoolId?: number; preloadedItems?: PreloadedCompletionItem[]; targetTab?: string; targetIndicatorId?: number }
   ) => void;
 }
 
@@ -54,6 +55,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
   submissionId,
   schoolId: _schoolId,
   initialTab = 'standards',
+  initialTargetIndicatorId,
   onSelectSchool,
   onNavigate,
 }) => {
@@ -74,7 +76,13 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
       void Promise.resolve().then(() => setActiveTab(initialTab));
     }
   }, [initialTab]);
-  const [targetIndicatorId, setTargetIndicatorId] = useState<number | null>(null);
+  const [targetIndicatorId, setTargetIndicatorId] = useState<number | null>(initialTargetIndicatorId ?? null);
+
+  useEffect(() => {
+    if (initialTargetIndicatorId) {
+      void Promise.resolve().then(() => setTargetIndicatorId(initialTargetIndicatorId));
+    }
+  }, [initialTargetIndicatorId]);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [isExportingExcel, setIsExportingExcel] = useState(false);
   const { toasts, addToast, dismissToast } = useToast();
@@ -317,7 +325,12 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
       <UnifiedTabs
         fullWidth
         activeId={activeTab}
-        onChange={setActiveTab}
+        onChange={(tab) => {
+          setActiveTab(tab);
+          if (tab !== 'standards') {
+            setTargetIndicatorId(null);
+          }
+        }}
         items={[
           {
             id: 'standards',
@@ -383,6 +396,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
             data={reviewData}
             evaluationId={reviewData.evaluationId}
             submissionId={reviewData.submissionId}
+            onNavigateToIndicator={handleNavigateToIndicator}
             onDecisionSuccess={() => {
               refetch();
             }}

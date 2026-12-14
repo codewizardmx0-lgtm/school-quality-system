@@ -8,11 +8,13 @@ export type SupervisionScreenKey =
   | 'dashboard'
   | 'cycles-list'
   | 'cycles-new'
+  | 'completion-tracker'
   | 'submissions'
   | 'completion-requests'
   | 'tracking-log'
   | 'reports'
-  | 'historical';
+  | 'historical'
+  | 'notifications';
 
 export type OutputStatusType =
   | 'Draft'
@@ -94,6 +96,7 @@ export interface SupervisionDashboardData {
 
 export interface ActiveStandardVersion {
   versionId: number;
+  versionNo?: string;
   versionNumber: string;
   title: string;
   status: 'Active' | 'Approved' | 'Draft' | 'Archived';
@@ -416,16 +419,28 @@ export interface IndicatorAuditItem {
 
 export interface OpenCompletionRequestData {
   requestId: number;
+  status?: string;
   notes?: string;
   issuedAt: string;
+  resubmittedAt?: string | null;
   deadline?: string | null;
   daysRemaining: number;
   itemsCount: number;
   items: Array<{
+    itemId?: number;
     indicatorId: number;
     code: string;
     title: string;
     missingDescription?: string;
+    status?: string;
+    resolutionNotes?: string;
+    evidences?: Array<{
+      documentId?: number;
+      versionId?: number;
+      title: string;
+      fileName: string;
+      versionNumber?: number;
+    }>;
   }>;
 }
 
@@ -506,6 +521,12 @@ export interface SubmissionReviewData {
   exportPdfUrl?: string;
   exportExcelUrl?: string;
   packageDownloadUrl?: string;
+  cycleId?: number | null;
+  cycleName?: string | null;
+  cycleStartDate?: string | null;
+  cycleEndDate?: string | null;
+  cycleRemainingDays?: number | null;
+  cycleMaxCompletionDays?: number;
 }
 
 export interface PreloadedCompletionItem {
@@ -558,6 +579,7 @@ export interface CompletionTrackerIndicatorItem {
   missingDescription: string;
   directives?: string;
   allowedActions?: string[];
+  resolutionNotes?: string;
   status: string;
 }
 
@@ -577,6 +599,7 @@ export interface CompletionTrackerItem {
   isOverdue: boolean;
   isResubmitted: boolean;
   issuedAt: string;
+  resolvedAt?: string | null;
   deadline?: string | null;
   deadlineFormatted?: string;
   deadlineExtendedAt?: string | null;
@@ -585,7 +608,10 @@ export interface CompletionTrackerItem {
   itemsCount: number;
   items: CompletionTrackerIndicatorItem[];
   notes?: string;
+  cycleId?: number | null;
+  cycleStartDate?: string | null;
   cycleEndDate?: string | null;
+  cycleRemainingDays?: number | null;
   cycleMaxCompletionDays?: number;
   cycleName?: string;
   issuedByName?: string;
@@ -596,11 +622,14 @@ export interface CompletionTrackerSummary {
   openRequests: number;
   resubmittedRequests: number;
   overdueRequests: number;
+  resolvedRequests?: number;
 }
 
 export interface CompletionTrackerResponse {
   summary: CompletionTrackerSummary;
   requests: CompletionTrackerItem[];
+  availableCycles?: Array<{ cycleId: number; cycleName: string }>;
+  availableSchools?: Array<{ schoolId: number; schoolName: string }>;
 }
 
 export interface NationalStandardTreeIndicator {
@@ -761,6 +790,8 @@ export interface CentralSchoolsReportItem {
 export interface CentralAnalyticsParams {
   cycle_id?: number | string;
   stage?: string;
+  governorate?: string;
+  directorate?: string;
   school_ids?: number[];
 }
 
@@ -818,7 +849,13 @@ export interface CentralReportsData {
     schoolCode: string;
     schoolName: string;
     stage: string;
+    governorate?: string;
     directorate: string;
+  }>;
+  availableGovernorates?: string[];
+  availableDirectorates?: Array<{
+    directorate: string;
+    governorate?: string;
   }>;
   activeCycleId?: number;
   academicYear?: string;
@@ -1056,6 +1093,7 @@ export interface EvaluationCycleItem {
   evaluationsCount?: number;
   version?: {
     versionId: number;
+    versionNo?: string;
     versionName: string;
     versionNumber: string;
   };

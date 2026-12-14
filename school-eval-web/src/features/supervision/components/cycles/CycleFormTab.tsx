@@ -40,6 +40,7 @@ interface CycleFormTabProps {
   selectedEditCycleId?: number;
   prefillData?: Partial<CycleLaunchPayload>;
   onSuccess: () => void;
+  onLaunchToast?: (message: string) => void;
   onRequestCloseCycle?: (cycle: EvaluationCycleItem) => void;
   onSwitchToListTab: () => void;
 }
@@ -53,6 +54,7 @@ export const CycleFormTab: React.FC<CycleFormTabProps> = ({
   selectedEditCycleId,
   prefillData,
   onSuccess,
+  onLaunchToast,
   onRequestCloseCycle,
   onSwitchToListTab,
 }) => {
@@ -430,8 +432,12 @@ export const CycleFormTab: React.FC<CycleFormTabProps> = ({
           schoolIds: !enrollAllSchools ? selectedSchoolIds : undefined,
         };
 
-        await supervisionApi.launchCycle(payload);
-        setSubmitSuccess('تم إطلاق دورة التقييم الجديدة بنجاح وربطها بنطاق المدارس المستهدفة.');
+        const launchRes = await supervisionApi.launchCycle(payload);
+        const rawNotified = launchRes?.notifiedCount ?? launchRes?.notified_count ?? launchRes?.participationsCount;
+        const notifiedCount = typeof rawNotified === 'number' ? rawNotified : Number(rawNotified || 0);
+        const launchMessage = `تم إطلاق دورة التقييم الجديدة بنجاح وإرسال إشعارات تلقائية إلى ${notifiedCount} مدرسة مشاركة.`;
+        setSubmitSuccess(launchMessage);
+        onLaunchToast?.(launchMessage);
         setTimeout(() => {
           onSuccess();
           onSwitchToListTab();

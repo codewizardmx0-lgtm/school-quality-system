@@ -6,7 +6,8 @@ import { ToastNotification } from '../../../admin/components/common/ToastNotific
 import { useToast } from '../../../admin/components/common/useToast';
 import { PortalLoader } from '../../../../components/ui/PortalLoader';
 import { PortalErrorBoundary } from '../../../../components/ui/PortalErrorBoundary';
-import { PORTAL_SCREEN_KEYS, getSavedPortalScreen, savePortalScreen } from '../../../../utils/portalScreenStorage';
+import { PORTAL_SCREEN_KEYS } from '../../../../utils/portalScreenStorage';
+import { usePortalScreen } from '../../../../utils/usePortalScreen';
 import type { EvaluatorScreen, EvaluatorSchoolInfo, EvaluationCycleArchiveItem } from '../../api/evaluationTypes';
 import { evaluatorApi } from '../../api/evaluatorApi';
 import { AlertTriangle, ArrowLeft, History } from 'lucide-react';
@@ -27,20 +28,26 @@ const ProfileModal = lazy(() => import('../../../auth/ProfileModal').then((m) =>
 
 interface EvaluatorLayoutProps {
   initialScreen?: EvaluatorScreen;
+  routeScreen?: EvaluatorScreen;
   onLogout?: () => void;
 }
 
 export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
   initialScreen = 'dashboard',
+  routeScreen,
   onLogout,
 }) => {
   const { user, hasPermission } = useAuth();
-  const [activeScreen, setActiveScreen] = useState<EvaluatorScreen>(() =>
-    getSavedPortalScreen<EvaluatorScreen>(PORTAL_SCREEN_KEYS.evaluator, initialScreen)
+  const isPrincipal = Boolean(
+    user?.roles?.some((r) => r.roleName === 'school_principal') ||
+    (!hasPermission('evaluations.edit') && user?.userType === 'school')
   );
-  useEffect(() => {
-    savePortalScreen(PORTAL_SCREEN_KEYS.evaluator, activeScreen);
-  }, [activeScreen]);
+  const [activeScreen, setActiveScreen] = usePortalScreen<EvaluatorScreen>({
+    portal: isPrincipal ? 'principal' : 'evaluator',
+    storageKey: PORTAL_SCREEN_KEYS.evaluator,
+    initialScreen,
+    routeScreen,
+  });
   const [selectedIndicatorId, setSelectedIndicatorId] = useState<number | null>(null);
   const [isLocked, setIsLocked] = useState<boolean>(false);
   const [hasOpenCompletionRequest, setHasOpenCompletionRequest] = useState<boolean>(false);
@@ -58,11 +65,6 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
   const [isProfileModalOpen, setIsProfileModalOpen] = useState<boolean>(false);
   const [navigatedFromHub, setNavigatedFromHub] = useState<boolean>(false);
   const { toasts, addToast, dismissToast } = useToast();
-
-  const isPrincipal = Boolean(
-    user?.roles?.some((r) => r.roleName === 'school_principal') ||
-    (!hasPermission('evaluations.edit') && user?.userType === 'school')
-  );
 
   const isArchiveMode = selectedArchiveEvalId !== null;
   const effectiveReadOnly = isLocked || isPrincipal || isArchiveMode;

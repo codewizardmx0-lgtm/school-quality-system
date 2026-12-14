@@ -128,8 +128,6 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
     return list;
   }, [dashboardData?.schools, searchTerm, selectedStatuses, selectedStages, selectedGovs, sortKey, sortDirection]);
 
-  const activeKpiFilter = selectedStatuses.length === 1 ? selectedStatuses[0] : 'all';
-
   return (
     <div style={{ padding: '24px 32px', width: '100%', boxSizing: 'border-box' }}>
       {/* 1. الترويسة الرئيسية والإجراء البارز */}
@@ -400,65 +398,32 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
         }}
       />
 
-      {/* 4. بطاقات المؤشرات الرئيسية الأربعة (تدعم Toggle والتزامن مع الفلاتر) */}
+      {/* 4. بطاقات المؤشرات الرئيسية الأربعة الساكنة (الفصل الصارم: لا فلترة عبر البطاقات) */}
       <SupervisorKpiGrid
         kpis={kpis}
         isLoading={isLoading}
         scopeNote={scope?.governorate ? `محافظة ${scope.governorate}` : (scope?.name || 'الإشراف المركزي العام')}
-        activeFilter={activeKpiFilter}
-        onSelectFilter={(filterKey) => {
-          if (filterKey === 'all') {
-            setSelectedStatuses([]);
-          } else {
-            setSelectedStatuses((prev) =>
-              prev.length === 1 && prev[0] === filterKey ? [] : [filterKey]
-            );
-          }
-          const targetSection = document.getElementById('schools-status-matrix-section');
-          if (targetSection) {
-            targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        }}
       />
 
-      {/* 4. صندوق التوجيه والمحددات الحوكمية BR-MIN-03 */}
-      <div
+      {/* 4. شريط مختصر لمحددات الحوكمة الإشرافية BR-MIN-03 */}
+      <details
         style={{
-          display: 'flex',
-          alignItems: 'flex-start',
-          gap: '12px',
-          padding: '14px 18px',
+          padding: '10px 16px',
           backgroundColor: 'var(--brand-soft)',
           border: '1px solid var(--brand-border)',
           borderRadius: '10px',
-          marginBottom: '20px',
+          marginBottom: '16px',
         }}
       >
-        <ShieldAlert size={20} color="var(--brand-primary)" style={{ marginTop: '2px', flexShrink: 0 }} />
-        <div style={{ flex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 800, color: 'var(--brand-text)' }}>
-              محددات الصلاحيات الإشرافية الميدانية (قاعدة عمل {governanceCallout?.ruleCode ?? 'BR-MIN-03'})
-            </span>
-            <span
-              style={{
-                fontSize: '10px',
-                fontWeight: 700,
-                color: 'var(--brand-primary)',
-                backgroundColor: 'var(--brand-soft-hover)',
-                padding: '1px 6px',
-                borderRadius: '4px',
-              }}
-            >
-              حاكمية نظامية
-            </span>
-          </div>
-          <p style={{ fontSize: '12px', color: '#1E3A8A', margin: 0, lineHeight: 1.5 }}>
-            {governanceCallout?.description ??
-              'تقتصر صلاحيات المشرف الوزاري على المراجعة الإشرافية وإصدار طلبات الاستكمال الموجهة للمدارس فقط، دون أي تعديل مباشر على درجات التقييم أو إعادة ترتيب المدارس تنافسياً (قاعدة BR-MIN-03).'}
-          </p>
-        </div>
-      </div>
+        <summary style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', listStyle: 'none', fontSize: '12.5px', fontWeight: 800, color: 'var(--brand-text)' }}>
+          <ShieldAlert size={16} color="var(--brand-primary)" />
+          <span>محددات الصلاحيات الإشرافية الميدانية ({governanceCallout?.ruleCode ?? 'BR-MIN-03'}) — اضغط للتفاصيل</span>
+        </summary>
+        <p style={{ fontSize: '12px', color: '#1E3A8A', margin: '8px 0 0 0', lineHeight: 1.5 }}>
+          {governanceCallout?.description ??
+            'تقتصر صلاحيات المشرف الوزاري على المراجعة الإشرافية وإصدار طلبات الاستكمال الموجهة للمدارس فقط، دون أي تعديل مباشر على درجات التقييم أو إعادة ترتيب المدارس تنافسياً (قاعدة BR-MIN-03).'}
+        </p>
+      </details>
 
       {/* 4. شريط البحث والتصفية والفرز الموحد */}
       <div id="schools-status-matrix-section" style={{ marginBottom: '20px' }}>

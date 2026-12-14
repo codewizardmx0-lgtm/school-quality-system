@@ -14,28 +14,32 @@ import { StandardsTopBar } from './StandardsTopBar';
 import type { WorkspaceTabKey } from '../workspace/StandardVersionWorkspacePage';
 import { PortalLoader } from '../../../../components/ui/PortalLoader';
 import { PortalErrorBoundary } from '../../../../components/ui/PortalErrorBoundary';
-import { PORTAL_SCREEN_KEYS, getSavedPortalScreen, savePortalScreen } from '../../../../utils/portalScreenStorage';
+import { PORTAL_SCREEN_KEYS } from '../../../../utils/portalScreenStorage';
+import { usePortalScreen } from '../../../../utils/usePortalScreen';
 import { useStandardsVersions } from '../../hooks/useStandardsVersions';
 
 const StandardsVersionsPage = lazy(() => import('../versions/StandardsVersionsPage').then((m) => ({ default: m.StandardsVersionsPage })));
 const StandardVersionWorkspacePage = lazy(() => import('../workspace/StandardVersionWorkspacePage').then((m) => ({ default: m.StandardVersionWorkspacePage })));
 const StandardsDiffLogPage = lazy(() => import('../diff-log/StandardsDiffLogPage').then((m) => ({ default: m.StandardsDiffLogPage })));
+const UniversalNotificationsPage = lazy(() => import('../../../../components/notifications/UniversalNotificationsPage').then((m) => ({ default: m.UniversalNotificationsPage })));
 
 interface StandardsLayoutProps {
   initialScreen?: StandardsScreenKey;
+  routeScreen?: StandardsScreenKey;
   onLogout?: () => void;
 }
 
 export const StandardsLayout: React.FC<StandardsLayoutProps> = ({
   initialScreen = 'versions',
+  routeScreen,
   onLogout,
 }) => {
-  const [activeScreen, setActiveScreen] = useState<StandardsScreenKey>(() =>
-    getSavedPortalScreen<StandardsScreenKey>(PORTAL_SCREEN_KEYS.standards, initialScreen)
-  );
-  useEffect(() => {
-    savePortalScreen(PORTAL_SCREEN_KEYS.standards, activeScreen);
-  }, [activeScreen]);
+  const [activeScreen, setActiveScreen] = usePortalScreen<StandardsScreenKey>({
+    portal: 'standards',
+    storageKey: PORTAL_SCREEN_KEYS.standards,
+    initialScreen,
+    routeScreen,
+  });
   const [selectedVersionId, setSelectedVersionId] = useState<number | undefined>(undefined);
 
   // Responsive & Sidebar Collapse state (UI_STANDARDS.md §2 & §7)
@@ -134,6 +138,14 @@ export const StandardsLayout: React.FC<StandardsLayoutProps> = ({
             initialVersionId={currentVersionId}
             initialTab="audit-lock"
             onNavigateToVersions={() => navigateToScreen('versions')}
+          />
+        );
+
+      case 'notifications':
+        return (
+          <UniversalNotificationsPage
+            portal="standards"
+            onNavigate={(screen) => navigateToScreen(screen as StandardsScreenKey)}
           />
         );
 

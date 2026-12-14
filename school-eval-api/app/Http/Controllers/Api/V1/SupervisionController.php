@@ -295,8 +295,9 @@ class SupervisionController extends Controller
 
         return ApiResponse::success([
             'versionId'       => $version->version_id,
-            'versionNumber'   => $version->version_number,
-            'title'           => $version->title,
+            'versionNo'       => $version->version_no,
+            'versionNumber'   => $version->version_no ?? $version->version_number,
+            'title'           => $version->source_description ?? $version->title ?? ('وثيقة المعايير الوطنية (' . ($version->version_no ?? '') . ')'),
             'status'          => $version->status,
             'standardsCount'  => $version->standards->count(),
             'indicatorsCount' => $indicatorsCount,
@@ -360,9 +361,9 @@ class SupervisionController extends Controller
         $supervisorGov = $this->getSupervisorGovernorate($request->user());
 
         $cycleId = $request->query('cycle_id');
-        $activeCycle = $cycleId
-            ? EvaluationCycle::find($cycleId)
-            : EvaluationCycle::where('status', 'Active')->latest('cycle_id')->first();
+        $schoolId = $request->query('school_id') ? (int) $request->query('school_id') : null;
+        $includeAllCycles = filter_var($request->query('include_all_cycles', false), FILTER_VALIDATE_BOOLEAN) || $schoolId !== null;
+        $activeCycle = $cycleId ? EvaluationCycle::find($cycleId) : null;
 
         $query = CompletionRequest::with([
             'submission.report.evaluation.school',
@@ -373,6 +374,14 @@ class SupervisionController extends Controller
         ])
         ->when($activeCycle, function ($q) use ($activeCycle) {
             $q->whereHas('submission.report.evaluation', fn ($sq) => $sq->where('cycle_id', $activeCycle->cycle_id));
+        }, function ($q) use ($includeAllCycles) {
+            if (!$includeAllCycles) {
+                // عرض طلبات الاستكمال عبر جميع الدورات النشطة عند عدم تحديد دورة بعينها في العرض المركزي
+                $q->whereHas('submission.report.evaluation.cycle', fn ($cq) => $cq->where('status', 'Active'));
+            }
+        })
+        ->when($schoolId, function ($q) use ($schoolId) {
+            $q->whereHas('submission.report.evaluation', fn ($sq) => $sq->where('school_id', $schoolId));
         })
         ->when($supervisorGov, function ($q) use ($supervisorGov) {
             $q->whereHas('submission.report.evaluation.school', fn ($sq) => $sq->where('governorate', $supervisorGov));
@@ -385,8 +394,9 @@ class SupervisionController extends Controller
         $openCount = 0;
         $resubmittedCount = 0;
         $overdueCount = 0;
+        $resolvedCount = 0;
 
-        $items = $allRequests->map(function ($cr) use (&$openCount, &$resubmittedCount, &$overdueCount) {
+        $items = $allRequests->map(function ($cr) use (&$openCount, &$resubmittedCount, &$overdueCount, &$resolvedCount) {
             $submission = $cr->submission;
             $evaluation = $submission?->report?->evaluation;
             $school = $evaluation?->school;
@@ -403,6 +413,7 @@ class SupervisionController extends Controller
             $isOverdue = $status === 'Open' && $deadline && now()->gt($deadline);
             $isResubmitted = ($status === 'UnderReview')
                 || ($status !== 'Resolved' && $status !== 'Closed' && $attemptNo > 1 && in_array($subStatus, ['Submitted', 'UnderReview'], true));
+            $isResolved = in_array($status, ['Resolved', 'Closed'], true);
 
             if ($status === 'Open') {
                 $openCount++;
@@ -413,14 +424,20 @@ class SupervisionController extends Controller
             if ($isResubmitted) {
                 $resubmittedCount++;
             }
+            if ($isResolved) {
+                $resolvedCount++;
+            }
 
             $daysRemaining = $deadline ? (int) now()->diffInDays($deadline, false) : 0;
+            $cycleRemainingDays = $cycle?->end_date
+                ? max(0, (int) now()->startOfDay()->diffInDays(Carbon::parse($cycle->end_date)->startOfDay(), false))
+                : null;
 
             $statusDisplay = match (true) {
+                $isResolved                            => 'مكتمل الاستيفاء',
                 $isResubmitted                         => 'أُعيد رفعها للمراجعة',
                 $isOverdue                             => 'متأخر عن المهلة',
                 $status === 'Open'                     => 'قيد الاستيفاء بالمدرسة',
-                $status === 'Resolved' || $status === 'Closed' => 'مكتمل الاستيفاء',
                 default                                => $status,
             };
 
@@ -433,6 +450,7 @@ class SupervisionController extends Controller
                     'standardName'       => $item->indicator?->subStandard?->standard?->name ?? 'معيار عام',
                     'missingDescription' => $item->missing_description,
                     'allowedActions'     => $item->allowed_actions ?: ['upload_replace_evidence'],
+                    'resolutionNotes'    => $item->resolution_notes ?? '',
                     'status'             => $item->status,
                 ];
             })->values()->toArray();
@@ -440,7 +458,8 @@ class SupervisionController extends Controller
             return [
                 'requestId'              => $cr->request_id,
                 'evaluationId'           => $evaluation?->evaluation_id,
-                'submissionId'           => $submission?->submission_id,
+                'submissionId'           => $latestSubmission?->submission_id ?? $submission?->submission_id,
+                'originalSubmissionId'   => $submission?->submission_id,
                 'schoolId'               => $school?->school_id,
                 'schoolName'             => $school?->school_name ?? $school?->name ?? 'مدرسة التقييم',
                 'schoolCode'             => $school?->school_code ?? "SCH-{$school?->school_id}",
@@ -453,6 +472,7 @@ class SupervisionController extends Controller
                 'isOverdue'              => $isOverdue,
                 'isResubmitted'          => $isResubmitted,
                 'issuedAt'               => $cr->created_at?->toIso8601String(),
+                'resolvedAt'             => $cr->resolved_at?->toIso8601String(),
                 'deadline'               => $deadline?->toDateString(),
                 'deadlineFormatted'      => $deadline?->format('Y-m-d'),
                 'deadlineExtendedAt'     => $cr->deadline_extended_at?->toIso8601String(),
@@ -461,12 +481,29 @@ class SupervisionController extends Controller
                 'itemsCount'             => $cr->items->count(),
                 'items'                  => $formattedItems,
                 'notes'                  => $cr->notes ?? '',
+                'cycleId'                => $cycle?->cycle_id,
+                'cycleStartDate'         => $cycle?->start_date ? Carbon::parse($cycle->start_date)->toDateString() : null,
                 'cycleEndDate'           => $cycle?->end_date ? Carbon::parse($cycle->end_date)->toDateString() : null,
+                'cycleRemainingDays'     => $cycleRemainingDays,
                 'cycleMaxCompletionDays' => (int) ($cycle?->max_completion_days ?? 14),
                 'cycleName'              => $cycle?->name ?? 'الدورة الحالية',
                 'issuedByName'           => $cr->issuedBy?->full_name ?? $cr->issuedBy?->name ?? 'المشرف الوزاري',
             ];
         })->values()->toArray();
+
+        $availableCycles = collect($items)
+            ->filter(fn ($r) => !empty($r['cycleId']))
+            ->unique('cycleId')
+            ->map(fn ($r) => ['cycleId' => $r['cycleId'], 'cycleName' => $r['cycleName']])
+            ->values()
+            ->toArray();
+
+        $availableSchools = collect($items)
+            ->filter(fn ($r) => !empty($r['schoolId']))
+            ->unique('schoolId')
+            ->map(fn ($r) => ['schoolId' => $r['schoolId'], 'schoolName' => $r['schoolName']])
+            ->values()
+            ->toArray();
 
         return ApiResponse::success([
             'summary' => [
@@ -474,8 +511,11 @@ class SupervisionController extends Controller
                 'openRequests'        => $openCount,
                 'resubmittedRequests' => $resubmittedCount,
                 'overdueRequests'     => $overdueCount,
+                'resolvedRequests'    => $resolvedCount,
             ],
-            'requests' => $items,
+            'requests'         => $items,
+            'availableCycles'  => $availableCycles,
+            'availableSchools' => $availableSchools,
         ], 'تم استرجاع سجل طلبات الاستكمال بنجاح.');
     }
 

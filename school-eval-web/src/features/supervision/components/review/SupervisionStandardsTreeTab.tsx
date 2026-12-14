@@ -27,6 +27,7 @@ import { SharedDeficiencyFormFields } from '../common/SharedDeficiencyFormFields
 import { useToast } from '../../../admin/components/common/useToast';
 import { ToastNotification } from '../../../admin/components/common/ToastNotification';
 import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 
 interface SupervisionStandardsTreeTabProps {
   standards: SupervisionStandardItem[];
@@ -231,193 +232,54 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* 1. شريط الأدوات العلوي: البحث، الفلترة، زر طي/توسيع الكل */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px',
-          padding: '16px 20px',
-          backgroundColor: '#FFFFFF',
-          borderRadius: '12px',
-          border: '1px solid #E2E8F0',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+      {/* شريط الفلترة والبحث الموحد */}
+      <UnifiedFilterSortBar
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="ابحث برمز المؤشر، العنوان، أو المعيار..."
+        onResetAll={() => {
+          setSearchQuery('');
+          setFilterMode('all');
         }}
-      >
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', flex: 1 }}>
-          {/* حقل البحث */}
-          <div
+        filterSections={[
+          {
+            id: 'treeFilter',
+            label: 'نطاق المؤشرات',
+            mode: 'single',
+            selectedValues: filterMode === 'all' ? [] : [filterMode],
+            onChange: (vals) =>
+              setFilterMode((vals[0] as 'all' | 'deficiencies' | 'low_score' | 'unscored' | 'needs_evidence') ?? 'all'),
+            options: [
+              { value: 'deficiencies', label: 'النواقص المرصودة' },
+              { value: 'low_score', label: 'الدرجات المنخفضة (0–1)' },
+              { value: 'unscored', label: 'غير مرصودة' },
+              { value: 'needs_evidence', label: 'عناصر بحاجة لاستيفاء التوثيق' },
+            ],
+          },
+        ]}
+        extraActions={
+          <button
+            type="button"
+            onClick={toggleAllStandards}
             style={{
-              position: 'relative',
-              minWidth: '280px',
-              maxWidth: '420px',
-              flex: 1,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '7px 14px',
+              borderRadius: '8px',
+              fontSize: '12px',
+              fontWeight: 700,
+              color: '#334155',
+              backgroundColor: '#F8FAFC',
+              border: '1px solid #CBD5E1',
+              cursor: 'pointer',
             }}
           >
-            <Search
-              size={16}
-              style={{
-                position: 'absolute',
-                right: '12px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                color: '#94A3B8',
-              }}
-            />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ابحث برمز المؤشر، العنوان، أو المعيار..."
-              style={{
-                width: '100%',
-                padding: '9px 38px 9px 12px',
-                borderRadius: '8px',
-                border: '1px solid #CBD5E1',
-                fontSize: '13px',
-                color: '#1E293B',
-                outline: 'none',
-                boxSizing: 'border-box',
-              }}
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                style={{
-                  position: 'absolute',
-                  left: '10px',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  background: 'none',
-                  border: 'none',
-                  color: '#94A3B8',
-                  cursor: 'pointer',
-                  padding: 0,
-                }}
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
-
-          {/* أزرار الفلترة السريعة */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              onClick={() => setFilterMode('all')}
-              style={{
-                padding: '6px 12px',
-                borderRadius: '8px',
-                fontSize: '12px',
-                fontWeight: 600,
-                border: filterMode === 'all' ? '1px solid var(--brand-primary)' : '1px solid #E2E8F0',
-                backgroundColor: filterMode === 'all' ? 'var(--brand-soft)' : '#FFFFFF',
-                color: filterMode === 'all' ? 'var(--brand-primary-hover)' : '#64748B',
-                cursor: 'pointer',
-              }}
-            >
-              كافة المؤشرات (109)
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterMode('deficiencies')}
-              style={{
-                padding: '6px 12px',
-                borderRadius: '8px',
-                fontSize: '12px',
-                fontWeight: 600,
-                border: filterMode === 'deficiencies' ? '1px solid #DC2626' : '1px solid #E2E8F0',
-                backgroundColor: filterMode === 'deficiencies' ? '#FEF2F2' : '#FFFFFF',
-                color: filterMode === 'deficiencies' ? '#B91C1C' : '#64748B',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-              }}
-            >
-              <AlertTriangle size={13} />
-              النواقص المرصودة
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterMode('low_score')}
-              style={{
-                padding: '6px 12px',
-                borderRadius: '8px',
-                fontSize: '12px',
-                fontWeight: 600,
-                border: filterMode === 'low_score' ? '1px solid #D97706' : '1px solid #E2E8F0',
-                backgroundColor: filterMode === 'low_score' ? '#FFFBEB' : '#FFFFFF',
-                color: filterMode === 'low_score' ? '#B45309' : '#64748B',
-                cursor: 'pointer',
-              }}
-            >
-              الدرجات المنخفضة (0-1)
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterMode('unscored')}
-              style={{
-                padding: '6px 12px',
-                borderRadius: '8px',
-                fontSize: '12px',
-                fontWeight: 600,
-                border: filterMode === 'unscored' ? '1px solid #64748B' : '1px solid #E2E8F0',
-                backgroundColor: filterMode === 'unscored' ? '#F1F5F9' : '#FFFFFF',
-                color: filterMode === 'unscored' ? '#334155' : '#64748B',
-                cursor: 'pointer',
-              }}
-            >
-              غير مرصودة
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterMode('needs_evidence')}
-              style={{
-                padding: '6px 12px',
-                borderRadius: '8px',
-                fontSize: '12px',
-                fontWeight: 700,
-                border: filterMode === 'needs_evidence' ? '1px solid #EA580C' : '1px solid #E2E8F0',
-                backgroundColor: filterMode === 'needs_evidence' ? '#FFF7ED' : '#FFFFFF',
-                color: filterMode === 'needs_evidence' ? '#C2410C' : '#64748B',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-              }}
-            >
-              <FileCheck size={13} />
-              عناصر بحاجة لاستيفاء التوثيق
-            </button>
-          </div>
-        </div>
-
-        {/* زر طي / توسيع الكل */}
-        <button
-          type="button"
-          onClick={toggleAllStandards}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '8px 14px',
-            borderRadius: '8px',
-            fontSize: '12px',
-            fontWeight: 700,
-            color: '#334155',
-            backgroundColor: '#F8FAFC',
-            border: '1px solid #CBD5E1',
-            cursor: 'pointer',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <Layers size={14} color="#64748B" />
-          {isAllExpanded ? 'طي كافة المعايير' : 'توسيع كافة المعايير'}
-        </button>
-      </div>
+            <Layers size={14} color="#64748B" />
+            <span>{isAllExpanded ? 'طي كافة المعايير' : 'توسيع كافة المعايير'}</span>
+          </button>
+        }
+      />
 
       {/* 2. قائمة المعايير السبعة وشجرتها الهيكلية */}
       {filteredStandards.length === 0 ? (

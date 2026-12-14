@@ -24,7 +24,7 @@ export type AuditSeverity = 'normal' | 'sensitive' | 'breach';
 export type BackupType = 'full' | 'db_only' | 'incremental';
 export type BackupStatus = 'completed' | 'in_progress' | 'failed';
 export type SchoolType = 'government' | 'private';
-export type AdminScreen = 'dashboard' | 'users' | 'schools' | 'audit' | 'backup';
+export type AdminScreen = 'dashboard' | 'users' | 'schools' | 'audit' | 'backup' | 'notifications';
 
 // Role
 export interface Role {

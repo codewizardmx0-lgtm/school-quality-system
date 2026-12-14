@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
 use App\Models\ScoreLevel;
 use App\Models\StandardVersion;
+use App\Services\NotificationService;
 use App\Services\StandardManagementService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -93,6 +94,7 @@ class StandardGovernanceController extends Controller
 
         try {
             $activated = $this->service->activateVersion($version);
+            app(NotificationService::class)->notifyStandardVersionActivated($activated);
             return ApiResponse::success(data: $activated, message: 'تم تنشيط الإصدار المعياري بنجاح وأرشفة الإصدار النشط السابق تلقائيًا.');
         } catch (ValidationException $e) {
             return ApiResponse::validationError($e->errors(), $e->getMessage());
