@@ -278,9 +278,10 @@ export const evaluatorApi = {
    * 7. POST /api/v1/ai/analyses
    * Trigger automated gap analysis on scores
    */
-  async triggerAiAnalysis(evaluationId?: number): Promise<AiAnalysisData> {
+  async triggerAiAnalysis(evaluationId?: number, force = false): Promise<AiAnalysisData> {
     const response = await post<AiAnalysisData>('/ai/analyses', {
       evaluation_id: evaluationId,
+      ...(force ? { force: true } : {}),
     });
     return response.data!;
   },
@@ -1108,7 +1109,7 @@ export const evaluatorApi = {
    */
   async inspectEvidenceAi(
     versionId: number,
-    payload?: { indicatorId?: number; templateId?: string }
+    payload?: { indicatorId?: number; templateId?: string; force?: boolean }
   ): Promise<AiEvidenceInspectionResult> {
     const response = await post<AiEvidenceInspectionResult>(`/ai/evidences/${versionId}/inspect`, payload || {});
     return response.data!;

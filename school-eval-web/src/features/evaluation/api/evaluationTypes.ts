@@ -407,6 +407,9 @@ export interface AiEvidenceInspectionResult {
   missingElements: string[];
   inspectedAt?: string | null;
   governanceNotice: string;
+  latencyMs?: number | null;
+  fallbackReason?: string | null;
+  cached?: boolean;
 }
 
 export interface AiMvpScopeResponse {
@@ -509,12 +512,18 @@ export interface AiAnalysisData {
   stage1DiscrepanciesCount?: number;
   suggestedInitiativesCount: number;
   createdAt: string;
+  latencyMs?: number | null;
+  fallbackReason?: string | null;
+  cached?: boolean;
 }
 
 export interface AiRecommendationsResponse {
   analysisId: number;
   aiProvider?: string;
   summary?: string;
+  latencyMs?: number | null;
+  fallbackReason?: string | null;
+  cached?: boolean;
   strengths: AiStrengthWeakness[];
   improvements: AiStrengthWeakness[];
   initiatives: AiInitiative[];

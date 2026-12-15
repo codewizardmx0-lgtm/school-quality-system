@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { evaluatorApi } from '../api/evaluatorApi';
 import type {
   AiAnalysisData,
@@ -14,19 +14,26 @@ export function useAiAnalysis() {
   const [isLoadingRecs, setIsLoadingRecs] = useState<boolean>(false);
   const [selectedInitiativeForTransfer, setSelectedInitiativeForTransfer] = useState<AiInitiative | null>(null);
   const [transferSuccessNotice, setTransferSuccessNotice] = useState<string | null>(null);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
+  const isAnalyzingRef = useRef<boolean>(false);
 
-  // بدء تشغيل التحليل الآلي
-  const runAiAnalysis = useCallback(async () => {
+  // بدء تشغيل التحليل الآلي (مع قفل منع النقر المتكرر ودعم إعادة التشغيل القسري)
+  const runAiAnalysis = useCallback(async (force = false) => {
+    if (isAnalyzingRef.current) return;
+    isAnalyzingRef.current = true;
     setIsAnalyzing(true);
+    setAnalysisError(null);
     try {
-      const result = await evaluatorApi.triggerAiAnalysis();
+      const result = await evaluatorApi.triggerAiAnalysis(undefined, force);
       setAnalysisData(result);
       // جلب التوصيات فوراً
       const recs = await evaluatorApi.getAiRecommendations(result.analysisId);
       setRecommendations(recs);
     } catch (err) {
       console.error('Failed to run AI analysis:', err);
+      setAnalysisError('تعذر إتمام التحليل الذكي حالياً، يرجى المحاولة مجدداً.');
     } finally {
+      isAnalyzingRef.current = false;
       setIsAnalyzing(false);
     }
   }, []);
@@ -119,6 +126,7 @@ export function useAiAnalysis() {
     selectedInitiativeForTransfer,
     setSelectedInitiativeForTransfer,
     transferSuccessNotice,
+    analysisError,
     runAiAnalysis,
     updateRecommendationStatus,
     transferInitiativeToPlan,

@@ -41,7 +41,8 @@ class EvaluatorImprovementController extends Controller
 
         $payload = $gapAnalysisService->runForEvaluation(
             $evaluation,
-            (int) ($user?->user_id ?? 1)
+            (int) ($user?->user_id ?? 1),
+            (bool) $request->boolean('force', false)
         );
 
         return ApiResponse::created(

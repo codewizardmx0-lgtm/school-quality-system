@@ -772,4 +772,190 @@ class Slice12AiMvpFeatureTest extends TestCase
             ->assertJsonPath('data.isEmptyTemplateGuard', true)
             ->assertJsonPath('data.aiProviderLabel', 'حارس القالب الفارغ (لم يُرسل لـ Gemini — أضف بيانات فعلية)');
     }
+
+    public function test_stage2_gap_analysis_invokes_gemini_without_stage1_inspections_and_caches_with_force_bypass(): void
+    {
+        config()->set('services.ai.provider', 'gemini');
+        config()->set('services.ai.gemini.api_key', 'AIzaTestKeyForGeminiStage2');
+        config()->set('services.ai.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta');
+        config()->set('services.ai.gemini.model', 'gemini-2.5-flash');
+
+        // إنشاء نتيجة تقييم ضعيفة (score = 0) مع مبرر نصي بدون أي فحص مسبق بالمرحلة الأولى
+        $zeroLevel = \App\Models\ScoreLevel::where('standard_version_id', $this->standardVersion->version_id)
+            ->where('score_value', 0)
+            ->firstOrFail();
+        $zeroDescriptor = IndicatorScoreDescriptor::where('standard_version_id', $this->standardVersion->version_id)
+            ->where('indicator_id', $this->nonPilotIndicator->indicator_id)
+            ->where('score_level_id', $zeroLevel->score_level_id)
+            ->firstOrFail();
+
+        $targetLevel = \App\Models\ScoreLevel::where('standard_version_id', $this->standardVersion->version_id)
+            ->where('score_value', 3)
+            ->firstOrFail();
+        $targetDescriptor = IndicatorScoreDescriptor::where('standard_version_id', $this->standardVersion->version_id)
+            ->where('indicator_id', $this->nonPilotIndicator->indicator_id)
+            ->where('score_level_id', $targetLevel->score_level_id)
+            ->first();
+
+        EvaluationResult::create([
+            'evaluation_id'       => $this->evaluation->evaluation_id,
+            'indicator_id'        => $this->nonPilotIndicator->indicator_id,
+            'score_descriptor_id' => $zeroDescriptor->descriptor_id,
+            'standard_version_id' => $this->standardVersion->version_id,
+            'evaluator_user_id'   => $this->evaluator->user_id,
+            'score'               => 0,
+            'textual_result'      => 'نقص ملحوظ في زيارات المتابعة الصفية وبرامج الدعم الأكاديمي.',
+            'completion_status'   => 'Completed',
+            'is_excluded'         => false,
+        ]);
+
+        $capturedPrompts = [];
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => function ($request) use (&$capturedPrompts) {
+                $body = json_decode((string) $request->body(), true);
+                $capturedPrompts[] = (string) ($body['contents'][0]['parts'][0]['text'] ?? '');
+
+                return Http::response([
+                    'candidates' => [[
+                        'content' => [
+                            'parts' => [[
+                                'text' => json_encode([
+                                    'qualitative_summary' => 'تحليل تربوي حي يظهر أولوية تفعيل المتابعة الصفية المنظمة.',
+                                    'initiatives' => [[
+                                        'improvement_title'       => 'جسر فجوة المتابعة الصفية',
+                                        'improvement_description' => 'غياب جدول موثق للزيارات الصفية والتغذية الراجعة.',
+                                        'draft_title'             => 'برنامج الزيارات الصفية التشاركية',
+                                        'draft_description'       => 'تطبيق جدول زيارات أسبوعية موثقة مع استمارة تغذية راجعة.',
+                                        'impact_metric'           => 'رفع نسبة المعلمين المشمولين بزيارات موثقة إلى 90% خلال 8 أسابيع.',
+                                        'priority'                => 'High',
+                                    ]],
+                                ], JSON_UNESCAPED_UNICODE),
+                            ]],
+                        ],
+                    ]],
+                ], 200);
+            },
+        ]);
+
+        Sanctum::actingAs($this->evaluator);
+
+        // 1. التشغيل الأول يستدعي Gemini رغم عدم وجود فحوصات مرحلة 1
+        $first = $this->postJson('/api/v1/ai/analyses');
+        $first->assertStatus(201)
+            ->assertJsonPath('data.aiProvider', 'gemini-2.5-flash')
+            ->assertJsonPath('data.cached', false)
+            ->assertJsonPath('data.stage1InspectionsCount', 0);
+        $this->assertGreaterThanOrEqual(0, (int) $first->json('data.latencyMs'));
+
+        $this->assertCount(1, $capturedPrompts);
+        $this->assertStringContainsString('نقص ملحوظ في زيارات المتابعة الصفية', $capturedPrompts[0]);
+        if ($targetDescriptor && trim((string) $targetDescriptor->description) !== '') {
+            $this->assertStringContainsString(
+                mb_substr(trim((string) $targetDescriptor->description), 0, 20),
+                $capturedPrompts[0]
+            );
+        }
+
+        // التحقق من تضمين مؤشر قياس الأثر داخل وصف المبادرة
+        $recsRes = $this->getJson('/api/v1/ai/analyses/' . $first->json('data.analysisId') . '/recommendations');
+        $recsRes->assertStatus(200);
+        $descriptions = collect($recsRes->json('data.initiatives'))->pluck('description')->implode(' ');
+        $this->assertStringContainsString('مؤشر قياس الأثر:', $descriptions);
+
+        // 2. إعادة الطلب دون تغيير الحالة تعيد من التخزين المؤقت دون استدعاء Gemini
+        $second = $this->postJson('/api/v1/ai/analyses');
+        $second->assertStatus(201)
+            ->assertJsonPath('data.cached', true);
+        $this->assertCount(1, $capturedPrompts);
+
+        // 3. التمرير بـ force = true يتجاوز التخزين المؤقت ويستدعي Gemini مجدداً
+        $third = $this->postJson('/api/v1/ai/analyses', ['force' => true]);
+        $third->assertStatus(201)
+            ->assertJsonPath('data.cached', false)
+            ->assertJsonPath('data.aiProvider', 'gemini-2.5-flash');
+        $this->assertCount(2, $capturedPrompts);
+    }
+
+    public function test_stage1_state_hash_caching_force_bypass_and_transient_failure_not_cached(): void
+    {
+        config()->set('services.ai.provider', 'gemini');
+        config()->set('services.ai.gemini.api_key', 'AIzaTestKeyForGeminiStage1');
+        config()->set('services.ai.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta');
+        config()->set('services.ai.gemini.model', 'gemini-2.5-flash');
+
+        Sanctum::actingAs($this->evaluator);
+
+        $attempt = 0;
+        $liveCallCount = 0;
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => function () use (&$attempt, &$liveCallCount) {
+                $attempt++;
+                if ($attempt === 1) {
+                    return Http::response([], 429);
+                }
+                $liveCallCount++;
+                return Http::response([
+                    'candidates' => [[
+                        'content' => [
+                            'parts' => [[
+                                'text' => json_encode([
+                                    'extracted_summary' => 'وثيقة خطة شاملة ومكتملة الأركان.',
+                                    'compliance_status' => 'compliant',
+                                    'compliance_score'  => 88,
+                                    'matched_elements'  => ['الأهداف', 'المشاركة المجتمعية'],
+                                    'missing_elements'  => [],
+                                ], JSON_UNESCAPED_UNICODE),
+                            ]],
+                        ],
+                    ]],
+                ], 200);
+            },
+        ]);
+
+        // 1. فشل مؤقت (429) يسجل fallback_reason = quota_429 ولا يُحفظ في الكاش
+        $rateLimited = $this->postJson("/api/v1/ai/evidences/{$this->pilotDocxVersion->id}/inspect", [
+            'templateId'  => 'STD-01-1',
+            'indicatorId' => $this->pilotIndicator->indicator_id,
+        ]);
+        $rateLimited->assertStatus(201)
+            ->assertJsonPath('data.aiProvider', 'deterministic-fallback')
+            ->assertJsonPath('data.fallbackReason', 'quota_429')
+            ->assertJsonPath('data.cached', false);
+
+        $savedFail = AiEvidenceInspection::findOrFail($rateLimited->json('data.inspectionId'));
+        $this->assertSame('quota_429', $savedFail->raw_response_meta['fallback_reason'] ?? null);
+        $this->assertArrayHasKey('latency_ms', $savedFail->raw_response_meta);
+
+        // 2. عند عودة الخدمة 200 OK لا يُعاد استخدام نتيجة 429 الفاشلة، بل يستدعى Gemini وتُحفظ النتيجة
+        $liveRun = $this->postJson("/api/v1/ai/evidences/{$this->pilotDocxVersion->id}/inspect", [
+            'templateId'  => 'STD-01-1',
+            'indicatorId' => $this->pilotIndicator->indicator_id,
+        ]);
+        $liveRun->assertStatus(201)
+            ->assertJsonPath('data.aiProvider', 'gemini-2.5-flash')
+            ->assertJsonPath('data.complianceScore', 88)
+            ->assertJsonPath('data.cached', false);
+        $this->assertSame(1, $liveCallCount);
+
+        // 3. إعادة الطلب بنفس البصمة تُرجع من التخزين المؤقت مباشرة (cached = true)
+        $cachedRun = $this->postJson("/api/v1/ai/evidences/{$this->pilotDocxVersion->id}/inspect", [
+            'templateId'  => 'STD-01-1',
+            'indicatorId' => $this->pilotIndicator->indicator_id,
+        ]);
+        $cachedRun->assertStatus(201)
+            ->assertJsonPath('data.cached', true)
+            ->assertJsonPath('data.complianceScore', 88);
+        $this->assertSame(1, $liveCallCount);
+
+        // 4. الطلب مع force = true يتجاوز الكاش ويعيد الفحص الحقيقي
+        $forcedRun = $this->postJson("/api/v1/ai/evidences/{$this->pilotDocxVersion->id}/inspect", [
+            'templateId'  => 'STD-01-1',
+            'indicatorId' => $this->pilotIndicator->indicator_id,
+            'force'       => true,
+        ]);
+        $forcedRun->assertStatus(201)
+            ->assertJsonPath('data.cached', false)
+            ->assertJsonPath('data.aiProvider', 'gemini-2.5-flash');
+        $this->assertSame(2, $liveCallCount);
+    }
 }

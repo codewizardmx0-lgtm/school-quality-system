@@ -57,6 +57,7 @@ class AiInspectionController extends Controller
         $validator = Validator::make($request->all(), [
             'indicatorId' => 'nullable|integer|exists:indicators,indicator_id',
             'templateId'  => 'nullable|string|max:30',
+            'force'       => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -77,7 +78,8 @@ class AiInspectionController extends Controller
                 $version,
                 $user,
                 $indicator,
-                $request->input('templateId')
+                $request->input('templateId'),
+                (bool) $request->boolean('force', false)
             );
         } catch (ValidationException $e) {
             return ApiResponse::unprocessable(

@@ -113,16 +113,54 @@ export const AiInspectionResultView: React.FC<AiInspectionResultViewProps> = ({ 
               gap: '5px',
               fontSize: '11.5px',
               fontWeight: 700,
-              color: '#334155',
-              backgroundColor: '#F8FAFC',
-              border: '1px solid #CBD5E1',
+              color: inspection.aiProvider === 'deterministic-fallback' ? '#475569' : '#1E3A8A',
+              backgroundColor: inspection.aiProvider === 'deterministic-fallback' ? '#F8FAFC' : '#EEF2FF',
+              border:
+                inspection.aiProvider === 'deterministic-fallback'
+                  ? '1px solid #CBD5E1'
+                  : '1px solid #C7D2FE',
               padding: '3px 10px',
               borderRadius: '999px',
             }}
           >
             {inspection.aiProvider === 'deterministic-fallback' ? <Cpu size={13} /> : <Sparkles size={13} color="var(--brand-primary)" />}
-            <span>المزود: {inspection.aiProviderLabel}</span>
+            <span>
+              المزود: {inspection.aiProvider === 'deterministic-fallback' ? 'الوضع المحلي الاحتياطي' : inspection.aiProviderLabel}
+            </span>
           </span>
+
+          {inspection.cached && (
+            <span
+              style={{
+                fontSize: '11px',
+                fontWeight: 700,
+                color: '#065F46',
+                backgroundColor: '#ECFDF5',
+                border: '1px solid #A7F3D0',
+                padding: '3px 8px',
+                borderRadius: '999px',
+              }}
+            >
+              نتيجة محفوظة (Cached)
+            </span>
+          )}
+
+          {typeof inspection.latencyMs === 'number' && inspection.latencyMs >= 0 && (
+            <span
+              style={{
+                fontSize: '11px',
+                fontWeight: 700,
+                fontFamily: 'monospace',
+                color: '#475569',
+                backgroundColor: '#F1F5F9',
+                border: '1px solid #E2E8F0',
+                padding: '3px 8px',
+                borderRadius: '999px',
+              }}
+            >
+              {inspection.latencyMs} ms
+            </span>
+          )}
 
           {inspection.templateId && (
             <span

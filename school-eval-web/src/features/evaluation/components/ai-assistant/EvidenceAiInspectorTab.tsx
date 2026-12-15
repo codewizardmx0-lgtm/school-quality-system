@@ -243,7 +243,10 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
         >
           {mvpScope?.provider.hasLiveKey ? <Sparkles size={14} /> : <Cpu size={14} />}
           <span>
-            المزود: {mvpScope?.provider.hasLiveKey ? mvpScope.provider.activeModel : 'الوضع المحلي الاحتياطي (Fallback)'}
+            المزود:{' '}
+            {mvpScope?.provider.hasLiveKey
+              ? `Gemini (${mvpScope.provider.activeModel})`
+              : 'الوضع المحلي الاحتياطي (Fallback)'}
           </span>
         </div>
       </div>
@@ -489,6 +492,7 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
             {displayedEvidences.slice(0, 20).map((ev) => {
               const insp = ev.latestAiInspection;
               const isBusy = inspectingVersionId === ev.id;
+              const isAnyBusy = inspectingVersionId !== null;
               const isWord = isWordExtractableEvidence(ev);
               const detectedTemplate = resolveEvidenceTemplateId(ev);
               const activeTemplateId = manualTemplates[ev.id] || detectedTemplate || templatesList[0]?.templateId || 'STD-01-1';
@@ -625,8 +629,8 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
                     {!readOnly && (
                       <button
                         type="button"
-                        disabled={isBusy}
-                        onClick={() => void requestInspect(ev, activeTemplateId)}
+                        disabled={isAnyBusy}
+                        onClick={() => void requestInspect(ev, activeTemplateId, undefined, Boolean(insp))}
                         style={{
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -638,8 +642,8 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
                           color: '#FFFFFF',
                           fontSize: '12px',
                           fontWeight: 700,
-                          cursor: isBusy ? 'wait' : 'pointer',
-                          opacity: isBusy ? 0.7 : 1,
+                          cursor: isAnyBusy ? 'wait' : 'pointer',
+                          opacity: isAnyBusy ? 0.7 : 1,
                         }}
                         title={!isWord ? DOCX_ONLY_AI_NOTICE : `فحص مقابل القالب ${activeTemplateId}`}
                       >

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\ProgressLevel;
+use App\Models\AiEvidenceInspection;
 use App\Models\AuditLog;
 use App\Models\CompletionRequest;
 use App\Models\CompletionRequestItem;
@@ -44,6 +45,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use ZipArchive;
 
 /**
  * Seeder: ProductionSimulationSeeder
@@ -579,6 +581,9 @@ class ProductionSimulationSeeder extends Seeder
 
             // تجنب التكرار عند إعادة التشغيل
             if (EvaluationResult::where('evaluation_id', $eval->evaluation_id)->exists()) {
+                if (in_array($idx, [3, 8], true)) {
+                    $this->seedAiInspectionDemoRecords($eval, $school, $evaluator, $indicators, $versionId, $scoreLevelMap);
+                }
                 continue;
             }
 
@@ -629,6 +634,10 @@ class ProductionSimulationSeeder extends Seeder
                 $indicators,
                 $evidenceLinks
             );
+
+            if (in_array($idx, [3, 8], true)) {
+                $this->seedAiInspectionDemoRecords($eval, $school, $evaluator, $indicators, $versionId, $scoreLevelMap);
+            }
         }
     }
 
@@ -1225,5 +1234,223 @@ class ProductionSimulationSeeder extends Seeder
                 'created_at'     => now()->subMinutes($minsAgo),
             ]);
         }
+    }
+
+    /**
+     * بذر شواهد (.docx) واقعية ونتائج فحص ذكي محفوظة مسبقاً (حالة مطابقة + حالة تعارض case_6)
+     * لتظهر المنصة حية ومتكاملة فور تسجيل الدخول دون المساس بمدارس الاختبارات الأخرى.
+     *
+     * @param array<int, int> $scoreLevelMap
+     */
+    private function seedAiInspectionDemoRecords(
+        Evaluation $eval,
+        School $school,
+        User $evaluator,
+        Collection $indicators,
+        int $versionId,
+        array $scoreLevelMap
+    ): void {
+        $indCompliant = $indicators->firstWhere('code', '2-1-1') ?? $indicators->first();
+        $indConflict = $indicators->firstWhere('code', '3-1-2') ?? $indicators->get(1) ?? $indCompliant;
+        if (!$indCompliant || !$indConflict) {
+            return;
+        }
+
+        // 1) شاهد (.docx) مكتمل ومطابق لقالب الخطة العامة (STD-01-1 / 2-1-1)
+        $compliantBody = "الخطة العامة السنوية الموثقة للعام الدراسي 2025/2026\n"
+            . "بطاقة تعريف الشاهد والربط بالمعيار (STD-01 / 2-1-1)\n"
+            . "الأهداف الاستراتيجية والتنفيذية ومجالات العمل الخمسة المعتمدة.\n"
+            . "مصفوفة البرامج والأنشطة، الجهة المسؤولة، الجدول الزمني، ومؤشرات قياس الأثر.\n"
+            . "محضر المشاركة المجتمعية واجتماع مجلس الآباء والأمهات مرفق بالتوقيعات ومصادقة الإدارة المدرسية.";
+
+        $compliantUri = "documents/{$school->school_id}/sim_annual_plan_{$school->school_id}.docx";
+        $compliantSize = $this->createSampleDocxFile($compliantUri, $compliantBody);
+
+        $compliantDoc = SchoolDocument::firstOrCreate(
+            ['school_id' => $school->school_id, 'title' => "الخطة العامة السنوية الموثقة (.docx) — {$school->school_name}"],
+            [
+                'document_type'      => 'plan',
+                'description'        => 'شاهد بصيغة Word (.docx) مكتمل العناصر ومطابق لقالب STD-01-1.',
+                'created_by_user_id' => $evaluator->user_id,
+            ]
+        );
+
+        $compliantVersion = DocumentVersion::updateOrCreate(
+            ['school_document_id' => $compliantDoc->id, 'version_no' => 1],
+            [
+                'school_id'   => $school->school_id,
+                'is_current'  => true,
+                'file_name'   => "annual_plan_school_{$school->school_id}.docx",
+                'storage_uri' => $compliantUri,
+                'file_size'   => $compliantSize,
+                'mime_type'   => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'notes'       => 'شاهد Word جاهز للفحص الاستشاري بالذكاء الاصطناعي',
+            ]
+        );
+
+        $compliantResult = EvaluationResult::where('evaluation_id', $eval->evaluation_id)
+            ->where('indicator_id', $indCompliant->indicator_id)
+            ->first();
+
+        EvidenceLink::updateOrCreate(
+            [
+                'evaluation_id'       => $eval->evaluation_id,
+                'indicator_id'        => $indCompliant->indicator_id,
+                'document_version_id' => $compliantVersion->id,
+            ],
+            [
+                'school_id'            => $school->school_id,
+                'evaluation_result_id' => $compliantResult?->result_id,
+                'justification'        => 'خطة سنوية شاملة مرفقة بمحضر المشاركة المجتمعية ومؤشرات التحقق.',
+                'covered_requirements' => [],
+                'status'               => 'completed',
+            ]
+        );
+
+        AiEvidenceInspection::updateOrCreate(
+            [
+                'school_id'           => $school->school_id,
+                'document_version_id' => $compliantVersion->id,
+            ],
+            [
+                'indicator_id'         => $indCompliant->indicator_id,
+                'requested_by_user_id' => $evaluator->user_id,
+                'template_id'          => 'STD-01-1',
+                'ai_provider'          => 'gemini-2.5-flash',
+                'extracted_summary'    => 'تغطي الوثيقة المحاور الخمسة للخطة السنوية بوضوح وتشتمل على مصفوفة التنفيذ الزمني ومحضر المشاركة المجتمعية بتوقيعات مجلس الآباء.',
+                'compliance_status'    => AiEvidenceInspection::STATUS_COMPLIANT,
+                'compliance_score'     => 92,
+                'matched_elements'     => [
+                    'بطاقة تعريف الشاهد والربط بالمعيار (STD-01 / 2-1-1)',
+                    'مصفوفة الأهداف الإجرائية والجدول الزمني والمسؤوليات',
+                    'محضر المشاركة المجتمعية ومجلس الآباء والأمهات',
+                ],
+                'missing_elements'     => [],
+                'raw_response_meta'    => [
+                    'seeded_demo'     => true,
+                    'latency_ms'      => 1120,
+                    'fallback_reason' => null,
+                ],
+                'inspected_at'         => now()->subHours(6),
+            ]
+        );
+
+        // 2) شاهد (.docx) ناقص المحتوى مقترن بدرجة مرصودة مرتفعة (>= 2) لإبراز حالة التعارض (case_6)
+        $conflictBody = "ملخص مقتضب حول خطة التدريب المهني للعام الدراسي.\n"
+            . "ورشة عمل عامة للمعلمين دون كشف حضور أو جدول زمني أو نتائج تقييم أثر التدريب.";
+
+        $conflictUri = "documents/{$school->school_id}/sim_training_workshop_{$school->school_id}.docx";
+        $conflictSize = $this->createSampleDocxFile($conflictUri, $conflictBody);
+
+        $conflictDoc = SchoolDocument::firstOrCreate(
+            ['school_id' => $school->school_id, 'title' => "تقرير ورشة التطوير المهني (.docx) — {$school->school_name}"],
+            [
+                'document_type'      => 'report',
+                'description'        => 'شاهد غير مكتمل العناصر يوضح رصد حالة تعارض (case_6) مع التقدير المرتفع.',
+                'created_by_user_id' => $evaluator->user_id,
+            ]
+        );
+
+        $conflictVersion = DocumentVersion::updateOrCreate(
+            ['school_document_id' => $conflictDoc->id, 'version_no' => 1],
+            [
+                'school_id'   => $school->school_id,
+                'is_current'  => true,
+                'file_name'   => "training_workshop_school_{$school->school_id}.docx",
+                'storage_uri' => $conflictUri,
+                'file_size'   => $conflictSize,
+                'mime_type'   => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'notes'       => 'شاهد Word تجريبي لحالة تعارض الجودة (case_6)',
+            ]
+        );
+
+        // ضمان أن المؤشر 3-1-2 مرصود بدرجة مرتفعة (3) ليظهر تعارض case_6 مباشرة في شاشات التدقيق والتحليل
+        $highLevelId = $scoreLevelMap[3] ?? null;
+        $highDescriptorId = $highLevelId
+            ? IndicatorScoreDescriptor::where('standard_version_id', $versionId)
+                ->where('indicator_id', $indConflict->indicator_id)
+                ->where('score_level_id', $highLevelId)
+                ->value('descriptor_id')
+            : null;
+
+        $conflictResult = EvaluationResult::where('evaluation_id', $eval->evaluation_id)
+            ->where('indicator_id', $indConflict->indicator_id)
+            ->first();
+        if ($conflictResult && (int) $conflictResult->score < 2 && $highDescriptorId) {
+            $conflictResult->update([
+                'score'               => 3,
+                'score_descriptor_id' => $highDescriptorId,
+                'textual_result'      => "تبرير التقييم للمؤشر {$indConflict->code}: تم تنفيذ ورش التطوير المهني وتوثيق الحضور والأثر.",
+            ]);
+        }
+
+        EvidenceLink::updateOrCreate(
+            [
+                'evaluation_id'       => $eval->evaluation_id,
+                'indicator_id'        => $indConflict->indicator_id,
+                'document_version_id' => $conflictVersion->id,
+            ],
+            [
+                'school_id'            => $school->school_id,
+                'evaluation_result_id' => $conflictResult?->result_id,
+                'justification'        => 'تقرير مختصر لتنفيذ ورشة التطوير المهني.',
+                'covered_requirements' => [],
+                'status'               => 'completed',
+            ]
+        );
+
+        AiEvidenceInspection::updateOrCreate(
+            [
+                'school_id'           => $school->school_id,
+                'document_version_id' => $conflictVersion->id,
+            ],
+            [
+                'indicator_id'         => $indConflict->indicator_id,
+                'requested_by_user_id' => $evaluator->user_id,
+                'template_id'          => 'STD-02-2',
+                'ai_provider'          => 'gemini-2.5-flash',
+                'extracted_summary'    => 'الشاهد المرفق لا يتجاوز سطرين تعريفين عامّين ويفتقر إلى محاور التدريب، كشوف الحضور الموقّعة، وأداة قياس أثر التدريب الصفي.',
+                'compliance_status'    => AiEvidenceInspection::STATUS_NON_COMPLIANT,
+                'compliance_score'     => 28,
+                'matched_elements'     => [
+                    'ذكر عنوان عام لورشة التطوير المهني',
+                ],
+                'missing_elements'     => [
+                    'كشف توقيعات المشاركين وتاريخ التنفيذ والمدرب',
+                    'محاور البرنامج التدريبي والأدلة التطبيقية',
+                    'نتائج قياس أثر التدريب على الأداء الصفي',
+                ],
+                'raw_response_meta'    => [
+                    'seeded_demo'     => true,
+                    'case_6_trigger'  => true,
+                    'latency_ms'      => 960,
+                    'fallback_reason' => null,
+                ],
+                'inspected_at'         => now()->subHours(4),
+            ]
+        );
+    }
+
+    private function createSampleDocxFile(string $storageUri, string $bodyText): int
+    {
+        $fullPath = Storage::disk('local')->path($storageUri);
+        $dir = dirname($fullPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        $zip = new ZipArchive();
+        if ($zip->open($fullPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
+            $escaped = htmlspecialchars($bodyText, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+            $zip->addFromString(
+                'word/document.xml',
+                "<w:document><w:body><w:p><w:r><w:t>{$escaped}</w:t></w:r></w:p></w:body></w:document>"
+            );
+            $zip->close();
+        } else {
+            Storage::disk('local')->put($storageUri, $bodyText);
+        }
+
+        return file_exists($fullPath) ? (int) (filesize($fullPath) ?: strlen($bodyText)) : strlen($bodyText);
     }
 }

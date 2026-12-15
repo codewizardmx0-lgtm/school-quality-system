@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { evaluatorApi } from '../api/evaluatorApi';
 import { extractApiErrorMessage } from '../../../api/apiTypes';
 import { CORE_INDICATOR_TEMPLATE_MAP } from '../data/evidenceTemplates';
@@ -93,8 +93,13 @@ export function useEvidenceAiInspector(
     }
   }, []);
 
+  const inFlightVersionRef = useRef<number | null>(null);
+
   const requestInspect = useCallback(
-    async (evidence: EvidenceItem, templateId?: string, indicatorId?: number) => {
+    async (evidence: EvidenceItem, templateId?: string, indicatorId?: number, force = false) => {
+      if (inFlightVersionRef.current !== null) {
+        return null;
+      }
       if (!isWordExtractableEvidence(evidence)) {
         setInspectError(DOCX_ONLY_AI_NOTICE);
         onInspectValidationError?.(DOCX_ONLY_AI_NOTICE);
@@ -102,12 +107,14 @@ export function useEvidenceAiInspector(
       }
 
       const resolvedTemplate = templateId || resolveEvidenceTemplateId(evidence) || undefined;
+      inFlightVersionRef.current = evidence.id;
       setInspectingVersionId(evidence.id);
       setInspectError(null);
       try {
         const res = await evaluatorApi.inspectEvidenceAi(evidence.id, {
           templateId: resolvedTemplate,
           indicatorId,
+          ...(force ? { force: true } : {}),
         });
         setSelectedInspection(res);
         onInspectSuccess?.(res);
@@ -118,6 +125,7 @@ export function useEvidenceAiInspector(
         onInspectValidationError?.(msg);
         return null;
       } finally {
+        inFlightVersionRef.current = null;
         setInspectingVersionId(null);
       }
     },

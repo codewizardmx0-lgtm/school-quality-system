@@ -24,6 +24,7 @@ import {
   ShieldAlert,
   Table,
   LayoutGrid,
+  Cpu,
 } from 'lucide-react';
 
 interface GapAnalysisPageProps {
@@ -36,8 +37,10 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
   readOnly = false,
 }) => {
   const {
+    analysisData,
     recommendations,
     isAnalyzing,
+    analysisError,
     selectedInitiativeForTransfer,
     setSelectedInitiativeForTransfer,
     transferSuccessNotice,
@@ -47,9 +50,13 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
   } = useAiAnalysis();
 
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
+  const [isBatchTransferring, setIsBatchTransferring] = useState(false);
   const [activeView, setActiveView] = useState<'suggestions' | 'inspector' | 'ai' | 'audit'>('suggestions');
   const [aiViewMode, setAiViewMode] = useState<'table' | 'cards'>('table');
   const { toasts, addToast, dismissToast } = useToast();
+
+  const activeAiProvider = analysisData?.aiProvider || recommendations?.aiProvider || null;
+  const isLiveGeminiProvider = activeAiProvider !== null && activeAiProvider !== 'deterministic-fallback';
 
 
   const handleOpenTransfer = (initiative: AiInitiative) => {
@@ -59,15 +66,21 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
   };
 
   const handleBatchTransferAll = async () => {
-    if (readOnly || !recommendations?.initiatives) return;
+    if (readOnly || isBatchTransferring || isAnalyzing || !recommendations?.initiatives) return;
     const pendingInitiatives = recommendations.initiatives.filter((init) => init.status !== 'Ignored');
-    for (const init of pendingInitiatives) {
-      await transferInitiativeToPlan(
-        init,
-        'فريق التحسين والجودة',
-        '2026-12-31',
-        'تم تضمين المبادرة دفعة واحدة من مستكشف التحليل الذكي.'
-      );
+    if (pendingInitiatives.length === 0) return;
+    setIsBatchTransferring(true);
+    try {
+      for (const init of pendingInitiatives) {
+        await transferInitiativeToPlan(
+          init,
+          'فريق التحسين والجودة',
+          '2026-12-31',
+          'تم تضمين المبادرة دفعة واحدة من مستكشف التحليل الذكي.'
+        );
+      }
+    } finally {
+      setIsBatchTransferring(false);
     }
   };
 
@@ -163,12 +176,69 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
             <p style={{ fontSize: '13px', color: 'var(--brand-soft-hover)', margin: '4px 0 0 0' }}>
               تحليل نتائج التقييم والمبررات واقتراح مبادرات التحسين وفق ضوابط الحوكمة الوطنية (BR-AI-01 / BR-AI-02)
             </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  fontSize: '11.5px',
+                  fontWeight: 700,
+                  padding: '3px 10px',
+                  borderRadius: '999px',
+                  backgroundColor: isLiveGeminiProvider ? 'rgba(255,255,255,0.22)' : 'rgba(15,23,42,0.24)',
+                  color: '#FFFFFF',
+                  border: '1px solid rgba(255,255,255,0.28)',
+                }}
+              >
+                {isLiveGeminiProvider ? <Sparkles size={12} /> : <Cpu size={12} />}
+                <span>
+                  المزود:{' '}
+                  {activeAiProvider === null
+                    ? 'لم يُشغّل التحليل بعد'
+                    : isLiveGeminiProvider
+                      ? `Gemini (${activeAiProvider})`
+                      : 'الوضع المحلي الاحتياطي'}
+                </span>
+              </span>
+              {analysisData?.cached && (
+                <span
+                  style={{
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    padding: '3px 8px',
+                    borderRadius: '999px',
+                    backgroundColor: 'rgba(16,185,129,0.24)',
+                    color: '#ECFDF5',
+                    border: '1px solid rgba(167,243,208,0.45)',
+                  }}
+                >
+                  نتيجة محفوظة (Cached)
+                </span>
+              )}
+              {typeof analysisData?.latencyMs === 'number' && analysisData.latencyMs >= 0 && (
+                <span
+                  style={{
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    fontFamily: 'monospace',
+                    padding: '3px 8px',
+                    borderRadius: '999px',
+                    backgroundColor: 'rgba(255,255,255,0.16)',
+                    color: '#FFFFFF',
+                  }}
+                >
+                  {analysisData.latencyMs} ms
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
         {!readOnly && (
           <button
-            onClick={runAiAnalysis}
+            type="button"
+            onClick={() => void runAiAnalysis(true)}
             disabled={isAnalyzing}
             style={{
               display: 'flex',
@@ -182,6 +252,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
               fontSize: '13.5px',
               border: 'none',
               cursor: isAnalyzing ? 'not-allowed' : 'pointer',
+              opacity: isAnalyzing ? 0.75 : 1,
               boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
             }}
           >
@@ -190,6 +261,45 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
           </button>
         )}
       </div>
+
+      {/* Analysis Error Banner */}
+      {analysisError && (
+        <div
+          style={{
+            padding: '12px 18px',
+            borderRadius: '10px',
+            backgroundColor: '#FEF2F2',
+            border: '1px solid #FECACA',
+            color: '#991B1B',
+            fontSize: '13px',
+            fontWeight: 700,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+          }}
+        >
+          <AlertTriangle size={18} />
+          <span>{analysisError}</span>
+        </div>
+      )}
+
+      {/* Executive AI Summary Banner */}
+      {(analysisData?.summary || recommendations?.summary) && (
+        <div
+          style={{
+            padding: '12px 16px',
+            borderRadius: '10px',
+            backgroundColor: '#F8FAFC',
+            border: '1px solid #E2E8F0',
+            color: '#1E293B',
+            fontSize: '13px',
+            lineHeight: 1.65,
+          }}
+        >
+          <strong style={{ color: '#0F172A', marginLeft: '6px' }}>ملخص التحليل التربوي:</strong>
+          <span>{analysisData?.summary || recommendations?.summary}</span>
+        </div>
+      )}
 
       {/* Success Banner if initiative transferred */}
       {transferSuccessNotice && (
@@ -290,7 +400,9 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
             {!readOnly && (
               <>
                 <button
-                  onClick={handleBatchTransferAll}
+                  type="button"
+                  onClick={() => void handleBatchTransferAll()}
+                  disabled={isBatchTransferring || isAnalyzing}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -302,12 +414,13 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
                     fontSize: '12.5px',
                     fontWeight: 800,
                     border: 'none',
-                    cursor: 'pointer',
+                    cursor: isBatchTransferring || isAnalyzing ? 'not-allowed' : 'pointer',
+                    opacity: isBatchTransferring || isAnalyzing ? 0.7 : 1,
                     boxShadow: 'var(--brand-glow)',
                   }}
                 >
                   <Target size={15} />
-                  <span>نقل التوصيات المحددة إلى مسودة الخطة</span>
+                  <span>{isBatchTransferring ? 'جاري النقل...' : 'نقل التوصيات المحددة إلى مسودة الخطة'}</span>
                 </button>
 
                 <button
@@ -422,7 +535,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
                             }}
                           >
                             {init.status === 'Accepted'
-                              ? 'معتمدة بالخطة'
+                              ? 'مُدرجة بالخطة'
                               : init.status === 'Modified'
                               ? 'معدلة'
                               : init.status === 'Ignored'

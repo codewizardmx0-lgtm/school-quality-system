@@ -35,7 +35,8 @@ class EvidenceAiInspectorService
         DocumentVersion $version,
         User $actor,
         ?Indicator $indicator = null,
-        ?string $requestedTemplateId = null
+        ?string $requestedTemplateId = null,
+        bool $force = false
     ): AiEvidenceInspection {
         $version->loadMissing(['document.creator', 'school', 'evidenceLinks.indicator']);
 
@@ -68,6 +69,16 @@ class EvidenceAiInspectorService
         }
 
         $context = $this->templateResolver->resolveContext($indicator, $requestedTemplate);
+        $gatewayStatus = $this->gateway->getStatusSummary();
+        $stateHash = $this->computeInspectionStateHash($version, $context, $gatewayStatus, $extracted['text'] ?? '');
+
+        if (!$force) {
+            $cached = $this->findCachedInspection($version, $context, $stateHash);
+            if ($cached !== null) {
+                return $cached;
+            }
+        }
+
         $school = $version->school ?? School::find($version->school_id);
 
         // توسيع قائمة الأسماء المحجوبة لتشمل جميع منسوبي المدرسة (المقيّم + مدير المدرسة + منشئ الوثيقة)
@@ -104,6 +115,9 @@ class EvidenceAiInspectorService
                     'templateId'          => $context['templateId'],
                     'emptyTemplateGuard'  => true,
                     'meaningfulCharCount' => $cleaned['meaningfulCharCount'],
+                    'stateHash'           => $stateHash,
+                    'latency_ms'          => 0,
+                    'fallback_reason'     => 'empty_template_guard',
                 ],
                 'inspected_at'         => now(),
             ]);
@@ -132,6 +146,8 @@ class EvidenceAiInspectorService
             $aiResult = $this->gateway->generateStructuredJson($prompt);
         }
 
+        $diagnostics = $this->gateway->getLastCallDiagnostics();
+
         if ($aiResult !== null) {
             $normalized = $this->normalizeAiPayload($aiResult['data']);
             $provider = $aiResult['provider'];
@@ -140,6 +156,9 @@ class EvidenceAiInspectorService
                 'templateId'          => $context['templateId'],
                 'scope'               => 'five-templates-docx',
                 'meaningfulCharCount' => $cleaned['meaningfulCharCount'],
+                'stateHash'           => $stateHash,
+                'latency_ms'          => $diagnostics['latency_ms'] ?? ($aiResult['meta']['latency_ms'] ?? 0),
+                'fallback_reason'     => null,
             ]);
         } else {
             $normalized = $this->buildDeterministicFallback(
@@ -157,6 +176,9 @@ class EvidenceAiInspectorService
                 'templateId'          => $context['templateId'],
                 'scope'               => 'five-templates-docx',
                 'meaningfulCharCount' => $cleaned['meaningfulCharCount'],
+                'stateHash'           => $stateHash,
+                'latency_ms'          => $diagnostics['latency_ms'] ?? 0,
+                'fallback_reason'     => $diagnostics['fallback_reason'] ?? 'deterministic_fallback',
             ];
         }
 
@@ -215,6 +237,8 @@ class EvidenceAiInspectorService
             ])->values()->all()
             : [];
 
+        $diagnosticsMeta = $inspection->raw_response_meta ?? [];
+
         return [
             'inspectionId'          => (int) $inspection->inspection_id,
             'documentVersionId'     => (int) $inspection->document_version_id,
@@ -234,8 +258,71 @@ class EvidenceAiInspectorService
             'matchedElements'       => $inspection->matched_elements ?? [],
             'missingElements'       => $inspection->missing_elements ?? [],
             'inspectedAt'           => $inspection->inspected_at?->toIso8601String(),
+            'latencyMs'             => isset($diagnosticsMeta['latency_ms']) ? (int) $diagnosticsMeta['latency_ms'] : null,
+            'fallbackReason'        => $diagnosticsMeta['fallback_reason'] ?? null,
+            'cached'                => !empty($diagnosticsMeta['cacheHit']),
             'governanceNotice'      => 'فحص استشاري تمكيني (BR-AI-01) لا يغيّر درجة التقييم الرسمية أو قرار المقيّم.',
         ];
+    }
+
+    /**
+     * @param  array<string, mixed> $context
+     * @param  array<string, mixed> $gatewayStatus
+     */
+    private function computeInspectionStateHash(
+        DocumentVersion $version,
+        array $context,
+        array $gatewayStatus,
+        string $rawText
+    ): string {
+        return hash('sha256', (string) json_encode([
+            'documentVersionId' => (int) $version->id,
+            'fileSignature'     => (string) ($version->file_hash ?? ($version->storage_uri . '|' . $version->file_size)),
+            'textHash'          => sha1($rawText),
+            'indicatorId'       => $context['indicatorId'],
+            'templateId'        => $context['templateId'],
+            'configuredDriver'  => $gatewayStatus['configuredDriver'] ?? 'gemini',
+            'activeModel'       => $gatewayStatus['activeModel'] ?? 'deterministic-fallback',
+            'hasLiveKey'        => (bool) ($gatewayStatus['hasLiveKey'] ?? false),
+        ]));
+    }
+
+    /**
+     * استرجاع نتيجة فحص مخزنة مسبقاً تطابق بصمة الحالة الحالية (عدا أخطاء الشبكة/الحصة المؤقتة).
+     *
+     * @param  array<string, mixed> $context
+     */
+    private function findCachedInspection(
+        DocumentVersion $version,
+        array $context,
+        string $stateHash
+    ): ?AiEvidenceInspection {
+        $latest = AiEvidenceInspection::query()
+            ->where('school_id', (int) $version->school_id)
+            ->where('document_version_id', (int) $version->id)
+            ->where('template_id', $context['templateId'])
+            ->when($context['indicatorId'] !== null, fn ($q) => $q->where('indicator_id', $context['indicatorId']))
+            ->orderByDesc('inspection_id')
+            ->first();
+
+        if (!$latest) {
+            return null;
+        }
+
+        $meta = $latest->raw_response_meta ?? [];
+        if (($meta['stateHash'] ?? null) !== $stateHash) {
+            return null;
+        }
+
+        $reason = $meta['fallback_reason'] ?? null;
+        if (in_array($reason, ['quota_429', 'network_or_timeout', 'invalid_json'], true)) {
+            return null;
+        }
+
+        $meta['cacheHit'] = true;
+        $latest->raw_response_meta = $meta;
+
+        return $latest;
     }
 
     private function resolveIndicatorFromContext(DocumentVersion $version, ?string $requestedTemplate): ?Indicator
