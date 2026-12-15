@@ -155,12 +155,23 @@ class GapAnalysisService
             $stdName = $std?->name ?? 'المعيار الوطني';
             $stdAvg = round($group->avg('score'), 2);
             $count = $group->count();
+            $level3Codes = $group
+                ->filter(fn ($r) => (int) $r->score === 3)
+                ->map(fn ($r) => $r->indicator?->code)
+                ->filter()
+                ->unique()
+                ->take(4)
+                ->values()
+                ->all();
+            $codesSuffix = !empty($level3Codes)
+                ? ' | أبرز المؤشرات المتميزة: ' . implode('، ', $level3Codes)
+                : '';
 
             $recommendations[] = [
                 'analysis_id' => $analysis->analysis_id,
                 'type'        => 'strength',
                 'title'       => "تفوق الأداء في مجال: {$stdName}",
-                'description' => "حقق المجال {$count} مؤشراً بمستويات متقدمة (2 و 3) وبمتوسط جودة بلغ {$stdAvg} من 3.00 نقاط وفق المرصود الفعلي في {$schoolName}.",
+                'description' => "حقق المجال {$count} مؤشراً بمستويات متقدمة (2 و 3) وبمتوسط جودة بلغ {$stdAvg} من 3.00 نقاط وفق المرصود الفعلي في {$schoolName}.{$codesSuffix}",
                 'priority'    => $stdAvg >= 2.5 ? 'High' : 'Medium',
                 'status'      => 'Accepted',
             ];

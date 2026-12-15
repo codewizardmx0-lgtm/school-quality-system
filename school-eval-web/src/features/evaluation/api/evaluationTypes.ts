@@ -501,6 +501,14 @@ export interface AiInitiative {
   humanModifications?: string | null;
 }
 
+export interface AiRecommendationUpdatePayload {
+  title?: string;
+  description?: string;
+  impactMetric?: string;
+  priority?: PriorityLevel;
+  humanModifications?: string;
+}
+
 export interface AiAnalysisData {
   analysisId: number;
   aiProvider?: string;

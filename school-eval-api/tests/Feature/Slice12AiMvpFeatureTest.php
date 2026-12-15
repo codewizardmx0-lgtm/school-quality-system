@@ -958,4 +958,78 @@ class Slice12AiMvpFeatureTest extends TestCase
             ->assertJsonPath('data.aiProvider', 'gemini-2.5-flash');
         $this->assertSame(2, $liveCallCount);
     }
+
+    public function test_patch_ai_recommendation_updates_all_initiative_fields_and_records_human_modifications(): void
+    {
+        $analysis = \App\Models\AiAnalysis::create([
+            'evaluation_id'        => $this->evaluation->evaluation_id,
+            'requested_by_user_id' => $this->evaluator->user_id,
+            'analysis_date'        => now(),
+            'input_scope'          => 'results_and_notes',
+            'ai_provider'          => 'gemini-3.5-flash-lite',
+            'summary'              => 'تحليل اختباري لتحديث المبادرة بالكامل.',
+            'status'               => 'Completed',
+        ]);
+
+        $rec = \App\Models\AiRecommendation::create([
+            'analysis_id' => $analysis->analysis_id,
+            'type'        => 'draft',
+            'title'       => 'عنوان مبدئي للمبادرة',
+            'description' => 'وصف مبدئي | مؤشر قياس الأثر: مؤشر أولي',
+            'priority'    => 'Medium',
+            'status'      => 'PendingReview',
+        ]);
+
+        Sanctum::actingAs($this->evaluator);
+
+        // 1. تعديل كافة العناصر مع ملاحظة بشرية صريحة (FR-AI-03 / BR-AI-02)
+        $res = $this->patchJson("/api/v1/ai/recommendations/{$rec->recommendation_id}", [
+            'status'             => 'Modified',
+            'title'              => 'برنامج الزيارات الصفية المطور',
+            'description'        => 'تنفيذ زيارات إشرافية صفية أسبوعية للمعلمين مع تغذية راجعة.',
+            'impactMetric'       => 'وصول تغطية الزيارات إلى 95% بنهاية الفصل الدراسي.',
+            'priority'           => 'High',
+            'humanModifications' => 'تم توسيع نطاق الزيارات ليشمل جميع المواد العلمية.',
+        ]);
+
+        $res->assertStatus(200)
+            ->assertJsonPath('data.id', $rec->recommendation_id)
+            ->assertJsonPath('data.title', 'برنامج الزيارات الصفية المطور')
+            ->assertJsonPath('data.priority', 'High')
+            ->assertJsonPath('data.status', 'Modified')
+            ->assertJsonPath('data.humanModifications', 'تم توسيع نطاق الزيارات ليشمل جميع المواد العلمية.');
+
+        $rec->refresh();
+        $this->assertSame('برنامج الزيارات الصفية المطور', $rec->title);
+        $this->assertSame(
+            'تنفيذ زيارات إشرافية صفية أسبوعية للمعلمين مع تغذية راجعة. | مؤشر قياس الأثر: وصول تغطية الزيارات إلى 95% بنهاية الفصل الدراسي.',
+            $rec->description
+        );
+        $this->assertSame('High', $rec->priority);
+        $this->assertSame('Modified', $rec->status);
+
+        // 2. إذا لم تُمرر ملاحظة صريحة، يوثق الخادم ملخص الحقول المعدلة تلقائياً في human_modifications
+        $rec2 = \App\Models\AiRecommendation::create([
+            'analysis_id' => $analysis->analysis_id,
+            'type'        => 'draft',
+            'title'       => 'مبادرة ثانية',
+            'description' => 'وصف ثانٍ',
+            'priority'    => 'Low',
+            'status'      => 'PendingReview',
+        ]);
+
+        $autoAuditRes = $this->patchJson("/api/v1/ai/recommendations/{$rec2->recommendation_id}", [
+            'status'       => 'Modified',
+            'title'        => 'مبادرة ثانية معدلة',
+            'impactMetric' => 'تحقيق نسبة 85% التزام.',
+        ]);
+
+        $autoAuditRes->assertStatus(200)
+            ->assertJsonPath('data.title', 'مبادرة ثانية معدلة');
+
+        $rec2->refresh();
+        $this->assertStringContainsString('تعديل بشري على:', (string) $rec2->human_modifications);
+        $this->assertStringContainsString('العنوان', (string) $rec2->human_modifications);
+        $this->assertStringContainsString('مؤشر قياس الأثر', (string) $rec2->human_modifications);
+    }
 }

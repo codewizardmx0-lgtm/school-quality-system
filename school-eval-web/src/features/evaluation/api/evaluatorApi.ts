@@ -16,6 +16,7 @@ import type {
   AiAnalysisData,
   AiRecommendationsResponse,
   AiRecommendationStatus,
+  AiRecommendationUpdatePayload,
   ImprovementPlanData,
   ImprovementPlanListItem,
   ImprovementPlanAction,
@@ -297,17 +298,39 @@ export const evaluatorApi = {
 
   /**
    * 9. PATCH /api/v1/ai/recommendations/{id}
-   * Update recommendation status (Accepted, Modified, Ignored)
+   * Update recommendation status and optional full fields (FR-AI-03 / BR-AI-02)
    */
   async updateAiRecommendationStatus(
     recommendationId: number,
     status: AiRecommendationStatus,
-    humanModifications?: string
-  ): Promise<void> {
-    await patch(`/ai/recommendations/${recommendationId}`, {
-      status,
-      human_modifications: humanModifications,
-    });
+    modificationsOrPayload?: string | AiRecommendationUpdatePayload
+  ): Promise<{
+    id: number;
+    title?: string;
+    description?: string;
+    priority?: 'High' | 'Medium' | 'Low';
+    status: AiRecommendationStatus;
+    humanModifications?: string | null;
+  } | undefined> {
+    const payload =
+      typeof modificationsOrPayload === 'string' || modificationsOrPayload === undefined
+        ? {
+            status,
+            ...(modificationsOrPayload !== undefined ? { humanModifications: modificationsOrPayload } : {}),
+          }
+        : {
+            status,
+            ...modificationsOrPayload,
+          };
+    const response = await patch<{
+      id: number;
+      title?: string;
+      description?: string;
+      priority?: 'High' | 'Medium' | 'Low';
+      status: AiRecommendationStatus;
+      humanModifications?: string | null;
+    }>(`/ai/recommendations/${recommendationId}`, payload);
+    return response.data ?? undefined;
   },
 
   /**

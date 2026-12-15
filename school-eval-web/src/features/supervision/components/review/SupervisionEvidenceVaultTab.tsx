@@ -12,6 +12,7 @@ import {
   Layers,
   ChevronDown,
   ChevronLeft,
+  Sparkles,
 } from 'lucide-react';
 import type {
   SupervisionVaultDocument,
@@ -19,6 +20,8 @@ import type {
   SupervisionStandardItem,
 } from '../../api/supervisionTypes';
 import { supervisionApi } from '../../api/supervisionApi';
+import type { AiEvidenceInspectionResult, EvidenceItem } from '../../../evaluation/api/evaluationTypes';
+import { EvidenceInspectionModal } from '../../../evaluation/components/evidences/EvidenceInspectionModal';
 import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 
@@ -67,6 +70,49 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
   const [selectedType, setSelectedType] = useState<string>('all');
   const [selectedFormat, setSelectedFormat] = useState<string>('all');
   const [collapsedInventoryStandards, setCollapsedInventoryStandards] = useState<Record<number, boolean>>({});
+  const [aiModalEvidence, setAiModalEvidence] = useState<EvidenceItem | null>(null);
+  const [aiInspection, setAiInspection] = useState<AiEvidenceInspectionResult | null>(null);
+  const [isLoadingAi, setIsLoadingAi] = useState(false);
+  const [aiInspectError, setAiInspectError] = useState<string | null>(null);
+
+  const handleOpenSupervisionAi = async (doc: SupervisionVaultDocument) => {
+    const versionId = doc.documentVersionId || doc.versionId || doc.id;
+    const mappedEvidence: EvidenceItem = {
+      id: versionId,
+      documentId: doc.documentId || doc.id,
+      title: doc.title,
+      documentType: doc.documentType,
+      documentTypeArabic: doc.documentTypeArabic || translateDocType(doc.documentType),
+      description: doc.description,
+      versionNumber: doc.versionNumber || 1,
+      fileName: doc.fileName,
+      fileSize: doc.fileSize,
+      formattedSize: doc.fileSizeFormatted,
+      mimeType: doc.mimeType,
+      indicatorId: doc.linkedIndicators[0]?.indicatorId ?? 0,
+      indicatorCode: doc.linkedIndicators[0]?.code ?? '',
+      indicatorTitle: doc.linkedIndicators[0]?.title ?? '',
+      standardCode: '',
+      standardName: '',
+      verificationStatus: 'UnderReview',
+      verificationStatusArabic: 'موثق',
+      uploadedAt: doc.createdAt,
+      uploadedBy: '',
+      suggestedTemplateId: doc.latestAiInspection?.templateId ?? null,
+    };
+    setAiModalEvidence(mappedEvidence);
+    setAiInspection(null);
+    setAiInspectError(null);
+    setIsLoadingAi(true);
+    try {
+      const result = await supervisionApi.getEvidenceAiInspection(versionId);
+      setAiInspection(result);
+    } catch {
+      setAiInspectError('تعذر جلب نتيجة الفحص الاستشاري لهذا الشاهد.');
+    } finally {
+      setIsLoadingAi(false);
+    }
+  };
 
   const documents = useMemo(() => vault?.documents || [], [vault?.documents]);
   const stats = vault?.stats || {
@@ -463,8 +509,41 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                               <FileText size={18} />
                             </div>
                             <div>
-                              <div style={{ fontSize: '13px', fontWeight: 700, color: '#1E293B' }}>
-                                {doc.title}
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                                <span style={{ fontSize: '13px', fontWeight: 700, color: '#1E293B' }}>
+                                  {doc.title}
+                                </span>
+                                {doc.latestAiInspection && (
+                                  <span
+                                    style={{
+                                      fontSize: '10.5px',
+                                      fontWeight: 800,
+                                      padding: '2px 7px',
+                                      borderRadius: '999px',
+                                      backgroundColor:
+                                        doc.latestAiInspection.complianceStatus === 'compliant'
+                                          ? 'var(--sem-success-bg)'
+                                          : doc.latestAiInspection.complianceStatus === 'partial'
+                                            ? 'var(--sem-warning-bg)'
+                                            : 'var(--sem-danger-bg)',
+                                      color:
+                                        doc.latestAiInspection.complianceStatus === 'compliant'
+                                          ? 'var(--sem-success-text)'
+                                          : doc.latestAiInspection.complianceStatus === 'partial'
+                                            ? 'var(--sem-warning-text)'
+                                            : 'var(--sem-danger-text)',
+                                      border: `1px solid ${
+                                        doc.latestAiInspection.complianceStatus === 'compliant'
+                                          ? 'var(--sem-success-border)'
+                                          : doc.latestAiInspection.complianceStatus === 'partial'
+                                            ? 'var(--sem-warning-border)'
+                                            : 'var(--sem-danger-border)'
+                                      }`,
+                                    }}
+                                  >
+                                    AI {doc.latestAiInspection.complianceScore}%
+                                  </span>
+                                )}
                               </div>
                               {doc.description && (
                                 <div
@@ -604,6 +683,26 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                             >
                               <Download size={14} />
                             </button>
+                            {(doc.latestAiInspection || doc.fileName?.toLowerCase().endsWith('.docx')) && (
+                              <button
+                                type="button"
+                                onClick={() => void handleOpenSupervisionAi(doc)}
+                                title="عرض نتيجة الفحص الاستشاري (AI) بوضع القراءة فقط"
+                                style={{
+                                  padding: '6px',
+                                  borderRadius: '8px',
+                                  backgroundColor: 'var(--sem-info-bg)',
+                                  border: '1px solid var(--sem-info-border)',
+                                  color: 'var(--sem-info-text)',
+                                  cursor: 'pointer',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                }}
+                              >
+                                <Sparkles size={14} />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -914,6 +1013,20 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
           })}
         </div>
       )}
+
+      <EvidenceInspectionModal
+        isOpen={aiModalEvidence !== null}
+        evidence={aiModalEvidence}
+        inspection={aiInspection}
+        isLoading={isLoadingAi}
+        error={aiInspectError}
+        readOnly={true}
+        onClose={() => {
+          setAiModalEvidence(null);
+          setAiInspection(null);
+          setAiInspectError(null);
+        }}
+      />
     </div>
   );
 };

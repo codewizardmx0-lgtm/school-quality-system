@@ -316,10 +316,10 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
               >
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '4px', flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: '11px', fontWeight: 800, fontFamily: 'monospace', color: '#1E40AF', backgroundColor: '#DBEAFE', padding: '2px 7px', borderRadius: '6px' }}>
+                    <span style={{ fontSize: '11px', fontWeight: 800, fontFamily: 'monospace', color: 'var(--sem-info-text)', backgroundColor: 'var(--sem-info-bg)', border: '1px solid var(--sem-info-border)', padding: '2px 7px', borderRadius: '6px' }}>
                       {tpl.templateId} ({tpl.standardCode})
                     </span>
-                    <span style={{ fontSize: '11px', fontWeight: 700, color: '#065F46', backgroundColor: '#DCFCE7', padding: '2px 7px', borderRadius: '6px' }}>
+                    <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--sem-success-text)', backgroundColor: 'var(--sem-success-bg)', border: '1px solid var(--sem-success-border)', padding: '2px 7px', borderRadius: '6px' }}>
                       مؤشر <bdi dir="ltr">{tpl.indicatorCode}</bdi>
                     </span>
                   </div>
@@ -334,8 +334,9 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
                           style={{
                             fontSize: '10px',
                             fontWeight: 600,
-                            color: '#475569',
-                            backgroundColor: '#E2E8F0',
+                            color: 'var(--text-secondary)',
+                            backgroundColor: 'var(--surface-muted)',
+                            border: '1px solid var(--surface-border)',
                             padding: '1px 6px',
                             borderRadius: '4px',
                           }}

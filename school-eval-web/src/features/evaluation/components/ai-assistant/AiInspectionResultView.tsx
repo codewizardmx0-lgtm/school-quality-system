@@ -113,12 +113,13 @@ export const AiInspectionResultView: React.FC<AiInspectionResultViewProps> = ({ 
               gap: '5px',
               fontSize: '11.5px',
               fontWeight: 700,
-              color: inspection.aiProvider === 'deterministic-fallback' ? '#475569' : '#1E3A8A',
-              backgroundColor: inspection.aiProvider === 'deterministic-fallback' ? '#F8FAFC' : '#EEF2FF',
+              color: inspection.aiProvider === 'deterministic-fallback' ? 'var(--text-secondary)' : 'var(--sem-info-text)',
+              backgroundColor:
+                inspection.aiProvider === 'deterministic-fallback' ? 'var(--surface-subtle)' : 'var(--sem-info-bg)',
               border:
                 inspection.aiProvider === 'deterministic-fallback'
-                  ? '1px solid #CBD5E1'
-                  : '1px solid #C7D2FE',
+                  ? '1px solid var(--surface-border-strong)'
+                  : '1px solid var(--sem-info-border)',
               padding: '3px 10px',
               borderRadius: '999px',
             }}
@@ -134,9 +135,9 @@ export const AiInspectionResultView: React.FC<AiInspectionResultViewProps> = ({ 
               style={{
                 fontSize: '11px',
                 fontWeight: 700,
-                color: '#065F46',
-                backgroundColor: '#ECFDF5',
-                border: '1px solid #A7F3D0',
+                color: 'var(--sem-success-text)',
+                backgroundColor: 'var(--sem-success-bg)',
+                border: '1px solid var(--sem-success-border)',
                 padding: '3px 8px',
                 borderRadius: '999px',
               }}
@@ -151,9 +152,9 @@ export const AiInspectionResultView: React.FC<AiInspectionResultViewProps> = ({ 
                 fontSize: '11px',
                 fontWeight: 700,
                 fontFamily: 'monospace',
-                color: '#475569',
-                backgroundColor: '#F1F5F9',
-                border: '1px solid #E2E8F0',
+                color: 'var(--text-secondary)',
+                backgroundColor: 'var(--surface-muted)',
+                border: '1px solid var(--surface-border)',
                 padding: '3px 8px',
                 borderRadius: '999px',
               }}
@@ -168,8 +169,9 @@ export const AiInspectionResultView: React.FC<AiInspectionResultViewProps> = ({ 
                 fontSize: '11.5px',
                 fontWeight: 700,
                 fontFamily: 'monospace',
-                color: '#1E40AF',
-                backgroundColor: '#DBEAFE',
+                color: 'var(--sem-info-text)',
+                backgroundColor: 'var(--sem-info-bg)',
+                border: '1px solid var(--sem-info-border)',
                 padding: '3px 8px',
                 borderRadius: '6px',
               }}
