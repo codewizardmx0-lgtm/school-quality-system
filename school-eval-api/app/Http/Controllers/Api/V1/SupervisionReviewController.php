@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Api\V1\Concerns\ResolvesSupervisorScope;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
+use App\Models\AiEvidenceInspection;
 use App\Models\AuditLog;
 use App\Models\CompletionRequest;
 use App\Models\CompletionRequestItem;
@@ -450,8 +451,25 @@ class SupervisionReviewController extends Controller
             ])
             ->get();
 
-        $vaultDocuments = $schoolDocs->map(function ($doc) {
+        $vaultVersionIds = $schoolDocs
+            ->map(fn ($doc) => $doc->currentVersion?->id)
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        $inspectionsByVersionId = ($school && !empty($vaultVersionIds))
+            ? AiEvidenceInspection::where('school_id', $school->school_id)
+                ->whereIn('document_version_id', $vaultVersionIds)
+                ->orderByDesc('inspection_id')
+                ->get()
+                ->unique('document_version_id')
+                ->keyBy('document_version_id')
+            : collect();
+
+        $vaultDocuments = $schoolDocs->map(function ($doc) use ($inspectionsByVersionId) {
             $ver = $doc->currentVersion;
+            $insp = $ver ? $inspectionsByVersionId->get($ver->id) : null;
             $linkedInds = $doc->evidenceLinks->map(fn ($el) => [
                 'indicatorId' => $el->indicator_id,
                 'code'        => $el->indicator?->code ?? "IND-{$el->indicator_id}",
@@ -494,6 +512,14 @@ class SupervisionReviewController extends Controller
                 'mimeType'           => $ver?->mime_type ?? 'application/pdf',
                 'downloadUrl'        => $ver ? url("/api/v1/document-versions/{$ver->id}/download") : null,
                 'previewUrl'         => $ver ? url("/api/v1/document-versions/{$ver->id}/preview") : null,
+                'latestAiInspection' => $insp ? [
+                    'inspectionId'     => (int) $insp->inspection_id,
+                    'complianceStatus' => $insp->compliance_status,
+                    'complianceScore'  => (int) $insp->compliance_score,
+                    'aiProvider'       => $insp->ai_provider,
+                    'templateId'       => $insp->template_id,
+                    'inspectedAt'      => $insp->inspected_at?->toIso8601String(),
+                ] : null,
             ];
         });
 

@@ -16,6 +16,7 @@ use App\Models\SchoolDocument;
 use App\Models\StandardVersion;
 use App\Models\User;
 use App\Services\AI\DocxTemplateService;
+use App\Services\AI\EvidenceAiInspectorService;
 use App\Services\AI\EvidenceTemplateResolver;
 use App\Services\EvaluationLockChecker;
 use Illuminate\Http\JsonResponse;
@@ -552,8 +553,9 @@ class EvaluatorEvidenceController extends Controller
                 ->keyBy('document_version_id')
             : collect();
         $templateResolver = app(EvidenceTemplateResolver::class);
+        $aiInspector = app(EvidenceAiInspectorService::class);
 
-        $evidencesList = $versions->map(function ($ver) use ($evaluation, $inspectionsByVersion, $templateResolver) {
+        $evidencesList = $versions->map(function ($ver) use ($evaluation, $inspectionsByVersion, $templateResolver, $aiInspector) {
             $links = EvidenceLink::where('document_version_id', $ver->id)
                 ->where('evaluation_id', $evaluation->evaluation_id)
                 ->with(['indicator.subStandard.standard', 'indicator.evidenceRequirements'])
@@ -625,6 +627,21 @@ class EvaluatorEvidenceController extends Controller
                 || in_array($fileExt, ['txt', 'md', 'csv'], true)
                 || str_starts_with($mimeLower, 'text/');
 
+            $aiReadiness = $isWordExtractable
+                ? $aiInspector->assessReadiness($ver, $suggestedTemplateId)
+                : [
+                    'documentVersionId'    => (int) $ver->id,
+                    'status'               => 'unsupported_format',
+                    'willCallGemini'       => false,
+                    'label'                => 'صيغة غير مدعومة (.docx فقط)',
+                    'reason'               => 'الفحص الاستشاري بالذكاء الاصطناعي مقتصر حالياً على قوالب Word (.docx).',
+                    'meaningfulCharCount'  => 0,
+                    'minRequiredChars'     => 35,
+                    'matchedTemplateId'    => $suggestedTemplateId,
+                    'matchedIndicatorCode' => $link?->indicator?->code,
+                    'configuredModel'      => null,
+                ];
+
             return [
                 'id'                       => $ver->id,
                 'linkId'                   => $link?->id,
@@ -654,6 +671,7 @@ class EvaluatorEvidenceController extends Controller
                 'isAiPilotEligible'        => $isPilotEligible,
                 'suggestedTemplateId'      => $suggestedTemplateId,
                 'isWordExtractable'        => $isWordExtractable,
+                'aiReadiness'              => $aiReadiness,
                 'latestAiInspection'       => $latestInsp ? [
                     'inspectionId'     => (int) $latestInsp->inspection_id,
                     'complianceStatus' => $latestInsp->compliance_status,

@@ -8,6 +8,10 @@ import type {
   ImprovementPlanListItem,
 } from '../../api/evaluationTypes';
 import { getRecommendedPlanType } from '../../utils/planRecommendation';
+import {
+  splitDescriptionAndImpactMetric,
+  composeDescriptionWithImpactMetric,
+} from '../../utils/aiRecommendationUtils';
 
 interface AdoptSuggestionModalProps {
   isOpen: boolean;
@@ -32,6 +36,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
   const [dueDate, setDueDate] = useState('');
   const [priority, setPriority] = useState<PriorityLevel>('High');
   const [description, setDescription] = useState('');
+  const [impactMetric, setImpactMetric] = useState('');
   const [targetScore, setTargetScore] = useState(3);
 
   const [plans, setPlans] = useState<ImprovementPlanListItem[]>([]);
@@ -82,14 +87,17 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
         setDescription(
           `إجراء تحسين مبني على نتائج التقييم الذاتي للمؤشر (${suggestion.indicatorCode}). الدرجة المرصودة (${suggestion.score}) والدرجة المستهدفة (${suggestion.targetScore}) بفجوة قدرها (${suggestion.gap}).`
         );
+        setImpactMetric('');
       } else if (initiative) {
-        setName(initiative.humanModifications || initiative.title || '');
+        const split = splitDescriptionAndImpactMetric(initiative.description);
+        setName(initiative.title || '');
         setLeader('مسؤول الجودة والتطوير المدرسي');
         setStartDate(today);
         setDueDate(defaultDueStr);
         setPriority(initiative.priority || 'High');
         setTargetScore(3);
-        setDescription(initiative.description || '');
+        setDescription(split.operationalDescription);
+        setImpactMetric(split.impactMetric);
       }
     });
   }, [suggestion, initiative]);
@@ -140,6 +148,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
         });
         onSuccess(`تم تبني إجراء التحسين "${name}" بنجاح وإدراجه${targetText}.`);
       } else if (initiative) {
+        const finalProgressDesc = composeDescriptionWithImpactMetric(description, impactMetric);
         await evaluatorApi.createImprovementAction({
           planId: planIdNum,
           title: name,
@@ -148,11 +157,16 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
           dueDate,
           status: 'InProgress',
           completionPercentage: 0,
-          progressDescription: description,
+          progressDescription: finalProgressDesc,
           recommendationId: initiative.id,
         });
         try {
-          await evaluatorApi.updateAiRecommendationStatus(initiative.id, 'Accepted');
+          await evaluatorApi.updateAiRecommendationStatus(initiative.id, 'Accepted', {
+            title: name,
+            description,
+            impactMetric,
+            priority,
+          });
         } catch {
           // ignore status update error if already accepted
         }
@@ -533,8 +547,8 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
 
           {/* Field 7: Description / Progress note */}
           <div>
-            <label style={{ fontSize: '13px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '6px' }}>
-              وصف ومبررات إجراء التحسين التنفيذي <span style={{ color: '#DC2626' }}>*</span>
+            <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-body)', display: 'block', marginBottom: '6px' }}>
+              الوصف الإجرائي ومبررات إجراء التحسين <span style={{ color: '#DC2626' }}>*</span>
             </label>
             <textarea
               value={description}
@@ -545,7 +559,9 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
                 width: '100%',
                 padding: '9px 12px',
                 borderRadius: '8px',
-                border: '1px solid #cbd5e1',
+                border: '1px solid var(--surface-border-strong)',
+                backgroundColor: 'var(--surface-page)',
+                color: 'var(--text-primary)',
                 fontSize: '12.5px',
                 outline: 'none',
                 boxSizing: 'border-box',
@@ -554,6 +570,33 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
               }}
             />
           </div>
+
+          {/* Field 8: Dedicated Impact Metric for AI initiatives */}
+          {initiative && (
+            <div>
+              <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-body)', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                <Target size={14} style={{ color: 'var(--brand-primary)' }} />
+                <span>مؤشر قياس الأثر المستهدف</span>
+              </label>
+              <input
+                type="text"
+                value={impactMetric}
+                onChange={(e) => setImpactMetric(e.target.value)}
+                placeholder="مثال: رفع نسبة التغطية وتوثيق الشواهد إلى 95% بنهاية الفصل..."
+                style={{
+                  width: '100%',
+                  padding: '9px 12px',
+                  borderRadius: '8px',
+                  border: '1px solid var(--brand-border)',
+                  backgroundColor: 'var(--brand-soft)',
+                  color: 'var(--text-primary)',
+                  fontSize: '12.5px',
+                  outline: 'none',
+                  boxSizing: 'border-box',
+                }}
+              />
+            </div>
+          )}
 
           {errorMsg && (
             <div style={{ padding: '10px 12px', borderRadius: '8px', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: '12.5px', fontWeight: 700 }}>

@@ -57,6 +57,7 @@ class AiInspectionController extends Controller
         $validator = Validator::make($request->all(), [
             'indicatorId' => 'nullable|integer|exists:indicators,indicator_id',
             'templateId'  => 'nullable|string|max:30',
+            'force'       => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -77,7 +78,8 @@ class AiInspectionController extends Controller
                 $version,
                 $user,
                 $indicator,
-                $request->input('templateId')
+                $request->input('templateId'),
+                (bool) $request->boolean('force', false)
             );
         } catch (ValidationException $e) {
             return ApiResponse::unprocessable(
@@ -132,5 +134,39 @@ class AiInspectionController extends Controller
         }
 
         return ApiResponse::success($inspector->formatInspectionResponse($inspection));
+    }
+
+    /**
+     * GET /api/v1/ai/evidences/{versionId}/readiness
+     * فحص جاهزية الشاهد المسبق (هل سيعمل عبر Gemini أم حارس القالب الفارغ أم خارج النطاق).
+     */
+    public function checkReadiness(
+        Request $request,
+        int $versionId,
+        EvidenceAiInspectorService $inspector
+    ): JsonResponse {
+        $user = $request->user();
+        if (!$user) {
+            return ApiResponse::unauthorized();
+        }
+
+        $version = DocumentVersion::with(['document', 'evidenceLinks.indicator'])->find($versionId);
+        if (!$version) {
+            return ApiResponse::notFound('نسخة الشاهد المطلوبة غير موجودة.');
+        }
+
+        if ($user->user_type === 'school' && (int) $version->school_id !== (int) $user->school_id) {
+            return ApiResponse::notFound('نسخة الشاهد المطلوبة غير موجودة.');
+        } elseif ($user->hasRole('ministry_supervisor')) {
+            if ($denied = $this->ensureSchoolInSupervisorScope($user, $version->school)) {
+                return $denied;
+            }
+        } elseif ($user->user_type !== 'school') {
+            return ApiResponse::forbidden('غير مصرح بفحص جاهزية الشاهد.');
+        }
+
+        return ApiResponse::success(
+            $inspector->assessReadiness($version, $request->query('templateId'))
+        );
     }
 }

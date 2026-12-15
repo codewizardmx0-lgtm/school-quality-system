@@ -361,6 +361,29 @@ export interface EvidenceItem {
   suggestedTemplateId?: string | null;
   isWordExtractable?: boolean;
   latestAiInspection?: AiEvidenceInspectionSummary | null;
+  aiReadiness?: AiEvidenceReadiness | null;
+}
+
+export type AiEvidenceReadinessStatus =
+  | 'ready_gemini'
+  | 'ready_fallback'
+  | 'empty_template'
+  | 'out_of_scope'
+  | 'needs_template'
+  | 'unsupported_format'
+  | 'unreadable';
+
+export interface AiEvidenceReadiness {
+  documentVersionId: number;
+  status: AiEvidenceReadinessStatus;
+  willCallGemini: boolean;
+  label: string;
+  reason: string;
+  meaningfulCharCount: number;
+  minRequiredChars: number;
+  matchedTemplateId?: string | null;
+  matchedIndicatorCode?: string | null;
+  configuredModel?: string | null;
 }
 
 export type AiComplianceStatus = 'compliant' | 'partial' | 'non_compliant' | 'unreadable';
@@ -407,6 +430,9 @@ export interface AiEvidenceInspectionResult {
   missingElements: string[];
   inspectedAt?: string | null;
   governanceNotice: string;
+  latencyMs?: number | null;
+  fallbackReason?: string | null;
+  cached?: boolean;
 }
 
 export interface AiMvpScopeResponse {
@@ -498,6 +524,14 @@ export interface AiInitiative {
   humanModifications?: string | null;
 }
 
+export interface AiRecommendationUpdatePayload {
+  title?: string;
+  description?: string;
+  impactMetric?: string;
+  priority?: PriorityLevel;
+  humanModifications?: string;
+}
+
 export interface AiAnalysisData {
   analysisId: number;
   aiProvider?: string;
@@ -509,12 +543,18 @@ export interface AiAnalysisData {
   stage1DiscrepanciesCount?: number;
   suggestedInitiativesCount: number;
   createdAt: string;
+  latencyMs?: number | null;
+  fallbackReason?: string | null;
+  cached?: boolean;
 }
 
 export interface AiRecommendationsResponse {
   analysisId: number;
   aiProvider?: string;
   summary?: string;
+  latencyMs?: number | null;
+  fallbackReason?: string | null;
+  cached?: boolean;
   strengths: AiStrengthWeakness[];
   improvements: AiStrengthWeakness[];
   initiatives: AiInitiative[];

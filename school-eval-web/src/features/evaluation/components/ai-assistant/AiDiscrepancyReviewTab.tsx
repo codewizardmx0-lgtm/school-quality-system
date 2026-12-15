@@ -15,11 +15,13 @@ import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSor
 import type { DiscrepancyAuditResponse, DiscrepancyCase } from '../../api/evaluationTypes';
 
 interface AiDiscrepancyReviewTabProps {
+  readOnly?: boolean;
   onNavigateToIndicator?: (standardId?: number, indicatorId?: number) => void;
   onToast: (type: 'success' | 'error', msg: string) => void;
 }
 
 export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
+  readOnly = false,
   onNavigateToIndicator,
   onToast,
 }) => {
@@ -431,8 +433,9 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
                                   fontWeight: 800,
                                   padding: '2px 7px',
                                   borderRadius: '5px',
-                                  backgroundColor: 'var(--brand-soft)',
-                                  color: '#5B21B6',
+                                  backgroundColor: 'var(--sem-info-bg)',
+                                  color: 'var(--sem-info-text)',
+                                  border: '1px solid var(--sem-info-border)',
                                 }}
                               >
                                 {item.code}
@@ -457,8 +460,8 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
                           </div>
                         </div>
 
-                        {/* Direct Navigation Button */}
-                        {item.indicatorId && onNavigateToIndicator && (
+                        {/* Direct Navigation Button (hidden when readOnly) */}
+                        {!readOnly && item.indicatorId && onNavigateToIndicator && (
                           <button
                             type="button"
                             onClick={() => onNavigateToIndicator(item.standardId, item.indicatorId)}

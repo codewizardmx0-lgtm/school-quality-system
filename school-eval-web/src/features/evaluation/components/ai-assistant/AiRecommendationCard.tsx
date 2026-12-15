@@ -1,10 +1,15 @@
-import React, { useState } from 'react';
+import React from 'react';
 import type { AiInitiative, AiRecommendationStatus } from '../../api/evaluationTypes';
-import { Target, Edit3, EyeOff, ArrowLeft } from 'lucide-react';
+import {
+  extractIndicatorCodesFromText,
+  splitDescriptionAndImpactMetric,
+} from '../../utils/aiRecommendationUtils';
+import { Target, Edit3, EyeOff, ArrowLeft, MessageSquare } from 'lucide-react';
 
 interface AiRecommendationCardProps {
   initiative: AiInitiative;
-  onUpdateStatus: (id: number, status: AiRecommendationStatus, modifications?: string) => Promise<void>;
+  onUpdateStatus: (id: number, status: AiRecommendationStatus) => Promise<void>;
+  onOpenEditModal: (initiative: AiInitiative) => void;
   onOpenTransferModal: (initiative: AiInitiative) => void;
   readOnly?: boolean;
 }
@@ -12,52 +17,80 @@ interface AiRecommendationCardProps {
 export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
   initiative,
   onUpdateStatus,
+  onOpenEditModal,
   onOpenTransferModal,
   readOnly = false,
 }) => {
-  const [isEditing, setIsEditing] = useState(false);
-  const [modifications, setModifications] = useState(initiative.humanModifications || initiative.title);
-
   const isAccepted = initiative.status === 'Accepted';
   const isIgnored = initiative.status === 'Ignored';
-
-  const handleSaveModification = async () => {
-    await onUpdateStatus(initiative.id, 'Modified', modifications);
-    setIsEditing(false);
-  };
+  const { operationalDescription, impactMetric } = splitDescriptionAndImpactMetric(initiative.description);
+  const indicatorCodes = extractIndicatorCodesFromText(`${initiative.title} ${initiative.description}`);
 
   return (
     <div
       style={{
-        backgroundColor: '#FFFFFF',
-        borderRadius: '12px',
-        border: isAccepted ? '1.5px solid var(--brand-primary)' : isIgnored ? '1px dashed #CBD5E1' : '1px solid #E2E8F0',
+        backgroundColor: 'var(--surface-card)',
+        borderRadius: '14px',
+        border: isAccepted
+          ? '1.5px solid var(--brand-primary)'
+          : isIgnored
+            ? '1px dashed var(--surface-border-strong)'
+            : '1px solid var(--surface-border)',
         padding: '20px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         gap: '14px',
-        opacity: isIgnored ? 0.6 : 1,
+        opacity: isIgnored ? 0.62 : 1,
         transition: 'all 0.2s',
-        boxShadow: isAccepted ? 'var(--brand-glow)' : '0 1px 3px rgba(0,0,0,0.03)',
+        boxShadow: isAccepted ? 'var(--brand-glow)' : 'var(--shadow-card)',
       }}
     >
       <div>
         {/* Top Badges */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-          <span
-            style={{
-              fontSize: '11px',
-              fontWeight: 700,
-              padding: '2px 8px',
-              borderRadius: '8px',
-              backgroundColor: initiative.priority === 'High' ? '#FEF2F2' : 'var(--brand-soft)',
-              color: initiative.priority === 'High' ? '#EF4444' : 'var(--brand-primary)',
-              border: `1px solid ${initiative.priority === 'High' ? '#FECACA' : 'var(--brand-border)'}`,
-            }}
-          >
-            أولوية {initiative.priority === 'High' ? 'عالية' : 'متوسطة'}
-          </span>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '6px',
+            marginBottom: '10px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+            <span
+              style={{
+                fontSize: '11px',
+                fontWeight: 700,
+                padding: '2px 8px',
+                borderRadius: '8px',
+                backgroundColor: initiative.priority === 'High' ? 'var(--sem-danger-bg)' : 'var(--brand-soft)',
+                color: initiative.priority === 'High' ? 'var(--sem-danger-text)' : 'var(--brand-text)',
+                border: `1px solid ${initiative.priority === 'High' ? 'var(--sem-danger-border)' : 'var(--brand-border)'}`,
+              }}
+            >
+              أولوية {initiative.priority === 'High' ? 'عالية' : initiative.priority === 'Low' ? 'منخفضة' : 'متوسطة'}
+            </span>
+
+            {indicatorCodes.map((code) => (
+              <span
+                key={code}
+                style={{
+                  fontSize: '11px',
+                  fontWeight: 800,
+                  fontFamily: 'monospace',
+                  padding: '2px 7px',
+                  borderRadius: '6px',
+                  backgroundColor: 'var(--sem-info-bg)',
+                  color: 'var(--sem-info-text)',
+                  border: '1px solid var(--sem-info-border)',
+                }}
+              >
+                <bdi dir="ltr">{code}</bdi>
+              </span>
+            ))}
+          </div>
 
           <span
             style={{
@@ -66,73 +99,80 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
               padding: '3px 10px',
               borderRadius: '12px',
               backgroundColor:
-                initiative.status === 'Accepted'
-                  ? 'var(--brand-soft)'
-                  : initiative.status === 'Modified'
+                initiative.status === 'Accepted' || initiative.status === 'Modified'
                   ? 'var(--brand-soft)'
                   : initiative.status === 'Ignored'
-                  ? '#F1F5F9'
-                  : '#FFFBEB',
+                    ? 'var(--surface-muted)'
+                    : 'var(--sem-warning-bg)',
               color:
-                initiative.status === 'Accepted'
-                  ? 'var(--brand-primary)'
-                  : initiative.status === 'Modified'
-                  ? 'var(--brand-primary)'
+                initiative.status === 'Accepted' || initiative.status === 'Modified'
+                  ? 'var(--brand-text)'
                   : initiative.status === 'Ignored'
-                  ? '#64748B'
-                  : '#D97706',
+                    ? 'var(--text-muted)'
+                    : 'var(--sem-warning-text)',
             }}
           >
             {initiative.status === 'Accepted'
-              ? 'معتمدة بالخطة'
+              ? 'مُدرجة بالخطة'
               : initiative.status === 'Modified'
-              ? 'معدلة بشرياً'
-              : initiative.status === 'Ignored'
-              ? 'مستبعدة'
-              : 'قيد المراجعة'}
+                ? 'معدلة بشرياً'
+                : initiative.status === 'Ignored'
+                  ? 'مستبعدة'
+                  : 'قيد المراجعة'}
           </span>
         </div>
 
-        {/* Content or Edit Mode */}
-        {isEditing ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <textarea
-              value={modifications}
-              onChange={(e) => setModifications(e.target.value)}
-              rows={3}
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                borderRadius: '8px',
-                border: '1px solid var(--brand-primary)',
-                fontSize: '13px',
-                fontFamily: 'inherit',
-                boxSizing: 'border-box',
-              }}
-            />
-            <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
-              <button
-                onClick={() => setIsEditing(false)}
-                style={{ padding: '4px 10px', borderRadius: '8px', backgroundColor: '#F1F5F9', border: 'none', cursor: 'pointer', fontSize: '11px' }}
-              >
-                إلغاء
-              </button>
-              <button
-                onClick={handleSaveModification}
-                style={{ padding: '4px 12px', borderRadius: '8px', backgroundColor: 'var(--brand-primary)', color: '#FFF', border: 'none', cursor: 'pointer', fontSize: '11px', fontWeight: 700 }}
-              >
-                حفظ التعديل
-              </button>
+        {/* Title & Operational Description */}
+        <h4 style={{ fontSize: '14.5px', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 6px 0', lineHeight: 1.45 }}>
+          {initiative.title}
+        </h4>
+        <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.6 }}>
+          {operationalDescription}
+        </p>
+
+        {/* Dedicated Impact Metric Highlight Box */}
+        {impactMetric && (
+          <div
+            style={{
+              marginTop: '10px',
+              padding: '8px 11px',
+              borderRadius: '9px',
+              backgroundColor: 'var(--brand-soft)',
+              border: '1px solid var(--brand-border)',
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '7px',
+              fontSize: '12px',
+              color: 'var(--brand-text)',
+              lineHeight: 1.5,
+            }}
+          >
+            <Target size={14} style={{ flexShrink: 0, marginTop: '2px' }} />
+            <div>
+              <strong>مؤشر قياس الأثر: </strong>
+              <span>{impactMetric}</span>
             </div>
           </div>
-        ) : (
-          <div>
-            <h4 style={{ fontSize: '14px', fontWeight: 800, color: '#0F172A', margin: '0 0 6px 0', lineHeight: 1.4 }}>
-              {initiative.humanModifications || initiative.title}
-            </h4>
-            <p style={{ fontSize: '12px', color: '#64748B', margin: 0, lineHeight: 1.5 }}>
-              {initiative.description}
-            </p>
+        )}
+
+        {/* Human Modifications Note */}
+        {initiative.humanModifications && (
+          <div
+            style={{
+              marginTop: '8px',
+              padding: '6px 10px',
+              borderRadius: '8px',
+              backgroundColor: 'var(--surface-subtle)',
+              border: '1px solid var(--surface-border)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontSize: '11.5px',
+              color: 'var(--text-muted)',
+            }}
+          >
+            <MessageSquare size={12} style={{ flexShrink: 0 }} />
+            <span>{initiative.humanModifications}</span>
           </div>
         )}
       </div>
@@ -142,7 +182,7 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
         <div
           style={{
             paddingTop: '12px',
-            borderTop: '1px solid #F1F5F9',
+            borderTop: '1px solid var(--surface-border)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -150,72 +190,73 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
             flexWrap: 'wrap',
           }}
         >
-          {/* Status Buttons */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <button
-              onClick={() => setIsEditing(!isEditing)}
+              type="button"
+              onClick={() => onOpenEditModal(initiative)}
               style={{
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
                 gap: '4px',
                 padding: '6px 12px',
                 borderRadius: '8px',
-                backgroundColor: '#F8FAFC',
-                color: '#475569',
-                border: '1px solid #CBD5E1',
+                backgroundColor: 'var(--surface-subtle)',
+                color: 'var(--text-secondary)',
+                border: '1px solid var(--surface-border-strong)',
                 fontSize: '11.5px',
                 fontWeight: 600,
                 cursor: 'pointer',
               }}
-              title="تعديل نص التوصية وتوثيق التعديل البشري"
+              title="تعديل كافة عناصر المبادرة وتوثيق التعديل البشري"
             >
               <Edit3 size={13} />
-              تعديل
+              <span>تعديل المبادرة</span>
             </button>
 
             <button
-              onClick={() => onUpdateStatus(initiative.id, isIgnored ? 'PendingReview' : 'Ignored')}
+              type="button"
+              onClick={() => void onUpdateStatus(initiative.id, isIgnored ? 'PendingReview' : 'Ignored')}
               style={{
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
                 gap: '4px',
                 padding: '6px 12px',
                 borderRadius: '8px',
-                backgroundColor: '#F8FAFC',
-                color: '#64748B',
-                border: '1px solid #E2E8F0',
+                backgroundColor: 'var(--surface-subtle)',
+                color: 'var(--text-muted)',
+                border: '1px solid var(--surface-border)',
                 fontSize: '11.5px',
                 fontWeight: 500,
                 cursor: 'pointer',
               }}
-              title="استبعاد التوصية من الخطة"
+              title={isIgnored ? 'استعادة التوصية' : 'استبعاد التوصية من الخطة'}
             >
               <EyeOff size={13} />
-              {isIgnored ? 'استعادة' : 'استبعاد'}
+              <span>{isIgnored ? 'استعادة' : 'استبعاد'}</span>
             </button>
           </div>
 
-          {/* Unified Adoption button */}
           <button
+            type="button"
             onClick={() => onOpenTransferModal(initiative)}
             style={{
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
               padding: '7px 14px',
-              borderRadius: '7px',
-              backgroundColor: 'var(--brand-primary)',
-              color: '#FFFFFF',
+              borderRadius: '8px',
+              backgroundColor: isAccepted ? 'var(--brand-soft)' : 'var(--brand-primary)',
+              color: isAccepted ? 'var(--brand-text)' : '#FFFFFF',
+              border: isAccepted ? '1px solid var(--brand-border)' : 'none',
               fontSize: '12px',
               fontWeight: 700,
-              border: 'none',
               cursor: 'pointer',
-              boxShadow: 'var(--brand-glow)',
+              boxShadow: isAccepted ? 'none' : 'var(--brand-glow)',
             }}
-            title="تبني المبادرة وتخصيصها كإجراء تنفيذي معتمد بالخطة"
+            title="تبني المبادرة وتخصيصها كإجراء تنفيذي بالخطة"
           >
             <Target size={14} />
-            <span>تبني وإدراج في الخطة</span>
+            <span>{isAccepted ? 'إعادة الإدراج بالخطة' : 'تبنّي وإدراج في الخطة'}</span>
             <ArrowLeft size={14} />
           </button>
         </div>
