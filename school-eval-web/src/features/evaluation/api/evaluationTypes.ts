@@ -361,6 +361,29 @@ export interface EvidenceItem {
   suggestedTemplateId?: string | null;
   isWordExtractable?: boolean;
   latestAiInspection?: AiEvidenceInspectionSummary | null;
+  aiReadiness?: AiEvidenceReadiness | null;
+}
+
+export type AiEvidenceReadinessStatus =
+  | 'ready_gemini'
+  | 'ready_fallback'
+  | 'empty_template'
+  | 'out_of_scope'
+  | 'needs_template'
+  | 'unsupported_format'
+  | 'unreadable';
+
+export interface AiEvidenceReadiness {
+  documentVersionId: number;
+  status: AiEvidenceReadinessStatus;
+  willCallGemini: boolean;
+  label: string;
+  reason: string;
+  meaningfulCharCount: number;
+  minRequiredChars: number;
+  matchedTemplateId?: string | null;
+  matchedIndicatorCode?: string | null;
+  configuredModel?: string | null;
 }
 
 export type AiComplianceStatus = 'compliant' | 'partial' | 'non_compliant' | 'unreadable';

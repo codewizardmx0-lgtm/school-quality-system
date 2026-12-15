@@ -8,6 +8,7 @@ const mockGetAiMvpScope = vi.fn();
 const mockGetEvidences = vi.fn();
 const mockInspectEvidenceAi = vi.fn();
 const mockGetEvidenceAiInspection = vi.fn();
+const mockCheckEvidenceAiReadiness = vi.fn();
 const mockDownloadEvidenceTemplate = vi.fn();
 const mockGetAiRecommendations = vi.fn();
 const mockUpdateAiRecommendationStatus = vi.fn();
@@ -19,6 +20,7 @@ vi.mock('../features/evaluation/api/evaluatorApi', () => ({
     getEvidences: (...args: unknown[]) => mockGetEvidences(...args),
     inspectEvidenceAi: (...args: unknown[]) => mockInspectEvidenceAi(...args),
     getEvidenceAiInspection: (...args: unknown[]) => mockGetEvidenceAiInspection(...args),
+    checkEvidenceAiReadiness: (...args: unknown[]) => mockCheckEvidenceAiReadiness(...args),
     downloadEvidenceTemplate: (...args: unknown[]) => mockDownloadEvidenceTemplate(...args),
     getImprovementSuggestions: vi.fn().mockResolvedValue([]),
     getDiscrepanciesAudit: vi.fn().mockResolvedValue({
@@ -45,6 +47,37 @@ describe('Slice 12 Finalized 5-Template DOCX Evidence AI Inspector UI', () => {
     vi.clearAllMocks();
 
     mockDownloadEvidenceTemplate.mockResolvedValue(undefined);
+    mockCheckEvidenceAiReadiness.mockResolvedValue({
+      documentVersionId: 55,
+      status: 'ready_gemini',
+      willCallGemini: true,
+      label: 'جاهز للفحص عبر Gemini (gemini-3.5-flash-lite)',
+      reason: 'ملف صالح بمحتوى فعلي (140 حرفاً).',
+      meaningfulCharCount: 140,
+      minRequiredChars: 35,
+      matchedTemplateId: 'STD-02-2',
+      matchedIndicatorCode: '3-1-2',
+      configuredModel: 'gemini-3.5-flash-lite',
+    });
+    mockGetEvidenceAiInspection.mockResolvedValue({
+      inspectionId: 10,
+      documentVersionId: 55,
+      documentTitle: 'تقرير ورشة التطوير المهني',
+      indicatorId: 12,
+      indicatorCode: '3-1-2',
+      indicatorName: 'خطة تدريب المعلمين وفقاً للاحتياجات التدريبية',
+      templateId: 'STD-02-2',
+      aiProvider: 'gemini-2.5-flash',
+      aiProviderLabel: 'gemini-2.5-flash',
+      complianceStatus: 'compliant',
+      complianceStatusLabel: 'مطابق للقالب والمتطلبات',
+      complianceScore: 90,
+      extractedSummary: 'تقرير ورشة متكامل يوثق الأهداف والحضور والتوصيات.',
+      matchedElements: ['بطاقة تعريف الشاهد'],
+      missingElements: [],
+      inspectedAt: '2026-12-05T12:00:00Z',
+      governanceNotice: 'فحص استشاري تمكيني (BR-AI-01) لا يغيّر درجة التقييم الرسمية أو قرار المقيّم.',
+    });
     mockUpdateAiRecommendationStatus.mockResolvedValue({
       id: 301,
       title: 'خطة المتابعة الصفية المطورة',
@@ -246,6 +279,25 @@ describe('Slice 12 Finalized 5-Template DOCX Evidence AI Inspector UI', () => {
 
     expect(screen.getByText(/نسبة التطابق الاسترشادية: 90%/)).toBeInTheDocument();
     expect(screen.getByText('تقرير ورشة متكامل يوثق الأهداف والحضور والتوصيات.')).toBeInTheDocument();
+
+    // التحقق من دليل الحالات، إخفاء القائمة المنسدلة عند الربط التلقائي، وزر فحص الجاهزية، وتبديل عرض/إخفاء النتيجة الموضعي
+    expect(screen.getByText(/مطابق تلقائياً: STD-02-2/)).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: /اختيار القالب للشاهد/ })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /فحص الجاهزية/ }));
+    await waitFor(() => {
+      expect(mockCheckEvidenceAiReadiness).toHaveBeenCalledWith(55, 'STD-02-2');
+    });
+    expect(screen.getByText(/جاهز للفحص عبر Gemini/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /إخفاء النتيجة/ }));
+    expect(screen.queryByText('تقرير ورشة متكامل يوثق الأهداف والحضور والتوصيات.')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /عرض النتيجة/ }));
+    await waitFor(() => {
+      expect(mockGetEvidenceAiInspection).toHaveBeenCalledWith(55);
+      expect(screen.getByText('تقرير ورشة متكامل يوثق الأهداف والحضور والتوصيات.')).toBeInTheDocument();
+    });
   });
 
   it('shows friendly Word-only notice when attempting to inspect PDF without calling AI backend', async () => {

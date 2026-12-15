@@ -51,6 +51,7 @@ Route::prefix('ai')->group(function () {
     Route::get('/mvp-scope', [AiInspectionController::class, 'mvpScope'])->middleware('permission:evaluations.view')->name('api.v1.ai.mvp-scope');
     Route::post('/evidences/{versionId}/inspect', [AiInspectionController::class, 'inspectEvidence'])->middleware('permission:ai.use')->name('api.v1.ai.evidences.inspect');
     Route::get('/evidences/{versionId}/inspection', [AiInspectionController::class, 'showEvidenceInspection'])->middleware('permission:evaluations.view')->name('api.v1.ai.evidences.inspection.show');
+    Route::get('/evidences/{versionId}/readiness', [AiInspectionController::class, 'checkReadiness'])->middleware('permission:evaluations.view')->name('api.v1.ai.evidences.readiness');
     Route::post('/analyses', [EvaluatorImprovementController::class, 'triggerAiAnalysis'])->middleware('permission:ai.use')->name('api.v1.ai.analyses.store');
     Route::get('/analyses/{id}/recommendations', [EvaluatorImprovementController::class, 'getAiRecommendations'])->middleware('permission:evaluations.view,plans.view')->name('api.v1.ai.analyses.recommendations');
     Route::patch('/recommendations/{id}', [EvaluatorImprovementController::class, 'updateAiRecommendation'])->middleware('permission:ai.use,plans.manage')->name('api.v1.ai.recommendations.update');

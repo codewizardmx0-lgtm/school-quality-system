@@ -4,6 +4,7 @@ import { extractApiErrorMessage } from '../../../api/apiTypes';
 import { CORE_INDICATOR_TEMPLATE_MAP } from '../data/evidenceTemplates';
 import type {
   AiEvidenceInspectionResult,
+  AiEvidenceReadiness,
   AiMvpScopeResponse,
   EvidenceItem,
 } from '../api/evaluationTypes';
@@ -60,6 +61,8 @@ export function useEvidenceAiInspector(
   const [mvpScope, setMvpScope] = useState<AiMvpScopeResponse | null>(null);
   const [selectedInspection, setSelectedInspection] = useState<AiEvidenceInspectionResult | null>(null);
   const [inspectingVersionId, setInspectingVersionId] = useState<number | null>(null);
+  const [loadingVersionId, setLoadingVersionId] = useState<number | null>(null);
+  const [checkingReadinessId, setCheckingReadinessId] = useState<number | null>(null);
   const [isLoadingInspection, setIsLoadingInspection] = useState<boolean>(false);
   const [inspectError, setInspectError] = useState<string | null>(null);
 
@@ -79,19 +82,47 @@ export function useEvidenceAiInspector(
   }, []);
 
   const loadInspection = useCallback(async (versionId: number) => {
+    setLoadingVersionId(versionId);
     setIsLoadingInspection(true);
     setInspectError(null);
     try {
       const res = await evaluatorApi.getEvidenceAiInspection(versionId);
+      if (!res) {
+        setInspectError('لا توجد نتيجة فحص محفوظة لهذه النسخة بعد.');
+        onInspectValidationError?.('لا توجد نتيجة فحص محفوظة لهذه النسخة بعد.');
+        return null;
+      }
       setSelectedInspection(res);
       return res;
     } catch (err: unknown) {
-      setInspectError(extractApiErrorMessage(err, 'تعذر تحميل نتيجة فحص الشاهد.'));
+      const msg = extractApiErrorMessage(err, 'تعذر تحميل نتيجة فحص الشاهد.');
+      setInspectError(msg);
+      onInspectValidationError?.(msg);
       return null;
     } finally {
+      setLoadingVersionId(null);
       setIsLoadingInspection(false);
     }
-  }, []);
+  }, [onInspectValidationError]);
+
+  const checkReadiness = useCallback(
+    async (evidence: EvidenceItem, templateId?: string): Promise<AiEvidenceReadiness | null> => {
+      setCheckingReadinessId(evidence.id);
+      setInspectError(null);
+      try {
+        const res = await evaluatorApi.checkEvidenceAiReadiness(evidence.id, templateId);
+        return res;
+      } catch (err: unknown) {
+        const msg = extractApiErrorMessage(err, 'تعذر فحص جاهزية الشاهد.');
+        setInspectError(msg);
+        onInspectValidationError?.(msg);
+        return null;
+      } finally {
+        setCheckingReadinessId(null);
+      }
+    },
+    [onInspectValidationError]
+  );
 
   const inFlightVersionRef = useRef<number | null>(null);
 
@@ -137,10 +168,13 @@ export function useEvidenceAiInspector(
     selectedInspection,
     setSelectedInspection,
     inspectingVersionId,
+    loadingVersionId,
+    checkingReadinessId,
     isLoadingInspection,
     inspectError,
     setInspectError,
     loadInspection,
+    checkReadiness,
     requestInspect,
   };
 }

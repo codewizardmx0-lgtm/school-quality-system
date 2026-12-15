@@ -17,6 +17,7 @@ import type {
   AiRecommendationsResponse,
   AiRecommendationStatus,
   AiRecommendationUpdatePayload,
+  AiEvidenceReadiness,
   ImprovementPlanData,
   ImprovementPlanListItem,
   ImprovementPlanAction,
@@ -1145,6 +1146,17 @@ export const evaluatorApi = {
   async getEvidenceAiInspection(versionId: number): Promise<AiEvidenceInspectionResult | null> {
     const response = await get<AiEvidenceInspectionResult | null>(`/ai/evidences/${versionId}/inspection`);
     return response.data ?? null;
+  },
+
+  /**
+   * 39b. GET /api/v1/ai/evidences/{versionId}/readiness
+   * Pre-check whether an evidence version will trigger Gemini, Empty Guard, or Out-of-Scope
+   */
+  async checkEvidenceAiReadiness(versionId: number, templateId?: string): Promise<AiEvidenceReadiness> {
+    const response = await get<AiEvidenceReadiness>(`/ai/evidences/${versionId}/readiness`, {
+      params: templateId ? { templateId } : undefined,
+    });
+    return response.data!;
   },
 
   /**

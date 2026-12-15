@@ -129,7 +129,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
 
   const scrollToInitiatives = () => {
     const el = document.getElementById('ai-initiatives-section');
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   };
 
   return (

@@ -1032,4 +1032,139 @@ class Slice12AiMvpFeatureTest extends TestCase
         $this->assertStringContainsString('العنوان', (string) $rec2->human_modifications);
         $this->assertStringContainsString('مؤشر قياس الأثر', (string) $rec2->human_modifications);
     }
+
+    public function test_all_five_official_templates_generation_readiness_and_empty_guard(): void
+    {
+        config()->set('services.ai.provider', 'gemini');
+        config()->set('services.ai.gemini.api_key', 'AIzaTestKeyForFiveTemplates');
+        config()->set('services.ai.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta');
+        config()->set('services.ai.gemini.model', 'gemini-3.5-flash-lite');
+
+        $docxService = app(\App\Services\AI\DocxTemplateService::class);
+        $templatePairs = [
+            'STD-01-1' => '2-1-1',
+            'STD-02-2' => '3-1-2',
+            'STD-07-2' => '1-2-7',
+            'STD-05-3' => '4-2-5',
+            'STD-06-1' => '1-6',
+        ];
+
+        Sanctum::actingAs($this->evaluator);
+
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [[
+                    'content' => [
+                        'parts' => [[
+                            'text' => json_encode([
+                                'extracted_summary' => 'وثيقة رسمية مكتملة الأركان ومطابقة لمتطلبات القالب المعتمد.',
+                                'compliance_status' => 'compliant',
+                                'compliance_score'  => 90,
+                                'matched_elements'  => ['بطاقة التعريف', 'البيانات الميدانية الفعلية', 'التوثيق'],
+                                'missing_elements'  => [],
+                            ], JSON_UNESCAPED_UNICODE),
+                        ]],
+                    ],
+                ]],
+            ], 200),
+        ]);
+
+        foreach ($templatePairs as $tplCode => $indCode) {
+            $indicator = $this->findIndicatorByCode($indCode);
+            $stdPrefix = substr($tplCode, 0, 6);
+            $mdPath = base_path("../docs/evidence_templates/{$stdPrefix}/{$tplCode}/TEMPLATE.md");
+            $rawMd = is_file($mdPath) ? (string) file_get_contents($mdPath) : "# قالب {$tplCode}\n";
+
+            // 1. اختبار فحص جاهزية القالب الفارغ (بدون تعبئة) -> empty_template و willCallGemini = false
+            $emptyTemp = $docxService->generateDocxFromMarkdown($tplCode, $rawMd, ['schoolName' => 'مدرسة الاختبار']);
+            $emptyRel = "test_slice12/{$tplCode}_empty.docx";
+            Storage::disk('local')->put($emptyRel, (string) file_get_contents($emptyTemp));
+            @unlink($emptyTemp);
+
+            $emptyDoc = SchoolDocument::create([
+                'school_id'          => $this->school->school_id,
+                'title'              => "قالب فارغ {$tplCode}",
+                'document_type'      => 'plan',
+                'created_by_user_id' => $this->evaluator->user_id,
+            ]);
+            $emptyVer = DocumentVersion::create([
+                'school_id'          => $this->school->school_id,
+                'school_document_id' => $emptyDoc->id,
+                'version_no'         => 1,
+                'is_current'         => true,
+                'file_name'          => "{$tplCode}_empty.docx",
+                'storage_uri'        => $emptyRel,
+                'file_size'          => 1024,
+                'mime_type'          => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            ]);
+            EvidenceLink::create([
+                'evaluation_id'       => $this->evaluation->evaluation_id,
+                'indicator_id'        => $indicator->indicator_id,
+                'document_version_id' => $emptyVer->id,
+                'school_id'           => $this->school->school_id,
+                'justification'       => 'اختبار قالب فارغ',
+                'status'              => 'completed',
+            ]);
+
+            $emptyReadiness = $this->getJson("/api/v1/ai/evidences/{$emptyVer->id}/readiness");
+            $emptyReadiness->assertStatus(200)
+                ->assertJsonPath('data.status', 'empty_template')
+                ->assertJsonPath('data.willCallGemini', false)
+                ->assertJsonPath('data.matchedTemplateId', $tplCode)
+                ->assertJsonPath('data.matchedIndicatorCode', $indCode);
+
+            // 2. اختبار القالب المعبأ بمحتوى ميداني -> ready_gemini ثم الفحص بنجاح 201
+            $filledMd = $rawMd . "\n\n## التنفيذ الفعلي\n"
+                . "| 1 | تطبيق البرنامج التنفيذي الميداني للمؤشر {$indCode} | توثيق كامل الإجراءات والزيارات الميدانية واللجان المدرسية خلال الفصل الدراسي | مكتمل ومعتمد |\n";
+            $filledTemp = $docxService->generateDocxFromMarkdown($tplCode, $filledMd, ['schoolName' => 'مدرسة الاختبار']);
+            $filledRel = "test_slice12/{$tplCode}_filled.docx";
+            Storage::disk('local')->put($filledRel, (string) file_get_contents($filledTemp));
+            @unlink($filledTemp);
+
+            $filledDoc = SchoolDocument::create([
+                'school_id'          => $this->school->school_id,
+                'title'              => "شاهد معبأ {$tplCode}",
+                'document_type'      => 'plan',
+                'created_by_user_id' => $this->evaluator->user_id,
+            ]);
+            $filledVer = DocumentVersion::create([
+                'school_id'          => $this->school->school_id,
+                'school_document_id' => $filledDoc->id,
+                'version_no'         => 1,
+                'is_current'         => true,
+                'file_name'          => "{$tplCode}_filled.docx",
+                'storage_uri'        => $filledRel,
+                'file_size'          => 2048,
+                'mime_type'          => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            ]);
+            EvidenceLink::create([
+                'evaluation_id'       => $this->evaluation->evaluation_id,
+                'indicator_id'        => $indicator->indicator_id,
+                'document_version_id' => $filledVer->id,
+                'school_id'           => $this->school->school_id,
+                'justification'       => 'اختبار شاهد معبأ',
+                'status'              => 'completed',
+            ]);
+
+            $filledReadiness = $this->getJson("/api/v1/ai/evidences/{$filledVer->id}/readiness");
+            $filledReadiness->assertStatus(200)
+                ->assertJsonPath('data.status', 'ready_gemini')
+                ->assertJsonPath('data.willCallGemini', true)
+                ->assertJsonPath('data.matchedTemplateId', $tplCode)
+                ->assertJsonPath('data.matchedIndicatorCode', $indCode);
+            $this->assertGreaterThanOrEqual(35, (int) $filledReadiness->json('data.meaningfulCharCount'));
+
+            $inspectRes = $this->postJson("/api/v1/ai/evidences/{$filledVer->id}/inspect");
+            $inspectRes->assertStatus(201)
+                ->assertJsonPath('data.templateId', $tplCode)
+                ->assertJsonPath('data.indicatorCode', $indCode)
+                ->assertJsonPath('data.complianceScore', 90);
+        }
+
+        // التحقق من تضمين aiReadiness في GET /api/v1/evidences
+        $listRes = $this->getJson('/api/v1/evidences');
+        $listRes->assertStatus(200);
+        $firstItem = collect($listRes->json('data.evidences'))->first();
+        $this->assertArrayHasKey('aiReadiness', $firstItem);
+    }
 }
