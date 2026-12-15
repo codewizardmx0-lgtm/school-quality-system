@@ -35,7 +35,8 @@ class EvidenceAiInspectorService
         DocumentVersion $version,
         User $actor,
         ?Indicator $indicator = null,
-        ?string $requestedTemplateId = null
+        ?string $requestedTemplateId = null,
+        bool $force = false
     ): AiEvidenceInspection {
         $version->loadMissing(['document.creator', 'school', 'evidenceLinks.indicator']);
 
@@ -68,6 +69,16 @@ class EvidenceAiInspectorService
         }
 
         $context = $this->templateResolver->resolveContext($indicator, $requestedTemplate);
+        $gatewayStatus = $this->gateway->getStatusSummary();
+        $stateHash = $this->computeInspectionStateHash($version, $context, $gatewayStatus, $extracted['text'] ?? '');
+
+        if (!$force) {
+            $cached = $this->findCachedInspection($version, $context, $stateHash);
+            if ($cached !== null) {
+                return $cached;
+            }
+        }
+
         $school = $version->school ?? School::find($version->school_id);
 
         // توسيع قائمة الأسماء المحجوبة لتشمل جميع منسوبي المدرسة (المقيّم + مدير المدرسة + منشئ الوثيقة)
@@ -104,6 +115,9 @@ class EvidenceAiInspectorService
                     'templateId'          => $context['templateId'],
                     'emptyTemplateGuard'  => true,
                     'meaningfulCharCount' => $cleaned['meaningfulCharCount'],
+                    'stateHash'           => $stateHash,
+                    'latency_ms'          => 0,
+                    'fallback_reason'     => 'empty_template_guard',
                 ],
                 'inspected_at'         => now(),
             ]);
@@ -132,6 +146,8 @@ class EvidenceAiInspectorService
             $aiResult = $this->gateway->generateStructuredJson($prompt);
         }
 
+        $diagnostics = $this->gateway->getLastCallDiagnostics();
+
         if ($aiResult !== null) {
             $normalized = $this->normalizeAiPayload($aiResult['data']);
             $provider = $aiResult['provider'];
@@ -140,6 +156,9 @@ class EvidenceAiInspectorService
                 'templateId'          => $context['templateId'],
                 'scope'               => 'five-templates-docx',
                 'meaningfulCharCount' => $cleaned['meaningfulCharCount'],
+                'stateHash'           => $stateHash,
+                'latency_ms'          => $diagnostics['latency_ms'] ?? ($aiResult['meta']['latency_ms'] ?? 0),
+                'fallback_reason'     => null,
             ]);
         } else {
             $normalized = $this->buildDeterministicFallback(
@@ -157,6 +176,9 @@ class EvidenceAiInspectorService
                 'templateId'          => $context['templateId'],
                 'scope'               => 'five-templates-docx',
                 'meaningfulCharCount' => $cleaned['meaningfulCharCount'],
+                'stateHash'           => $stateHash,
+                'latency_ms'          => $diagnostics['latency_ms'] ?? 0,
+                'fallback_reason'     => $diagnostics['fallback_reason'] ?? 'deterministic_fallback',
             ];
         }
 
@@ -215,6 +237,8 @@ class EvidenceAiInspectorService
             ])->values()->all()
             : [];
 
+        $diagnosticsMeta = $inspection->raw_response_meta ?? [];
+
         return [
             'inspectionId'          => (int) $inspection->inspection_id,
             'documentVersionId'     => (int) $inspection->document_version_id,
@@ -234,8 +258,71 @@ class EvidenceAiInspectorService
             'matchedElements'       => $inspection->matched_elements ?? [],
             'missingElements'       => $inspection->missing_elements ?? [],
             'inspectedAt'           => $inspection->inspected_at?->toIso8601String(),
+            'latencyMs'             => isset($diagnosticsMeta['latency_ms']) ? (int) $diagnosticsMeta['latency_ms'] : null,
+            'fallbackReason'        => $diagnosticsMeta['fallback_reason'] ?? null,
+            'cached'                => !empty($diagnosticsMeta['cacheHit']),
             'governanceNotice'      => 'فحص استشاري تمكيني (BR-AI-01) لا يغيّر درجة التقييم الرسمية أو قرار المقيّم.',
         ];
+    }
+
+    /**
+     * @param  array<string, mixed> $context
+     * @param  array<string, mixed> $gatewayStatus
+     */
+    private function computeInspectionStateHash(
+        DocumentVersion $version,
+        array $context,
+        array $gatewayStatus,
+        string $rawText
+    ): string {
+        return hash('sha256', (string) json_encode([
+            'documentVersionId' => (int) $version->id,
+            'fileSignature'     => (string) ($version->file_hash ?? ($version->storage_uri . '|' . $version->file_size)),
+            'textHash'          => sha1($rawText),
+            'indicatorId'       => $context['indicatorId'],
+            'templateId'        => $context['templateId'],
+            'configuredDriver'  => $gatewayStatus['configuredDriver'] ?? 'gemini',
+            'activeModel'       => $gatewayStatus['activeModel'] ?? 'deterministic-fallback',
+            'hasLiveKey'        => (bool) ($gatewayStatus['hasLiveKey'] ?? false),
+        ]));
+    }
+
+    /**
+     * استرجاع نتيجة فحص مخزنة مسبقاً تطابق بصمة الحالة الحالية (عدا أخطاء الشبكة/الحصة المؤقتة).
+     *
+     * @param  array<string, mixed> $context
+     */
+    private function findCachedInspection(
+        DocumentVersion $version,
+        array $context,
+        string $stateHash
+    ): ?AiEvidenceInspection {
+        $latest = AiEvidenceInspection::query()
+            ->where('school_id', (int) $version->school_id)
+            ->where('document_version_id', (int) $version->id)
+            ->where('template_id', $context['templateId'])
+            ->when($context['indicatorId'] !== null, fn ($q) => $q->where('indicator_id', $context['indicatorId']))
+            ->orderByDesc('inspection_id')
+            ->first();
+
+        if (!$latest) {
+            return null;
+        }
+
+        $meta = $latest->raw_response_meta ?? [];
+        if (($meta['stateHash'] ?? null) !== $stateHash) {
+            return null;
+        }
+
+        $reason = $meta['fallback_reason'] ?? null;
+        if (in_array($reason, ['quota_429', 'network_or_timeout', 'invalid_json'], true)) {
+            return null;
+        }
+
+        $meta['cacheHit'] = true;
+        $latest->raw_response_meta = $meta;
+
+        return $latest;
     }
 
     private function resolveIndicatorFromContext(DocumentVersion $version, ?string $requestedTemplate): ?Indicator
@@ -271,6 +358,139 @@ class EvidenceAiInspectorService
         return 'الفحص الذكي مضبوط حالياً على القوالب الخمسة المعتمدة ومؤشراتها: '
             . 'STD-01-1 (2-1-1)، STD-02-2 (3-1-2)، STD-07-2 (1-2-7)، STD-05-3 (4-2-5)، STD-06-1 (1-6). '
             . 'يرجى اختيار القالب المناسب أو ربط الشاهد بأحد هذه المؤشرات.';
+    }
+
+    /**
+     * فحص جاهزية نسخة الشاهد قبل التشغيل الفعلي (بدون استدعاء Gemini وبدون إنشاء سجل فحص):
+     * يوضّح للمستخدم إن كان الشاهد سيُرسل إلى Gemini أم سيُعالج عبر حارس القالب الفارغ أم خارج النطاق.
+     *
+     * @return array<string, mixed>
+     */
+    public function assessReadiness(DocumentVersion $version, ?string $requestedTemplateId = null): array
+    {
+        $version->loadMissing(['document', 'evidenceLinks.indicator']);
+        $minRequired = TemplateBoilerplateCleaner::MIN_MEANINGFUL_CHARS;
+        $gatewayStatus = $this->gateway->getStatusSummary();
+        $activeModel = (string) ($gatewayStatus['activeModel'] ?? 'gemini-2.5-flash');
+
+        $extracted = $this->textExtractor->extract($version);
+        if (empty($extracted['supportedFormat'])) {
+            return [
+                'documentVersionId'    => (int) $version->id,
+                'status'               => 'unsupported_format',
+                'willCallGemini'       => false,
+                'label'                => 'صيغة غير مدعومة (.docx فقط)',
+                'reason'               => $extracted['note'] ?: AiTextExtractor::UNSUPPORTED_FORMAT_MESSAGE,
+                'meaningfulCharCount'  => 0,
+                'minRequiredChars'     => $minRequired,
+                'matchedTemplateId'    => null,
+                'matchedIndicatorCode' => null,
+                'configuredModel'      => $activeModel,
+            ];
+        }
+
+        if (empty($extracted['readable'])) {
+            return [
+                'documentVersionId'    => (int) $version->id,
+                'status'               => 'unreadable',
+                'willCallGemini'       => false,
+                'label'                => 'ملف غير قابل للاستخلاص',
+                'reason'               => $extracted['note'] ?: 'تعذرت قراءة النص من ملف Word؛ تأكد من سلامة الملف.',
+                'meaningfulCharCount'  => 0,
+                'minRequiredChars'     => $minRequired,
+                'matchedTemplateId'    => null,
+                'matchedIndicatorCode' => null,
+                'configuredModel'      => $activeModel,
+            ];
+        }
+
+        $cleaner = $this->boilerplateCleaner ?? app(TemplateBoilerplateCleaner::class);
+        $cleaned = $cleaner->clean((string) ($extracted['text'] ?? ''));
+
+        // تحديد القالب/المؤشر المتوافق من السياق أو اختيار المستخدم
+        $requestedTemplate = $requestedTemplateId !== null && trim($requestedTemplateId) !== ''
+            ? strtoupper(trim($requestedTemplateId))
+            : null;
+        $matchedIndicator = null;
+        $matchedTemplate = null;
+
+        if ($requestedTemplate !== null && $this->templateResolver->isSupportedTemplateCode($requestedTemplate)) {
+            $matchedTemplate = $requestedTemplate;
+            $matchedLink = $version->evidenceLinks->first(
+                fn ($l) => $l->indicator && $this->templateResolver->resolveTemplateIdForIndicator($l->indicator) === $requestedTemplate
+            );
+            $matchedIndicator = $matchedLink?->indicator;
+        } else {
+            $linkedEligible = $version->evidenceLinks->first(
+                fn ($l) => $l->indicator && $this->templateResolver->isWithinCurrentPilot($l->indicator)
+            );
+            if ($linkedEligible?->indicator) {
+                $matchedIndicator = $linkedEligible->indicator;
+                $matchedTemplate = $this->templateResolver->resolveTemplateIdForIndicator($matchedIndicator);
+            }
+        }
+
+        // إذا كان غير مربوط ولم يُحدَّد قالب، نسمح بالاستنتاج التلقائي من اسم الملف إن احتوى رمز القالب
+        if ($matchedTemplate === null && $version->evidenceLinks->isEmpty()) {
+            $hay = (string) (($version->file_name ?? '') . ' ' . ($version->document?->title ?? ''));
+            if (preg_match('/\b(STD-(?:01-1|02-2|07-2|05-3|06-1))\b/i', $hay, $m)) {
+                $matchedTemplate = strtoupper($m[1]);
+            }
+        }
+
+        if ($cleaned['isEmptyTemplate']) {
+            return [
+                'documentVersionId'    => (int) $version->id,
+                'status'               => 'empty_template',
+                'willCallGemini'       => false,
+                'label'                => 'قالب فارغ — سيعمل حارس القالب المحلي',
+                'reason'               => "المحتوى الفعلي المرصود ({$cleaned['meaningfulCharCount']} من {$minRequired} حرفاً مطلوباً) بعد تجريد الإرشادات وصفوف [مثال]؛ لن يُرسل لـ Gemini لتجنب الهدر.",
+                'meaningfulCharCount'  => (int) $cleaned['meaningfulCharCount'],
+                'minRequiredChars'     => $minRequired,
+                'matchedTemplateId'    => $matchedTemplate,
+                'matchedIndicatorCode' => $matchedIndicator?->code,
+                'configuredModel'      => $activeModel,
+            ];
+        }
+
+        if ($matchedTemplate === null) {
+            return [
+                'documentVersionId'    => (int) $version->id,
+                'status'               => $version->evidenceLinks->isEmpty() ? 'needs_template' : 'out_of_scope',
+                'willCallGemini'       => false,
+                'label'                => $version->evidenceLinks->isEmpty()
+                    ? 'اختر قالباً من القائمة للمطابقة'
+                    : 'خارج نطاق القوالب الخمسة المعتمدة',
+                'reason'               => $version->evidenceLinks->isEmpty()
+                    ? "تم رصد {$cleaned['meaningfulCharCount']} حرفاً فعلياً، والشاهد غير مربوط بمؤشر بعد؛ اختر القالب المناسب لتحديد معايير الفحص."
+                    : 'هذا الشاهد مربوط بمؤشر خارج القوالب الخمسة المدعومة حالياً (2-1-1، 3-1-2، 1-2-7، 4-2-5، 1-6).',
+                'meaningfulCharCount'  => (int) $cleaned['meaningfulCharCount'],
+                'minRequiredChars'     => $minRequired,
+                'matchedTemplateId'    => null,
+                'matchedIndicatorCode' => $version->evidenceLinks->first()?->indicator?->code,
+                'configuredModel'      => $activeModel,
+            ];
+        }
+
+        $context = $this->templateResolver->resolveContext($matchedIndicator, $matchedTemplate);
+        $hasLiveKey = !empty($gatewayStatus['hasLiveKey']) && ($gatewayStatus['configuredDriver'] ?? 'gemini') !== 'fallback';
+
+        return [
+            'documentVersionId'    => (int) $version->id,
+            'status'               => $hasLiveKey ? 'ready_gemini' : 'ready_fallback',
+            'willCallGemini'       => $hasLiveKey,
+            'label'                => $hasLiveKey
+                ? "جاهز للفحص عبر Gemini ({$activeModel})"
+                : 'جاهز (الوضع المحلي الاحتياطي)',
+            'reason'               => $hasLiveKey
+                ? "ملف صالح بمحتوى فعلي ({$cleaned['meaningfulCharCount']} حرفاً) ومطابق للقالب {$context['templateId']} (مؤشر {$context['indicatorCode']})؛ سيُرسل للفحص عبر Gemini."
+                : "المحتوى الفعلي كافٍ ({$cleaned['meaningfulCharCount']} حرفاً) لكن مزود Gemini السحابي غير مفعّل في البيئة الحالية.",
+            'meaningfulCharCount'  => (int) $cleaned['meaningfulCharCount'],
+            'minRequiredChars'     => $minRequired,
+            'matchedTemplateId'    => $context['templateId'],
+            'matchedIndicatorCode' => $context['indicatorCode'],
+            'configuredModel'      => $activeModel,
+        ];
     }
 
     private function buildInspectionPrompt(

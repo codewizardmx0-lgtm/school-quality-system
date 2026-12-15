@@ -41,7 +41,8 @@ class EvaluatorImprovementController extends Controller
 
         $payload = $gapAnalysisService->runForEvaluation(
             $evaluation,
-            (int) ($user?->user_id ?? 1)
+            (int) ($user?->user_id ?? 1),
+            (bool) $request->boolean('force', false)
         );
 
         return ApiResponse::created(
@@ -109,13 +110,19 @@ class EvaluatorImprovementController extends Controller
 
     /**
      * PATCH /api/v1/ai/recommendations/{id}
-     * Update recommendation review status
+     * Update recommendation review status and optional full human modifications (FR-AI-03 / BR-AI-02)
      */
     public function updateAiRecommendation(Request $request, int $id): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'status'             => 'required|in:PendingReview,Accepted,Modified,Ignored',
-            'humanModifications' => 'nullable|string',
+            'status'              => 'required|in:PendingReview,Accepted,Modified,Ignored',
+            'title'               => 'nullable|string|max:200',
+            'description'         => 'nullable|string|max:2000',
+            'impactMetric'        => 'nullable|string|max:500',
+            'impact_metric'       => 'nullable|string|max:500',
+            'priority'            => 'nullable|in:High,Medium,Low',
+            'humanModifications'  => 'nullable|string|max:2000',
+            'human_modifications' => 'nullable|string|max:2000',
         ]);
 
         if ($validator->fails()) {
@@ -132,16 +139,70 @@ class EvaluatorImprovementController extends Controller
             return ApiResponse::notFound('التوصية المطلوبة غير موجودة.');
         }
 
-        $rec->status = $request->input('status');
-        if ($request->filled('humanModifications')) {
-            $rec->human_modifications = $request->input('humanModifications');
+        $changedFields = [];
+
+        if ($request->filled('title')) {
+            $newTitle = trim((string) $request->input('title'));
+            if ($newTitle !== '' && $newTitle !== $rec->title) {
+                $rec->title = $newTitle;
+                $changedFields[] = 'العنوان';
+            }
         }
+
+        if ($request->filled('priority')) {
+            $newPriority = (string) $request->input('priority');
+            if ($newPriority !== $rec->priority) {
+                $rec->priority = $newPriority;
+                $changedFields[] = 'الأولوية';
+            }
+        }
+
+        $hasDesc = $request->has('description') && $request->input('description') !== null;
+        $hasImpact = $request->has('impactMetric') || $request->has('impact_metric');
+        if ($hasDesc || $hasImpact) {
+            $existingParts = explode('| مؤشر قياس الأثر:', (string) $rec->description, 2);
+            $existingBase = trim($existingParts[0] ?? '');
+            $existingImpact = trim($existingParts[1] ?? '');
+
+            $baseDesc = $hasDesc
+                ? trim((string) explode('| مؤشر قياس الأثر:', (string) $request->input('description'), 2)[0])
+                : $existingBase;
+            $impactMetric = $hasImpact
+                ? trim((string) ($request->input('impactMetric') ?? $request->input('impact_metric') ?? ''))
+                : $existingImpact;
+
+            $composedDescription = $impactMetric !== ''
+                ? ($baseDesc !== '' ? "{$baseDesc} | مؤشر قياس الأثر: {$impactMetric}" : "مؤشر قياس الأثر: {$impactMetric}")
+                : $baseDesc;
+
+            if ($composedDescription !== '' && $composedDescription !== $rec->description) {
+                $rec->description = $composedDescription;
+                if ($hasDesc) {
+                    $changedFields[] = 'الوصف الإجرائي';
+                }
+                if ($hasImpact) {
+                    $changedFields[] = 'مؤشر قياس الأثر';
+                }
+            }
+        }
+
+        $humanMods = $request->input('humanModifications') ?? $request->input('human_modifications');
+        if ($humanMods !== null && trim((string) $humanMods) !== '') {
+            $rec->human_modifications = trim((string) $humanMods);
+        } elseif (!empty($changedFields)) {
+            $rec->human_modifications = 'تعديل بشري على: ' . implode('، ', array_unique($changedFields));
+        }
+
+        $rec->status = $request->input('status');
         $rec->save();
 
         return ApiResponse::success([
-            'id'                 => $id,
-            'status'             => $request->input('status'),
-            'humanModifications' => $request->input('humanModifications'),
+            'id'                 => (int) $rec->recommendation_id,
+            'title'              => $rec->title,
+            'description'        => $rec->description,
+            'priority'           => $rec->priority,
+            'status'             => $rec->status,
+            'humanModifications' => $rec->human_modifications,
         ], 'تم تحديث حالة التوصية بنجاح');
     }
 

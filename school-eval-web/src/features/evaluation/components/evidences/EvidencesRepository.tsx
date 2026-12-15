@@ -854,7 +854,13 @@ export const EvidencesRepository: React.FC<EvidencesRepositoryProps> = ({
         readOnly={effectiveReadOnly}
         onReInspect={
           aiInspectEvidence && !effectiveReadOnly
-            ? () => void requestInspect(aiInspectEvidence, resolveEvidenceTemplateId(aiInspectEvidence) ?? undefined)
+            ? () =>
+                void requestInspect(
+                  aiInspectEvidence,
+                  resolveEvidenceTemplateId(aiInspectEvidence) ?? undefined,
+                  undefined,
+                  Boolean(selectedInspection)
+                )
             : undefined
         }
         onClose={() => {

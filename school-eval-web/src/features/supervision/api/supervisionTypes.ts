@@ -278,6 +278,14 @@ export interface SupervisionVaultDocument {
   mimeType: string;
   downloadUrl: string | null;
   previewUrl: string | null;
+  latestAiInspection?: {
+    inspectionId: number;
+    complianceStatus: string;
+    complianceScore: number;
+    aiProvider: string;
+    templateId?: string | null;
+    inspectedAt?: string | null;
+  } | null;
 }
 
 export interface SupervisionVaultStats {

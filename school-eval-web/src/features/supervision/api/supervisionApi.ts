@@ -25,6 +25,7 @@ import type {
   CentralAnalyticsParams,
   HistoricalComparisonData,
 } from './supervisionTypes';
+import type { AiEvidenceInspectionResult } from '../../evaluation/api/evaluationTypes';
 
 /** استخلاص مصفوفة من استجابة مباشرة أو مغلفة بـ data */
 function unwrapArray<T>(raw: unknown): T[] {
@@ -638,5 +639,14 @@ export const supervisionApi = {
     const blob = await fetchDocumentVersionBlob(versionIdOrUrl, 'application/pdf');
     const url = window.URL.createObjectURL(blob);
     window.open(url, '_blank');
+  },
+
+  /**
+   * 17. استعراض أحدث نتيجة فحص ذكي محفوظة لشاهد في خزانة المدرسة (للقراءة فقط)
+   * GET /api/v1/ai/evidences/{versionId}/inspection
+   */
+  async getEvidenceAiInspection(versionId: number): Promise<AiEvidenceInspectionResult | null> {
+    const response = await get<AiEvidenceInspectionResult | null>(`/ai/evidences/${versionId}/inspection`);
+    return response.data ?? null;
   },
 };

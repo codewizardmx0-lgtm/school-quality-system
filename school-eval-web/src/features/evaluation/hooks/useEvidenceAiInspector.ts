@@ -1,9 +1,10 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { evaluatorApi } from '../api/evaluatorApi';
 import { extractApiErrorMessage } from '../../../api/apiTypes';
 import { CORE_INDICATOR_TEMPLATE_MAP } from '../data/evidenceTemplates';
 import type {
   AiEvidenceInspectionResult,
+  AiEvidenceReadiness,
   AiMvpScopeResponse,
   EvidenceItem,
 } from '../api/evaluationTypes';
@@ -60,6 +61,8 @@ export function useEvidenceAiInspector(
   const [mvpScope, setMvpScope] = useState<AiMvpScopeResponse | null>(null);
   const [selectedInspection, setSelectedInspection] = useState<AiEvidenceInspectionResult | null>(null);
   const [inspectingVersionId, setInspectingVersionId] = useState<number | null>(null);
+  const [loadingVersionId, setLoadingVersionId] = useState<number | null>(null);
+  const [checkingReadinessId, setCheckingReadinessId] = useState<number | null>(null);
   const [isLoadingInspection, setIsLoadingInspection] = useState<boolean>(false);
   const [inspectError, setInspectError] = useState<string | null>(null);
 
@@ -79,22 +82,55 @@ export function useEvidenceAiInspector(
   }, []);
 
   const loadInspection = useCallback(async (versionId: number) => {
+    setLoadingVersionId(versionId);
     setIsLoadingInspection(true);
     setInspectError(null);
     try {
       const res = await evaluatorApi.getEvidenceAiInspection(versionId);
+      if (!res) {
+        setInspectError('لا توجد نتيجة فحص محفوظة لهذه النسخة بعد.');
+        onInspectValidationError?.('لا توجد نتيجة فحص محفوظة لهذه النسخة بعد.');
+        return null;
+      }
       setSelectedInspection(res);
       return res;
     } catch (err: unknown) {
-      setInspectError(extractApiErrorMessage(err, 'تعذر تحميل نتيجة فحص الشاهد.'));
+      const msg = extractApiErrorMessage(err, 'تعذر تحميل نتيجة فحص الشاهد.');
+      setInspectError(msg);
+      onInspectValidationError?.(msg);
       return null;
     } finally {
+      setLoadingVersionId(null);
       setIsLoadingInspection(false);
     }
-  }, []);
+  }, [onInspectValidationError]);
+
+  const checkReadiness = useCallback(
+    async (evidence: EvidenceItem, templateId?: string): Promise<AiEvidenceReadiness | null> => {
+      setCheckingReadinessId(evidence.id);
+      setInspectError(null);
+      try {
+        const res = await evaluatorApi.checkEvidenceAiReadiness(evidence.id, templateId);
+        return res;
+      } catch (err: unknown) {
+        const msg = extractApiErrorMessage(err, 'تعذر فحص جاهزية الشاهد.');
+        setInspectError(msg);
+        onInspectValidationError?.(msg);
+        return null;
+      } finally {
+        setCheckingReadinessId(null);
+      }
+    },
+    [onInspectValidationError]
+  );
+
+  const inFlightVersionRef = useRef<number | null>(null);
 
   const requestInspect = useCallback(
-    async (evidence: EvidenceItem, templateId?: string, indicatorId?: number) => {
+    async (evidence: EvidenceItem, templateId?: string, indicatorId?: number, force = false) => {
+      if (inFlightVersionRef.current !== null) {
+        return null;
+      }
       if (!isWordExtractableEvidence(evidence)) {
         setInspectError(DOCX_ONLY_AI_NOTICE);
         onInspectValidationError?.(DOCX_ONLY_AI_NOTICE);
@@ -102,12 +138,14 @@ export function useEvidenceAiInspector(
       }
 
       const resolvedTemplate = templateId || resolveEvidenceTemplateId(evidence) || undefined;
+      inFlightVersionRef.current = evidence.id;
       setInspectingVersionId(evidence.id);
       setInspectError(null);
       try {
         const res = await evaluatorApi.inspectEvidenceAi(evidence.id, {
           templateId: resolvedTemplate,
           indicatorId,
+          ...(force ? { force: true } : {}),
         });
         setSelectedInspection(res);
         onInspectSuccess?.(res);
@@ -118,6 +156,7 @@ export function useEvidenceAiInspector(
         onInspectValidationError?.(msg);
         return null;
       } finally {
+        inFlightVersionRef.current = null;
         setInspectingVersionId(null);
       }
     },
@@ -129,10 +168,13 @@ export function useEvidenceAiInspector(
     selectedInspection,
     setSelectedInspection,
     inspectingVersionId,
+    loadingVersionId,
+    checkingReadinessId,
     isLoadingInspection,
     inspectError,
     setInspectError,
     loadInspection,
+    checkReadiness,
     requestInspect,
   };
 }

@@ -16,6 +16,8 @@ import type {
   AiAnalysisData,
   AiRecommendationsResponse,
   AiRecommendationStatus,
+  AiRecommendationUpdatePayload,
+  AiEvidenceReadiness,
   ImprovementPlanData,
   ImprovementPlanListItem,
   ImprovementPlanAction,
@@ -278,9 +280,10 @@ export const evaluatorApi = {
    * 7. POST /api/v1/ai/analyses
    * Trigger automated gap analysis on scores
    */
-  async triggerAiAnalysis(evaluationId?: number): Promise<AiAnalysisData> {
+  async triggerAiAnalysis(evaluationId?: number, force = false): Promise<AiAnalysisData> {
     const response = await post<AiAnalysisData>('/ai/analyses', {
       evaluation_id: evaluationId,
+      ...(force ? { force: true } : {}),
     });
     return response.data!;
   },
@@ -296,17 +299,39 @@ export const evaluatorApi = {
 
   /**
    * 9. PATCH /api/v1/ai/recommendations/{id}
-   * Update recommendation status (Accepted, Modified, Ignored)
+   * Update recommendation status and optional full fields (FR-AI-03 / BR-AI-02)
    */
   async updateAiRecommendationStatus(
     recommendationId: number,
     status: AiRecommendationStatus,
-    humanModifications?: string
-  ): Promise<void> {
-    await patch(`/ai/recommendations/${recommendationId}`, {
-      status,
-      human_modifications: humanModifications,
-    });
+    modificationsOrPayload?: string | AiRecommendationUpdatePayload
+  ): Promise<{
+    id: number;
+    title?: string;
+    description?: string;
+    priority?: 'High' | 'Medium' | 'Low';
+    status: AiRecommendationStatus;
+    humanModifications?: string | null;
+  } | undefined> {
+    const payload =
+      typeof modificationsOrPayload === 'string' || modificationsOrPayload === undefined
+        ? {
+            status,
+            ...(modificationsOrPayload !== undefined ? { humanModifications: modificationsOrPayload } : {}),
+          }
+        : {
+            status,
+            ...modificationsOrPayload,
+          };
+    const response = await patch<{
+      id: number;
+      title?: string;
+      description?: string;
+      priority?: 'High' | 'Medium' | 'Low';
+      status: AiRecommendationStatus;
+      humanModifications?: string | null;
+    }>(`/ai/recommendations/${recommendationId}`, payload);
+    return response.data ?? undefined;
   },
 
   /**
@@ -1108,7 +1133,7 @@ export const evaluatorApi = {
    */
   async inspectEvidenceAi(
     versionId: number,
-    payload?: { indicatorId?: number; templateId?: string }
+    payload?: { indicatorId?: number; templateId?: string; force?: boolean }
   ): Promise<AiEvidenceInspectionResult> {
     const response = await post<AiEvidenceInspectionResult>(`/ai/evidences/${versionId}/inspect`, payload || {});
     return response.data!;
@@ -1121,6 +1146,17 @@ export const evaluatorApi = {
   async getEvidenceAiInspection(versionId: number): Promise<AiEvidenceInspectionResult | null> {
     const response = await get<AiEvidenceInspectionResult | null>(`/ai/evidences/${versionId}/inspection`);
     return response.data ?? null;
+  },
+
+  /**
+   * 39b. GET /api/v1/ai/evidences/{versionId}/readiness
+   * Pre-check whether an evidence version will trigger Gemini, Empty Guard, or Out-of-Scope
+   */
+  async checkEvidenceAiReadiness(versionId: number, templateId?: string): Promise<AiEvidenceReadiness> {
+    const response = await get<AiEvidenceReadiness>(`/ai/evidences/${versionId}/readiness`, {
+      params: templateId ? { templateId } : undefined,
+    });
+    return response.data!;
   },
 
   /**

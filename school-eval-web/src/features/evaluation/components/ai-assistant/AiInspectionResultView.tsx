@@ -113,16 +113,55 @@ export const AiInspectionResultView: React.FC<AiInspectionResultViewProps> = ({ 
               gap: '5px',
               fontSize: '11.5px',
               fontWeight: 700,
-              color: '#334155',
-              backgroundColor: '#F8FAFC',
-              border: '1px solid #CBD5E1',
+              color: inspection.aiProvider === 'deterministic-fallback' ? 'var(--text-secondary)' : 'var(--sem-info-text)',
+              backgroundColor:
+                inspection.aiProvider === 'deterministic-fallback' ? 'var(--surface-subtle)' : 'var(--sem-info-bg)',
+              border:
+                inspection.aiProvider === 'deterministic-fallback'
+                  ? '1px solid var(--surface-border-strong)'
+                  : '1px solid var(--sem-info-border)',
               padding: '3px 10px',
               borderRadius: '999px',
             }}
           >
             {inspection.aiProvider === 'deterministic-fallback' ? <Cpu size={13} /> : <Sparkles size={13} color="var(--brand-primary)" />}
-            <span>المزود: {inspection.aiProviderLabel}</span>
+            <span>
+              المزود: {inspection.aiProvider === 'deterministic-fallback' ? 'الوضع المحلي الاحتياطي' : inspection.aiProviderLabel}
+            </span>
           </span>
+
+          {inspection.cached && (
+            <span
+              style={{
+                fontSize: '11px',
+                fontWeight: 700,
+                color: 'var(--sem-success-text)',
+                backgroundColor: 'var(--sem-success-bg)',
+                border: '1px solid var(--sem-success-border)',
+                padding: '3px 8px',
+                borderRadius: '999px',
+              }}
+            >
+              نتيجة محفوظة (Cached)
+            </span>
+          )}
+
+          {typeof inspection.latencyMs === 'number' && inspection.latencyMs >= 0 && (
+            <span
+              style={{
+                fontSize: '11px',
+                fontWeight: 700,
+                fontFamily: 'monospace',
+                color: 'var(--text-secondary)',
+                backgroundColor: 'var(--surface-muted)',
+                border: '1px solid var(--surface-border)',
+                padding: '3px 8px',
+                borderRadius: '999px',
+              }}
+            >
+              {inspection.latencyMs} ms
+            </span>
+          )}
 
           {inspection.templateId && (
             <span
@@ -130,8 +169,9 @@ export const AiInspectionResultView: React.FC<AiInspectionResultViewProps> = ({ 
                 fontSize: '11.5px',
                 fontWeight: 700,
                 fontFamily: 'monospace',
-                color: '#1E40AF',
-                backgroundColor: '#DBEAFE',
+                color: 'var(--sem-info-text)',
+                backgroundColor: 'var(--sem-info-bg)',
+                border: '1px solid var(--sem-info-border)',
                 padding: '3px 8px',
                 borderRadius: '6px',
               }}

@@ -16,6 +16,30 @@ use Illuminate\Support\Facades\Log;
 class AiGatewayService
 {
     /**
+     * بيانات تشخيص آخر استدعاء للبوابة (latency_ms و fallback_reason) دون تغيير توقيع الاسترجاع.
+     *
+     * @var array<string, mixed>|null
+     */
+    private ?array $lastCallDiagnostics = null;
+
+    /**
+     * استرجاع بيانات تشخيص آخر استدعاء لبوابة الذكاء الاصطناعي.
+     *
+     * @return array<string, mixed>
+     */
+    public function getLastCallDiagnostics(): array
+    {
+        return $this->lastCallDiagnostics ?? [
+            'driver'          => (string) config('services.ai.provider', 'gemini'),
+            'model'           => 'deterministic-fallback',
+            'endpoint_mode'   => 'none',
+            'latency_ms'      => 0,
+            'http_status'     => null,
+            'fallback_reason' => null,
+        ];
+    }
+
+    /**
      * حالة التهيئة الحالية لعرضها في الواجهة (دون كشف أي مفاتيح سرية).
      *
      * @return array<string, mixed>
@@ -56,22 +80,33 @@ class AiGatewayService
      */
     public function generateStructuredJson(string $prompt, ?array $inlineAttachment = null): ?array
     {
+        $startedAt = microtime(true);
         $driver = (string) config('services.ai.provider', 'gemini');
+        $this->lastCallDiagnostics = [
+            'driver'          => $driver,
+            'model'           => 'deterministic-fallback',
+            'endpoint_mode'   => 'none',
+            'latency_ms'      => 0,
+            'http_status'     => null,
+            'fallback_reason' => null,
+        ];
 
         if ($driver === 'fallback') {
+            $this->lastCallDiagnostics['fallback_reason'] = 'forced_fallback_driver';
             return null;
         }
 
         if ($driver === 'openai_compatible') {
             // المزود النصي المتوافق مع OpenAI لا يرسل المرفقات الثنائية الكبيرة مباشرة كـ inlineData
             if ($inlineAttachment !== null) {
+                $this->lastCallDiagnostics['fallback_reason'] = 'inline_attachment_unsupported';
                 return null;
             }
 
-            return $this->callOpenAiCompatible($prompt);
+            return $this->callOpenAiCompatible($prompt, $startedAt);
         }
 
-        return $this->callGemini($prompt, $inlineAttachment);
+        return $this->callGemini($prompt, $inlineAttachment, $startedAt);
     }
 
     /**
@@ -79,10 +114,19 @@ class AiGatewayService
      *
      * @return array{provider: string, data: array<string, mixed>, meta: array<string, mixed>}|null
      */
-    private function callGemini(string $prompt, ?array $inlineAttachment = null): ?array
+    private function callGemini(string $prompt, ?array $inlineAttachment = null, ?float $startedAt = null): ?array
     {
+        $startedAt ??= microtime(true);
         $apiKey = trim((string) config('services.ai.gemini.api_key', ''));
         if ($apiKey === '') {
+            $this->lastCallDiagnostics = [
+                'driver'          => 'gemini',
+                'model'           => 'deterministic-fallback',
+                'endpoint_mode'   => 'none',
+                'latency_ms'      => (int) round((microtime(true) - $startedAt) * 1000),
+                'http_status'     => null,
+                'fallback_reason' => 'missing_api_key',
+            ];
             return null;
         }
 
@@ -132,7 +176,23 @@ class AiGatewayService
             $attempt = $this->postGeminiRequest($baseUrl, $model, $apiKey, $timeout, $payload);
         }
 
+        $endpointMode = str_contains($baseUrl, 'aiplatform.googleapis.com') ? 'vertex-express' : 'ai-studio';
+
         if ($attempt === null || !$attempt['ok']) {
+            $httpStatus = $attempt['status'] ?? null;
+            $reason = match (true) {
+                $attempt === null  => 'network_or_timeout',
+                $httpStatus === 429 => 'quota_429',
+                default            => 'http_' . $httpStatus,
+            };
+            $this->lastCallDiagnostics = [
+                'driver'          => 'gemini',
+                'model'           => $model,
+                'endpoint_mode'   => $endpointMode,
+                'latency_ms'      => (int) round((microtime(true) - $startedAt) * 1000),
+                'http_status'     => $httpStatus,
+                'fallback_reason' => $reason,
+            ];
             if ($attempt !== null) {
                 Log::warning('Gemini API returned non-success status; falling back.', [
                     'status' => $attempt['status'],
@@ -151,9 +211,27 @@ class AiGatewayService
         $parsed = $this->decodeJsonSafely($rawText);
 
         if ($parsed === null) {
+            $this->lastCallDiagnostics = [
+                'driver'          => 'gemini',
+                'model'           => $model,
+                'endpoint_mode'   => $endpointMode,
+                'latency_ms'      => (int) round((microtime(true) - $startedAt) * 1000),
+                'http_status'     => $attempt['status'],
+                'fallback_reason' => 'invalid_json',
+            ];
             Log::warning('Gemini API returned invalid JSON payload; falling back.', ['model' => $model]);
             return null;
         }
+
+        $latencyMs = (int) round((microtime(true) - $startedAt) * 1000);
+        $this->lastCallDiagnostics = [
+            'driver'          => 'gemini',
+            'model'           => $model,
+            'endpoint_mode'   => $endpointMode,
+            'latency_ms'      => $latencyMs,
+            'http_status'     => $attempt['status'],
+            'fallback_reason' => null,
+        ];
 
         return [
             'provider' => $model,
@@ -161,7 +239,8 @@ class AiGatewayService
             'meta'     => [
                 'usageMetadata' => data_get($body, 'usageMetadata'),
                 'driver'        => 'gemini',
-                'endpointMode'  => str_contains($baseUrl, 'aiplatform.googleapis.com') ? 'vertex-express' : 'ai-studio',
+                'endpointMode'  => $endpointMode,
+                'latency_ms'    => $latencyMs,
             ],
         ];
     }
@@ -195,10 +274,19 @@ class AiGatewayService
      *
      * @return array{provider: string, data: array<string, mixed>, meta: array<string, mixed>}|null
      */
-    private function callOpenAiCompatible(string $prompt): ?array
+    private function callOpenAiCompatible(string $prompt, ?float $startedAt = null): ?array
     {
+        $startedAt ??= microtime(true);
         $apiKey = trim((string) config('services.ai.openai_compatible.api_key', ''));
         if ($apiKey === '') {
+            $this->lastCallDiagnostics = [
+                'driver'          => 'openai_compatible',
+                'model'           => 'deterministic-fallback',
+                'endpoint_mode'   => 'openai-compatible',
+                'latency_ms'      => (int) round((microtime(true) - $startedAt) * 1000),
+                'http_status'     => null,
+                'fallback_reason' => 'missing_api_key',
+            ];
             return null;
         }
 
@@ -227,8 +315,17 @@ class AiGatewayService
                 ]);
 
             if (!$response->successful()) {
+                $status = $response->status();
+                $this->lastCallDiagnostics = [
+                    'driver'          => 'openai_compatible',
+                    'model'           => $model,
+                    'endpoint_mode'   => 'openai-compatible',
+                    'latency_ms'      => (int) round((microtime(true) - $startedAt) * 1000),
+                    'http_status'     => $status,
+                    'fallback_reason' => $status === 429 ? 'quota_429' : "http_{$status}",
+                ];
                 Log::warning('OpenAI-compatible AI provider failed; falling back.', [
-                    'status' => $response->status(),
+                    'status' => $status,
                     'model'  => $model,
                 ]);
                 return null;
@@ -239,18 +336,45 @@ class AiGatewayService
             $parsed = $this->decodeJsonSafely($rawText);
 
             if ($parsed === null) {
+                $this->lastCallDiagnostics = [
+                    'driver'          => 'openai_compatible',
+                    'model'           => $model,
+                    'endpoint_mode'   => 'openai-compatible',
+                    'latency_ms'      => (int) round((microtime(true) - $startedAt) * 1000),
+                    'http_status'     => $response->status(),
+                    'fallback_reason' => 'invalid_json',
+                ];
                 return null;
             }
+
+            $latencyMs = (int) round((microtime(true) - $startedAt) * 1000);
+            $this->lastCallDiagnostics = [
+                'driver'          => 'openai_compatible',
+                'model'           => $model,
+                'endpoint_mode'   => 'openai-compatible',
+                'latency_ms'      => $latencyMs,
+                'http_status'     => $response->status(),
+                'fallback_reason' => null,
+            ];
 
             return [
                 'provider' => "openai-compatible:{$model}",
                 'data'     => $parsed,
                 'meta'     => [
-                    'usage'  => data_get($body, 'usage'),
-                    'driver' => 'openai_compatible',
+                    'usage'      => data_get($body, 'usage'),
+                    'driver'     => 'openai_compatible',
+                    'latency_ms' => $latencyMs,
                 ],
             ];
         } catch (\Throwable $e) {
+            $this->lastCallDiagnostics = [
+                'driver'          => 'openai_compatible',
+                'model'           => $model,
+                'endpoint_mode'   => 'openai-compatible',
+                'latency_ms'      => (int) round((microtime(true) - $startedAt) * 1000),
+                'http_status'     => null,
+                'fallback_reason' => 'network_or_timeout',
+            ];
             Log::warning('OpenAI-compatible AI request failed; falling back.', ['error' => $e->getMessage()]);
             return null;
         }

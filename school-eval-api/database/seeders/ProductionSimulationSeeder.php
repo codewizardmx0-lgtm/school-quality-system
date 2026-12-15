@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\ProgressLevel;
+use App\Models\AiEvidenceInspection;
 use App\Models\AuditLog;
 use App\Models\CompletionRequest;
 use App\Models\CompletionRequestItem;
@@ -37,6 +38,7 @@ use App\Models\SupervisionDeficiencyNote;
 use App\Models\SupervisorNote;
 use App\Models\User;
 use App\Models\UserRole;
+use App\Services\AI\DocxTemplateService;
 use App\Services\AuditLoggerService;
 use App\Services\StandardManagementService;
 use Illuminate\Database\Seeder;
@@ -579,6 +581,9 @@ class ProductionSimulationSeeder extends Seeder
 
             // تجنب التكرار عند إعادة التشغيل
             if (EvaluationResult::where('evaluation_id', $eval->evaluation_id)->exists()) {
+                if (in_array($idx, [3, 8], true)) {
+                    $this->seedAiInspectionDemoRecords($eval, $school, $evaluator, $indicators, $versionId, $scoreLevelMap);
+                }
                 continue;
             }
 
@@ -629,6 +634,10 @@ class ProductionSimulationSeeder extends Seeder
                 $indicators,
                 $evidenceLinks
             );
+
+            if (in_array($idx, [3, 8], true)) {
+                $this->seedAiInspectionDemoRecords($eval, $school, $evaluator, $indicators, $versionId, $scoreLevelMap);
+            }
         }
     }
 
@@ -1225,5 +1234,400 @@ class ProductionSimulationSeeder extends Seeder
                 'created_at'     => now()->subMinutes($minsAgo),
             ]);
         }
+    }
+
+    /**
+     * بذر القوالب الخمسة المعتمدة (.docx) عبر DocxTemplateService بجميع حالات الفحص الممكنة
+     * (compliant / partial / non_compliant + case_6 / جاهز للفحص الحي / قالب فارغ لحارس القالب الفارغ)
+     * للمدرسة 8 (InProgress) والمدرسة 3 (Submitted) دون المساس بمدارس الاختبارات الأخرى.
+     *
+     * @param array<int, int> $scoreLevelMap
+     */
+    private function seedAiInspectionDemoRecords(
+        Evaluation $eval,
+        School $school,
+        User $evaluator,
+        Collection $indicators,
+        int $versionId,
+        array $scoreLevelMap
+    ): void {
+        $indMap = [
+            '2-1-1' => $indicators->firstWhere('code', '2-1-1'),
+            '3-1-2' => $indicators->firstWhere('code', '3-1-2'),
+            '1-2-7' => $indicators->firstWhere('code', '1-2-7'),
+            '4-2-5' => $indicators->firstWhere('code', '4-2-5'),
+            '1-6'   => $indicators->firstWhere('code', '1-6'),
+        ];
+        if (!$indMap['2-1-1'] || !$indMap['3-1-2']) {
+            return;
+        }
+
+        $isSchool8 = ((int) $school->school_id === 8) || str_contains((string) $evaluator->username, 'school_8');
+        $headerMeta = [
+            'schoolName'        => $school->school_name,
+            'schoolCode'        => $school->identification_data,
+            'location'          => trim(($school->governorate ?? '') . ' — ' . ($school->educational_district ?? ''), ' —'),
+            'cycleLabel'        => 'الدورة التقييمية الثالثة (الجارية) 2025/2026',
+            'standardVersion'   => 'v2025.1',
+            'evaluatorName'     => $evaluator->full_name,
+            'principalName'     => 'إدارة المدرسة',
+            'requirementsLabel' => 'متطلبات القالب الرسمي المعتمدة',
+        ];
+
+        // 1) STD-01-1 (مؤشر 2-1-1): شاهد معبأ بالكامل بحالة compliant (92%)
+        $md1 = $this->loadOfficialTemplateMarkdown('STD-01-1') . "\n\n"
+            . "## سجل التنفيذ الفعلي للخطة العامة السنوية\n"
+            . "| 1 | القيادة والإدارة والتطوير | إعداد الخطة التشغيلية السنوية بمشاركة اللجان المدرسية ومجلس الآباء | الفصل الأول والثاني | نسبة إنجاز 92% ومحاضر موقعة |\n"
+            . "| 2 | التعليم والتعلم والبيئة | تطبيق خطة الزيارات الصفية والأنشطة التربوية وبرامج الأمن والسلامة | 2025-09 إلى 2026-05 | تقارير متابعة دورية معتمدة |\n"
+            . "* **ملخص محضر المشاركة المجتمعية:** انعقد الاجتماع بمشاركة 24 ولي أمر وتم إقرار أولويات الخطة السنوية بتوقيعات الأعضاء.";
+
+        $this->upsertTemplateDocxEvidence(
+            $eval,
+            $school,
+            $evaluator,
+            $indMap['2-1-1'],
+            'STD-01-1',
+            "الخطة العامة السنوية الموثقة (.docx) — {$school->school_name}",
+            'plan',
+            'شاهد Word (.docx) مكتمل العناصر ومطابق لقالب STD-01-1.',
+            "annual_plan_school_{$school->school_id}.docx",
+            "documents/{$school->school_id}/sim_annual_plan_{$school->school_id}.docx",
+            $md1,
+            $headerMeta,
+            [
+                'extracted_summary' => 'تغطي الوثيقة المحاور الخمسة للخطة السنوية بوضوح وتشتمل على مصفوفة التنفيذ الزمني ومحضر المشاركة المجتمعية بتوقيعات مجلس الآباء.',
+                'compliance_status' => AiEvidenceInspection::STATUS_COMPLIANT,
+                'compliance_score'  => 92,
+                'matched_elements'  => [
+                    'بطاقة تعريف الشاهد والربط بالمعيار (STD-01 / 2-1-1)',
+                    'مصفوفة الأهداف الإجرائية والجدول الزمني والمسؤوليات',
+                    'محضر المشاركة المجتمعية ومجلس الآباء والأمهات',
+                ],
+                'missing_elements'  => [],
+                'raw_response_meta' => ['seeded_demo' => true, 'latency_ms' => 1120, 'fallback_reason' => null],
+                'inspected_at'      => now()->subHours(6),
+            ]
+        );
+
+        // 2) STD-02-2 (مؤشر 3-1-2): شاهد ناقص العناصر بحالة non_compliant (28%) مع درجة 3/3 لإبراز case_6
+        $highLevelId = $scoreLevelMap[3] ?? null;
+        $highDescriptorId = $highLevelId
+            ? IndicatorScoreDescriptor::where('standard_version_id', $versionId)
+                ->where('indicator_id', $indMap['3-1-2']->indicator_id)
+                ->where('score_level_id', $highLevelId)
+                ->value('descriptor_id')
+            : null;
+        $conflictResult = EvaluationResult::where('evaluation_id', $eval->evaluation_id)
+            ->where('indicator_id', $indMap['3-1-2']->indicator_id)
+            ->first();
+        if ($conflictResult && (int) $conflictResult->score < 2 && $highDescriptorId) {
+            $conflictResult->update([
+                'score'               => 3,
+                'score_descriptor_id' => $highDescriptorId,
+                'textual_result'      => "تبرير التقييم للمؤشر 3-1-2: تم تنفيذ ورش التطوير المهني وتوثيق الحضور والأثر.",
+            ]);
+        }
+
+        $md2 = $this->loadOfficialTemplateMarkdown('STD-02-2') . "\n\n"
+            . "## بيانات الورشة المرفوعة\n"
+            . "| 1 | لقاء تعريفي عام حول التطوير المهني | نفذ لقاء تمهيدي قصير للمعلمين دون كشوف حضور أو محاور تفصيلية أو تقييم أثر | غير محدد |";
+
+        $this->upsertTemplateDocxEvidence(
+            $eval,
+            $school,
+            $evaluator,
+            $indMap['3-1-2'],
+            'STD-02-2',
+            "تقرير ورشة التطوير المهني (.docx) — {$school->school_name}",
+            'report',
+            'شاهد Word ناقص العناصر يوضح رصد حالة تعارض (case_6) مع التقدير المرتفع 3/3.',
+            "training_workshop_school_{$school->school_id}.docx",
+            "documents/{$school->school_id}/sim_training_workshop_{$school->school_id}.docx",
+            $md2,
+            $headerMeta,
+            [
+                'extracted_summary' => 'الشاهد المرفق مختصر جداً ويفتقر إلى دراسة الاحتياجات التدريبية، كشوف الحضور الموقّعة، وأداة قياس أثر التدريب الصفي.',
+                'compliance_status' => AiEvidenceInspection::STATUS_NON_COMPLIANT,
+                'compliance_score'  => 28,
+                'matched_elements'  => ['ذكر عنوان عام لورشة التطوير المهني'],
+                'missing_elements'  => [
+                    'كشف توقيعات المشاركين وتاريخ التنفيذ والمدرب',
+                    'محاور البرنامج التدريبي والأدلة التطبيقية',
+                    'نتائج قياس أثر التدريب على الأداء الصفي',
+                ],
+                'raw_response_meta' => ['seeded_demo' => true, 'case_6_trigger' => true, 'latency_ms' => 960, 'fallback_reason' => null],
+                'inspected_at'      => now()->subHours(5),
+            ]
+        );
+
+        // 3) STD-07-2 (مؤشر 1-2-7): شاهد معبأ جزئياً بحالة partial (68%)
+        if ($indMap['1-2-7']) {
+            $md3 = $this->loadOfficialTemplateMarkdown('STD-07-2') . "\n\n"
+                . "## خلاصة المراقبة الدورية المرصودة\n"
+                . "| 1 | التحصيل الدراسي والانضباط | نتائج اختبارات منتصف الفصل | تحسن متوسط التحصيل إلى 81% في المواد الأساسية | استمرار الحاجة لقياس أثر خطة الدعم للطلبة المتعثرين |";
+
+            $this->upsertTemplateDocxEvidence(
+                $eval,
+                $school,
+                $evaluator,
+                $indMap['1-2-7'],
+                'STD-07-2',
+                "تقرير المراقبة الدورية للأداء (.docx) — {$school->school_name}",
+                'report',
+                'شاهد Word معبأ جزئياً يظهر حالة التطابق الجزئي (partial 68%) مقارنة بمتطلبات STD-07-2.',
+                "periodic_monitoring_school_{$school->school_id}.docx",
+                "documents/{$school->school_id}/sim_periodic_monitoring_{$school->school_id}.docx",
+                $md3,
+                $headerMeta,
+                [
+                    'extracted_summary' => 'يتضمن الشاهد بيانات المراقبة الدورية للتحصيل والانضباط بنسبة مقبولة، لكنه يفتقر إلى مؤشرات التحقق الزمنية التفصيلية لإجراءات التحسين العلاجي.',
+                    'compliance_status' => AiEvidenceInspection::STATUS_PARTIAL,
+                    'compliance_score'  => 68,
+                    'matched_elements'  => [
+                        'آلية المراقبة الدورية ونتائج منتصف الفصل',
+                        'تشخيص الفجوة في المواد الأساسية',
+                    ],
+                    'missing_elements'  => [
+                        'الجدول الزمني المحدد لإجراءات خطة التحسين والتطوير',
+                        'توثيق مصادقة لجنة الجودة وتقارير المتابعة اللاحقة',
+                    ],
+                    'raw_response_meta' => ['seeded_demo' => true, 'latency_ms' => 1050, 'fallback_reason' => null],
+                    'inspected_at'      => now()->subHours(4),
+                ]
+            );
+        }
+
+        // 4) STD-05-3 (مؤشر 4-2-5): شاهد معبأ بالكامل للأمن والسلامة بحالة compliant (90%)
+        if ($indMap['4-2-5']) {
+            $md4 = $this->loadOfficialTemplateMarkdown('STD-05-3') . "\n\n"
+                . "## توثيق خطة الطوارئ وتجربة الإخلاء الفعلية\n"
+                . "| 1 | رئيس لجنة السلامة | منسق الأمن والسلامة المدرسية | الإشراف على إخلاء الدور الأرضي وفحص طفايات الحريق شهرياً | موقع بالعلم |\n"
+                . "| 2 | تجربة إخلاء ميدانية 2026-02-15 | سيناريو حريق افتراضي بمشاركة 420 طالباً | تم الإخلاء الكامل خلال دقيقتين و15 ثانية بنجاح وتحديث لوحات المخارج | موثق |";
+
+            $this->upsertTemplateDocxEvidence(
+                $eval,
+                $school,
+                $evaluator,
+                $indMap['4-2-5'],
+                'STD-05-3',
+                "خطة الطوارئ والأمن والسلامة والإخلاء (.docx) — {$school->school_name}",
+                'plan',
+                'شاهد Word مكتمل لتوثيق خطة الطوارئ وتجربة الإخلاء (STD-05-3 / 4-2-5).',
+                "safety_evacuation_school_{$school->school_id}.docx",
+                "documents/{$school->school_id}/sim_safety_evacuation_{$school->school_id}.docx",
+                $md4,
+                $headerMeta,
+                [
+                    'extracted_summary' => 'وثيقة مكتملة تغطي تشكيل لجنة الأمن والسلامة، توزيع المهام، وتنفيذ تجربة الإخلاء الميدانية بتسجيل الزمن الفعلي والعدد المشارك.',
+                    'compliance_status' => AiEvidenceInspection::STATUS_COMPLIANT,
+                    'compliance_score'  => 90,
+                    'matched_elements'  => [
+                        'خطة الطوارئ وتشكيل لجنة السلامة المدرسية',
+                        'سجل تجربة الإخلاء العملي بالزمن والعدد الفعلي',
+                        'متابعة صلاحية أدوات السلامة ومخارج الطوارئ',
+                    ],
+                    'missing_elements'  => [],
+                    'raw_response_meta' => ['seeded_demo' => true, 'latency_ms' => 1010, 'fallback_reason' => null],
+                    'inspected_at'      => now()->subHours(3),
+                ]
+            );
+        }
+
+        // 5) STD-06-1 (مؤشر 1-6):
+        //    - للمدرسة 8 (InProgress): (أ) ملف معبأ جاهز للفحص المباشر عبر Gemini (غير مفحوص بعد) + (ب) ملف قالب فارغ لاختبار TemplateBoilerplateCleaner بضغطة زر
+        //    - للمدرسة 3 (Submitted): ملف معبأ ومحفوظ بحالة compliant (88%) للقراءة فقط
+        if ($indMap['1-6']) {
+            $md5Filled = $this->loadOfficialTemplateMarkdown('STD-06-1') . "\n\n"
+                . "## سجل اجتماع الجمعية العمومية وتفعيل مجلس الآباء المنفذ\n"
+                . "* **تاريخ الاجتماع:** 2026-01-12 | **عدد المدعوين:** 120 | **الحاضرون:** 98 | **نسبة الحضور:** 82%\n"
+                . "| 1 | رئيس مجلس الآباء والأمهات | ولي أمر منتخب (القطاع التربوي) | متابعة مبادرات الشراكة المجتمعية ودعم الأنشطة اللاصفية والانضباط الطلابي | موقع |\n"
+                . "| 2 | الصف الثامن / زيارة ولي أمر | 2026-02-04 | متابعة التحصيل في الرياضيات وتنسيق برنامج تقوية مع معلم المادة | تم التنفيذ |";
+
+            if ($isSchool8) {
+                // أ) ملف معبأ جاهز للفحص المباشر عبر Gemini (بدون سجل فحص مسبق)
+                $this->upsertTemplateDocxEvidence(
+                    $eval,
+                    $school,
+                    $evaluator,
+                    $indMap['1-6'],
+                    'STD-06-1',
+                    "محاضر مجلس الآباء الجاهز للفحص المباشر (.docx) — {$school->school_name}",
+                    'minutes',
+                    'شاهد Word معبأ وجاهز لتشغيل الفحص الاستشاري عبر Gemini لأول مرة بضغطة زر.',
+                    "parents_council_ready_school_{$school->school_id}.docx",
+                    "documents/{$school->school_id}/sim_parents_council_ready_{$school->school_id}.docx",
+                    $md5Filled,
+                    $headerMeta,
+                    null,
+                    true
+                );
+
+                // ب) ملف قالب فارغ رسمي (إرشادات القالب فقط) لاختبار حارس القالب الفارغ بضغطة زر
+                $md5Empty = $this->loadOfficialTemplateMarkdown('STD-06-1');
+                $this->upsertTemplateDocxEvidence(
+                    $eval,
+                    $school,
+                    $evaluator,
+                    $indMap['1-6'],
+                    'STD-06-1',
+                    "قالب مجلس الآباء الفارغ (لاختبار حارس القالب .docx) — {$school->school_name}",
+                    'minutes',
+                    'قالب STD-06-1 خام بدون تعبئة للتحقق من تفعيل حارس القالب الفارغ محلياً دون إرسال لـ Gemini.',
+                    "STD-06-1_empty_template_school_{$school->school_id}.docx",
+                    "documents/{$school->school_id}/sim_parents_council_empty_{$school->school_id}.docx",
+                    $md5Empty,
+                    $headerMeta,
+                    null,
+                    true
+                );
+            } else {
+                $this->upsertTemplateDocxEvidence(
+                    $eval,
+                    $school,
+                    $evaluator,
+                    $indMap['1-6'],
+                    'STD-06-1',
+                    "محاضر مجالس الآباء والأمهات الموثقة (.docx) — {$school->school_name}",
+                    'minutes',
+                    'شاهد Word مكتمل لتفعيل مجلس الآباء والأمهات (STD-06-1 / 1-6).',
+                    "parents_council_school_{$school->school_id}.docx",
+                    "documents/{$school->school_id}/sim_parents_council_{$school->school_id}.docx",
+                    $md5Filled,
+                    $headerMeta,
+                    [
+                        'extracted_summary' => 'يوثق الشاهد اجتماع الجمعية العمومية ونسبة الحضور (82%) وتشكيل مجلس الآباء وسجل زيارات أولياء الأمور مع التوصيات المنفذة.',
+                        'compliance_status' => AiEvidenceInspection::STATUS_COMPLIANT,
+                        'compliance_score'  => 88,
+                        'matched_elements'  => [
+                            'محضر اجتماع الجمعية العمومية وتشكيل مجلس الآباء',
+                            'سجل متابعة وزيارات أولياء الأمور والإجراءات المتخذة',
+                            'نسبة حضور موثقة ومصادقة رسمية',
+                        ],
+                        'missing_elements'  => [],
+                        'raw_response_meta' => ['seeded_demo' => true, 'latency_ms' => 990, 'fallback_reason' => null],
+                        'inspected_at'      => now()->subHours(2),
+                    ]
+                );
+            }
+        }
+    }
+
+    /**
+     * @param array<string, string|null> $headerMeta
+     * @param array<string, mixed>|null  $inspectionData
+     */
+    private function upsertTemplateDocxEvidence(
+        Evaluation $eval,
+        School $school,
+        User $evaluator,
+        Indicator $indicator,
+        string $templateCode,
+        string $docTitle,
+        string $docType,
+        string $docDesc,
+        string $fileName,
+        string $storageUri,
+        string $markdownContent,
+        array $headerMeta,
+        ?array $inspectionData = null,
+        bool $clearExistingInspections = false
+    ): DocumentVersion {
+        $fileSize = $this->createDocxFromTemplateMarkdown($templateCode, $markdownContent, $headerMeta, $storageUri);
+
+        $doc = SchoolDocument::firstOrCreate(
+            ['school_id' => $school->school_id, 'title' => $docTitle],
+            [
+                'document_type'      => $docType,
+                'description'        => $docDesc,
+                'created_by_user_id' => $evaluator->user_id,
+            ]
+        );
+
+        $docVersion = DocumentVersion::updateOrCreate(
+            ['school_document_id' => $doc->id, 'version_no' => 1],
+            [
+                'school_id'   => $school->school_id,
+                'is_current'  => true,
+                'file_name'   => $fileName,
+                'storage_uri' => $storageUri,
+                'file_size'   => $fileSize,
+                'mime_type'   => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'notes'       => "شاهد Word رسمي ({$templateCode})",
+            ]
+        );
+
+        $evalResult = EvaluationResult::where('evaluation_id', $eval->evaluation_id)
+            ->where('indicator_id', $indicator->indicator_id)
+            ->first();
+
+        EvidenceLink::updateOrCreate(
+            [
+                'evaluation_id'       => $eval->evaluation_id,
+                'indicator_id'        => $indicator->indicator_id,
+                'document_version_id' => $docVersion->id,
+            ],
+            [
+                'school_id'            => $school->school_id,
+                'evaluation_result_id' => $evalResult?->result_id,
+                'justification'        => "شاهد موثق بصيغة Word للمؤشر {$indicator->code} ({$templateCode}).",
+                'covered_requirements' => [],
+                'status'               => 'completed',
+            ]
+        );
+
+        if ($clearExistingInspections) {
+            AiEvidenceInspection::where('school_id', $school->school_id)
+                ->where('document_version_id', $docVersion->id)
+                ->delete();
+        } elseif ($inspectionData !== null) {
+            $insp = AiEvidenceInspection::updateOrCreate(
+                [
+                    'school_id'           => $school->school_id,
+                    'document_version_id' => $docVersion->id,
+                ],
+                array_merge($inspectionData, [
+                    'indicator_id'         => $indicator->indicator_id,
+                    'requested_by_user_id' => $evaluator->user_id,
+                    'template_id'          => $templateCode,
+                    'ai_provider'          => $inspectionData['ai_provider'] ?? 'gemini-2.5-flash',
+                ])
+            );
+            AiEvidenceInspection::where('school_id', $school->school_id)
+                ->where('document_version_id', $docVersion->id)
+                ->where('inspection_id', '!=', $insp->inspection_id)
+                ->delete();
+        }
+
+        return $docVersion;
+    }
+
+    private function loadOfficialTemplateMarkdown(string $templateCode): string
+    {
+        $stdPrefix = substr($templateCode, 0, 6);
+        $path = base_path("../docs/evidence_templates/{$stdPrefix}/{$templateCode}/TEMPLATE.md");
+        if (is_file($path)) {
+            return (string) file_get_contents($path);
+        }
+
+        return "# قالب {$templateCode}\n\n## أولاً: بطاقة التعريف والبيانات المؤسسية\n* **اسم المدرسة:** [ .................... ] | **الرمز الوزاري:** [ .................... ]\n";
+    }
+
+    /**
+     * @param array<string, string|null> $headerMeta
+     */
+    private function createDocxFromTemplateMarkdown(
+        string $templateCode,
+        string $markdown,
+        array $headerMeta,
+        string $storageUri
+    ): int {
+        $docxService = app(DocxTemplateService::class);
+        $tempPath = $docxService->generateDocxFromMarkdown($templateCode, $markdown, $headerMeta);
+        $bytes = (string) file_get_contents($tempPath);
+        @unlink($tempPath);
+
+        Storage::disk('local')->put($storageUri, $bytes);
+
+        return strlen($bytes);
     }
 }

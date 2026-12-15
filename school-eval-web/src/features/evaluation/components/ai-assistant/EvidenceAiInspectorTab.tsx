@@ -1,15 +1,18 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Sparkles,
   ShieldAlert,
   FileSearch,
   Eye,
+  EyeOff,
   Cpu,
   CheckCircle2,
   AlertCircle,
   ExternalLink,
   Download,
   FileText,
+  ShieldCheck,
+  Loader2,
 } from 'lucide-react';
 import { evaluatorApi } from '../../api/evaluatorApi';
 import {
@@ -19,7 +22,12 @@ import {
   useEvidenceAiInspector,
 } from '../../hooks/useEvidenceAiInspector';
 import { AiInspectionResultView } from './AiInspectionResultView';
-import type { AiTemplateScopeItem, EvidenceItem, EvaluatorScreen } from '../../api/evaluationTypes';
+import type {
+  AiEvidenceReadiness,
+  AiTemplateScopeItem,
+  EvidenceItem,
+  EvaluatorScreen,
+} from '../../api/evaluationTypes';
 
 const DEFAULT_FIVE_TEMPLATES: AiTemplateScopeItem[] = [
   {
@@ -94,6 +102,35 @@ interface EvidenceAiInspectorTabProps {
   onToast?: (type: 'success' | 'error', msg: string) => void;
 }
 
+function getReadinessBadgeStyle(readiness?: AiEvidenceReadiness | null) {
+  if (!readiness) return null;
+  switch (readiness.status) {
+    case 'ready_gemini':
+      return {
+        bg: 'var(--sem-success-bg)',
+        text: 'var(--sem-success-text)',
+        border: 'var(--sem-success-border)',
+      };
+    case 'empty_template':
+    case 'ready_fallback':
+    case 'needs_template':
+      return {
+        bg: 'var(--sem-warning-bg)',
+        text: 'var(--sem-warning-text)',
+        border: 'var(--sem-warning-border)',
+      };
+    case 'out_of_scope':
+    case 'unsupported_format':
+    case 'unreadable':
+    default:
+      return {
+        bg: 'var(--sem-danger-bg)',
+        text: 'var(--sem-danger-text)',
+        border: 'var(--sem-danger-border)',
+      };
+  }
+}
+
 export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
   readOnly = false,
   onNavigate,
@@ -103,14 +140,20 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
   const [isLoadingList, setIsLoadingList] = useState<boolean>(true);
   const [scopeFilter, setScopeFilter] = useState<'eligible' | 'all'>('eligible');
   const [manualTemplates, setManualTemplates] = useState<Record<number, string>>({});
+  const [readinessOverrides, setReadinessOverrides] = useState<Record<number, AiEvidenceReadiness>>({});
   const [downloadingTpl, setDownloadingTpl] = useState<string | null>(null);
+  const inlineResultRef = useRef<HTMLDivElement | null>(null);
 
   const {
     mvpScope,
     selectedInspection,
+    setSelectedInspection,
     inspectingVersionId,
+    loadingVersionId,
+    checkingReadinessId,
     inspectError,
     loadInspection,
+    checkReadiness,
     requestInspect,
   } = useEvidenceAiInspector(
     (res) => {
@@ -132,6 +175,7 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
         )
       );
       onToast?.('success', `تم فحص الشاهد بنسبة تطابق ${res.complianceScore}% (${res.aiProviderLabel}).`);
+      setTimeout(() => inlineResultRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' }), 60);
     },
     (msg) => {
       onToast?.('error', msg);
@@ -187,6 +231,29 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
     }
   };
 
+  const handleToggleViewResult = async (versionId: number) => {
+    if (selectedInspection?.documentVersionId === versionId) {
+      setSelectedInspection(null);
+      return;
+    }
+    const res = await loadInspection(versionId);
+    if (res) {
+      setTimeout(() => inlineResultRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' }), 60);
+    }
+  };
+
+  const handleCheckReadiness = async (ev: EvidenceItem, templateId?: string) => {
+    const res = await checkReadiness(ev, templateId);
+    if (res) {
+      setReadinessOverrides((prev) => ({ ...prev, [ev.id]: res }));
+      onToast?.(res.willCallGemini ? 'success' : 'error', `${res.label}: ${res.reason}`);
+    }
+  };
+
+  const selectedIsRenderedInline = Boolean(
+    selectedInspection && displayedEvidences.some((ev) => ev.id === selectedInspection.documentVersionId)
+  );
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
       {/* 1. بطاقة النطاق المعتمد وحالة المزود */}
@@ -222,9 +289,9 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
               {mvpScope?.scope.phaseLabel ?? 'الفحص الاستشاري لقوالب Word المعتمدة (.docx)'}
             </h2>
             <p style={{ margin: '4px 0 0 0', fontSize: '12.5px', opacity: 0.92 }}>
-              يدعم النظام <strong>5 قوالب Word (.docx)</strong> ومؤشراتها المحورية:{' '}
+              يرتبط كل قالب بمؤشره المعتمد تلقائياً:{' '}
               <bdi dir="ltr">2-1-1</bdi> • <bdi dir="ltr">3-1-2</bdi> • <bdi dir="ltr">1-2-7</bdi> •{' '}
-              <bdi dir="ltr">4-2-5</bdi> • <bdi dir="ltr">1-6</bdi>
+              <bdi dir="ltr">4-2-5</bdi> • <bdi dir="ltr">1-6</bdi> — ولا يظهر اختيار القالب يدوياً إلا للملفات غير المربوطة بمؤشر.
             </p>
           </div>
         </div>
@@ -243,46 +310,71 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
         >
           {mvpScope?.provider.hasLiveKey ? <Sparkles size={14} /> : <Cpu size={14} />}
           <span>
-            المزود: {mvpScope?.provider.hasLiveKey ? mvpScope.provider.activeModel : 'الوضع المحلي الاحتياطي (Fallback)'}
+            المزود:{' '}
+            {mvpScope?.provider.hasLiveKey
+              ? `Gemini (${mvpScope.provider.activeModel})`
+              : 'الوضع المحلي الاحتياطي (Fallback)'}
           </span>
         </div>
       </div>
 
-      {/* 2. شريط الحوكمة والخصوصية الثابت BR-AI-01 / BR-AI-02 */}
+      {/* 2. شريط الحوكمة والخصوصية الثابت + دليل حالات Gemini مقابل الحارس المحلي */}
       <div
         style={{
-          backgroundColor: '#FFFBEB',
-          border: '1px solid #FDE68A',
+          backgroundColor: 'var(--sem-warning-bg)',
+          border: '1px solid var(--sem-warning-border)',
           borderRadius: '10px',
-          padding: '11px 16px',
+          padding: '12px 16px',
           display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
+          flexDirection: 'column',
+          gap: '8px',
           fontSize: '12.5px',
-          color: '#92400E',
+          color: 'var(--sem-warning-text)',
         }}
       >
-        <ShieldAlert size={18} color="#D97706" style={{ flexShrink: 0 }} />
-        <span>
-          <strong>ضابط الخصوصية والحوكمة (BR-AI-01 / BR-AI-02):</strong> الفحص الذكي متاح حالياً لقوالب Word (<code>.docx</code>) فقط؛ يتم تجريد اسم المدرسة والأسماء والهواتف والبريد تلقائياً قبل أي تحليل سحابي، ولا يغيّر الفحص أي درجة رسمية.
-        </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <ShieldAlert size={18} style={{ flexShrink: 0 }} />
+          <span>
+            <strong>ضابط الخصوصية والحوكمة (BR-AI-01 / BR-AI-02):</strong> الفحص الذكي متاح حالياً لقوالب Word (<code>.docx</code>) فقط؛ يتم تجريد اسم المدرسة والأسماء والهواتف والبريد تلقائياً قبل أي تحليل سحابي، ولا يغيّر الفحص أي درجة رسمية.
+          </span>
+        </div>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+            gap: '8px',
+            paddingTop: '8px',
+            borderTop: '1px solid var(--sem-warning-border)',
+            fontSize: '11.5px',
+          }}
+        >
+          <div style={{ backgroundColor: 'var(--surface-card)', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--sem-success-border)', color: 'var(--sem-success-text)' }}>
+            <strong>🟢 يعمل عبر Gemini:</strong> ملف <code>.docx</code> مطابق للقالب ومحتواه الفعلي المعبأ <strong>≥ 35 حرفاً</strong> بعد تجريد الإرشادات.
+          </div>
+          <div style={{ backgroundColor: 'var(--surface-card)', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--sem-warning-border)', color: 'var(--sem-warning-text)' }}>
+            <strong>🟠 حارس القالب الفارغ (محلي):</strong> قالب <code>.docx</code> فارغ أو يحتوي على الإرشادات و<code>[مثال]</code> فقط (<strong>&lt; 35 حرفاً</strong>) ← لا يُرسل لـ Gemini.
+          </div>
+          <div style={{ backgroundColor: 'var(--surface-card)', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--sem-danger-border)', color: 'var(--sem-danger-text)' }}>
+            <strong>🔴 خارج النطاق / غير مدعوم:</strong> ملفات <code>PDF</code>/الصور أو مؤشرات خارج الـ 5 قوالب (تحقق عبر زر <strong>«فحص الجاهزية»</strong> قبل التشغيل).
+          </div>
+        </div>
       </div>
 
       {/* 3. بطاقة تحميل القوالب الخمسة المعتمدة بصيغة Word (.docx) */}
       <div
         style={{
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--surface-card)',
           borderRadius: '12px',
-          border: '1px solid #E2E8F0',
+          border: '1px solid var(--surface-border)',
           padding: '16px 20px',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
           <div>
-            <h3 style={{ margin: 0, fontSize: '14.5px', fontWeight: 800, color: '#0F172A' }}>
+            <h3 style={{ margin: 0, fontSize: '14.5px', fontWeight: 800, color: 'var(--text-primary)' }}>
               تحميل قوالب الشواهد المعتمدة بصيغة Word (.docx)
             </h3>
-            <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748B' }}>
+            <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
               حمّل القالب المناسب، عبّئ بياناته في برنامج Word، ثم ارفعه واربطه بمؤشره لفحصه بالذكاء الاصطناعي.
             </p>
           </div>
@@ -301,10 +393,10 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
               <div
                 key={tpl.templateId}
                 style={{
-                  border: '1px solid #E2E8F0',
+                  border: '1px solid var(--surface-border)',
                   borderRadius: '10px',
                   padding: '12px',
-                  backgroundColor: '#F8FAFC',
+                  backgroundColor: 'var(--surface-subtle)',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
@@ -313,14 +405,14 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
               >
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '4px', flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: '11px', fontWeight: 800, fontFamily: 'monospace', color: '#1E40AF', backgroundColor: '#DBEAFE', padding: '2px 7px', borderRadius: '6px' }}>
+                    <span style={{ fontSize: '11px', fontWeight: 800, fontFamily: 'monospace', color: 'var(--sem-info-text)', backgroundColor: 'var(--sem-info-bg)', border: '1px solid var(--sem-info-border)', padding: '2px 7px', borderRadius: '6px' }}>
                       {tpl.templateId} ({tpl.standardCode})
                     </span>
-                    <span style={{ fontSize: '11px', fontWeight: 700, color: '#065F46', backgroundColor: '#DCFCE7', padding: '2px 7px', borderRadius: '6px' }}>
+                    <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--sem-success-text)', backgroundColor: 'var(--sem-success-bg)', border: '1px solid var(--sem-success-border)', padding: '2px 7px', borderRadius: '6px' }}>
                       مؤشر <bdi dir="ltr">{tpl.indicatorCode}</bdi>
                     </span>
                   </div>
-                  <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0F172A', lineHeight: 1.45 }}>
+                  <div style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.45 }}>
                     {tpl.title}
                   </div>
                   {tpl.requirements && tpl.requirements.length > 0 && (
@@ -331,8 +423,9 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
                           style={{
                             fontSize: '10px',
                             fontWeight: 600,
-                            color: '#475569',
-                            backgroundColor: '#E2E8F0',
+                            color: 'var(--text-secondary)',
+                            backgroundColor: 'var(--surface-muted)',
+                            border: '1px solid var(--surface-border)',
                             padding: '1px 6px',
                             borderRadius: '4px',
                           }}
@@ -341,7 +434,7 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
                         </span>
                       ))}
                       {tpl.requirements.length > 3 && (
-                        <span style={{ fontSize: '10px', color: '#64748B', fontWeight: 600 }}>
+                        <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 600 }}>
                           +{tpl.requirements.length - 3}
                         </span>
                       )}
@@ -362,7 +455,7 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
                     padding: '6px 10px',
                     borderRadius: '8px',
                     border: '1px solid var(--brand-border)',
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: 'var(--surface-card)',
                     color: 'var(--brand-primary)',
                     fontSize: '12px',
                     fontWeight: 700,
@@ -381,14 +474,14 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
       {inspectError && (
         <div
           style={{
-            backgroundColor: '#FEF2F2',
-            border: '1px solid #FECACA',
+            backgroundColor: 'var(--sem-danger-bg)',
+            border: '1px solid var(--sem-danger-border)',
             borderRadius: '10px',
             padding: '10px 14px',
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
-            color: '#991B1B',
+            color: 'var(--sem-danger-text)',
             fontSize: '12.5px',
             fontWeight: 700,
           }}
@@ -401,9 +494,9 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
       {/* 4. شريط التبديل وقائمة الشواهد */}
       <div
         style={{
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--surface-card)',
           borderRadius: '12px',
-          border: '1px solid #E2E8F0',
+          border: '1px solid var(--surface-border)',
           padding: '16px 20px',
         }}
       >
@@ -417,16 +510,16 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
             marginBottom: '14px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <button
               type="button"
               onClick={() => setScopeFilter('eligible')}
               style={{
                 padding: '6px 12px',
                 borderRadius: '8px',
-                border: scopeFilter === 'eligible' ? '1px solid var(--brand-primary)' : '1px solid #CBD5E1',
-                backgroundColor: scopeFilter === 'eligible' ? 'var(--brand-soft)' : '#FFFFFF',
-                color: scopeFilter === 'eligible' ? 'var(--brand-primary)' : '#475569',
+                border: scopeFilter === 'eligible' ? '1px solid var(--brand-primary)' : '1px solid var(--surface-border-strong)',
+                backgroundColor: scopeFilter === 'eligible' ? 'var(--brand-soft)' : 'var(--surface-card)',
+                color: scopeFilter === 'eligible' ? 'var(--brand-text)' : 'var(--text-secondary)',
                 fontSize: '12px',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -440,9 +533,9 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
               style={{
                 padding: '6px 12px',
                 borderRadius: '8px',
-                border: scopeFilter === 'all' ? '1px solid var(--brand-primary)' : '1px solid #CBD5E1',
-                backgroundColor: scopeFilter === 'all' ? 'var(--brand-soft)' : '#FFFFFF',
-                color: scopeFilter === 'all' ? 'var(--brand-primary)' : '#475569',
+                border: scopeFilter === 'all' ? '1px solid var(--brand-primary)' : '1px solid var(--surface-border-strong)',
+                backgroundColor: scopeFilter === 'all' ? 'var(--brand-soft)' : 'var(--surface-card)',
+                color: scopeFilter === 'all' ? 'var(--brand-text)' : 'var(--text-secondary)',
                 fontSize: '12px',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -462,9 +555,9 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
                 gap: '5px',
                 padding: '6px 12px',
                 borderRadius: '8px',
-                border: '1px solid #CBD5E1',
-                backgroundColor: '#F8FAFC',
-                color: '#334155',
+                border: '1px solid var(--surface-border-strong)',
+                backgroundColor: 'var(--surface-subtle)',
+                color: 'var(--text-secondary)',
                 fontSize: '12px',
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -477,185 +570,304 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
         </div>
 
         {isLoadingList ? (
-          <div style={{ padding: '24px', textAlign: 'center', color: '#64748B', fontSize: '13px' }}>
+          <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
             جاري تحميل قائمة الشواهد...
           </div>
         ) : displayedEvidences.length === 0 ? (
-          <div style={{ padding: '28px', textAlign: 'center', color: '#64748B', fontSize: '13px' }}>
+          <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
             لا توجد شواهد مرفوعة حالياً؛ حمّل أحد قوالب Word (.docx) أعلاه وارفعه من مستودع الشواهد.
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {displayedEvidences.slice(0, 20).map((ev) => {
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {displayedEvidences.slice(0, 50).map((ev) => {
               const insp = ev.latestAiInspection;
               const isBusy = inspectingVersionId === ev.id;
+              const isLoadingView = loadingVersionId === ev.id;
+              const isCheckingReadiness = checkingReadinessId === ev.id;
+              const isAnyBusy = inspectingVersionId !== null;
               const isWord = isWordExtractableEvidence(ev);
               const detectedTemplate = resolveEvidenceTemplateId(ev);
               const activeTemplateId = manualTemplates[ev.id] || detectedTemplate || templatesList[0]?.templateId || 'STD-01-1';
+              const readiness = readinessOverrides[ev.id] ?? ev.aiReadiness;
+              const readinessStyle = getReadinessBadgeStyle(readiness);
+              const isInlineExpanded = selectedInspection?.documentVersionId === ev.id;
+              const isUnlinkedWord = isWord && !detectedTemplate && readiness?.status !== 'out_of_scope';
+              const isOutOfScope = readiness?.status === 'out_of_scope';
 
               return (
                 <div
                   key={ev.id}
                   style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    flexWrap: 'wrap',
-                    gap: '10px',
-                    padding: '12px 14px',
                     borderRadius: '10px',
-                    border:
-                      selectedInspection?.documentVersionId === ev.id
-                        ? '1px solid var(--brand-primary)'
-                        : '1px solid #E2E8F0',
-                    backgroundColor:
-                      selectedInspection?.documentVersionId === ev.id ? 'var(--brand-soft)' : '#F8FAFC',
+                    border: isInlineExpanded ? '1.5px solid var(--brand-primary)' : '1px solid var(--surface-border)',
+                    backgroundColor: isInlineExpanded ? 'var(--brand-soft)' : 'var(--surface-subtle)',
+                    overflow: 'hidden',
                   }}
                 >
-                  <div style={{ minWidth: 0, flex: '1 1 260px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#0F172A' }}>{ev.title}</span>
-                      {!isWord && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: '10px',
+                      padding: '12px 14px',
+                    }}
+                  >
+                    <div style={{ minWidth: 0, flex: '1 1 280px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '13.5px', fontWeight: 700, color: 'var(--text-primary)' }}>{ev.title}</span>
+
+                        {detectedTemplate && (
+                          <span
+                            style={{
+                              fontSize: '10.5px',
+                              fontWeight: 800,
+                              fontFamily: 'monospace',
+                              padding: '2px 7px',
+                              borderRadius: '6px',
+                              backgroundColor: 'var(--sem-info-bg)',
+                              color: 'var(--sem-info-text)',
+                              border: '1px solid var(--sem-info-border)',
+                            }}
+                            title="مربوط تلقائياً بالقالب المعتمد"
+                          >
+                            مطابق تلقائياً: {detectedTemplate}
+                          </span>
+                        )}
+
+                        {readiness && readinessStyle && (
+                          <span
+                            title={readiness.reason}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              fontSize: '10.5px',
+                              fontWeight: 700,
+                              padding: '2px 8px',
+                              borderRadius: '999px',
+                              backgroundColor: readinessStyle.bg,
+                              color: readinessStyle.text,
+                              border: `1px solid ${readinessStyle.border}`,
+                            }}
+                          >
+                            <ShieldCheck size={11} />
+                            <span>
+                              {readiness.label}
+                              {isWord && typeof readiness.meaningfulCharCount === 'number'
+                                ? ` (${readiness.meaningfulCharCount} حرفاً)`
+                                : ''}
+                            </span>
+                          </span>
+                        )}
+
+                        {!isWord && (
+                          <span
+                            title={DOCX_ONLY_AI_NOTICE}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              fontSize: '10.5px',
+                              fontWeight: 700,
+                              padding: '2px 7px',
+                              borderRadius: '999px',
+                              backgroundColor: 'var(--sem-warning-bg)',
+                              color: 'var(--sem-warning-text)',
+                              border: '1px solid var(--sem-warning-border)',
+                            }}
+                          >
+                            <FileText size={11} />
+                            <span>متاح لقوالب .docx فقط</span>
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '3px' }}>
+                        {ev.fileName} • المعيار: {ev.standardCode} • المؤشر: <bdi dir="ltr">{ev.indicatorCode}</bdi>
+                        {ev.coveredRequirementLabels && ev.coveredRequirementLabels.length > 0 && (
+                          <> • المتطلب: {ev.coveredRequirementLabels.join('، ')}</>
+                        )}
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      {insp ? (
                         <span
-                          title={DOCX_ONLY_AI_NOTICE}
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '4px',
-                            fontSize: '10.5px',
-                            fontWeight: 700,
-                            padding: '2px 7px',
+                            padding: '3px 9px',
                             borderRadius: '999px',
-                            backgroundColor: '#FEF3C7',
-                            color: '#92400E',
-                            border: '1px solid #FDE68A',
+                            fontSize: '11.5px',
+                            fontWeight: 800,
+                            backgroundColor:
+                              insp.complianceStatus === 'compliant'
+                                ? 'var(--sem-success-bg)'
+                                : insp.complianceStatus === 'partial'
+                                  ? 'var(--sem-warning-bg)'
+                                  : 'var(--sem-danger-bg)',
+                            color:
+                              insp.complianceStatus === 'compliant'
+                                ? 'var(--sem-success-text)'
+                                : insp.complianceStatus === 'partial'
+                                  ? 'var(--sem-warning-text)'
+                                  : 'var(--sem-danger-text)',
+                            border: `1px solid ${
+                              insp.complianceStatus === 'compliant'
+                                ? 'var(--sem-success-border)'
+                                : insp.complianceStatus === 'partial'
+                                  ? 'var(--sem-warning-border)'
+                                  : 'var(--sem-danger-border)'
+                            }`,
                           }}
                         >
-                          <FileText size={11} />
-                          <span>متاح لقوالب .docx فقط</span>
+                          <CheckCircle2 size={12} />
+                          <span>مطابقة: {insp.complianceScore}%</span>
                         </span>
+                      ) : (
+                        <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>لم يُفحص بعد</span>
                       )}
-                    </div>
-                    <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
-                      {ev.fileName} • المعيار: {ev.standardCode} • المؤشر: <bdi dir="ltr">{ev.indicatorCode}</bdi>
-                      {ev.coveredRequirementLabels && ev.coveredRequirementLabels.length > 0 && (
-                        <> • المتطلب: {ev.coveredRequirementLabels.join('، ')}</>
+
+                      {isWord && (
+                        <button
+                          type="button"
+                          disabled={isCheckingReadiness}
+                          onClick={() => void handleCheckReadiness(ev, detectedTemplate || manualTemplates[ev.id])}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            padding: '6px 10px',
+                            borderRadius: '8px',
+                            border: '1px solid var(--surface-border-strong)',
+                            backgroundColor: 'var(--surface-card)',
+                            color: 'var(--text-secondary)',
+                            fontSize: '11.5px',
+                            fontWeight: 700,
+                            cursor: isCheckingReadiness ? 'wait' : 'pointer',
+                          }}
+                          title="تحقق استباقي من الجاهزية وهل سيعمل Gemini لهذا الملف دون استهلاك الحصة"
+                        >
+                          {isCheckingReadiness ? <Loader2 size={12} className="animate-spin" /> : <ShieldCheck size={12} />}
+                          <span>{isCheckingReadiness ? 'جاري التحقق...' : 'فحص الجاهزية'}</span>
+                        </button>
+                      )}
+
+                      {insp && (
+                        <button
+                          type="button"
+                          disabled={isLoadingView}
+                          onClick={() => void handleToggleViewResult(ev.id)}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            padding: '6px 11px',
+                            borderRadius: '8px',
+                            border: isInlineExpanded ? '1px solid var(--brand-primary)' : '1px solid var(--surface-border-strong)',
+                            backgroundColor: isInlineExpanded ? 'var(--brand-primary)' : 'var(--surface-card)',
+                            color: isInlineExpanded ? '#FFFFFF' : 'var(--text-primary)',
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            cursor: isLoadingView ? 'wait' : 'pointer',
+                          }}
+                        >
+                          {isLoadingView ? (
+                            <Loader2 size={13} className="animate-spin" />
+                          ) : isInlineExpanded ? (
+                            <EyeOff size={13} />
+                          ) : (
+                            <Eye size={13} />
+                          )}
+                          <span>
+                            {isLoadingView ? 'جاري العرض...' : isInlineExpanded ? 'إخفاء النتيجة' : 'عرض النتيجة'}
+                          </span>
+                        </button>
+                      )}
+
+                      {!readOnly && isUnlinkedWord && (
+                        <select
+                          aria-label={`اختيار القالب للشاهد ${ev.title}`}
+                          value={activeTemplateId}
+                          onChange={(e) => setManualTemplates((prev) => ({ ...prev, [ev.id]: e.target.value }))}
+                          style={{
+                            padding: '5px 8px',
+                            borderRadius: '8px',
+                            border: '1px solid var(--surface-border-strong)',
+                            backgroundColor: 'var(--surface-card)',
+                            color: 'var(--text-primary)',
+                            fontSize: '11.5px',
+                            fontWeight: 700,
+                          }}
+                        >
+                          {templatesList.map((t) => (
+                            <option key={t.templateId} value={t.templateId}>
+                              {t.templateId} (مؤشر {t.indicatorCode})
+                            </option>
+                          ))}
+                        </select>
+                      )}
+
+                      {!readOnly && (
+                        <button
+                          type="button"
+                          disabled={isAnyBusy || isOutOfScope}
+                          onClick={() => void requestInspect(ev, activeTemplateId, undefined, Boolean(insp))}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            padding: '6px 13px',
+                            borderRadius: '8px',
+                            border: 'none',
+                            backgroundColor: isWord && !isOutOfScope ? 'var(--brand-primary)' : '#94A3B8',
+                            color: '#FFFFFF',
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            cursor: isAnyBusy ? 'wait' : isOutOfScope ? 'not-allowed' : 'pointer',
+                            opacity: isAnyBusy || isOutOfScope ? 0.7 : 1,
+                          }}
+                          title={
+                            !isWord
+                              ? DOCX_ONLY_AI_NOTICE
+                              : isOutOfScope
+                                ? 'هذا المؤشر خارج القوالب الخمسة المعتمدة حالياً'
+                                : `فحص مقابل القالب ${activeTemplateId}`
+                          }
+                        >
+                          <Sparkles size={13} />
+                          <span>
+                            {isBusy
+                              ? 'جاري الفحص...'
+                              : !isWord
+                                ? 'فحص .docx فقط'
+                                : isOutOfScope
+                                  ? 'خارج النطاق الـ 5'
+                                  : insp
+                                    ? 'إعادة فحص AI'
+                                    : `فحص AI (${activeTemplateId})`}
+                          </span>
+                        </button>
                       )}
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                    {insp ? (
-                      <span
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          padding: '3px 9px',
-                          borderRadius: '999px',
-                          fontSize: '11.5px',
-                          fontWeight: 800,
-                          backgroundColor:
-                            insp.complianceStatus === 'compliant'
-                              ? '#DCFCE7'
-                              : insp.complianceStatus === 'partial'
-                                ? '#FEF3C7'
-                                : '#FEE2E2',
-                          color:
-                            insp.complianceStatus === 'compliant'
-                              ? '#166534'
-                              : insp.complianceStatus === 'partial'
-                                ? '#92400E'
-                                : '#991B1B',
-                        }}
-                      >
-                        <CheckCircle2 size={12} />
-                        <span>مطابقة: {insp.complianceScore}%</span>
-                      </span>
-                    ) : (
-                      <span style={{ fontSize: '11.5px', color: '#64748B' }}>لم يُفحص بعد</span>
-                    )}
-
-                    {insp && (
-                      <button
-                        type="button"
-                        onClick={() => void loadInspection(ev.id)}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          padding: '6px 11px',
-                          borderRadius: '8px',
-                          border: '1px solid #CBD5E1',
-                          backgroundColor: '#FFFFFF',
-                          color: '#334155',
-                          fontSize: '12px',
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        <Eye size={13} />
-                        <span>عرض النتيجة</span>
-                      </button>
-                    )}
-
-                    {!readOnly && isWord && (
-                      <select
-                        aria-label={`اختيار القالب للشاهد ${ev.title}`}
-                        value={activeTemplateId}
-                        onChange={(e) => setManualTemplates((prev) => ({ ...prev, [ev.id]: e.target.value }))}
-                        style={{
-                          padding: '5px 8px',
-                          borderRadius: '8px',
-                          border: '1px solid #CBD5E1',
-                          backgroundColor: '#FFFFFF',
-                          color: '#0F172A',
-                          fontSize: '11.5px',
-                          fontWeight: 700,
-                        }}
-                      >
-                        {templatesList.map((t) => (
-                          <option key={t.templateId} value={t.templateId}>
-                            {t.templateId} (مؤشر {t.indicatorCode})
-                          </option>
-                        ))}
-                      </select>
-                    )}
-
-                    {!readOnly && (
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => void requestInspect(ev, activeTemplateId)}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '5px',
-                          padding: '6px 13px',
-                          borderRadius: '8px',
-                          border: 'none',
-                          backgroundColor: isWord ? 'var(--brand-primary)' : '#94A3B8',
-                          color: '#FFFFFF',
-                          fontSize: '12px',
-                          fontWeight: 700,
-                          cursor: isBusy ? 'wait' : 'pointer',
-                          opacity: isBusy ? 0.7 : 1,
-                        }}
-                        title={!isWord ? DOCX_ONLY_AI_NOTICE : `فحص مقابل القالب ${activeTemplateId}`}
-                      >
-                        <Sparkles size={13} />
-                        <span>
-                          {isBusy
-                            ? 'جاري الفحص...'
-                            : !isWord
-                              ? 'فحص .docx فقط'
-                              : insp
-                                ? 'إعادة فحص AI'
-                                : `فحص AI (${activeTemplateId})`}
-                        </span>
-                      </button>
-                    )}
-                  </div>
+                  {/* عرض النتيجة المفصلة مباشرةً تحت الشاهد المحدد لضمان الوضوح الفوري */}
+                  {isInlineExpanded && selectedInspection && (
+                    <div
+                      ref={inlineResultRef}
+                      style={{
+                        padding: '0 14px 14px 14px',
+                        borderTop: '1px solid var(--brand-border)',
+                        paddingTop: '12px',
+                        backgroundColor: 'var(--surface-page)',
+                      }}
+                    >
+                      <AiInspectionResultView inspection={selectedInspection} />
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -663,8 +875,12 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
         )}
       </div>
 
-      {/* 5. عرض النتيجة المفصلة */}
-      {selectedInspection && <AiInspectionResultView inspection={selectedInspection} />}
+      {/* عرض احتياطي في حال تم تحديد نتيجة خارج القائمة المعروضة */}
+      {selectedInspection && !selectedIsRenderedInline && (
+        <div ref={inlineResultRef}>
+          <AiInspectionResultView inspection={selectedInspection} />
+        </div>
+      )}
     </div>
   );
 };

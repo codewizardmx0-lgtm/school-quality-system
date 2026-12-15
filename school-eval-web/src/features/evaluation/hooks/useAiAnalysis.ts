@@ -1,10 +1,11 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { evaluatorApi } from '../api/evaluatorApi';
 import type {
   AiAnalysisData,
   AiRecommendationsResponse,
   AiInitiative,
   AiRecommendationStatus,
+  AiRecommendationUpdatePayload,
 } from '../api/evaluationTypes';
 
 export function useAiAnalysis() {
@@ -14,19 +15,26 @@ export function useAiAnalysis() {
   const [isLoadingRecs, setIsLoadingRecs] = useState<boolean>(false);
   const [selectedInitiativeForTransfer, setSelectedInitiativeForTransfer] = useState<AiInitiative | null>(null);
   const [transferSuccessNotice, setTransferSuccessNotice] = useState<string | null>(null);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
+  const isAnalyzingRef = useRef<boolean>(false);
 
-  // بدء تشغيل التحليل الآلي
-  const runAiAnalysis = useCallback(async () => {
+  // بدء تشغيل التحليل الآلي (مع قفل منع النقر المتكرر ودعم إعادة التشغيل القسري)
+  const runAiAnalysis = useCallback(async (force = false) => {
+    if (isAnalyzingRef.current) return;
+    isAnalyzingRef.current = true;
     setIsAnalyzing(true);
+    setAnalysisError(null);
     try {
-      const result = await evaluatorApi.triggerAiAnalysis();
+      const result = await evaluatorApi.triggerAiAnalysis(undefined, force);
       setAnalysisData(result);
       // جلب التوصيات فوراً
       const recs = await evaluatorApi.getAiRecommendations(result.analysisId);
       setRecommendations(recs);
     } catch (err) {
       console.error('Failed to run AI analysis:', err);
+      setAnalysisError('تعذر إتمام التحليل الذكي حالياً، يرجى المحاولة مجدداً.');
     } finally {
+      isAnalyzingRef.current = false;
       setIsAnalyzing(false);
     }
   }, []);
@@ -48,9 +56,20 @@ export function useAiAnalysis() {
     void Promise.resolve().then(() => loadInitialRecommendations());
   }, [loadInitialRecommendations]);
 
-  // تحديث حالة توصية معينة (قبول / تعديل / تجاهل)
+  // تحديث حالة أو تفاصيل توصية معينة (قبول / تعديل كامل / تجاهل)
   const updateRecommendationStatus = useCallback(
-    async (id: number, status: AiRecommendationStatus, modifications?: string) => {
+    async (
+      id: number,
+      status: AiRecommendationStatus,
+      modificationsOrPayload?: string | AiRecommendationUpdatePayload
+    ) => {
+      const updates: AiRecommendationUpdatePayload =
+        typeof modificationsOrPayload === 'string' || modificationsOrPayload === undefined
+          ? {
+              ...(modificationsOrPayload !== undefined ? { humanModifications: modificationsOrPayload } : {}),
+            }
+          : modificationsOrPayload;
+
       setRecommendations((prev) => {
         if (!prev) return null;
         return {
@@ -60,7 +79,18 @@ export function useAiAnalysis() {
               ? {
                   ...item,
                   status,
-                  humanModifications: modifications !== undefined ? modifications : item.humanModifications,
+                  title: updates.title ?? item.title,
+                  priority: updates.priority ?? item.priority,
+                  description:
+                    updates.description !== undefined
+                      ? updates.impactMetric
+                        ? `${updates.description} | مؤشر قياس الأثر: ${updates.impactMetric}`
+                        : updates.description
+                      : item.description,
+                  humanModifications:
+                    updates.humanModifications !== undefined
+                      ? updates.humanModifications
+                      : item.humanModifications,
                 }
               : item
           ),
@@ -68,7 +98,28 @@ export function useAiAnalysis() {
       });
 
       try {
-        await evaluatorApi.updateAiRecommendationStatus(id, status, modifications);
+        const saved = await evaluatorApi.updateAiRecommendationStatus(id, status, modificationsOrPayload);
+        if (saved) {
+          setRecommendations((prev) => {
+            if (!prev) return null;
+            return {
+              ...prev,
+              initiatives: prev.initiatives.map((item) =>
+                item.id === id
+                  ? {
+                      ...item,
+                      status: saved.status ?? item.status,
+                      title: saved.title ?? item.title,
+                      description: saved.description ?? item.description,
+                      priority: saved.priority ?? item.priority,
+                      humanModifications:
+                        saved.humanModifications !== undefined ? saved.humanModifications : item.humanModifications,
+                    }
+                  : item
+              ),
+            };
+          });
+        }
       } catch (err) {
         console.error(`Failed to update recommendation ${id}:`, err);
       }
@@ -119,6 +170,7 @@ export function useAiAnalysis() {
     selectedInitiativeForTransfer,
     setSelectedInitiativeForTransfer,
     transferSuccessNotice,
+    analysisError,
     runAiAnalysis,
     updateRecommendationStatus,
     transferInitiativeToPlan,
