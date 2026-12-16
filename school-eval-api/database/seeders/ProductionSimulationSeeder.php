@@ -1275,7 +1275,6 @@ class ProductionSimulationSeeder extends Seeder
             'standardVersion'   => 'v2025.1',
             'evaluatorName'     => $evaluator->full_name,
             'principalName'     => 'إدارة المدرسة',
-            'requirementsLabel' => 'متطلبات القالب الرسمي المعتمدة',
         ];
 
         // 1) STD-01-1 (مؤشر 2-1-1): شاهد معبأ بالكامل بحالة compliant (92%)
@@ -1696,7 +1695,6 @@ MD;
             'standardVersion'   => 'v2025.1',
             'evaluatorName'     => $evaluator->full_name,
             'principalName'     => 'مدير المدرسة — مدرسة 9',
-            'requirementsLabel' => 'متطلبات القالب الرسمي المعتمدة',
         ];
 
         $items = [
