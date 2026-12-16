@@ -95,7 +95,9 @@ class DocxTemplateService
             } elseif (str_starts_with($trimmed, '* **الدورة التقييمية والعام الدراسي:**')) {
                 $line = "* **الدورة التقييمية والعام الدراسي:** {$cycleLabel} — **إصدار المعايير:** {$standardVersion}";
             } elseif (str_starts_with($trimmed, '* **المتطلب المرتبط بالقالب:**')) {
-                $line = "* **المتطلب المرتبط بالقالب:** {$requirementsLabel}";
+                if (trim((string) ($meta['requirementsLabel'] ?? '')) !== '' || str_contains($trimmed, self::PLACEHOLDER)) {
+                    $line = "* **المتطلب المرتبط بالقالب:** {$requirementsLabel}";
+                }
             } elseif (str_starts_with($trimmed, '* **مقيّم المدرسة:**')) {
                 $line = "* **مقيّم المدرسة:** {$evaluatorName} | **مدير المدرسة:** {$principalName}";
             }
