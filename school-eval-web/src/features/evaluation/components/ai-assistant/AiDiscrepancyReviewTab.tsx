@@ -188,23 +188,23 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
         {/* Medium Discrepancies */}
         <div
           style={{
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--surface-card)',
             borderRadius: '12px',
             padding: '18px 20px',
-            border: '1px solid #FED7AA',
-            boxShadow: 'var(--brand-glow)',
+            border: '1px solid var(--sem-warning-border)',
+            boxShadow: 'var(--shadow-card)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#9A3412' }}>
+            <span style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--sem-warning-text)' }}>
               ملاحظات منهجية (متوسطة)
             </span>
-            <FileX size={18} color="#D97706" />
+            <FileX size={18} color="var(--sem-warning-icon)" />
           </div>
-          <div style={{ fontSize: '26px', fontWeight: 900, color: '#D97706', marginTop: '8px' }}>
+          <div style={{ fontSize: '26px', fontWeight: 900, color: 'var(--sem-warning-icon)', marginTop: '8px' }}>
             {summary?.mediumCount ?? 0}
           </div>
-          <div style={{ fontSize: '11.5px', color: '#C2410C', marginTop: '3px', fontWeight: 600 }}>
+          <div style={{ fontSize: '11.5px', color: 'var(--sem-warning-text)', marginTop: '3px', fontWeight: 600 }}>
             نقص مبرر نصي أو تناقض أدوات
           </div>
         </div>
@@ -212,11 +212,11 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
         {/* Warnings / Repetitions */}
         <div
           style={{
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--surface-card)',
             borderRadius: '12px',
             padding: '18px 20px',
-            border: '1px solid var(--brand-soft-hover)',
-            boxShadow: 'var(--brand-glow)',
+            border: '1px solid var(--brand-border)',
+            boxShadow: 'var(--shadow-card)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -236,10 +236,10 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
         {/* Overall Status */}
         <div
           style={{
-            backgroundColor: summary?.auditPassed ? 'var(--sem-success-bg)' : '#FEF2F2',
+            backgroundColor: summary?.auditPassed ? 'var(--sem-success-bg)' : 'var(--sem-danger-bg)',
             borderRadius: '12px',
             padding: '18px 20px',
-            border: summary?.auditPassed ? '1px solid var(--sem-success-border)' : '1px solid #FECACA',
+            border: summary?.auditPassed ? '1px solid var(--sem-success-border)' : '1px solid var(--sem-danger-border)',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
@@ -249,13 +249,13 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
             {summary?.auditPassed ? (
               <ShieldCheck size={22} color="var(--brand-primary)" />
             ) : (
-              <ShieldAlert size={22} color="#DC2626" />
+              <ShieldAlert size={22} color="var(--sem-danger-icon)" />
             )}
             <span
               style={{
                 fontSize: '14px',
                 fontWeight: 800,
-                color: summary?.auditPassed ? 'var(--sem-success-text)' : '#991B1B',
+                color: summary?.auditPassed ? 'var(--sem-success-text)' : 'var(--sem-danger-text)',
               }}
             >
               {summary?.auditPassed ? 'سجل التقييم مطابق تماماً' : 'يتطلب معالجة المفارقات'}
@@ -264,7 +264,7 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
           <p
             style={{
               fontSize: '11.5px',
-              color: summary?.auditPassed ? 'var(--sem-success-text)' : '#B91C1C',
+              color: summary?.auditPassed ? 'var(--sem-success-text)' : 'var(--sem-danger-text)',
               margin: '4px 0 0 0',
               lineHeight: 1.4,
             }}
@@ -415,8 +415,8 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
                         style={{
                           padding: '14px 16px',
                           borderRadius: '10px',
-                          backgroundColor: '#F8FAFC',
-                          border: '1px solid #E2E8F0',
+                          backgroundColor: 'var(--surface-subtle)',
+                          border: '1px solid var(--surface-border)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
@@ -441,17 +441,17 @@ export const AiDiscrepancyReviewTab: React.FC<AiDiscrepancyReviewTabProps> = ({
                                 {item.code}
                               </span>
                             )}
-                            <span style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A' }}>
+                            <span style={{ fontSize: '13.5px', fontWeight: 800, color: 'var(--text-primary)' }}>
                               {item.name || item.documentTitle}
                             </span>
                             {item.standardName && (
-                              <span style={{ fontSize: '11.5px', color: '#64748B' }}>
+                              <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
                                 ({item.standardName})
                               </span>
                             )}
                           </div>
 
-                          <div style={{ fontSize: '12.5px', color: '#334155', fontWeight: 600 }}>
+                          <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)', fontWeight: 600 }}>
                             ⚠️ {item.issue}
                           </div>
 

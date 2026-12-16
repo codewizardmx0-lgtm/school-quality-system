@@ -95,7 +95,9 @@ class DocxTemplateService
             } elseif (str_starts_with($trimmed, '* **الدورة التقييمية والعام الدراسي:**')) {
                 $line = "* **الدورة التقييمية والعام الدراسي:** {$cycleLabel} — **إصدار المعايير:** {$standardVersion}";
             } elseif (str_starts_with($trimmed, '* **المتطلب المرتبط بالقالب:**')) {
-                $line = "* **المتطلب المرتبط بالقالب:** {$requirementsLabel}";
+                if (trim((string) ($meta['requirementsLabel'] ?? '')) !== '' || str_contains($trimmed, self::PLACEHOLDER)) {
+                    $line = "* **المتطلب المرتبط بالقالب:** {$requirementsLabel}";
+                }
             } elseif (str_starts_with($trimmed, '* **مقيّم المدرسة:**')) {
                 $line = "* **مقيّم المدرسة:** {$evaluatorName} | **مدير المدرسة:** {$principalName}";
             }
@@ -246,6 +248,7 @@ class DocxTemplateService
             . '<w:rPr>'
             . '<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>'
             . '<w:b/><w:bCs/><w:rtl/>'
+            . '<w:lang w:val="ar-SA" w:bidi="ar-SA"/>'
             . "<w:color w:val=\"{$color}\"/>"
             . "<w:sz w:val=\"{$sizeHalfPt}\"/><w:szCs w:val=\"{$sizeHalfPt}\"/>"
             . '</w:rPr>'
@@ -356,6 +359,7 @@ class DocxTemplateService
         return '<w:tbl>'
             . '<w:tblPr>'
             . '<w:tblW w:w="9800" w:type="dxa"/>'
+            . '<w:jc w:val="right"/>'
             . '<w:bidiVisual/>'
             . '<w:tblBorders>'
             . '<w:top w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>'
@@ -452,6 +456,7 @@ class DocxTemplateService
                 . $boldXml
                 . $italicXml
                 . '<w:rtl/>'
+                . '<w:lang w:val="ar-SA" w:bidi="ar-SA"/>'
                 . "<w:color w:val=\"{$color}\"/>"
                 . "<w:sz w:val=\"{$sizeHalfPt}\"/><w:szCs w:val=\"{$sizeHalfPt}\"/>"
                 . '</w:rPr>'
@@ -516,10 +521,10 @@ class DocxTemplateService
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             . '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
             . '<w:docDefaults>'
-            . '<w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:rtl/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault>'
+            . '<w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:rtl/><w:lang w:val="ar-SA" w:bidi="ar-SA"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault>'
             . '<w:pPrDefault><w:pPr><w:bidi/><w:jc w:val="right"/></w:pPr></w:pPrDefault>'
             . '</w:docDefaults>'
-            . '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:bidi/><w:jc w:val="right"/></w:pPr></w:style>'
+            . '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:bidi/><w:jc w:val="right"/></w:pPr><w:rPr><w:rtl/><w:lang w:val="ar-SA" w:bidi="ar-SA"/></w:rPr></w:style>'
             . '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:bidi/><w:jc w:val="right"/></w:pPr></w:style>'
             . '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:pPr><w:bidi/><w:jc w:val="right"/></w:pPr></w:style>'
             . '<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:pPr><w:bidi/><w:jc w:val="right"/></w:pPr></w:style>'

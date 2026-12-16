@@ -98,6 +98,16 @@ class EvidenceAiInspectorService
 
         // حارس القالب الفارغ: منع احتساب الترويسة المعبأة آلياً أو الإرشادات أو صفوف [مثال] كإنجاز
         if ($extracted['readable'] && $cleaned['isEmptyTemplate']) {
+            $emptyDetails = array_map(fn ($el) => [
+                'location' => $el['location'] ?? $el['label'],
+                'issue'    => 'القالب المرفوع لم يُعبّأ في هذا القسم بعد',
+                'action'   => $el['action'] ?? ('استيفاء ' . $el['label']),
+            ], $context['expectedElements']);
+            $emptyMissing = array_map(
+                fn ($d) => "📍 {$d['location']} | النقص: {$d['issue']} ← المطلوب: {$d['action']}",
+                $emptyDetails
+            );
+
             return AiEvidenceInspection::create([
                 'school_id'            => (int) $version->school_id,
                 'document_version_id'  => (int) $version->id,
@@ -109,12 +119,13 @@ class EvidenceAiInspectorService
                 'compliance_status'    => AiEvidenceInspection::STATUS_NON_COMPLIANT,
                 'compliance_score'     => 5,
                 'matched_elements'     => [],
-                'missing_elements'     => array_column($context['expectedElements'], 'label'),
+                'missing_elements'     => $emptyMissing,
                 'raw_response_meta'    => [
                     'mode'                => $extracted['mode'],
                     'templateId'          => $context['templateId'],
                     'emptyTemplateGuard'  => true,
                     'meaningfulCharCount' => $cleaned['meaningfulCharCount'],
+                    'missing_details'     => $emptyDetails,
                     'stateHash'           => $stateHash,
                     'latency_ms'          => 0,
                     'fallback_reason'     => 'empty_template_guard',
@@ -156,6 +167,7 @@ class EvidenceAiInspectorService
                 'templateId'          => $context['templateId'],
                 'scope'               => 'five-templates-docx',
                 'meaningfulCharCount' => $cleaned['meaningfulCharCount'],
+                'missing_details'     => $normalized['missing_details'] ?? [],
                 'stateHash'           => $stateHash,
                 'latency_ms'          => $diagnostics['latency_ms'] ?? ($aiResult['meta']['latency_ms'] ?? 0),
                 'fallback_reason'     => null,
@@ -176,6 +188,7 @@ class EvidenceAiInspectorService
                 'templateId'          => $context['templateId'],
                 'scope'               => 'five-templates-docx',
                 'meaningfulCharCount' => $cleaned['meaningfulCharCount'],
+                'missing_details'     => $normalized['missing_details'] ?? [],
                 'stateHash'           => $stateHash,
                 'latency_ms'          => $diagnostics['latency_ms'] ?? 0,
                 'fallback_reason'     => $diagnostics['fallback_reason'] ?? 'deterministic_fallback',
@@ -257,6 +270,7 @@ class EvidenceAiInspectorService
             'extractedSummary'      => $inspection->extracted_summary,
             'matchedElements'       => $inspection->matched_elements ?? [],
             'missingElements'       => $inspection->missing_elements ?? [],
+            'missingDetails'        => $diagnosticsMeta['missing_details'] ?? [],
             'inspectedAt'           => $inspection->inspected_at?->toIso8601String(),
             'latencyMs'             => isset($diagnosticsMeta['latency_ms']) ? (int) $diagnosticsMeta['latency_ms'] : null,
             'fallbackReason'        => $diagnosticsMeta['fallback_reason'] ?? null,
@@ -505,11 +519,29 @@ class EvidenceAiInspectorService
             ->map(fn ($r) => '- ' . $r['title'] . ($r['required'] ? ' (إلزامي)' : ' (اختياري)'))
             ->implode("\n");
 
-        $templateSnippet = mb_substr((string) $context['templateMarkdown'], 0, 2600);
+        $templateRaw = (string) $context['templateMarkdown'];
+        $templateLines = preg_split("/\r\n|\n|\r/", $templateRaw) ?: [];
+        $cleanedTemplateLines = array_values(array_filter($templateLines, function (string $line): bool {
+            $trimmed = trim($line);
+            if (str_starts_with($trimmed, '>')) {
+                return false;
+            }
+            if (str_contains($trimmed, '[مثال]')) {
+                return false;
+            }
+
+            return true;
+        }));
+        $templateSnippet = mb_substr(implode("\n", $cleanedTemplateLines), 0, 4500);
 
         return <<<PROMPT
 أنت مراجع جودة تعليمية استشاري. افحص الشاهد المدرسي التالي مقابل القالب الرسمي ومتطلبات المؤشر المعياري بدقة وموضوعية.
-قاعدة تقييم صارمة: تمت إزالة إرشادات التعبئة وصفوف [مثال]؛ قيّم ما عبّأته المدرسة فعلياً فقط، وإذا بقيت جداول أو حقول فارغة فاخفض درجة المطابقة واذكرها في missing_elements ولا تحتسب أي عناوين فارغة كإنجاز.
+قواعد تقييم صارمة:
+1. القالب الرسمي المحدّد (`{$context['templateId']}`) هو النموذج التوثيقي المعتمد لتمثيل متطلبات هذا المؤشر في هذا الشاهد؛ قيّم اكتمال أقسام القالب وحقوله وجداوله (`أولاً`..`خامساً`) فقط، ولا تطلب وثائق خارجية منفصلة خارج بنية القالب (مثل طلب دراسة احتياجات أو خطة سنوية مستقلة إذا كانت بنية القالب نفسه مكتملة).
+2. تمت إزالة إرشادات التعبئة وصفوف [مثال]؛ قيّم ما عبّأته المدرسة فعلياً فقط، وإذا بقيت جداول أو حقول فارغة (مثل `[ .................... ]` أو خلايا فارغة أو `[ ]` غير موقّع) فاخفض درجة المطابقة ولا تحتسب أي عناوين فارغة كإنجاز.
+3. في ملفات Word الرقمية (`.docx`)، تُعدّ عبارات التوثيق النصية مثل «موقّع» أو «حضر ووقّع» أو «معتمد» أو «[مختوم]» مقبولة كإثبات توقيع رقمي (لا تطلب توقيعاً بخط اليد)، كما أن عدد الصفوف الفارغة في القالب المرجعي يُعدّ سعةً استيعابية لا حداً أدنى إلزامياً ما دام الجدول معبّأً بصفوف فعلية مكتملة البيانات.
+4. التزم بذكر أسماء الأقسام والجداول والحقول الموجودة فعلاً في القالب المرجعي أدناه فقط، وتحقّق من القسم «أولاً: بطاقة التعريف» انطلاقاً من «السياق النصي الكامل المنقّى»، وتحقّق صراحةً من القسم «خامساً: التوثيق والمصادقة الرسمية» (التوقيعات والتاريخ والختم).
+5. لكل نقص مرصود، حدّد بدقة: (location) اسم القسم والجدول/العمود أو الحقل الفارغ، (issue) وصف النقص، و(action) ما يلزم إضافته عملياً لاستكماله.
 
 أعد كائن JSON فقط بالحقول التالية:
 {
@@ -517,7 +549,14 @@ class EvidenceAiInspectorService
   "compliance_status": "compliant | partial | non_compliant | unreadable",
   "compliance_score": 0..100,
   "matched_elements": ["العناصر المتوفرة فعلاً في الشاهد"],
-  "missing_elements": ["النواقص والعناصر المطلوبة مقارنة بالقالب ومتطلبات المؤشر"]
+  "missing_details": [
+    {
+      "location": "اسم القسم والجدول أو الحقل داخل القالب",
+      "issue": "وصف النقص المرصود بدقة",
+      "action": "ما يلزم إضافته أو استكماله في هذا الموضع"
+    }
+  ],
+  "missing_elements": ["📍 القسم والجدول/الحقل | النقص: ... ← المطلوب: ..."]
 }
 
 المؤشر: ({$context['indicatorCode']}) {$context['indicatorName']}
@@ -562,12 +601,59 @@ PROMPT;
                 : ($score >= 40 ? AiEvidenceInspection::STATUS_PARTIAL : AiEvidenceInspection::STATUS_NON_COMPLIANT);
         }
 
+        $missingDetails = [];
+        foreach ((array) ($raw['missing_details'] ?? []) as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $location = trim((string) ($item['location'] ?? ''));
+            $issue = trim((string) ($item['issue'] ?? ''));
+            $action = trim((string) ($item['action'] ?? ''));
+            if ($location === '' && $issue === '' && $action === '') {
+                continue;
+            }
+            $missingDetails[] = [
+                'location' => $location !== '' ? $location : 'موضع غير محدد في القالب',
+                'issue'    => $issue !== '' ? $issue : 'عنصر مطلوب غير مكتمل',
+                'action'   => $action !== '' ? $action : 'استكمال البيانات المطلوبة في هذا القسم.',
+            ];
+        }
+
+        $missingElements = [];
+        if (!empty($missingDetails)) {
+            foreach ($missingDetails as $detail) {
+                $missingElements[] = "📍 {$detail['location']} | النقص: {$detail['issue']} ← المطلوب: {$detail['action']}";
+            }
+        } else {
+            foreach ((array) ($raw['missing_elements'] ?? []) as $el) {
+                if (is_array($el)) {
+                    $loc = trim((string) ($el['location'] ?? ''));
+                    $iss = trim((string) ($el['issue'] ?? $el['label'] ?? ''));
+                    $act = trim((string) ($el['action'] ?? ''));
+                    $missingDetails[] = [
+                        'location' => $loc !== '' ? $loc : 'موضع في القالب',
+                        'issue'    => $iss !== '' ? $iss : 'عنصر غير مكتمل',
+                        'action'   => $act !== '' ? $act : 'استكمال هذا البند وفق القالب الرسمي.',
+                    ];
+                    $missingElements[] = $loc !== ''
+                        ? "📍 {$loc} | النقص: {$iss} ← المطلوب: " . ($act !== '' ? $act : 'استكمال البند')
+                        : ($iss !== '' ? $iss : 'عنصر ناقص');
+                } else {
+                    $str = trim((string) $el);
+                    if ($str !== '') {
+                        $missingElements[] = $str;
+                    }
+                }
+            }
+        }
+
         return [
             'extracted_summary' => mb_substr(trim((string) ($raw['extracted_summary'] ?? 'تم فحص الشاهد بنجاح.')), 0, 1200),
             'compliance_status' => $status,
             'compliance_score'  => $score,
             'matched_elements'  => array_values(array_map('strval', (array) ($raw['matched_elements'] ?? []))),
-            'missing_elements'  => array_values(array_map('strval', (array) ($raw['missing_elements'] ?? []))),
+            'missing_elements'  => array_values($missingElements),
+            'missing_details'   => $missingDetails,
         ];
     }
 
@@ -587,17 +673,28 @@ PROMPT;
         $corpus = trim("{$title}\n{$description}\n{$justifications}\n{$extractedText}");
 
         if ($corpus === '' && !$extracted['readable']) {
+            $unreadableDetails = array_map(fn ($el) => [
+                'location' => $el['location'] ?? $el['label'],
+                'issue'    => 'تعذرت قراءة هذا القسم تلقائياً من الملف المرفوع',
+                'action'   => $el['action'] ?? ('إرفاق نسخة .docx مكتملة لـ ' . $el['label']),
+            ], $context['expectedElements']);
+
             return [
                 'extracted_summary' => 'تعذر استخلاص نص أو بيانات كافية من الملف لفحصه في الوضع المحلي الاحتياطي.',
                 'compliance_status' => AiEvidenceInspection::STATUS_UNREADABLE,
                 'compliance_score'  => 0,
                 'matched_elements'  => [],
-                'missing_elements'  => array_column($context['expectedElements'], 'label'),
+                'missing_elements'  => array_map(
+                    fn ($d) => "📍 {$d['location']} | النقص: {$d['issue']} ← المطلوب: {$d['action']}",
+                    $unreadableDetails
+                ),
+                'missing_details'   => $unreadableDetails,
             ];
         }
 
         $matched = [];
         $missing = [];
+        $missingDetails = [];
         $expected = $context['expectedElements'];
 
         foreach ($expected as $element) {
@@ -612,7 +709,15 @@ PROMPT;
             if ($hitCount >= $threshold) {
                 $matched[] = $element['label'];
             } else {
-                $missing[] = $element['label'];
+                $loc = $element['location'] ?? $element['label'];
+                $act = $element['action'] ?? ('استكمال ' . $element['label']);
+                $iss = "لم يُستدل على ({$element['label']}) ضمن النص الفعلي المعبأ";
+                $missingDetails[] = [
+                    'location' => $loc,
+                    'issue'    => $iss,
+                    'action'   => $act,
+                ];
+                $missing[] = "📍 {$loc} | النقص: {$iss} ← المطلوب: {$act}";
             }
         }
 
@@ -639,6 +744,7 @@ PROMPT;
             'compliance_score'  => $score,
             'matched_elements'  => $matched,
             'missing_elements'  => $missing,
+            'missing_details'   => $missingDetails,
         ];
     }
 }

@@ -13,6 +13,8 @@ import {
   CalendarClock,
   Download,
   Eye,
+  Sparkles,
+  Edit3,
 } from 'lucide-react';
 import type {
   SupervisionPlanDetails,
@@ -780,13 +782,101 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                             {idx + 1}
                           </td>
 
-                          <td style={{ padding: '14px 16px', maxWidth: '280px' }}>
-                            <div style={{ fontSize: '13px', fontWeight: 700, color: '#1E293B' }}>
-                              {act.title}
+                          <td style={{ padding: '14px 16px', maxWidth: '320px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '3px' }}>
+                              <span style={{ fontSize: '13px', fontWeight: 700, color: '#1E293B' }}>
+                                {act.title}
+                              </span>
+                              {act.sourceType && (
+                                <span
+                                  title={
+                                    act.sourceType === 'manual'
+                                      ? 'إجراء مضاف يدوياً من المدرسة'
+                                      : `مخرج استشاري من المستشار الذكي (${act.aiProvider || 'AI'}) أقرته المدرسة — مرجع استشاري (BR-AI-01)`
+                                  }
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '3px',
+                                    padding: '1px 7px',
+                                    borderRadius: '999px',
+                                    fontSize: '10px',
+                                    fontWeight: 700,
+                                    backgroundColor:
+                                      act.sourceType === 'ai_modified'
+                                        ? '#FEF3C7'
+                                        : act.sourceType === 'ai_adopted'
+                                        ? '#EFF6FF'
+                                        : '#F1F5F9',
+                                    color:
+                                      act.sourceType === 'ai_modified'
+                                        ? '#92400E'
+                                        : act.sourceType === 'ai_adopted'
+                                        ? '#1D4ED8'
+                                        : '#475569',
+                                    border: `1px solid ${
+                                      act.sourceType === 'ai_modified'
+                                        ? '#FDE68A'
+                                        : act.sourceType === 'ai_adopted'
+                                        ? '#BFDBFE'
+                                        : '#E2E8F0'
+                                    }`,
+                                  }}
+                                >
+                                  {act.sourceType !== 'manual' && <Sparkles size={10} />}
+                                  <span>{act.aiSourceLabel || 'إجراء مدرسي'}</span>
+                                </span>
+                              )}
                             </div>
-                            {act.progressDescription && (
-                              <div style={{ fontSize: '11px', color: '#64748B', marginTop: '3px' }}>
-                                {act.progressDescription}
+
+                            {(act.operationalDescription || act.progressDescription) && (
+                              <div style={{ fontSize: '11.5px', color: '#475569', marginTop: '3px', lineHeight: 1.45 }}>
+                                {act.operationalDescription || act.progressDescription}
+                              </div>
+                            )}
+
+                            {act.impactMetric && (
+                              <div
+                                style={{
+                                  marginTop: '6px',
+                                  padding: '4px 8px',
+                                  borderRadius: '6px',
+                                  backgroundColor: 'var(--brand-soft)',
+                                  border: '1px solid var(--brand-border)',
+                                  color: 'var(--brand-text)',
+                                  fontSize: '11px',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '5px',
+                                }}
+                              >
+                                <Target size={11} style={{ flexShrink: 0 }} />
+                                <span>
+                                  <strong>مؤشر قياس الأثر:</strong> {act.impactMetric}
+                                </span>
+                              </div>
+                            )}
+
+                            {act.humanModifications && (
+                              <div
+                                style={{
+                                  marginTop: '5px',
+                                  padding: '4px 8px',
+                                  borderRadius: '6px',
+                                  backgroundColor: '#FFFBEB',
+                                  borderRight: '3px solid #D97706',
+                                  color: '#78350F',
+                                  fontSize: '10.5px',
+                                  display: 'flex',
+                                  alignItems: 'flex-start',
+                                  gap: '4px',
+                                  lineHeight: 1.4,
+                                }}
+                              >
+                                <Edit3 size={11} style={{ flexShrink: 0, marginTop: '2px' }} />
+                                <span>
+                                  <strong>تعديل بشري موثق:</strong> {act.humanModifications}
+                                </span>
                               </div>
                             )}
                           </td>

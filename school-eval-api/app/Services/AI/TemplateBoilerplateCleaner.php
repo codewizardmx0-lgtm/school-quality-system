@@ -108,10 +108,8 @@ class TemplateBoilerplateCleaner
                 if (preg_match('/^(?:ثانياً|ثالثاً|رابعاً|خامساً)\s*:/u', $line) || str_starts_with($line, 'ضع علامة')) {
                     $inHeaderBlock = false;
                 } else {
-                    // تبقى البطاقة مختصرة في analysisText دون احتسابها في meaningfulUserText
-                    if (str_contains($line, 'المعيار الرئيسي:') || str_contains($line, 'المؤشر المستهدف:')) {
-                        $analysisLines[] = $line;
-                    }
+                    // الإبقاء على كامل بيانات البطاقة في analysisText ليراها Gemini كاملة، دون احتسابها في meaningfulUserText لمنع خداع حارس القالب الفارغ
+                    $analysisLines[] = $line;
                     continue;
                 }
             }

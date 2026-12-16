@@ -322,10 +322,10 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
       {/* Description & Navigation Header */}
       <div
         style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--surface-card)',
           borderRadius: '12px',
           padding: '18px 24px',
-          border: '1px solid #e2e8f0',
+          border: '1px solid var(--surface-border)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -334,11 +334,11 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
         }}
       >
         <div>
-          <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#1e293b' }}>
-            اقتراحات إجراءات التحسين وتبني المبادرات (FR-SCH-16)
+          <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)' }}>
+            السجل الرياضي الشامل للمؤشرات دون المستوى المستهدف (FR-SCH-16)
           </h3>
-          <p style={{ margin: '4px 0 0 0', fontSize: '12.5px', color: '#64748b' }}>
-            يقوم النظام بحساب الفجوة تلقائيًا للمؤشرات المرصودة بتقدير أقل من المستهدف (المستهدف العام = {targetScore}) ويتيح التحكم المباشر بالأولوية والتقدير المستهدف واستبعاد المقترحات غير المرغوبة.
+          <p style={{ margin: '4px 0 0 0', fontSize: '12.5px', color: 'var(--text-muted)', lineHeight: 1.55 }}>
+            جدول حسابي حتمي (بدون ذكاء اصطناعي) يعرض كافة المؤشرات المرصودة بدرجة أقل من المستهدف العام ({targetScore}) — بما فيها الدرجة 2 نحو التميز — لتعديل المستهدف الجماعي والأولوية أو التبني/الاستبعاد السريع.
           </p>
         </div>
 
@@ -347,10 +347,10 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
           <div
             style={{
               display: 'inline-flex',
-              backgroundColor: '#F1F5F9',
+              backgroundColor: 'var(--surface-subtle)',
               borderRadius: '8px',
               padding: '3px',
-              border: '1px solid #E2E8F0',
+              border: '1px solid var(--surface-border)',
             }}
           >
             <button
@@ -363,8 +363,8 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                 fontSize: '12px',
                 fontWeight: 700,
                 cursor: 'pointer',
-                backgroundColor: targetScore === 3 ? '#FFFFFF' : 'transparent',
-                color: targetScore === 3 ? 'var(--sem-success-icon)' : '#64748B',
+                backgroundColor: targetScore === 3 ? 'var(--surface-card)' : 'transparent',
+                color: targetScore === 3 ? 'var(--sem-success-icon)' : 'var(--text-muted)',
                 boxShadow: targetScore === 3 ? '0 1px 2px rgba(0,0,0,0.08)' : 'none',
               }}
             >
@@ -380,8 +380,8 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                 fontSize: '12px',
                 fontWeight: 700,
                 cursor: 'pointer',
-                backgroundColor: targetScore === 2 ? '#FFFFFF' : 'transparent',
-                color: targetScore === 2 ? '#B45309' : '#64748B',
+                backgroundColor: targetScore === 2 ? 'var(--surface-card)' : 'transparent',
+                color: targetScore === 2 ? 'var(--sem-warning-icon)' : 'var(--text-muted)',
                 boxShadow: targetScore === 2 ? '0 1px 2px rgba(0,0,0,0.08)' : 'none',
               }}
             >
@@ -397,8 +397,8 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                 fontSize: '12px',
                 fontWeight: 700,
                 cursor: 'pointer',
-                backgroundColor: targetScore === 1 ? '#FFFFFF' : 'transparent',
-                color: targetScore === 1 ? '#DC2626' : '#64748B',
+                backgroundColor: targetScore === 1 ? 'var(--surface-card)' : 'transparent',
+                color: targetScore === 1 ? 'var(--sem-danger-icon)' : 'var(--text-muted)',
                 boxShadow: targetScore === 1 ? '0 1px 2px rgba(0,0,0,0.08)' : 'none',
               }}
             >
@@ -415,9 +415,9 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
               gap: '6px',
               padding: '7px 14px',
               borderRadius: '8px',
-              border: '1px solid #cbd5e1',
-              backgroundColor: '#ffffff',
-              color: '#475569',
+              border: '1px solid var(--surface-border-strong)',
+              backgroundColor: 'var(--surface-card)',
+              color: 'var(--text-secondary)',
               fontSize: '12.5px',
               fontWeight: 600,
               cursor: 'pointer',
@@ -655,19 +655,19 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                     <tr
                       key={sugg.resultId}
                       style={{
-                        borderBottom: '1px solid #f1f5f9',
-                        backgroundColor: sugg.isExcluded ? '#FEF2F2' : sugg.isAdopted ? '#fcfdfd' : '#ffffff',
-                        opacity: sugg.isExcluded ? 0.75 : 1,
+                        borderBottom: '1px solid var(--surface-border)',
+                        backgroundColor: sugg.isExcluded ? 'var(--sem-danger-bg)' : sugg.isAdopted ? 'var(--surface-subtle)' : 'var(--surface-card)',
+                        opacity: sugg.isExcluded ? 0.78 : 1,
                       }}
                     >
-                      <td style={{ padding: '12px 14px', color: '#475569', fontSize: '12.5px', fontWeight: 700 }}>
+                      <td style={{ padding: '12px 14px', color: 'var(--text-secondary)', fontSize: '12.5px', fontWeight: 700 }}>
                         {sugg.standardName || 'المعايير الوطنية'}
                       </td>
                       <td style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--brand-primary)' }}>
                         {sugg.indicatorCode}
                       </td>
                       <td style={{ padding: '12px 14px' }}>
-                        <div style={{ fontWeight: 600, color: '#1e293b' }}>
+                        <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
                           {sugg.indicatorName}
                           {sugg.isExcluded && (
                             <span
@@ -675,8 +675,9 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                                 marginRight: '8px',
                                 padding: '1px 6px',
                                 borderRadius: '4px',
-                                backgroundColor: '#FEE2E2',
-                                color: '#991B1B',
+                                backgroundColor: 'var(--sem-danger-bg)',
+                                color: 'var(--sem-danger-text)',
+                                border: '1px solid var(--sem-danger-border)',
                                 fontSize: '10.5px',
                                 fontWeight: 700,
                               }}
@@ -685,7 +686,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                             </span>
                           )}
                         </div>
-                        <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
                           الإجراء المقترح: {sugg.suggestedName}
                         </div>
                       </td>
@@ -732,11 +733,11 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                           style={{
                             padding: '4px 6px',
                             borderRadius: '8px',
-                            border: '1px solid #cbd5e1',
+                            border: '1px solid var(--surface-border-strong)',
                             fontSize: '11.5px',
                             fontWeight: 700,
-                            backgroundColor: '#ffffff',
-                            color: '#16a34a',
+                            backgroundColor: 'var(--surface-card)',
+                            color: 'var(--sem-success-icon)',
                             cursor: readOnly ? 'default' : 'pointer',
                           }}
                         >
@@ -774,22 +775,22 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                             fontWeight: 700,
                             backgroundColor:
                               effectivePriority === 'High'
-                                ? '#fef2f2'
+                                ? 'var(--sem-danger-bg)'
                                 : effectivePriority === 'Medium'
-                                ? '#fffbeb'
-                                : '#f0fdf4',
+                                ? 'var(--sem-warning-bg)'
+                                : 'var(--sem-success-bg)',
                             color:
                               effectivePriority === 'High'
-                                ? '#dc2626'
+                                ? 'var(--sem-danger-text)'
                                 : effectivePriority === 'Medium'
-                                ? '#d97706'
-                                : '#15803d',
+                                ? 'var(--sem-warning-text)'
+                                : 'var(--sem-success-text)',
                             border: `1px solid ${
                               effectivePriority === 'High'
-                                ? '#fecaca'
+                                ? 'var(--sem-danger-border)'
                                 : effectivePriority === 'Medium'
-                                ? '#fde68a'
-                                : '#bbf7d0'
+                                ? 'var(--sem-warning-border)'
+                                : 'var(--sem-success-border)'
                             }`,
                             cursor: readOnly ? 'default' : 'pointer',
                             outline: 'none',
@@ -981,9 +982,9 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                                   style={{
                                     padding: '5px 8px',
                                     borderRadius: '8px',
-                                    backgroundColor: '#FFFFFF',
-                                    color: '#64748B',
-                                    border: '1px solid #CBD5E1',
+                                    backgroundColor: 'var(--surface-card)',
+                                    color: 'var(--text-secondary)',
+                                    border: '1px solid var(--surface-border-strong)',
                                     fontSize: '11px',
                                     fontWeight: 600,
                                     cursor: isBusy ? 'not-allowed' : 'pointer',
