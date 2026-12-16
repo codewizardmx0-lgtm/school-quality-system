@@ -25,6 +25,7 @@ import { CentralSchoolsStatusTab } from './CentralSchoolsStatusTab';
 import { CompetencyAndStagesTab } from './CompetencyAndStagesTab';
 import { GapsAndInterventionsTab } from './GapsAndInterventionsTab';
 import { EmptySupervisionState } from '../common/EmptySupervisionState';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 import type { SupervisionScreenKey } from '../../api/supervisionTypes';
 
 interface CentralReportsPageProps {
@@ -45,6 +46,10 @@ export const CentralReportsPage: React.FC<CentralReportsPageProps> = ({ cycleId,
     setSelectedCycleId,
     selectedStage,
     setSelectedStage,
+    selectedGovernorate,
+    setSelectedGovernorate,
+    selectedDirectorate,
+    setSelectedDirectorate,
     selectedSchoolIds,
     setSelectedSchoolIds,
     handleExportAnalyticsExcel,
@@ -109,9 +114,9 @@ export const CentralReportsPage: React.FC<CentralReportsPageProps> = ({ cycleId,
             alignItems: 'center',
             gap: '8px',
             padding: '8px 16px',
-            backgroundColor: '#F0FDFA',
-            color: '#0F766E',
-            border: '1px solid #99F6E4',
+            backgroundColor: 'var(--brand-soft)',
+            color: 'var(--brand-primary)',
+            border: '1px solid var(--brand-border)',
             borderRadius: '8px',
             fontSize: '12.5px',
             fontWeight: 700,
@@ -132,6 +137,12 @@ export const CentralReportsPage: React.FC<CentralReportsPageProps> = ({ cycleId,
         onSelectCycleId={setSelectedCycleId}
         selectedStage={selectedStage}
         onSelectStage={setSelectedStage}
+        availableGovernorates={analyticsData?.availableGovernorates}
+        selectedGovernorate={selectedGovernorate}
+        onSelectGovernorate={setSelectedGovernorate}
+        availableDirectorates={analyticsData?.availableDirectorates}
+        selectedDirectorate={selectedDirectorate}
+        onSelectDirectorate={setSelectedDirectorate}
         availableSchools={analyticsData?.availableSchools}
         selectedSchoolIds={selectedSchoolIds}
         onSelectSchoolIds={setSelectedSchoolIds}
@@ -140,6 +151,8 @@ export const CentralReportsPage: React.FC<CentralReportsPageProps> = ({ cycleId,
         isExportingPdf={isExportingPdf}
         onResetFilters={() => {
           setSelectedStage('');
+          setSelectedGovernorate('');
+          setSelectedDirectorate('');
           setSelectedSchoolIds([]);
         }}
       />
@@ -169,7 +182,7 @@ export const CentralReportsPage: React.FC<CentralReportsPageProps> = ({ cycleId,
                 backgroundColor: '#FFFFFF',
                 borderRadius: '12px',
                 border: '1px solid #E2E8F0',
-                borderTop: '4px solid #0F766E',
+                borderTop: '4px solid var(--brand-primary)',
                 padding: '16px 18px',
                 boxShadow: '0 1px 3px rgba(0, 0, 0, 0.03)',
                 display: 'flex',
@@ -182,9 +195,9 @@ export const CentralReportsPage: React.FC<CentralReportsPageProps> = ({ cycleId,
                   width: '42px',
                   height: '42px',
                   borderRadius: '10px',
-                  backgroundColor: '#F0FDFA',
-                  border: '1px solid #CCFBF1',
-                  color: '#0F766E',
+                  backgroundColor: 'var(--brand-soft)',
+                  border: '1px solid var(--brand-soft-hover)',
+                  color: 'var(--brand-primary)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -201,7 +214,7 @@ export const CentralReportsPage: React.FC<CentralReportsPageProps> = ({ cycleId,
                   <span style={{ fontSize: '22px', fontWeight: 900, color: '#0F172A' }}>
                     {scopeSummary?.averageScore != null ? scopeSummary.averageScore.toFixed(2) : '0.00'}
                   </span>
-                  <span style={{ fontSize: '12px', color: '#0F766E', fontWeight: 700 }}>
+                  <span style={{ fontSize: '12px', color: 'var(--brand-primary)', fontWeight: 700 }}>
                     / 3.00 ({scopeSummary?.overallPercentage ?? 0}%)
                   </span>
                 </div>
@@ -214,7 +227,7 @@ export const CentralReportsPage: React.FC<CentralReportsPageProps> = ({ cycleId,
                 backgroundColor: '#FFFFFF',
                 borderRadius: '12px',
                 border: '1px solid #E2E8F0',
-                borderTop: '4px solid #0284C7',
+                borderTop: '4px solid var(--brand-primary)',
                 padding: '16px 18px',
                 boxShadow: '0 1px 3px rgba(0, 0, 0, 0.03)',
                 display: 'flex',
@@ -227,9 +240,9 @@ export const CentralReportsPage: React.FC<CentralReportsPageProps> = ({ cycleId,
                   width: '42px',
                   height: '42px',
                   borderRadius: '10px',
-                  backgroundColor: '#F0F9FF',
-                  border: '1px solid #BAE6FD',
-                  color: '#0284C7',
+                  backgroundColor: 'var(--brand-soft)',
+                  border: '1px solid var(--brand-border)',
+                  color: 'var(--brand-primary)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -346,73 +359,39 @@ export const CentralReportsPage: React.FC<CentralReportsPageProps> = ({ cycleId,
             </div>
           </div>
 
-          {/* 4. شريط التبويبات الأربعة المتكاملة */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              borderBottom: '2px solid #E2E8F0',
-              marginBottom: '20px',
-              overflowX: 'auto',
-            }}
-          >
-            {[
-              {
-                id: 'standards',
-                label: 'تحليل المعايير السبعة ومصفوفة المؤشرات (109)',
-                icon: Award,
-              },
-              {
-                id: 'schools_status',
-                label: `التقرير المركزي لحالة المدارس ومخرجاتها (FR-SUP-15) ${
-                  scopeSummary?.overdueSchoolsCount && scopeSummary.overdueSchoolsCount > 0
-                    ? `🔴 (${scopeSummary.overdueSchoolsCount})`
-                    : ''
-                }`,
-                icon: ClipboardList,
-              },
-              {
-                id: 'competency_stages',
-                label: 'التوزيع الإحصائي والمراحل الدراسية',
-                icon: Layers,
-              },
-              {
-                id: 'gaps_interventions',
-                label: 'مصفوفة الفجوات وأولويات التدخل الإشرافي',
-                icon: SlidersHorizontal,
-              },
-            ].map((tab) => {
-              const isActive = activeTab === tab.id;
-              const Icon = tab.icon;
-
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id as CentralReportsTabKey)}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    padding: '12px 18px',
-                    backgroundColor: 'transparent',
-                    border: 'none',
-                    borderBottom: `3px solid ${isActive ? '#0F766E' : 'transparent'}`,
-                    marginBottom: '-2px',
-                    fontSize: '13.5px',
-                    fontWeight: isActive ? 800 : 600,
-                    color: isActive ? '#0F766E' : '#64748B',
-                    cursor: 'pointer',
-                    transition: 'all 0.15s ease',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  <Icon size={16} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
+          {/* 4. شريط التبويبات الأربعة المتكاملة الموحد */}
+          <div style={{ marginBottom: '20px' }}>
+            <UnifiedTabs
+              activeId={activeTab}
+              onChange={(tabId) => setActiveTab(tabId as CentralReportsTabKey)}
+              items={[
+                {
+                  id: 'standards',
+                  label: 'المعايير والمؤشرات (109)',
+                  icon: <Award size={15} />,
+                },
+                {
+                  id: 'schools_status',
+                  label: 'حالة المدارس (FR-SUP-15)',
+                  icon: <ClipboardList size={15} />,
+                  badge:
+                    scopeSummary?.overdueSchoolsCount && scopeSummary.overdueSchoolsCount > 0
+                      ? scopeSummary.overdueSchoolsCount
+                      : undefined,
+                  badgeVariant: 'danger',
+                },
+                {
+                  id: 'competency_stages',
+                  label: 'التوزيع والمراحل',
+                  icon: <Layers size={15} />,
+                },
+                {
+                  id: 'gaps_interventions',
+                  label: 'الفجوات والتدخلات',
+                  icon: <SlidersHorizontal size={15} />,
+                },
+              ]}
+            />
           </div>
 
           {/* 5. محتوى التبويب النشط */}

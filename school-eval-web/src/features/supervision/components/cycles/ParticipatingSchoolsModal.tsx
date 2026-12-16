@@ -117,7 +117,7 @@ export const ParticipatingSchoolsModal: React.FC<ParticipatingSchoolsModalProps>
 
         {/* رسائل التنبيهات في المودال */}
         {enrollSuccessMessage && (
-          <div style={{ margin: '12px 24px 0', padding: '10px 14px', borderRadius: '8px', backgroundColor: '#ECFDF5', color: '#065F46', fontSize: '12.5px', fontWeight: 700 }}>
+          <div style={{ margin: '12px 24px 0', padding: '10px 14px', borderRadius: '8px', backgroundColor: 'var(--brand-soft)', color: 'var(--brand-text)', fontSize: '12.5px', fontWeight: 700 }}>
             {enrollSuccessMessage}
           </div>
         )}
@@ -171,8 +171,8 @@ export const ParticipatingSchoolsModal: React.FC<ParticipatingSchoolsModalProps>
                 fontWeight: 700,
                 cursor: filteredModalSchools.length === 0 ? 'not-allowed' : 'pointer',
                 backgroundColor: '#FFFFFF',
-                color: filteredModalSchools.length === 0 ? '#94A3B8' : '#059669',
-                border: filteredModalSchools.length === 0 ? '1px solid #E2E8F0' : '1px solid #A7F3D0',
+                color: filteredModalSchools.length === 0 ? '#94A3B8' : 'var(--brand-primary)',
+                border: filteredModalSchools.length === 0 ? '1px solid #E2E8F0' : '1px solid var(--brand-border)',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
@@ -180,14 +180,14 @@ export const ParticipatingSchoolsModal: React.FC<ParticipatingSchoolsModalProps>
               }}
               onMouseEnter={(e) => {
                 if (filteredModalSchools.length > 0) {
-                  e.currentTarget.style.backgroundColor = '#ECFDF5';
-                  e.currentTarget.style.borderColor = '#059669';
+                  e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
+                  e.currentTarget.style.borderColor = 'var(--brand-primary)';
                 }
               }}
               onMouseLeave={(e) => {
                 if (filteredModalSchools.length > 0) {
                   e.currentTarget.style.backgroundColor = '#FFFFFF';
-                  e.currentTarget.style.borderColor = '#A7F3D0';
+                  e.currentTarget.style.borderColor = 'var(--brand-border)';
                 }
               }}
             >
@@ -206,7 +206,7 @@ export const ParticipatingSchoolsModal: React.FC<ParticipatingSchoolsModalProps>
                   fontSize: '12px',
                   fontWeight: 700,
                   cursor: 'pointer',
-                  backgroundColor: isEnrollingOpen ? '#F1F5F9' : '#2563EB',
+                  backgroundColor: isEnrollingOpen ? '#F1F5F9' : 'var(--brand-primary)',
                   color: isEnrollingOpen ? '#475569' : '#FFFFFF',
                   border: 'none',
                   display: 'inline-flex',
@@ -223,9 +223,9 @@ export const ParticipatingSchoolsModal: React.FC<ParticipatingSchoolsModalProps>
 
         {/* قسم إلحاق المدارس المفتوح */}
         {isEnrollingOpen && (
-          <div style={{ padding: '16px 24px', backgroundColor: '#EFF6FF', borderBottom: '1px solid #BFDBFE' }}>
+          <div style={{ padding: '16px 24px', backgroundColor: 'var(--brand-soft)', borderBottom: '1px solid var(--brand-border)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-              <span style={{ fontSize: '13px', fontWeight: 800, color: '#1E40AF' }}>
+              <span style={{ fontSize: '13px', fontWeight: 800, color: 'var(--brand-text)' }}>
                 اختر المدارس المتاحة للتسجيل في الدورة:
               </span>
               <button
@@ -234,10 +234,10 @@ export const ParticipatingSchoolsModal: React.FC<ParticipatingSchoolsModalProps>
                 disabled={selectedSchoolIdsToEnroll.length === 0 || isSubmittingEnrollment}
                 style={{
                   padding: '6px 14px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   fontSize: '12px',
                   fontWeight: 700,
-                  backgroundColor: selectedSchoolIdsToEnroll.length === 0 ? '#94A3B8' : '#2563EB',
+                  backgroundColor: selectedSchoolIdsToEnroll.length === 0 ? '#94A3B8' : 'var(--brand-primary)',
                   color: '#FFFFFF',
                   border: 'none',
                   cursor: selectedSchoolIdsToEnroll.length === 0 || isSubmittingEnrollment ? 'not-allowed' : 'pointer',
@@ -273,8 +273,8 @@ export const ParticipatingSchoolsModal: React.FC<ParticipatingSchoolsModalProps>
                         gap: '10px',
                         padding: '6px 10px',
                         backgroundColor: '#FFFFFF',
-                        borderRadius: '6px',
-                        border: isChecked ? '1px solid #2563EB' : '1px solid #E2E8F0',
+                        borderRadius: '8px',
+                        border: isChecked ? '1px solid var(--brand-primary)' : '1px solid #E2E8F0',
                         fontSize: '12px',
                         cursor: 'pointer',
                       }}
@@ -354,7 +354,7 @@ export const ParticipatingSchoolsModal: React.FC<ParticipatingSchoolsModalProps>
             onClick={onClose}
             style={{
               padding: '7px 18px',
-              borderRadius: '6px',
+              borderRadius: '8px',
               backgroundColor: '#FFFFFF',
               border: '1px solid #CBD5E1',
               color: '#475569',

@@ -58,6 +58,7 @@ class Phase1TrackingCodeAndCompletionSeederTest extends TestCase
         Sanctum::actingAs($evaluator);
 
         $comp = CompletionRequest::where('status', 'Open')->firstOrFail();
+        $comp->update(['completion_deadline' => now()->addDays(7)]);
 
         $response = $this->postJson("/api/v1/completion-requests/{$comp->request_id}/resubmit", [
             'schoolNotes' => 'محاولة تسليم غير مكتملة',
@@ -83,6 +84,7 @@ class Phase1TrackingCodeAndCompletionSeederTest extends TestCase
         }
 
         $comp = CompletionRequest::where('status', 'Open')->firstOrFail();
+        $comp->update(['completion_deadline' => now()->addDays(7)]);
 
         // إكمال الشواهد وحل كافة البنود
         foreach ($comp->items as $item) {

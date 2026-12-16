@@ -20,6 +20,7 @@ import {
   FileText,
 } from 'lucide-react';
 import type { StandardWeightItem } from '../../api/standardsTypes';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 
 interface WeightsDistributionTableProps {
   weights: StandardWeightItem[];
@@ -64,6 +65,8 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
 
   // تتبع المعايير الفرعية المفتوحة لعرض مؤشراتها التابعة
   const [expandedSubStandards, setExpandedSubStandards] = useState<Record<number, boolean>>({});
+  const [searchTerm, setSearchTerm] = useState('');
+  const [unbalancedOnly, setUnbalancedOnly] = useState(false);
 
   const toggleStandard = (stdId: number) => {
     setExpandedStandards((prev) => ({ ...prev, [stdId]: !prev[stdId] }));
@@ -114,41 +117,67 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <button
-            type="button"
-            onClick={expandAllEverything}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg transition-colors cursor-pointer"
-            title="توسيع كافة المستويات الثلاثة وعرض كامل المؤشرات"
-          >
-            <Layers className="w-3.5 h-3.5 text-amber-700" />
-            <span>توسيع الكل (المؤشرات والفروع)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={expandAllStandardsOnly}
-            className="px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors cursor-pointer"
-            title="عرض المعايير الفرعية فقط وطي المؤشرات"
-          >
-            طي المؤشرات
-          </button>
-
-          <button
-            type="button"
-            onClick={collapseAll}
-            className="px-2.5 py-1.5 text-xs font-semibold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors cursor-pointer"
-            title="طي المعايير الفرعية وعرض المعايير السبعة فقط"
-          >
-            طي الفروع
-          </button>
-
           {!isDraft && (
-            <span className="inline-flex items-center gap-1 px-3 py-1 text-xs font-bold text-amber-900 bg-amber-100 border border-amber-300 rounded-lg">
-              <Lock className="w-3 h-3 text-amber-700" />
+            <span className="inline-flex items-center gap-1 px-3 py-1 text-xs font-bold text-[var(--brand-text)] bg-[var(--brand-soft)] border border-[var(--brand-border)] rounded-lg">
+              <Lock className="w-3 h-3 text-[var(--brand-text)]" />
               <span>إصدار مُقرّ (للقراءة فقط)</span>
             </span>
           )}
         </div>
+      </div>
+
+      {/* Lightweight Unified Filter Bar (Search + Unbalanced Toggle + Expand/Collapse) */}
+      <div className="px-4 py-3 bg-white border-b border-slate-200">
+        <UnifiedFilterSortBar
+          compact
+          searchValue={searchTerm}
+          onSearchChange={setSearchTerm}
+          searchPlaceholder="بحث في المعايير أو الفروع أو المؤشرات..."
+          onResetAll={() => {
+            setSearchTerm('');
+            setUnbalancedOnly(false);
+          }}
+          quickToggles={[
+            {
+              id: 'unbalanced',
+              label: 'المختلة فقط',
+              active: unbalancedOnly,
+              onToggle: () => setUnbalancedOnly((prev) => !prev),
+              icon: <AlertCircle size={13} />,
+            },
+          ]}
+          extraActions={
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <button
+                type="button"
+                onClick={expandAllEverything}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[var(--brand-text)] bg-[var(--brand-soft)] hover:bg-[var(--brand-soft-hover)] border border-[var(--brand-border)] rounded-lg transition-colors cursor-pointer"
+                title="توسيع كافة المستويات الثلاثة وعرض كامل المؤشرات"
+              >
+                <Layers className="w-3.5 h-3.5 text-[var(--brand-text)]" />
+                <span>توسيع الكل</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={expandAllStandardsOnly}
+                className="px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors cursor-pointer"
+                title="عرض المعايير الفرعية فقط وطي المؤشرات"
+              >
+                طي المؤشرات
+              </button>
+
+              <button
+                type="button"
+                onClick={collapseAll}
+                className="px-2.5 py-1.5 text-xs font-semibold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors cursor-pointer"
+                title="طي المعايير الفرعية وعرض المعايير السبعة فقط"
+              >
+                طي الفروع
+              </button>
+            </div>
+          }
+        />
       </div>
 
       {/* Contained Data Table */}
@@ -165,7 +194,33 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
           </thead>
 
           <tbody className="divide-y divide-slate-200 text-slate-800">
-            {weights.map((std, index) => {
+            {weights
+              .filter((std) => {
+                const stdBalance = subStandardsBalanceMap[std.standardId];
+                const hasUnbalancedSub = (std.subStandards || []).some(
+                  (sub) => indicatorsBalanceMap[sub.subStandardId] && !indicatorsBalanceMap[sub.subStandardId].isBalanced
+                );
+                if (unbalancedOnly && (stdBalance ? stdBalance.isBalanced : true) && !hasUnbalancedSub) {
+                  return false;
+                }
+                if (searchTerm.trim()) {
+                  const q = searchTerm.trim().toLowerCase();
+                  const matchStd =
+                    std.name.toLowerCase().includes(q) || std.code.toLowerCase().includes(q);
+                  const matchSub = (std.subStandards || []).some(
+                    (sub) =>
+                      sub.name.toLowerCase().includes(q) ||
+                      sub.code.toLowerCase().includes(q) ||
+                      (sub.indicators || []).some(
+                        (ind) =>
+                          ind.name.toLowerCase().includes(q) || ind.code.toLowerCase().includes(q)
+                      )
+                  );
+                  if (!matchStd && !matchSub) return false;
+                }
+                return true;
+              })
+              .map((std, index) => {
               const isExpanded = !!expandedStandards[std.standardId];
               const subStandards = std.subStandards || [];
               const balanceInfo = subStandardsBalanceMap[std.standardId] || {
@@ -177,7 +232,7 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
               return (
                 <React.Fragment key={std.standardId}>
                   {/* Level 1: Main Standard Row */}
-                  <tr className="hover:bg-amber-50/40 transition-colors bg-white font-semibold">
+                  <tr className="hover:bg-[var(--brand-soft-hover)] transition-colors bg-white font-semibold">
                     <td className="py-3.5 px-4 text-center text-xs font-bold text-slate-400">
                       {index + 1}
                     </td>
@@ -225,7 +280,7 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
                           disabled={!isDraft}
                           value={std.weight}
                           onChange={(e) => onWeightChange(std.standardId, Number(e.target.value))}
-                          className="w-20 px-2 py-1.5 text-center text-sm font-extrabold bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 text-slate-900 disabled:bg-slate-100 disabled:text-slate-500"
+                          className="w-20 px-2 py-1.5 text-center text-sm font-extrabold bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] text-slate-900 disabled:bg-slate-100 disabled:text-slate-500"
                         />
                         <span className="text-xs font-bold text-slate-500">%</span>
                       </div>
@@ -235,7 +290,7 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
                       {subStandards.length === 0 ? (
                         <span className="text-slate-400 font-medium">لا توجد فروع</span>
                       ) : balanceInfo.isBalanced ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 font-bold">
+                        <span className="inline-flex items-center gap-1 text-[var(--brand-text)] bg-[var(--brand-soft)] px-2.5 py-1 rounded-full border border-[var(--brand-border)] font-bold">
                           <Check size={12} />
                           <span>متزن مع الفروع ({balanceInfo.currentSum}%)</span>
                         </span>
@@ -311,7 +366,7 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
                                 onClick={() => toggleSubStandard(sub.subStandardId)}
                                 className={`text-[11px] font-bold px-2 py-0.5 rounded-full border cursor-pointer transition-all ${
                                   isSubExpanded
-                                    ? 'bg-amber-100 text-amber-900 border-amber-300'
+                                    ? 'bg-[var(--brand-soft)] text-[var(--brand-text)] border-[var(--brand-border)]'
                                     : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
                                 }`}
                                 title="انقر لطي/توسيع مؤشرات هذا المعيار الفرعي"
@@ -336,7 +391,7 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
                                       Number(e.target.value)
                                     )
                                   }
-                                  className={`w-18 px-2 py-1 text-center text-xs font-bold rounded-md focus:outline-none focus:ring-1 focus:ring-amber-500 disabled:bg-slate-100 disabled:text-slate-500 ${
+                                  className={`w-18 px-2 py-1 text-center text-xs font-bold rounded-lg focus:outline-none focus:ring-1 focus:ring-[var(--brand-ring)] disabled:bg-slate-100 disabled:text-slate-500 ${
                                     isSubUnbalanced
                                       ? 'bg-white border-2 border-rose-400 text-rose-950'
                                       : 'bg-white border border-slate-300 text-slate-800'
@@ -351,7 +406,7 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
                               {indCount === 0 ? (
                                 <span className="text-slate-400 font-medium">لا توجد مؤشرات</span>
                               ) : indBalance.isBalanced ? (
-                                <span className="inline-flex items-center gap-1 text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 font-bold">
+                                <span className="inline-flex items-center gap-1 text-[var(--brand-text)] bg-[var(--brand-soft)] px-2 py-0.5 rounded-full border border-[var(--brand-border)] font-bold">
                                   <Check size={11} />
                                   <span>متزن مع المؤشرات ({indBalance.currentSum}%)</span>
                                 </span>
@@ -424,7 +479,7 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
                                             Number(e.target.value)
                                           )
                                         }
-                                        className="w-16 px-1.5 py-0.5 text-center text-xs font-bold bg-white border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-amber-500 text-slate-900 disabled:bg-slate-100 disabled:text-slate-500"
+                                        className="w-16 px-1.5 py-0.5 text-center text-xs font-bold bg-white border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[var(--brand-ring)] text-slate-900 disabled:bg-slate-100 disabled:text-slate-500"
                                       />
                                       <span className="text-[10px] font-bold text-slate-400">%</span>
                                     </div>
@@ -451,8 +506,8 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
             <tr
               className={`border-t-2 font-bold ${
                 isBalanced
-                  ? 'bg-emerald-50/70 border-emerald-300 text-emerald-950'
-                  : 'bg-amber-50/70 border-amber-300 text-amber-950'
+                  ? 'bg-[var(--brand-soft)]/70 border-[var(--brand-border)] text-[var(--brand-text)]'
+                  : 'bg-[var(--brand-soft)] border-[var(--brand-border)] text-[var(--brand-text)]'
               }`}
             >
               <td colSpan={3} className="py-3 px-4 text-left font-bold text-xs sm:text-sm">
@@ -463,7 +518,7 @@ export const WeightsDistributionTable: React.FC<WeightsDistributionTableProps> =
               </td>
               <td className="py-3 px-4 text-center text-xs font-bold">
                 {isBalanced ? (
-                  <span className="inline-flex items-center gap-1 text-emerald-800">
+                  <span className="inline-flex items-center gap-1 text-[var(--brand-text)]">
                     <Check size={14} />
                     <span>الميزان الثلاثي متزن 100.0% ومستوفٍ لشرط الإقرار الرسمي ✓</span>
                   </span>

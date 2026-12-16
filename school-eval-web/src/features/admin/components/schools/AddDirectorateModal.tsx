@@ -99,8 +99,8 @@ export const AddDirectorateModal: React.FC<AddDirectorateModalProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: 'rgba(15,23,42,0.6)',
-        backdropFilter: 'blur(4px)',
+        backgroundColor: 'rgba(15, 23, 42, 0.55)',
+        backdropFilter: 'blur(6px)',
       }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -259,7 +259,7 @@ export const AddDirectorateModal: React.FC<AddDirectorateModalProps> = ({
                 padding: '9px 24px',
                 borderRadius: theme.radii.lg,
                 border: 'none',
-                background: 'linear-gradient(90deg, #4F46E5, #6366F1)',
+                background: 'var(--brand-gradient)',
                 color: '#fff',
                 fontSize: theme.typography.fontSizes.sm,
                 fontWeight: 600,

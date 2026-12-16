@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Screen 1: Standards Versions Registry
  * إدارة إصدارات وثيقة معايير التقييم والاعتماد المدرسي
  * متوافقة مع كافة بنود UI_STANDARDS.md وتصميم Figma المعتمد
@@ -17,9 +17,6 @@ import {
   Clock,
   ArrowRight,
   History,
-  Search,
-  X,
-  Filter,
   Copy,
   ArrowUpDown,
   ArrowUp,
@@ -31,9 +28,11 @@ import {
 import type { StandardVersionSummary, CreateDraftPayload } from '../../api/standardsTypes';
 import { extractApiErrorMessage } from '../../../../api/apiTypes';
 import { standardsApi } from '../../api/standardsApi';
+import { UnifiedCycleLifecycleTracker } from '../../../../components/ui/UnifiedCycleLifecycleTracker';
 import { CreateDraftModal } from './CreateDraftModal';
 import { VersionRuleCallout } from './VersionRuleCallout';
 import { EmptyStandardsState } from '../common/EmptyStandardsState';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 
 interface StandardsVersionsPageProps {
   versions: StandardVersionSummary[];
@@ -75,7 +74,8 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
+  const [selectedSchoolLink, setSelectedSchoolLink] = useState<string[]>([]);
   const [sortKey, setSortKey] = useState<VersionSortKey>('versionNo');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
 
@@ -110,8 +110,6 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
     };
   }, [versions]);
 
-  const hasActiveFilters = searchTerm.trim() !== '' || filterStatus !== 'all';
-
   const handleSort = (key: VersionSortKey) => {
     if (sortKey === key) {
       setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
@@ -134,9 +132,16 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
 
   const filteredAndSortedVersions = useMemo(() => {
     const list = versions.filter((v) => {
-      // Status filter
-      if (filterStatus !== 'all' && v.status?.toLowerCase() !== filterStatus.toLowerCase()) {
+      // Status filter (Multi-select)
+      if (selectedStatuses.length > 0 && !selectedStatuses.includes((v.status || '').toLowerCase())) {
         return false;
+      }
+      // Active schools linkage filter
+      if (selectedSchoolLink.length > 0) {
+        const hasSchools = (v.activeSchoolsCount ?? 0) > 0;
+        const matchLinked = selectedSchoolLink.includes('linked') && hasSchools;
+        const matchUnlinked = selectedSchoolLink.includes('unlinked') && !hasSchools;
+        if (!matchLinked && !matchUnlinked) return false;
       }
       // Search filter
       if (searchTerm.trim()) {
@@ -153,14 +158,15 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
     });
 
     return list.sort((a, b) => {
+      if (sortKey === 'versionNo') {
+        const comp = String(a.versionNo || '').localeCompare(String(b.versionNo || ''), undefined, { numeric: true });
+        return sortDirection === 'asc' ? comp : -comp;
+      }
+
       let valA: string | number;
       let valB: string | number;
 
       switch (sortKey) {
-        case 'versionNo':
-          valA = a.versionNo;
-          valB = b.versionNo;
-          break;
         case 'issueDate':
           valA = a.issueDate || '';
           valB = b.issueDate || '';
@@ -190,7 +196,7 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
         ? strA.localeCompare(strB, 'ar')
         : strB.localeCompare(strA, 'ar');
     });
-  }, [versions, filterStatus, searchTerm, sortKey, sortDirection]);
+  }, [versions, selectedStatuses, selectedSchoolLink, searchTerm, sortKey, sortDirection]);
 
   if (isLoading && versions.length === 0) {
     return (
@@ -205,7 +211,7 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
 
   if (error && versions.length === 0) {
     return (
-      <div style={{ padding: '32px', maxWidth: '1200px', margin: '0 auto' }}>
+      <div style={{ padding: '32px', width: '100%', boxSizing: 'border-box' }}>
         <EmptyStandardsState
           title="تعذر تحميل سجل الإصدارات"
           description={error}
@@ -230,9 +236,9 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
             borderRadius: '9999px',
             fontSize: '11px',
             fontWeight: 700,
-            backgroundColor: '#ECFDF5',
-            color: '#047857',
-            border: '1px solid #A7F3D0',
+            backgroundColor: 'var(--brand-soft)',
+            color: 'var(--brand-primary-hover)',
+            border: '1px solid var(--brand-border)',
           }}
         >
           <span
@@ -240,7 +246,7 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
               width: '6px',
               height: '6px',
               borderRadius: '50%',
-              backgroundColor: '#10B981',
+              backgroundColor: 'var(--brand-primary)',
             }}
           />
           مُقرّ ونافذ للدورة الحالية
@@ -258,12 +264,12 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
             borderRadius: '9999px',
             fontSize: '11px',
             fontWeight: 700,
-            backgroundColor: '#EFF6FF',
-            color: '#1D4ED8',
-            border: '1px solid #BFDBFE',
+            backgroundColor: 'var(--brand-soft)',
+            color: 'var(--brand-primary-hover)',
+            border: '1px solid var(--brand-border)',
           }}
         >
-          <ShieldCheck size={12} color="#2563EB" />
+          <ShieldCheck size={12} color="var(--brand-primary)" />
           مُقرّ ومجدول للدورة القادمة
         </span>
       );
@@ -311,7 +317,7 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
   };
 
   return (
-    <div style={{ maxWidth: '1280px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '28px' }}>
+    <div style={{ width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '28px' }}>
       {/* 1. Top Header */}
       <div
         style={{
@@ -346,23 +352,23 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
                 alignItems: 'center',
                 gap: '6px',
                 fontSize: '11px',
-                color: '#047857',
+                color: 'var(--brand-primary-hover)',
                 fontWeight: 700,
-                backgroundColor: '#ECFDF5',
+                backgroundColor: 'var(--brand-soft)',
                 padding: '2px 10px',
                 borderRadius: '9999px',
-                border: '1px solid #A7F3D0',
+                border: '1px solid var(--brand-border)',
               }}
             >
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#10B981' }} />
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--brand-primary)' }} />
               إصدار رسمي مُقرّ ونافذ
             </div>
           </div>
           <h1 style={{ fontSize: '24px', fontWeight: 900, color: '#0F172A', letterSpacing: '-0.02em', margin: 0 }}>
-            إدارة إصدارات وثيقة معايير التقييم والاعتماد المدرسي
+            إدارة إصدارات وثيقة معايير التقييم وضمان الجودة
           </h1>
           <p style={{ fontSize: '13px', color: '#64748B', marginTop: '4px', margin: 0 }}>
-            السجل المركزي المعتمد لإصدارات الإطار الوطني المرجعي للتقويم المدرسي وضمان الجودة
+            السجل المركزي المُقرّ لإصدارات الإطار الوطني المرجعي للتقويم المدرسي وضمان الجودة
           </p>
         </div>
 
@@ -379,9 +385,9 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
               fontSize: '13px',
               fontWeight: 700,
               color: '#FFFFFF',
-              background: 'linear-gradient(135deg, #D97706, #B45309)',
+              background: 'var(--brand-gradient)',
               borderRadius: '12px',
-              boxShadow: '0 4px 14px rgba(217, 119, 6, 0.25)',
+              boxShadow: 'var(--brand-glow)',
               cursor: 'pointer',
               border: 'none',
               transition: 'all 0.15s ease',
@@ -393,11 +399,28 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
         </div>
       </div>
 
+      {/* 1.5 رحلة دورة الجودة الوطنية — موقع إدارة المعايير (المحطة 1) */}
+      <UnifiedCycleLifecycleTracker
+        mode="compact"
+        portalRole="standards"
+        title="موقع وثيقة المعايير في دورة الجودة الوطنية"
+        steps={[
+          { id: 1, label: 'إقرار المعايير', status: activeVersion ? 'completed' : 'current', date: activeVersion ? `${activeVersion.versionNo} مُقرّة` : 'قيد الإعداد' },
+          { id: 2, label: 'تهيئة المدارس', status: 'completed', date: `${activeVersion?.uniqueSchoolsCount ?? 0} مدرسة` },
+          { id: 3, label: 'إطلاق الدورة', status: (activeVersion?.evaluationCyclesCount ?? 0) > 0 ? 'completed' : 'pending', date: `${activeVersion?.evaluationCyclesCount ?? 0} دورة` },
+          { id: 4, label: 'التقييم والشواهد (109)', status: 'pending', date: 'بوابة المقيّم' },
+          { id: 5, label: 'الفجوات والتحسين', status: 'pending', date: 'بوابة المقيّم' },
+          { id: 6, label: 'الرفع للوزارة', status: 'pending', date: 'المدير اختياري' },
+          { id: 7, label: 'التدقيق والاستكمال', status: 'pending', date: 'بوابة الإشراف' },
+          { id: 8, label: 'إتمام المراجعة والتقارير الختامية', status: 'pending', date: 'ختامي' },
+        ]}
+      />
+
       {/* 2. Three KPI Stat Cards Grid */}
       <div className="std-kpi-grid">
         {/* Card 1: Active Standard Version */}
         <div className="std-kpi-card">
-          <div className="std-kpi-card-stripe" style={{ backgroundColor: '#10B981' }} />
+          <div className="std-kpi-card-stripe" style={{ backgroundColor: 'var(--brand-primary)' }} />
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
             <div>
               <span style={{ fontSize: '11px', fontWeight: 700, color: '#64748B', display: 'block', marginBottom: '4px' }}>
@@ -406,8 +429,8 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
               <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
                 {activeVersion?.versionNo ? `الإصدار الوطني (${activeVersion.versionNo})` : 'الإصدار الوطني (2026.1)'}
               </h3>
-              <p style={{ fontSize: '12px', color: '#047857', fontWeight: 600, marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}>
-                <ShieldCheck size={14} color="#059669" />
+              <p style={{ fontSize: '12px', color: 'var(--brand-primary-hover)', fontWeight: 600, marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}>
+                <ShieldCheck size={14} color="var(--brand-primary)" />
                 <span>
                   مقفل برقم إقرار رسمي • مرتبط بـ {activeVersion?.uniqueSchoolsCount ?? activeVersion?.activeSchoolsCount ?? 0} مدرسة ({activeVersion?.evaluationCyclesCount ?? 0} دورة تقويم)
                 </span>
@@ -418,8 +441,8 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
                 width: '44px',
                 height: '44px',
                 borderRadius: '12px',
-                backgroundColor: '#ECFDF5',
-                color: '#059669',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -465,20 +488,20 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
           </div>
         </div>
 
-        {/* Card 3: Drafts under review */}
-        <div className="std-kpi-card">
-          <div className="std-kpi-card-stripe" style={{ backgroundColor: '#3B82F6' }} />
+        {/* Card 3: Drafts under review (Static KPI) */}
+        <div className="std-kpi-card" style={{ cursor: 'default' }}>
+          <div className="std-kpi-card-stripe" style={{ backgroundColor: 'var(--brand-primary)' }} />
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
             <div>
               <span style={{ fontSize: '11px', fontWeight: 700, color: '#64748B', display: 'block', marginBottom: '4px' }}>
                 مسودات قيد المراجعة والتطوير
               </span>
               <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-                {draftVersionsCount > 0 ? `${draftVersionsCount} مسودة نشطة` : 'مسودة واحدة (دورة 2027)'}
+                {draftVersionsCount > 0 ? `${draftVersionsCount} مسودة نشطة` : 'لا توجد مسودات حالياً'}
               </h3>
-              <p style={{ fontSize: '12px', color: '#2563EB', fontWeight: 600, marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}>
-                <Clock size={14} color="#3B82F6" />
-                <span>غير مفعلة للمدارس حتى إقرار القفل النهائي</span>
+              <p style={{ fontSize: '12px', color: '#64748B', fontWeight: 600, marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}>
+                <Clock size={14} color="var(--brand-primary)" />
+                <span>قابلة للتحرير قبل القفل الرسمي</span>
               </p>
             </div>
             <div
@@ -486,8 +509,8 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
                 width: '44px',
                 height: '44px',
                 borderRadius: '12px',
-                backgroundColor: '#EFF6FF',
-                color: '#2563EB',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -502,224 +525,61 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
 
       {/* 3. Versions Data Table Card */}
       <div className="std-table-card">
-        {/* Table Filter & Search Controls */}
-        <div style={{ backgroundColor: '#FDFBF7', borderBottom: '1px solid #E2E8F0', padding: '16px 24px' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '12px',
-              flexWrap: 'wrap',
-              marginBottom: '12px',
+        {/* Unified Search, Filter & Sort Controls */}
+        <div style={{ padding: '14px 18px', borderBottom: '1px solid #E2E8F0', backgroundColor: '#FDFBF7' }}>
+          <UnifiedFilterSortBar
+            compact
+            searchValue={searchTerm}
+            onSearchChange={setSearchTerm}
+            searchPlaceholder="بحث برقم الإصدار، الجهة المصدرة، أو الوصف..."
+            totalResultsCount={filteredAndSortedVersions.length}
+            onResetAll={() => {
+              setSearchTerm('');
+              setSelectedStatuses([]);
+              setSelectedSchoolLink([]);
+              setSortKey('versionNo');
+              setSortDirection('desc');
             }}
-          >
-            {/* Search Input with Clear X */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                backgroundColor: '#FFFFFF',
-                border: '1px solid #CBD5E1',
-                borderRadius: '8px',
-                padding: '7px 12px',
-                minWidth: '260px',
-                flex: 1,
-                maxWidth: '400px',
-              }}
-            >
-              <Search size={15} color="#92400E" style={{ flexShrink: 0 }} />
-              <input
-                type="text"
-                placeholder="بحث برقم الإصدار، الجهة المصدرة، أو الوصف..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                style={{
-                  border: 'none',
-                  background: 'none',
-                  outline: 'none',
-                  fontSize: '12px',
-                  color: '#0F172A',
-                  width: '100%',
-                }}
-              />
-              {searchTerm && (
-                <button
-                  type="button"
-                  onClick={() => setSearchTerm('')}
-                  title="مسح البحث"
-                  style={{
-                    border: 'none',
-                    background: 'none',
-                    cursor: 'pointer',
-                    color: '#94A3B8',
-                    padding: '2px',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  <X size={13} />
-                </button>
-              )}
-            </div>
-
-            {/* Total Records Counter */}
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 500 }}>
-              الإصدارات المعروضة: <span style={{ fontWeight: 800, color: '#92400E' }}>{filteredAndSortedVersions.length}</span> من أصل{' '}
-              <span style={{ fontWeight: 800, color: '#0F172A' }}>{versions.length}</span>
-            </div>
-          </div>
-
-          {/* Filter Status Tabs Bar */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#78350F', marginLeft: '6px' }}>
-              تصفية السجل:
-            </span>
-            {[
-              { key: 'all', label: 'كافة الإصدارات', count: statusCounts.all },
-              { key: 'active', label: 'النافذ للدورة الجارية', count: statusCounts.active },
-              { key: 'approved', label: 'المُقرّ للدورة القادمة', count: statusCounts.approved },
-              { key: 'draft', label: 'المسودات قيد التطوير', count: statusCounts.draft },
-              { key: 'archived', label: 'الأرشيف', count: statusCounts.archived },
-            ].map((tab) => {
-              const isSelected = filterStatus === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setFilterStatus(tab.key)}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    padding: '6px 14px',
-                    fontSize: '12px',
-                    fontWeight: isSelected ? 800 : 600,
-                    borderRadius: '8px',
-                    cursor: 'pointer',
-                    border: isSelected ? '1px solid #B45309' : '1px solid #CBD5E1',
-                    backgroundColor: isSelected ? '#D97706' : '#FFFFFF',
-                    color: isSelected ? '#FFFFFF' : '#475569',
-                    boxShadow: isSelected ? '0 2px 6px rgba(217, 119, 6, 0.25)' : 'none',
-                    transition: 'all 0.15s ease',
-                  }}
-                >
-                  <span>{tab.label}</span>
-                  <span
-                    style={{
-                      fontSize: '10px',
-                      fontWeight: 700,
-                      padding: '1px 5px',
-                      borderRadius: '999px',
-                      backgroundColor: isSelected ? 'rgba(255, 255, 255, 0.3)' : '#F1F5F9',
-                      color: isSelected ? '#FFFFFF' : '#475569',
-                    }}
-                  >
-                    {tab.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Active Filters Chips Bar */}
-          {hasActiveFilters && (
-            <div
-              style={{
-                marginTop: '12px',
-                paddingTop: '10px',
-                borderTop: '1px solid #E2E8F0',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '8px',
-                flexWrap: 'wrap',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                <span style={{ fontSize: '11px', color: '#78350F', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <Filter size={12} />
-                  فلاتر نشطة:
-                </span>
-                {searchTerm.trim() && (
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      padding: '2px 8px',
-                      backgroundColor: '#FEF3C7',
-                      border: '1px solid #FDE68A',
-                      borderRadius: '6px',
-                      fontSize: '11px',
-                      fontWeight: 600,
-                      color: '#92400E',
-                    }}
-                  >
-                    بحث: "{searchTerm.trim()}"
-                    <button
-                      type="button"
-                      onClick={() => setSearchTerm('')}
-                      style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0, color: '#92400E' }}
-                    >
-                      <X size={11} />
-                    </button>
-                  </span>
-                )}
-                {filterStatus !== 'all' && (
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      padding: '2px 8px',
-                      backgroundColor: '#FEF3C7',
-                      border: '1px solid #FDE68A',
-                      borderRadius: '6px',
-                      fontSize: '11px',
-                      fontWeight: 600,
-                      color: '#92400E',
-                    }}
-                  >
-                    الحالة:{' '}
-                    {filterStatus === 'active'
-                      ? 'النافذ للدورة الجارية'
-                      : filterStatus === 'approved'
-                      ? 'المُقرّ للدورة القادمة'
-                      : filterStatus === 'draft'
-                      ? 'المسودات قيد التطوير'
-                      : 'الأرشيف'}
-                    <button
-                      type="button"
-                      onClick={() => setFilterStatus('all')}
-                      style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0, color: '#92400E' }}
-                    >
-                      <X size={11} />
-                    </button>
-                  </span>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchTerm('');
-                  setFilterStatus('all');
-                }}
-                style={{
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  color: '#DC2626',
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  textDecoration: 'underline',
-                }}
-              >
-                مسح الفلاتر
-              </button>
-            </div>
-          )}
+            filterSections={[
+              {
+                id: 'status',
+                label: 'حالة الإصدار',
+                mode: 'multi',
+                selectedValues: selectedStatuses,
+                onChange: setSelectedStatuses,
+                options: [
+                  { value: 'active', label: 'النافذ للدورة الجارية', count: statusCounts.active },
+                  { value: 'approved', label: 'المُقرّ للدورة القادمة', count: statusCounts.approved },
+                  { value: 'draft', label: 'المسودات قيد التطوير', count: statusCounts.draft },
+                  { value: 'archived', label: 'الأرشيف', count: statusCounts.archived },
+                ],
+              },
+              {
+                id: 'schoolLink',
+                label: 'الارتباط بمدارس',
+                mode: 'multi',
+                selectedValues: selectedSchoolLink,
+                onChange: setSelectedSchoolLink,
+                options: [
+                  { value: 'linked', label: 'مرتبط بمدارس حالياً' },
+                  { value: 'unlinked', label: 'غير مرتبط بمدارس' },
+                ],
+              },
+            ]}
+            sortKey={sortKey}
+            sortDirection={sortDirection}
+            onSortChange={(key, dir) => {
+              setSortKey(key as VersionSortKey);
+              setSortDirection(dir);
+            }}
+            sortOptions={[
+              { key: 'versionNo', label: 'رقم الإصدار', defaultDirection: 'desc' },
+              { key: 'issueDate', label: 'تاريخ الإصدار', defaultDirection: 'desc' },
+              { key: 'status', label: 'الحالة', defaultDirection: 'asc' },
+              { key: 'standardsCount', label: 'عدد المعايير', defaultDirection: 'desc' },
+              { key: 'activeSchoolsCount', label: 'المدارس المرتبطة', defaultDirection: 'desc' },
+            ]}
+          />
         </div>
 
         {/* Table Scroll Containment Wrapper (§4 UI_STANDARDS) */}
@@ -825,7 +685,8 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
                       description="لم يتم العثور على وثائق معايير تطابق معيار التصفية المحدد."
                       onAction={() => {
                         setSearchTerm('');
-                        setFilterStatus('all');
+                        setSelectedStatuses([]);
+                        setSelectedSchoolLink([]);
                       }}
                       actionText="إلغاء الفلاتر"
                     />
@@ -853,9 +714,9 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
                               fontSize: '11px',
                               fontWeight: 800,
                               flexShrink: 0,
-                              backgroundColor: isCurrentActive ? '#ECFDF5' : isDraft ? '#FFFBEB' : '#F1F5F9',
-                              color: isCurrentActive ? '#047857' : isDraft ? '#B45309' : '#475569',
-                              border: isCurrentActive ? '1px solid #A7F3D0' : isDraft ? '1px solid #FDE68A' : '1px solid #CBD5E1',
+                              backgroundColor: isCurrentActive ? 'var(--brand-soft)' : isDraft ? '#FFFBEB' : '#F1F5F9',
+                              color: isCurrentActive ? 'var(--brand-primary-hover)' : isDraft ? '#B45309' : '#475569',
+                              border: isCurrentActive ? '1px solid var(--brand-border)' : isDraft ? '1px solid #FDE68A' : '1px solid #CBD5E1',
                             }}
                           >
                             {String(v.versionNo).slice(0, 4)}
@@ -865,7 +726,7 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
                               وثيقة المعايير الوطنية ({v.versionNo})
                             </span>
                             <span style={{ fontSize: '11px', color: '#64748B' }}>
-                              {v.sourceNumber || v.sourceOrganization || 'مجلس الاعتماد الأكاديمي'}
+                              {v.sourceNumber || v.sourceOrganization || 'الإدارة العامة لتقويم الجودة المدرسية'}
                             </span>
                           </div>
                         </div>
@@ -897,7 +758,7 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
                       {/* الدورات المرتبطة */}
                       <td>
                         {(v.evaluationCyclesCount && v.evaluationCyclesCount > 0) || (v.uniqueSchoolsCount && v.uniqueSchoolsCount > 0) || isCurrentActive ? (
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', color: '#047857', fontWeight: 600, fontSize: '12px' }}>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', color: 'var(--brand-primary-hover)', fontWeight: 600, fontSize: '12px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                               <Building2 size={14} />
                               <span>{v.uniqueSchoolsCount ?? v.activeSchoolsCount ?? 0} مدرسة نشطة</span>
@@ -991,9 +852,9 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
                               borderRadius: '8px',
                               fontSize: '11px',
                               fontWeight: 700,
-                              backgroundColor: isCurrentActive ? '#ECFDF5' : '#FEF3C7',
-                              color: isCurrentActive ? '#047857' : '#92400E',
-                              border: isCurrentActive ? '1px solid #A7F3D0' : '1px solid #FCD34D',
+                              backgroundColor: isCurrentActive ? 'var(--brand-soft)' : '#FEF3C7',
+                              color: isCurrentActive ? 'var(--brand-primary-hover)' : '#92400E',
+                              border: isCurrentActive ? '1px solid var(--brand-border)' : '1px solid #FCD34D',
                               cursor: 'pointer',
                               display: 'inline-flex',
                               alignItems: 'center',
@@ -1062,7 +923,7 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#64748B' }}>
           <History size={16} color="#D97706" />
-          <span>سجل التغييرات وحوكمة الوثائق يخضعان لرقابة مجلس الاعتماد الأكاديمي والوزارة.</span>
+          <span>سجل التغييرات وحوكمة الوثائق يخضعان لرقابة الإدارة العامة لتقويم الجودة المدرسية والوزارة.</span>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -1104,8 +965,8 @@ export const StandardsVersionsPage: React.FC<StandardsVersionsPageProps> = ({
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
-            backdropFilter: 'blur(4px)',
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
+            backdropFilter: 'blur(6px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

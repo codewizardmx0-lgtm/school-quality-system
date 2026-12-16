@@ -215,6 +215,7 @@ export function useSelfEvaluation(
         // تحديث الشجرة لتعكس الدرجة فوراً في لوحة المعايير
         loadTree();
         setTimeout(() => setSaveSuccessMessage(null), 3000);
+        return true;
       } catch (err: unknown) {
         console.error('Server save error:', err);
         setSaveStatus('error');
@@ -226,6 +227,7 @@ export function useSelfEvaluation(
             ? 'انقطع الاتصال بالخادم. يرجى التحقق من الشبكة ثم الضغط على "إعادة المحاولة".'
             : 'تعذر الحفظ على الخادم، يرجى إعادة المحاولة.');
         setSaveSuccessMessage(errMsg);
+        return false;
       } finally {
         setIsSaving(false);
       }

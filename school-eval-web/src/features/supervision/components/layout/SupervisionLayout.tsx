@@ -7,7 +7,7 @@
  * - الشريط العلوي ثابت تماماً (Fixed TopBar 68px)
  * - شريط سياق المدرسة الموحد الثابت (Fixed School Context Bar) للشاشات (4، 5، 6، 8)
  * - التمرير حصري لمنطقة المحتوى الداخلية
- * - ثيم الأزرق الملكي (#2563EB / #1D4ED8)
+ * - ثيم الأزرق الملكي (var(--brand-primary) / var(--brand-primary-hover))
  */
 
 import React, { Suspense, lazy, useState, useEffect } from 'react';
@@ -16,6 +16,8 @@ import { SupervisionTopBar } from './SupervisionTopBar';
 import { SchoolContextBar } from './SchoolContextBar';
 import { SupervisionErrorBoundary } from '../common/SupervisionErrorBoundary';
 import { PortalLoader } from '../../../../components/ui/PortalLoader';
+import { PORTAL_SCREEN_KEYS } from '../../../../utils/portalScreenStorage';
+import { usePortalScreen } from '../../../../utils/usePortalScreen';
 import { useAuth } from '../../../../features/auth/AuthContext';
 import { supervisionApi } from '../../api/supervisionApi';
 
@@ -26,6 +28,7 @@ const CreateCompletionRequestPage = lazy(() => import('../completion/CreateCompl
 const SchoolTrackingLogPage = lazy(() => import('../tracking/SchoolTrackingLogPage').then((m) => ({ default: m.SchoolTrackingLogPage })));
 const CentralReportsPage = lazy(() => import('../reports/CentralReportsPage').then((m) => ({ default: m.CentralReportsPage })));
 const HistoricalComparisonPage = lazy(() => import('../reports/HistoricalComparisonPage').then((m) => ({ default: m.HistoricalComparisonPage })));
+const UniversalNotificationsPage = lazy(() => import('../../../../components/notifications/UniversalNotificationsPage').then((m) => ({ default: m.UniversalNotificationsPage })));
 import type {
   SupervisionScreenKey,
   PreloadedCompletionItem,
@@ -34,15 +37,22 @@ import type {
 
 interface SupervisionLayoutProps {
   initialScreen?: SupervisionScreenKey;
+  routeScreen?: SupervisionScreenKey;
   onLogout?: () => void;
 }
 
 export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
   initialScreen = 'dashboard',
+  routeScreen,
   onLogout,
 }) => {
   const { user } = useAuth();
-  const [activeScreen, setActiveScreen] = useState<SupervisionScreenKey>(initialScreen);
+  const [activeScreen, setActiveScreen] = usePortalScreen<SupervisionScreenKey>({
+    portal: 'supervision',
+    storageKey: PORTAL_SCREEN_KEYS.supervision,
+    initialScreen,
+    routeScreen,
+  });
 
   // سياق الانتقال بين الشاشات
   const [selectedSubmissionId, setSelectedSubmissionId] = useState<number | undefined>(undefined);
@@ -51,6 +61,7 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
   const [selectedCycleId, setSelectedCycleId] = useState<number | undefined>(undefined);
   const [prefillCycleLaunch, setPrefillCycleLaunch] = useState<Record<string, unknown> | undefined>(undefined);
   const [selectedTargetTab, setSelectedTargetTab] = useState<string | undefined>(undefined);
+  const [selectedTargetIndicatorId, setSelectedTargetIndicatorId] = useState<number | undefined>(undefined);
   const [preloadedItems, setPreloadedItems] = useState<PreloadedCompletionItem[] | undefined>(
     undefined
   );
@@ -68,7 +79,7 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
     }
     return false;
   });
-  const [activeStandardVersion, setActiveStandardVersion] = useState<string>('2026.1');
+  const [activeStandardVersion, setActiveStandardVersion] = useState<string>('');
 
   useEffect(() => {
     const handleResize = () => {
@@ -136,6 +147,7 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
       preloadedItems?: PreloadedCompletionItem[];
       prefillCycleLaunch?: Record<string, unknown>;
       targetTab?: string;
+      targetIndicatorId?: number;
     }
   ) => {
     if (params?.cycleId !== undefined) {
@@ -159,6 +171,7 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
     if (params?.targetTab !== undefined) {
       setSelectedTargetTab(params.targetTab);
     }
+    setSelectedTargetIndicatorId(params?.targetIndicatorId);
 
     setActiveScreen(screen);
     if (isMobile) {
@@ -213,6 +226,7 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
             submissionId={selectedSubmissionId}
             schoolId={selectedSchoolId}
             initialTab={selectedTargetTab === 'standards-tree' ? 'standards' : (selectedTargetTab as 'standards' | 'vault' | 'plan' | 'decision' | undefined)}
+            initialTargetIndicatorId={selectedTargetIndicatorId}
             onSelectSchool={(schoolId, schoolName) => {
               setSelectedSchoolId(schoolId);
               setSelectedSchoolName(schoolName);
@@ -221,12 +235,23 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
           />
         );
 
+      case 'completion-tracker':
+        return (
+          <CreateCompletionRequestPage
+            scopeMode="central"
+            initialTab="tracker"
+            onNavigate={(screen, params) => navigateToScreen(screen, params)}
+          />
+        );
+
       case 'completion-requests':
         return (
           <CreateCompletionRequestPage
+            scopeMode="school"
             submissionId={selectedSubmissionId}
             schoolId={selectedSchoolId}
             preloadedItems={preloadedItems}
+            initialTab={selectedTargetTab === 'tracker' || selectedTargetTab === 'composer' ? selectedTargetTab : undefined}
             onNavigate={(screen, params) => navigateToScreen(screen, params)}
           />
         );
@@ -252,6 +277,14 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
           <HistoricalComparisonPage
             schoolId={selectedSchoolId}
             onNavigate={(screen, params) => navigateToScreen(screen, params)}
+          />
+        );
+
+      case 'notifications':
+        return (
+          <UniversalNotificationsPage
+            portal="supervision"
+            onNavigate={(screen) => navigateToScreen(screen as SupervisionScreenKey)}
           />
         );
 
@@ -286,7 +319,7 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
             backdropFilter: 'blur(3px)',
             WebkitBackdropFilter: 'blur(3px)',
             zIndex: 9998,
@@ -354,11 +387,15 @@ export const SupervisionLayout: React.FC<SupervisionLayoutProps> = ({
             flex: 1,
             overflowY: 'auto',
             overflowX: 'hidden',
-            backgroundColor: '#F8FAFC',
+            backgroundColor: 'var(--surface-page)',
             paddingBottom: '40px',
           }}
         >
-          <SupervisionErrorBoundary onNavigateHome={() => navigateToScreen('dashboard')}>
+          <SupervisionErrorBoundary
+            key={activeScreen}
+            homeLabel="لوحة المتابعة"
+            onNavigateHome={() => navigateToScreen('dashboard')}
+          >
             <Suspense fallback={<PortalLoader inline />}>
               {renderCurrentScreen()}
             </Suspense>

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AiEvidenceInspection;
 use App\Models\CompletionRequest;
 use App\Models\Evaluation;
 use App\Models\EvaluationResult;
@@ -172,8 +173,49 @@ class EvaluationAuditService
             }
         }
 
-        $totalIssues = count($case1Items) + count($case2Items) + count($case3Items) + count($case4Items) + count($case5Items);
-        $criticalCount = count($case1Items) + count($case2Items);
+        // الحالة 6: تعارض نتائج فحص الشواهد بالذكاء الاصطناعي (المرحلة 1) مع التقدير المرتفع (>= 2)
+        $case6Items = [];
+        $verIds = $evidenceLinks->pluck('document_version_id')->filter()->unique()->values()->all();
+        if (!empty($verIds)) {
+            $inspectionsByVer = AiEvidenceInspection::where('school_id', $evaluation->school_id)
+                ->whereIn('document_version_id', $verIds)
+                ->orderByDesc('inspection_id')
+                ->get()
+                ->unique('document_version_id')
+                ->keyBy('document_version_id');
+
+            foreach ($indicators as $ind) {
+                $res = $results->get($ind->indicator_id);
+                if (!$res || $res->score === null || $res->completion_status === 'Pending' || (int) $res->score < 2) {
+                    continue;
+                }
+                $linksForInd = $evidenceCountsByIndicator->get($ind->indicator_id) ?? collect();
+                foreach ($linksForInd as $lnk) {
+                    $insp = $inspectionsByVer->get($lnk->document_version_id);
+                    if ($insp && in_array($insp->compliance_status, [AiEvidenceInspection::STATUS_NON_COMPLIANT, AiEvidenceInspection::STATUS_PARTIAL], true) && (int) $insp->compliance_score < 60) {
+                        $missingSummary = !empty($insp->missing_elements)
+                            ? implode('، ', array_slice($insp->missing_elements, 0, 2))
+                            : 'نقص في عناصر القالب الرسمي';
+                        $case6Items[] = [
+                            'indicatorId'       => $ind->indicator_id,
+                            'standardId'        => $ind->subStandard?->standard_id,
+                            'code'              => $ind->code,
+                            'name'              => $ind->name,
+                            'standardName'      => $ind->subStandard?->standard?->name ?? 'المعايير الوطنية',
+                            'score'             => (int) $res->score,
+                            'documentVersionId' => (int) $lnk->document_version_id,
+                            'documentTitle'     => $lnk->documentVersion?->document?->title ?? $lnk->documentVersion?->file_name ?? 'شاهد مرفق',
+                            'issue'             => "تم رصد التقدير ({$res->score}/3)، لكن الفحص الاستشاري للشاهد أعطى مطابقة ({$insp->compliance_score}% - {$insp->compliance_status}).",
+                            'recommendation'    => "مراجعة الشاهد واستيفاء: {$missingSummary}.",
+                        ];
+                        break;
+                    }
+                }
+            }
+        }
+
+        $totalIssues = count($case1Items) + count($case2Items) + count($case3Items) + count($case4Items) + count($case5Items) + count($case6Items);
+        $criticalCount = count($case1Items) + count($case2Items) + count($case6Items);
         $mediumCount = count($case3Items) + count($case5Items);
         $warningCount = count($case4Items);
 
@@ -231,6 +273,15 @@ class EvaluationAuditService
                     'description'   => 'مؤشرات تم تحديد "فحص الوثائق والسجلات" كأداة تحقق لها دون إرفاق أي وثيقة.',
                     'count'         => count($case5Items),
                     'items'         => $case5Items,
+                ],
+                [
+                    'caseId'        => 'case_6',
+                    'title'         => 'تعارض فحص الشواهد بالذكاء الاصطناعي مع الدرجة المرصودة',
+                    'severity'      => 'critical',
+                    'severityLabel' => 'حرجة',
+                    'description'   => 'مؤشرات رُصدت بدرجة متقدمة (2 أو 3) بينما أظهر الفحص الاستشاري للشاهد عدم مطابقته للقالب والمتطلبات.',
+                    'count'         => count($case6Items),
+                    'items'         => $case6Items,
                 ],
             ],
         ];

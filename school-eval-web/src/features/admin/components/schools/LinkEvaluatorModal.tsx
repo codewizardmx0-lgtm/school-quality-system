@@ -4,6 +4,7 @@ import { theme } from '../../theme';
 import { schoolsApi } from '../../api/schoolsApi';
 import { usersApi } from '../../api/usersApi';
 import { SearchableSelect } from '../common/SearchableSelect';
+import { ConfirmationDialog } from '../common/ConfirmationDialog';
 import type { School, User } from '../../types/admin.types';
 
 interface LinkEvaluatorModalProps {
@@ -26,6 +27,7 @@ export const LinkEvaluatorModal: React.FC<LinkEvaluatorModalProps> = ({
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [pendingUnassign, setPendingUnassign] = useState<{ userId: number; name: string } | null>(null);
 
   const loadUsers = () => {
     setLoadingUsers(true);
@@ -109,14 +111,18 @@ export const LinkEvaluatorModal: React.FC<LinkEvaluatorModalProps> = ({
     }
   };
 
-  const handleUnassign = async (evaluatorUserId: number, evaluatorName: string) => {
-    if (!window.confirm(`هل أنت متأكد من فك ارتباط المقيّم "${evaluatorName}" عن مدرسة "${school.schoolName}"؟`)) {
-      return;
-    }
+  const handleUnassign = (evaluatorUserId: number, evaluatorName: string) => {
+    setPendingUnassign({ userId: evaluatorUserId, name: evaluatorName });
+  };
+
+  const confirmUnassign = async () => {
+    if (!pendingUnassign) return;
+    const { userId: evaluatorUserId, name: evaluatorName } = pendingUnassign;
     setLoading(true);
     try {
       const res = await schoolsApi.unassignEvaluator(school.schoolId, evaluatorUserId);
       addToast('info', res.message || `تم فك ارتباط المقيّم "${evaluatorName}" بنجاح`);
+      setPendingUnassign(null);
       loadUsers();
       onSuccess();
     } catch (err: unknown) {
@@ -138,7 +144,7 @@ export const LinkEvaluatorModal: React.FC<LinkEvaluatorModalProps> = ({
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: 'rgba(15, 23, 42, 0.65)',
-        backdropFilter: 'blur(4px)',
+        backdropFilter: 'blur(6px)',
         padding: '16px',
         direction: 'rtl',
       }}
@@ -173,11 +179,11 @@ export const LinkEvaluatorModal: React.FC<LinkEvaluatorModalProps> = ({
                 width: '36px',
                 height: '36px',
                 borderRadius: theme.radii.lg,
-                backgroundColor: '#EEF2FF',
+                backgroundColor: 'var(--brand-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#4F46E5',
+                color: 'var(--brand-primary)',
               }}
             >
               <Users size={20} />
@@ -310,7 +316,7 @@ export const LinkEvaluatorModal: React.FC<LinkEvaluatorModalProps> = ({
                 placeholder="-- اضغط للبحث واختيار مقيّم المدرسة --"
                 searchPlaceholder="ابحث باسم المقيّم، اسم المستخدم أو البريد..."
                 emptyText="لا يوجد مقيّمون مطابقون للبحث"
-                icon={<Users size={16} color="#4F46E5" style={{ flexShrink: 0 }} />}
+                icon={<Users size={16} color="var(--brand-primary)" style={{ flexShrink: 0 }} />}
                 error={error}
               />
               {error && (
@@ -332,7 +338,7 @@ export const LinkEvaluatorModal: React.FC<LinkEvaluatorModalProps> = ({
                   padding: '9px 20px',
                   borderRadius: theme.radii.lg,
                   border: 'none',
-                  background: 'linear-gradient(90deg, #4F46E5, #6366F1)',
+                  background: 'var(--brand-gradient)',
                   color: '#fff',
                   fontSize: theme.typography.fontSizes.sm,
                   fontWeight: 600,
@@ -375,6 +381,16 @@ export const LinkEvaluatorModal: React.FC<LinkEvaluatorModalProps> = ({
           </button>
         </div>
       </div>
+      <ConfirmationDialog
+        isOpen={pendingUnassign !== null}
+        title="فك ارتباط مقيّم المدرسة"
+        message={pendingUnassign ? `هل أنت متأكد من فك ارتباط المقيّم "${pendingUnassign.name}" عن مدرسة "${school.schoolName}"؟` : ''}
+        confirmLabel="تأكيد الفك"
+        variant="danger"
+        isLoading={loading}
+        onConfirm={confirmUnassign}
+        onCancel={() => setPendingUnassign(null)}
+      />
     </div>
   );
 };

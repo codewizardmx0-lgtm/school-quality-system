@@ -12,10 +12,10 @@ export const VerificationToolsGuide: React.FC = () => {
       id: 'docs',
       name: 'فحص الوثائق والسجلات',
       code: 'DOCUMENT_REVIEW',
-      icon: <FileSearch className="w-5 h-5 text-blue-600" />,
-      badgeColor: 'bg-blue-100 text-blue-800 border-blue-300',
-      bgColor: 'bg-blue-50/70',
-      borderColor: 'border-blue-200',
+      icon: <FileSearch className="w-5 h-5 text-[var(--brand-primary)]" />,
+      badgeColor: 'bg-[var(--brand-soft-hover)] text-[var(--brand-text)] border-[var(--brand-border)]',
+      bgColor: 'bg-[var(--brand-soft)]/70',
+      borderColor: 'border-[var(--brand-border)]',
       description: 'فحص الخطط المدرسية، السجلات الأكاديمية، محاضر الاجتماعات، والتقارير الدورية الداعمة.',
       examples: 'الخطة التشغيلية، سجلات درجات الطلاب، ملفات الإنجاز، محاضر مجالس الآباء والمعلمين',
     },
@@ -23,10 +23,10 @@ export const VerificationToolsGuide: React.FC = () => {
       id: 'observation',
       name: 'الملاحظة الصفية والبيئية',
       code: 'CLASSROOM_OBSERVATION',
-      icon: <Eye className="w-5 h-5 text-emerald-600" />,
-      badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
-      bgColor: 'bg-emerald-50/70',
-      borderColor: 'border-emerald-200',
+      icon: <Eye className="w-5 h-5 text-[var(--brand-text)]" />,
+      badgeColor: 'bg-[var(--brand-soft)] text-[var(--brand-text)] border-[var(--brand-border)]',
+      bgColor: 'bg-[var(--brand-soft)]/70',
+      borderColor: 'border-[var(--brand-border)]',
       description: 'الملاحظة الميدانية للتدريس داخل الفصول الدراسية، وفحص المرافق المدرسية وبيئة التعلم والسلامة.',
       examples: 'بطاقة الملاحظة الصفية، تفاعل المعلم والمتعلم، جاهزية المعامل والمختبرات ومصادر التعلم',
     },
@@ -34,10 +34,10 @@ export const VerificationToolsGuide: React.FC = () => {
       id: 'interview',
       name: 'المقابلات الفردية والجماعية',
       code: 'INTERVIEW',
-      icon: <Users className="w-5 h-5 text-amber-600" />,
-      badgeColor: 'bg-amber-100 text-amber-800 border-amber-300',
-      bgColor: 'bg-amber-50/70',
-      borderColor: 'border-amber-200',
+      icon: <Users className="w-5 h-5 text-[var(--brand-primary)]" />,
+      badgeColor: 'bg-[var(--brand-soft)] text-[var(--brand-text)] border-[var(--brand-border)]',
+      bgColor: 'bg-[var(--brand-soft)]',
+      borderColor: 'border-[var(--brand-border)]',
       description: 'مقابلات مقننة ومخططة مع قيادة المدرسة، المعلمين، الكادر الإداري، والطلاب وأولياء الأمور.',
       examples: 'مقابلة مدير المدرسة، مقابلات المعلمين التخصصية، جلسات استماع ممثلي مجالس الطلاب',
     },
@@ -45,10 +45,10 @@ export const VerificationToolsGuide: React.FC = () => {
       id: 'survey',
       name: 'الاستبانات واستطلاعات الرأي',
       code: 'SURVEY',
-      icon: <BarChart3 className="w-5 h-5 text-purple-600" />,
-      badgeColor: 'bg-purple-100 text-purple-800 border-purple-300',
-      bgColor: 'bg-purple-50/70',
-      borderColor: 'border-purple-200',
+      icon: <BarChart3 className="w-5 h-5 text-[var(--brand-primary)]" />,
+      badgeColor: 'bg-[var(--brand-soft)] text-[var(--brand-text)] border-[var(--brand-border)]',
+      bgColor: 'bg-[var(--brand-soft)]/70',
+      borderColor: 'border-[var(--brand-border)]',
       description: 'استبانات رقمية مقاسة إحصائياً لقياس مستويات الرضا وجودة الخدمات والمناخ المدرسي العام.',
       examples: 'استبانة رضا أولياء الأمور، استبانة البيئة التعليمية للطلاب، استبانة الرضا الوظيفي للمعلمين',
     },
@@ -59,7 +59,7 @@ export const VerificationToolsGuide: React.FC = () => {
       <div className="flex items-center justify-between border-b border-slate-200 pb-3 flex-wrap gap-2">
         <div>
           <div className="flex items-center gap-2">
-            <CheckSquare className="w-5 h-5 text-amber-600" />
+            <CheckSquare className="w-5 h-5 text-[var(--brand-primary)]" />
             <h3 className="text-sm font-extrabold text-slate-900">
               أدوات ووسائل التحقق المعتمدة (Verification Tools)
             </h3>
@@ -68,7 +68,7 @@ export const VerificationToolsGuide: React.FC = () => {
             في معايير الهيئة الوطنية، يرتبط كل مؤشر بأداة أو أكثر من أدوات التحقق المعتمدة لفحص الشواهد والأدلة
           </p>
         </div>
-        <span className="text-xs font-bold text-amber-800 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+        <span className="text-xs font-bold text-[var(--brand-text)] bg-[var(--brand-soft)] px-3 py-1 rounded-full border border-[var(--brand-border)]">
           أدوات تقييم معتمدة
         </span>
       </div>

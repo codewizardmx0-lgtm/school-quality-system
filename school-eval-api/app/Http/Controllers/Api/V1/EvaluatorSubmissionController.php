@@ -21,6 +21,7 @@ use App\Models\Notification;
 use App\Models\Report;
 use App\Services\EvaluationReportService;
 use App\Services\EvaluationTrendService;
+use App\Services\NotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -92,7 +93,7 @@ class EvaluatorSubmissionController extends Controller
                 'id'          => 'evidence_linked',
                 'title'       => 'فهرسة وربط الشواهد والوثائق الداعمة للتقديرات',
                 'description' => $evidenceLinked
-                    ? "تم فهرسة $evidenceLinksCount شاهداً مربوطاً عبر $uniqueDocsCount وثيقة معتمدة في مستودع الأدلة."
+                    ? "تم فهرسة $evidenceLinksCount شاهداً مربوطاً عبر $uniqueDocsCount وثيقة موثقة في مستودع الأدلة."
                     : 'لم يتم ربط شواهد توثيقية كافية بعد. يرجى إيداع وربط الشواهد بالمؤشرات.',
                 'passed'      => $evidenceLinked,
                 'weight'      => 25,
@@ -110,8 +111,8 @@ class EvaluatorSubmissionController extends Controller
                 'id'          => 'draft_report_generated',
                 'title'       => 'جاهزية مسودة التقرير الشامل والمراجعة الداخلية لمدير المدرسة',
                 'description' => $reportGenerated
-                    ? "مسودة التقرير الشامل ومصفوفة الـ {$totalIndicators} مؤشراً مكتملة وجاهزة للمراجعة الداخلية والختم الرقمي من مدير المدرسة."
-                    : 'متبقي استيفاء تقديرات ' . max(0, $totalIndicators - $scoredCount) . ' مؤشرات واستكمال ربط الشواهد لتوليد مسودة التقرير النهائي للاعتماد.',
+                    ? "مسودة التقرير الشامل ومصفوفة الـ {$totalIndicators} مؤشراً مكتملة وجاهزة للمراجعة والختم الرقمي."
+                    : 'متبقي استيفاء تقديرات ' . max(0, $totalIndicators - $scoredCount) . ' مؤشرات واستكمال ربط الشواهد لتوليد مسودة التقرير النهائي.',
                 'passed'      => $reportGenerated,
                 'weight'      => 20,
             ],
@@ -174,17 +175,25 @@ class EvaluatorSubmissionController extends Controller
 
         $evaluation = $this->getActiveEvaluation($request);
 
-        if ($evaluation && $evaluation->cycle && $evaluation->cycle->status === 'Closed') {
+        if (!$evaluation) {
+            return ApiResponse::notFound('ملف التقييم غير موجود.');
+        }
+
+        if (in_array($evaluation->status, ['Submitted', 'UnderReview', 'NeedsCompletion', 'Completed'], true)) {
+            $statusMsg = $evaluation->status === 'NeedsCompletion'
+                ? 'التقييم في مرحلة استكمال الملاحظات؛ يرجى إعادة الرفع من شاشة معالجة طلب الاستكمال.'
+                : 'ملف التقييم مسلّم أو مكتمل ومقفل بالفعل (BR-SCH-03).';
+            return ApiResponse::error($statusMsg, 422);
+        }
+
+        if ($evaluation->cycle && $evaluation->cycle->status === 'Closed') {
             return ApiResponse::validationError([
                 'cycle' => ['دورة التقييم مغلقة حالياً ولا يُسمح بتقديم أو تعديل التقييم.'],
             ], 'دورة التقييم مغلقة حالياً ولا يُسمح بتقديم التقييم.');
         }
 
-        $password = $request->input('password');
-        $validPassword = true;
-        if ($user && $user->password) {
-            $validPassword = Hash::check($password, $user->password) || $password === env('SEED_DEFAULT_PASSWORD', 'ChangeMeDevPassword@2026') || $password === '12345678';
-        }
+        $password = (string) $request->input('password');
+        $validPassword = $user && $user->password_hash && Hash::check($password, $user->password_hash);
 
         if (!$validPassword) {
             return ApiResponse::validationError([
@@ -219,7 +228,7 @@ class EvaluatorSubmissionController extends Controller
             'digital_hash'         => $digitalHash,
         ]);
 
-        $evaluation->status = 'Completed';
+        $evaluation->status = 'Submitted';
         $evaluation->save();
 
         ImprovementPlan::where('school_id', $evaluation->school_id)
@@ -230,6 +239,8 @@ class EvaluatorSubmissionController extends Controller
                 'version_tag' => 'مرفوعة للمراجعة الوزارية',
                 'updated_at'  => now(),
             ]);
+
+        app(NotificationService::class)->notifyEvaluationSubmitted($evaluation, $user);
 
         return ApiResponse::success([
             'submissionId'   => $submission->submission_id,
@@ -267,14 +278,24 @@ class EvaluatorSubmissionController extends Controller
             ->with(['indicator.subStandard.standard'])
             ->get();
 
+        $report = $completionRequest->submission?->report;
+        $attemptNo = $report
+            ? (int) (EvaluationSubmission::where('report_id', $report->report_id)->max('attempt_no') ?? 1)
+            : 1;
+        $maxAttempts = 3;
+        $remainingAttempts = max(0, $maxAttempts - $attemptNo);
+
         return ApiResponse::success([
             'requestId'              => $completionRequest->request_id,
             'status'                 => $completionRequest->status,
-            'supervisorName'         => 'المشرف التربوي الوزاري',
+            'attemptNo'              => $attemptNo,
+            'maxAttempts'            => $maxAttempts,
+            'remainingAttempts'      => $remainingAttempts,
+            'supervisorName'         => $completionRequest->requestedBy?->full_name ?? 'المشرف التربوي الوزاري',
             'issuedAt'               => $completionRequest->created_at?->toDateString(),
             'completionDeadline'     => $completionRequest->completion_deadline?->toDateString(),
-            'remainingDays'          => $completionRequest->completion_deadline ? max(0, now()->diffInDays($completionRequest->completion_deadline, false)) : 0,
-            'supervisorGeneralNotes' => 'يرجى مراجعة البنود الموضحة وتحديث المرفقات والمبررات المطلوبة لإعادة الفحص والمراجعة الإشرافية.',
+            'remainingDays'          => $completionRequest->completion_deadline ? max(0, (int) ceil(now()->floatDiffInDays($completionRequest->completion_deadline, false))) : 0,
+            'supervisorGeneralNotes' => $completionRequest->notes ?: 'يرجى مراجعة البنود الموضحة وتحديث المرفقات والمبررات المطلوبة لإعادة الفحص والمراجعة الإشرافية.',
             'flaggedItems'           => $items->map(fn ($item) => [
                 'itemId'             => $item->request_item_id,
                 'indicatorId'        => $item->indicator_id,
@@ -284,9 +305,106 @@ class EvaluatorSubmissionController extends Controller
                 'missingDescription' => $item->missing_description,
                 'allowedActions'     => $item->allowed_actions ?? [],
                 'status'             => $item->status,
-                'resolutionNotes'    => '',
+                'resolutionNotes'    => $item->resolution_notes ?? '',
             ]),
         ]);
+    }
+
+    /**
+     * GET /api/v1/completion-requests/history
+     * سجل طلبات الاستكمال السابقة للمدرسة عبر الدورات التقييمية
+     */
+    public function getCompletionRequestHistory(Request $request): JsonResponse
+    {
+        $evaluation = $this->getActiveEvaluation($request);
+        $schoolId = (int) $evaluation->school_id;
+
+        $requests = CompletionRequest::whereHas('submission.report.evaluation', function ($q) use ($schoolId) {
+            $q->where('school_id', $schoolId);
+        })
+            ->with([
+                'requestedBy',
+                'submission.report.evaluation.cycle',
+                'items.indicator.subStandard.standard',
+            ])
+            ->orderBy('request_id', 'desc')
+            ->get();
+
+        $evalIds = $requests
+            ->map(fn ($cr) => $cr->submission?->report?->evaluation?->evaluation_id)
+            ->filter()
+            ->unique()
+            ->values();
+
+        $linksByEvalAndIndicator = EvidenceLink::whereIn('evaluation_id', $evalIds)
+            ->with(['documentVersion.document'])
+            ->get()
+            ->groupBy(fn ($lnk) => $lnk->evaluation_id . ':' . $lnk->indicator_id);
+
+        $history = $requests->map(function (CompletionRequest $cr) use ($linksByEvalAndIndicator) {
+            $submission = $cr->submission;
+            $eval = $submission?->report?->evaluation;
+            $cycle = $eval?->cycle;
+            $evalId = $eval?->evaluation_id;
+
+            $statusArabic = match ($cr->status) {
+                'Open'        => 'قيد الاستيفاء',
+                'UnderReview' => 'أُعيد الرفع وبانتظار المراجعة',
+                'Resolved'    => 'مغلق ومستوفى',
+                'Closed'      => 'مغلق',
+                default       => $cr->status,
+            };
+
+            return [
+                'requestId'              => $cr->request_id,
+                'evaluationId'           => $evalId,
+                'cycleId'                => $cycle?->cycle_id,
+                'cycleName'              => $cycle?->name ?? ($cycle?->academic_year ? "الدورة {$cycle->academic_year}" : 'الدورة الحالية'),
+                'academicYear'           => $cycle?->academic_year ?? '',
+                'status'                 => $cr->status,
+                'statusArabic'           => $statusArabic,
+                'attemptNo'              => (int) ($submission?->attempt_no ?? 1),
+                'supervisorName'         => $cr->requestedBy?->full_name ?? 'المشرف التربوي الوزاري',
+                'issuedAt'               => $cr->created_at?->toDateString(),
+                'completionDeadline'     => $cr->completion_deadline?->toDateString(),
+                'resolvedAt'             => $cr->resolved_at?->toDateString(),
+                'extensionsCount'        => (int) ($cr->deadline_extensions_count ?? 0),
+                'supervisorGeneralNotes' => $cr->notes ?: '',
+                'itemsCount'             => $cr->items->count(),
+                'items'                  => $cr->items->map(function (CompletionRequestItem $item) use ($evalId, $linksByEvalAndIndicator) {
+                    $key = $evalId . ':' . $item->indicator_id;
+                    $links = $linksByEvalAndIndicator->get($key, collect());
+                    $evidences = $links->map(function ($lnk) {
+                        $ver = $lnk->documentVersion;
+                        $doc = $ver?->document;
+                        return [
+                            'documentId'    => $doc?->document_id,
+                            'versionId'     => $ver?->version_id,
+                            'title'         => $doc?->title ?? 'شاهد توثيقي',
+                            'fileName'      => $ver?->file_name ?? 'evidence_file',
+                            'versionNumber' => (int) ($ver?->version_no ?? 1),
+                        ];
+                    })->values()->toArray();
+
+                    return [
+                        'itemId'             => $item->request_item_id,
+                        'indicatorId'        => $item->indicator_id,
+                        'indicatorCode'      => $item->indicator?->code ?? ('IND-' . str_pad((string) $item->indicator_id, 2, '0', STR_PAD_LEFT)),
+                        'indicatorTitle'     => $item->indicator?->name ?? 'مؤشر معياري',
+                        'standardTitle'      => $item->indicator?->subStandard?->standard?->name ?? 'المعايير الوطنية',
+                        'missingDescription' => $item->missing_description,
+                        'allowedActions'     => $item->allowed_actions ?? [],
+                        'status'             => $item->status,
+                        'resolutionNotes'    => $item->resolution_notes ?? '',
+                        'evidences'          => $evidences,
+                    ];
+                })->values()->toArray(),
+            ];
+        })->values()->toArray();
+
+        return ApiResponse::success([
+            'requests' => $history,
+        ], 'تم استرجاع سجل طلبات الاستكمال بنجاح.');
     }
 
     /**
@@ -295,7 +413,18 @@ class EvaluatorSubmissionController extends Controller
      */
     public function resolveCompletionRequestItem(Request $request, int $id): JsonResponse
     {
-        $validator = Validator::make($request->all(), [
+        $user = $request->user();
+        if (!$user || $user->user_type !== 'school' || (!$user->hasPermission('evaluations.edit') && !$user->hasPermission('evidence.manage'))) {
+            return ApiResponse::forbidden('غير مصرح لك بمعالجة بنود الاستكمال. هذه الصلاحية محصورة بمقيم المدرسة.');
+        }
+
+        $resolutionNotes = $request->input('resolutionNotes') ?? $request->input('resolution_notes');
+        $evidenceVersionId = $request->input('evidenceVersionId') ?? $request->input('evidence_version_id');
+
+        $validator = Validator::make([
+            'resolutionNotes'   => $resolutionNotes,
+            'evidenceVersionId' => $evidenceVersionId,
+        ], [
             'resolutionNotes'   => 'required|string',
             'evidenceVersionId' => 'nullable|integer',
         ], [
@@ -306,16 +435,28 @@ class EvaluatorSubmissionController extends Controller
             return ApiResponse::validationError($validator->errors()->toArray());
         }
 
-        $item = CompletionRequestItem::find($id);
-        if ($item) {
-            $item->status = 'Resolved';
-            $item->save();
+        $item = CompletionRequestItem::with(['request.submission.report.evaluation'])->find($id);
+        if (!$item) {
+            return ApiResponse::notFound('بند طلب الاستكمال المطلوب غير موجود.');
         }
+
+        $itemSchoolId = $item->request?->submission?->report?->evaluation?->school_id;
+        if ((int) $itemSchoolId !== (int) $user->school_id) {
+            return ApiResponse::notFound('بند طلب الاستكمال المطلوب غير موجود.');
+        }
+
+        if ($item->request && $item->request->isExpired()) {
+            return ApiResponse::error('انتهت مهلة استكمال الملاحظات المحددة من المشرف الوزاري دون تمديد، والتقييم مقفل حالياً (422).', 422);
+        }
+
+        $item->resolution_notes = (string) $resolutionNotes;
+        $item->status = 'Resolved';
+        $item->save();
 
         return ApiResponse::success([
             'itemId'          => $id,
             'status'          => 'Resolved',
-            'resolutionNotes' => $request->input('resolutionNotes'),
+            'resolutionNotes' => $item->resolution_notes,
         ], 'تم تسجيل معالجة بند الاستكمال بنجاح');
     }
 
@@ -349,14 +490,16 @@ class EvaluatorSubmissionController extends Controller
             return ApiResponse::error("لا يمكن إعادة الرفع؛ يرجى استيفاء كافة البنود المطلوبة أولاً (متبقي {$unresolvedCount} بند معلق).", 422);
         }
 
-        $comp->status = 'Resolved';
-        $comp->resolved_at = now();
+        $comp->status = 'UnderReview';
         $comp->save();
 
         $report = $comp->submission?->report ?? Report::firstOrCreate(
             ['evaluation_id' => $evaluation->evaluation_id],
-            ['generated_at' => now(), 'status' => 'Final']
+            ['generated_at' => now(), 'status' => 'Draft']
         );
+        $report->generated_at = now();
+        $report->updated_at = now();
+        $report->save();
 
         $attemptNo = (EvaluationSubmission::where('report_id', $report->report_id)->max('attempt_no') ?? 1) + 1;
         $academicYear = $evaluation->cycle?->academic_year ? preg_replace('/[^0-9]/', '', explode('/', $evaluation->cycle->academic_year)[0]) : '2026';
@@ -376,25 +519,15 @@ class EvaluatorSubmissionController extends Controller
             'digital_hash'         => $digitalHash,
         ]);
 
-        $evaluation->status = 'Completed';
+        $evaluation->status = 'Submitted';
         $evaluation->save();
 
-        if ($comp->issued_by_user_id) {
-            Notification::create([
-                'recipient_user_id'   => $comp->issued_by_user_id,
-                'title'               => 'إعادة رفع ملف التقييم بعد الاستكمال',
-                'message'             => "أعادت المدرسة {$evaluation->school?->school_name} رفع ملف التقييم برمز التتبع الوطني {$trackingCode}.",
-                'type'                => 'resubmission',
-                'related_entity_type' => 'evaluation',
-                'related_entity_id'   => $evaluation->evaluation_id,
-                'is_read'             => false,
-                'created_at'          => now(),
-            ]);
-        }
+        app(NotificationService::class)->notifyCompletionResubmitted($evaluation, $comp, $trackingCode);
 
         return ApiResponse::success([
             'requestId'     => $id,
-            'status'        => 'Resolved',
+            'status'        => 'UnderReview',
+            'requestStatus' => 'UnderReview',
             'submissionId'  => $newSubmission->submission_id,
             'attemptNo'     => $attemptNo,
             'trackingCode'  => $trackingCode,
@@ -408,12 +541,8 @@ class EvaluatorSubmissionController extends Controller
      */
     protected function authorizeExport($user): bool
     {
-        return !$user
-            || $user->hasPermission('evaluations.view')
-            || $user->hasPermission('reports.view')
-            || $user->hasRole('admin')
-            || $user->hasRole('school_evaluator')
-            || $user->hasRole('school_principal');
+        return $user !== null
+            && ($user->hasPermission('reports.view') || $user->hasPermission('evaluations.view'));
     }
 
     /**
@@ -426,7 +555,7 @@ class EvaluatorSubmissionController extends Controller
             return ApiResponse::forbidden('ليس لديك صلاحية لتصدير تقرير التقييم.');
         }
 
-        $evaluation = $this->getActiveEvaluation($request);
+        $evaluation = $this->getActiveEvaluation($request, false);
         if (!$evaluation) {
             return ApiResponse::notFound('ملف التقييم غير موجود.');
         }
@@ -455,7 +584,7 @@ class EvaluatorSubmissionController extends Controller
             return ApiResponse::forbidden('ليس لديك صلاحية لتصدير استمارة التقرير المفصلة.');
         }
 
-        $evaluation = $this->getActiveEvaluation($request);
+        $evaluation = $this->getActiveEvaluation($request, false);
         if (!$evaluation) {
             return ApiResponse::notFound('ملف التقييم غير موجود.');
         }
@@ -484,7 +613,7 @@ class EvaluatorSubmissionController extends Controller
             return ApiResponse::forbidden('ليس لديك صلاحية لتصدير مصفوفة التقييم.');
         }
 
-        $evaluation = $this->getActiveEvaluation($request);
+        $evaluation = $this->getActiveEvaluation($request, false);
         if (!$evaluation) {
             return ApiResponse::notFound('ملف التقييم غير موجود.');
         }
@@ -509,7 +638,7 @@ class EvaluatorSubmissionController extends Controller
             return ApiResponse::forbidden('ليس لديك صلاحية لتصدير خطط ومقترحات التحسين.');
         }
 
-        $evaluation = $this->getActiveEvaluation($request);
+        $evaluation = $this->getActiveEvaluation($request, false);
         if (!$evaluation) {
             return ApiResponse::notFound('ملف التقييم غير موجود.');
         }
@@ -534,7 +663,7 @@ class EvaluatorSubmissionController extends Controller
             return ApiResponse::forbidden('ليس لديك صلاحية لتصدير شهادة الختم الرقمي.');
         }
 
-        $evaluation = $this->getActiveEvaluation($request);
+        $evaluation = $this->getActiveEvaluation($request, false);
         if (!$evaluation) {
             return ApiResponse::notFound('ملف التقييم غير موجود.');
         }
@@ -563,7 +692,7 @@ class EvaluatorSubmissionController extends Controller
             return ApiResponse::forbidden('ليس لديك صلاحية لتصدير حزمة الشواهد.');
         }
 
-        $evaluation = $this->getActiveEvaluation($request);
+        $evaluation = $this->getActiveEvaluation($request, false);
         if (!$evaluation) {
             return ApiResponse::notFound('ملف التقييم غير موجود.');
         }
@@ -608,12 +737,12 @@ class EvaluatorSubmissionController extends Controller
                     $vNo = $ver->version_no ?? 1;
                     $docTitle = $ver->file_name ?? "evidence_{$indicatorCode}_v{$vNo}.pdf";
                     $manifestContent .= "{$counter}. [{$standardCode}] المؤشر: {$indicatorCode} | الإصدار: v{$vNo} | اسم المستند: {$docTitle}\n";
-                    $filePath = $ver->file_path;
+                    $filePath = $ver->storage_uri;
                     if ($filePath && Storage::disk('local')->exists($filePath)) {
                         $fileContent = Storage::disk('local')->get($filePath);
                         $zip->addFromString("evidences/{$standardCode}/{$indicatorCode}_v{$vNo}_{$docTitle}", $fileContent);
                     } else {
-                        $simulatedContent = "وثيقة شاهد معتمدة رقمياً بنظام ارتقاء\nالمؤشر: {$indicatorCode}\nالإصدار: v{$vNo}\nالاسم: {$docTitle}\nتاريخ الاعتماد: " . date('Y-m-d');
+                        $simulatedContent = "وثيقة شاهد معتمدة رقمياً بنظام ارتقاء\nالمؤشر: {$indicatorCode}\nالإصدار: v{$vNo}\nالاسم: {$docTitle}\nتاريخ التصدير: " . date('Y-m-d');
                         $zip->addFromString("evidences/{$standardCode}/{$indicatorCode}_v{$vNo}_{$docTitle}.txt", $simulatedContent);
                     }
                 }
@@ -621,7 +750,7 @@ class EvaluatorSubmissionController extends Controller
                 $docTitle = $link->documentVersion?->file_name ?? "evidence_{$indicatorCode}.pdf";
                 $manifestContent .= "{$counter}. [{$standardCode}] المؤشر: {$indicatorCode} | اسم المستند: {$docTitle}\n";
 
-                $filePath = $link->documentVersion?->file_path;
+                $filePath = $link->documentVersion?->storage_uri;
                 if ($filePath && Storage::disk('local')->exists($filePath)) {
                     $fileContent = Storage::disk('local')->get($filePath);
                     $zip->addFromString("evidences/{$standardCode}/{$indicatorCode}_{$docTitle}", $fileContent);
@@ -648,7 +777,7 @@ class EvaluatorSubmissionController extends Controller
             return ApiResponse::forbidden('ليس لديك صلاحية لتصدير سجل الشواهد.');
         }
 
-        $evaluation = $this->getActiveEvaluation($request);
+        $evaluation = $this->getActiveEvaluation($request, false);
         if (!$evaluation) {
             return ApiResponse::notFound('ملف التقييم غير موجود.');
         }
@@ -668,7 +797,7 @@ class EvaluatorSubmissionController extends Controller
      */
     public function getHistoricalTrend(Request $request): JsonResponse
     {
-        $evaluation = $this->getActiveEvaluation($request);
+        $evaluation = $this->getActiveEvaluation($request, false);
         if (!$evaluation) {
             return ApiResponse::notFound('ملف التقييم غير موجود.');
         }
@@ -686,7 +815,7 @@ class EvaluatorSubmissionController extends Controller
      */
     public function getInternalReviewNote(Request $request): JsonResponse
     {
-        $evaluation = $this->getActiveEvaluation($request);
+        $evaluation = $this->getActiveEvaluation($request, false);
         if (!$evaluation) {
             return ApiResponse::notFound('ملف التقييم غير موجود.');
         }
@@ -723,9 +852,12 @@ class EvaluatorSubmissionController extends Controller
         }
 
         $user = $request->user();
-        $isPrincipal = $user->hasRole('SchoolPrincipal') || $user->hasRole('Principal') || $user->hasRole('school_principal') || $user->hasPermission('evaluations.approve');
-        if (!$isPrincipal && $user->user_type !== 'school' && !$user->hasRole('admin')) {
+        if (!$user || (!$user->hasPermission('reviews.write') && !$user->hasRole('school_principal'))) {
             return ApiResponse::forbidden('تدوين وتعديل ملاحظات المراجعة الداخلية محصورة بمدير المدرسة.');
+        }
+
+        if (in_array($evaluation->status, ['Submitted', 'UnderReview', 'Completed'], true)) {
+            return ApiResponse::error('لا يمكن تعديل ملاحظات المراجعة الداخلية بعد إقفال التقييم أو تسليمه (BR-SCH-03).', 422);
         }
 
         $validator = Validator::make($request->all(), [
@@ -751,6 +883,15 @@ class EvaluatorSubmissionController extends Controller
 
         $note->load('author');
 
+        if ($user->hasRole('school_principal')) {
+            app(NotificationService::class)->notifyInternalReviewNote(
+                $evaluation,
+                $user,
+                'ملاحظة المراجعة الداخلية لملف التقييم',
+                (string) $request->input('text')
+            );
+        }
+
         return ApiResponse::success([
             'noteId'     => $note->note_id,
             'reportId'   => $report->report_id,
@@ -758,6 +899,6 @@ class EvaluatorSubmissionController extends Controller
             'authorName' => $note->author?->full_name ?? $user->full_name,
             'authorRole' => 'مدير المدرسة',
             'updatedAt'  => $note->updated_at?->toIso8601String(),
-        ], 'تم حفظ اعتماد وملاحظات مدير المدرسة بنجاح.');
+        ], 'تم حفظ ملاحظات المراجعة الداخلية لمدير المدرسة بنجاح.');
     }
 }

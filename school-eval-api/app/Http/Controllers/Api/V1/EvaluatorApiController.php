@@ -12,15 +12,19 @@ use App\Models\EvaluationResult;
 use App\Models\EvaluationResultVerificationMethod;
 use App\Models\EvaluationSubmission;
 use App\Models\EvidenceLink;
+use App\Models\ImprovementAction;
 use App\Models\ImprovementArea;
 use App\Models\Indicator;
 use App\Models\IndicatorScoreDescriptor;
+use App\Models\InternalReviewNote;
 use App\Models\Note;
 use App\Models\School;
 use App\Models\SchoolDocument;
 use App\Models\ScoreLevel;
 use App\Models\Standard;
 use App\Models\StandardVersion;
+use App\Services\EvaluationLockChecker;
+use App\Services\NotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -94,44 +98,283 @@ class EvaluatorApiController extends Controller
         $level0Count = $scoredResults->filter(fn($r) => (int)$r->score === 0)->count();
         $unscoredCount = max(0, $totalIndicators - $scoredCount);
 
-        // مسار دورة التقييم المعتمد نظامياً وفق SRS والفصل الرابع (بدون مسمى المكتب المعتمد)
+        // جلب حالة التسليم والاستكمال وملاحظة المدير الاختيارية وخطة التحسين لبناء مسار الدورة الحي
+        $latestCompletionRequest = CompletionRequest::with('items')
+            ->whereHas('submission.report', function ($query) use ($evaluation) {
+                $query->where('evaluation_id', $evaluation->evaluation_id);
+            })
+            ->orderBy('request_id', 'desc')
+            ->first();
+        $completionRequest = ($latestCompletionRequest && $latestCompletionRequest->status === 'Open')
+            ? $latestCompletionRequest
+            : null;
+
+        $submission = EvaluationSubmission::query()
+            ->whereHas('report', function ($query) use ($evaluation) {
+                $query->where('evaluation_id', $evaluation->evaluation_id);
+            })
+            ->orderBy('submission_id', 'desc')
+            ->first();
+
+        $internalReviewNote = InternalReviewNote::whereHas('report', function ($query) use ($evaluation) {
+            $query->where('evaluation_id', $evaluation->evaluation_id);
+        })->latest('note_id')->first();
+
+        $improvementActionsCount = ImprovementAction::whereHas('plan', function ($query) use ($evaluation) {
+            $query->where('school_id', $evaluation->school_id)
+                ->where('status', '!=', 'Cancelled');
+        })->count();
+
+        $evalStatus = (string) ($evaluation->status ?? 'InProgress');
         $isAllScored = ($scoredCount >= $totalIndicators && $totalIndicators > 0);
+        $hasSubmittedOnce = in_array($evalStatus, ['Submitted', 'UnderReview', 'NeedsCompletion', 'Completed'], true) || $submission !== null;
+        $isNeedsCompletion = ($evalStatus === 'NeedsCompletion' || $completionRequest !== null);
+        $isUnderSupervisoryReview = in_array($evalStatus, ['Submitted', 'UnderReview'], true)
+            || ($latestCompletionRequest && $latestCompletionRequest->status === 'UnderReview');
+        $isCompleted = ($evalStatus === 'Completed');
+
+        $hasPrincipalNote = $internalReviewNote !== null && trim((string) $internalReviewNote->text) !== '';
+        $principalBadgeText = $hasPrincipalNote
+            ? 'دوّن المدير ملاحظاته (اختياري)'
+            : 'مراجعة المدير: اختيارية وغير حاجبة للرفع';
+
+        $pendingItemsCount = $completionRequest
+            ? $completionRequest->items->filter(fn($item) => strtolower((string) $item->status) !== 'resolved')->count()
+            : 0;
+        $totalCompItemsCount = $completionRequest ? $completionRequest->items->count() : 0;
+        $isCompExpired = $completionRequest ? $completionRequest->isExpired() : false;
+        $attemptNo = (int) ($submission?->attempt_no ?? 1);
+        $remainingAttempts = max(0, 3 - $attemptNo);
+
+        $completionBranch = null;
+        if ($latestCompletionRequest) {
+            $branchStatus = $latestCompletionRequest->status;
+            if ($branchStatus === 'Open') {
+                $completionBranch = [
+                    'active' => true,
+                    'status' => 'Open',
+                    'isExpired' => $isCompExpired,
+                    'pendingItemsCount' => $pendingItemsCount,
+                    'totalItemsCount' => $totalCompItemsCount,
+                    'attemptNo' => $attemptNo,
+                    'remainingAttempts' => $remainingAttempts,
+                    'deadline' => $latestCompletionRequest->completion_deadline?->toIso8601String(),
+                    'summary' => $isCompExpired
+                        ? "انتهت مهلة الاستكمال (المحاولة {$attemptNo}/3 • متبقي {$remainingAttempts}) — بانتظار تمديد المشرف"
+                        : "المحاولة {$attemptNo}/3 (متبقي {$remainingAttempts} إعادة رفع) — متبقي {$pendingItemsCount}/{$totalCompItemsCount} بنود",
+                ];
+            } elseif ($branchStatus === 'UnderReview') {
+                $completionBranch = [
+                    'active' => true,
+                    'status' => 'UnderReview',
+                    'isExpired' => false,
+                    'pendingItemsCount' => 0,
+                    'totalItemsCount' => $totalCompItemsCount,
+                    'attemptNo' => $attemptNo,
+                    'remainingAttempts' => $remainingAttempts,
+                    'deadline' => $latestCompletionRequest->completion_deadline?->toIso8601String(),
+                    'summary' => "أُعيد الرفع (المحاولة {$attemptNo}/3 • متبقي {$remainingAttempts}) — قيد المراجعة الإشرافية",
+                ];
+            } elseif ($branchStatus === 'Resolved') {
+                $completionBranch = [
+                    'active' => false,
+                    'status' => 'Resolved',
+                    'isExpired' => false,
+                    'pendingItemsCount' => 0,
+                    'totalItemsCount' => $totalCompItemsCount,
+                    'attemptNo' => $attemptNo,
+                    'remainingAttempts' => $remainingAttempts,
+                    'deadline' => $latestCompletionRequest->completion_deadline?->toIso8601String(),
+                    'summary' => 'تم إغلاق طلب الاستكمال من المشرف',
+                ];
+            }
+        }
+
+        // مسار دورة التقييم المعتمد نظامياً وفق SRS والفصل الرابع (BR-MIN-03: بدون لفظ الاعتماد)
         $cycleStartDate = $evaluation->cycle?->start_date?->toDateString() ?? $evaluation->created_at?->toDateString() ?? '2026-09-01';
         $cycleSteps = [
             [
                 'id' => 1,
+                'stepKey' => 'cycle_launch',
                 'label' => 'إطلاق الدورة',
                 'status' => 'completed',
                 'date' => $cycleStartDate,
-                'description' => 'فتح دورة التقييم الذاتي وتعميم المعايير الوطنية المعتمدة.',
+                'description' => 'فتح دورة التقييم الذاتي وتعميم وثيقة المعايير الوطنية المُقرّة.',
+                'actorRole' => 'المشرف الوزاري',
+                'targetScreen' => 'dashboard',
+                'badgeText' => 'دورة نشطة',
+                'isOptional' => false,
+                'completionBranch' => null,
             ],
             [
                 'id' => 2,
+                'stepKey' => 'self_evaluation',
                 'label' => 'التقييم الذاتي وتوثيق الشواهد',
-                'status' => $isAllScored ? 'completed' : 'current',
-                'date' => $isAllScored ? 'مستوفى بالكامل' : 'قيد الإنجاز',
+                'status' => ($isAllScored || $hasSubmittedOnce) ? 'completed' : 'current',
+                'date' => ($isAllScored || $hasSubmittedOnce) ? 'مستوفى بالكامل' : "قيد الإنجاز ({$scoredCount}/{$totalIndicators})",
                 'description' => 'رصد درجات المؤشرات وفق مقياس التقدير الرباعي وإيداع أدلة التحقق.',
+                'actorRole' => 'مقيّم المدرسة',
+                'targetScreen' => 'standards-tree',
+                'badgeText' => "{$scoredCount}/{$totalIndicators} مؤشر",
+                'isOptional' => false,
+                'completionBranch' => null,
             ],
             [
                 'id' => 3,
-                'label' => 'المراجعة الداخلية والاعتماد المدرسي',
-                'status' => $isAllScored ? 'current' : 'pending',
-                'date' => $isAllScored ? 'بانتظار اعتماد المدير' : 'مرحلة لاحقة',
-                'description' => 'مراجعة مدير المدرسة لملف التقييم وتدوين الملاحظات قبل الإرسال الرسمي.',
+                'stepKey' => 'school_submission',
+                'label' => 'الرفع والتسليم للوزارة',
+                'status' => $hasSubmittedOnce ? 'completed' : ($isAllScored ? 'current' : 'pending'),
+                'date' => $hasSubmittedOnce ? 'تم التسليم الرسمي' : ($isAllScored ? $principalBadgeText : 'مرحلة لاحقة'),
+                'description' => 'رفع ملف التقييم للوزارة بعد الجاهزية (مراجعة مدير المدرسة اختيارية وغير حاجبة للرفع).',
+                'actorRole' => 'مقيّم المدرسة',
+                'targetScreen' => 'audit-review',
+                'badgeText' => $principalBadgeText,
+                'isOptional' => true,
+                'completionBranch' => null,
             ],
             [
                 'id' => 4,
+                'stepKey' => 'supervision_audit',
                 'label' => 'المراجعة والتدقيق الإشرافي',
-                'status' => 'pending',
-                'date' => 'بانتظار الرفع للوزارة',
+                'status' => $isCompleted ? 'completed' : (($isUnderSupervisoryReview || $isNeedsCompletion) ? 'current' : 'pending'),
+                'date' => $isCompleted
+                    ? 'تمت المراجعة'
+                    : ($isNeedsCompletion
+                        ? ($completionBranch['summary'] ?? 'طلب استكمال مفتوح')
+                        : ($isUnderSupervisoryReview ? "قيد المراجعة (المحاولة {$attemptNo}/3)" : 'بانتظار الرفع للوزارة')),
                 'description' => 'فحص المشرف الوزاري للنتائج والشواهد وإصدار طلب استكمال إن لزم.',
+                'actorRole' => 'المشرف الوزاري',
+                'targetScreen' => $isNeedsCompletion ? 'completion-request' : 'audit-review',
+                'badgeText' => $completionBranch['summary'] ?? ($isUnderSupervisoryReview ? 'قيد التدقيق' : 'بانتظار الرفع'),
+                'isOptional' => false,
+                'completionBranch' => $completionBranch,
             ],
             [
                 'id' => 5,
-                'label' => 'الاعتماد النهائي وإصدار التقرير',
-                'status' => 'pending',
-                'date' => 'النتيجة الرسمية',
-                'description' => 'اعتماد تقرير الجودة والاعتماد الأكاديمي الشامل وخطة التحسين.',
+                'stepKey' => 'review_completed_reports',
+                'label' => 'إتمام المراجعة والتقارير الختامية',
+                'status' => $isCompleted ? 'completed' : 'pending',
+                'date' => $isCompleted ? 'مكتمل ومغلق' : 'النتيجة الرسمية',
+                'description' => 'إغلاق المراجعة الإشرافية بحالة مكتمل وإصدار تقارير الجودة الختامية.',
+                'actorRole' => 'المشرف الوزاري',
+                'targetScreen' => 'reports',
+                'badgeText' => $isCompleted ? 'مكتمل' : 'تقرير مسودة',
+                'isOptional' => false,
+                'completionBranch' => null,
+            ],
+        ];
+
+        $planRequiredAndReady = ($gapsCount === 0) || ($improvementActionsCount > 0);
+        $lifecycleSteps = [
+            [
+                'id' => 1,
+                'stepKey' => 'standards_approved',
+                'label' => 'إقرار المعايير',
+                'status' => 'completed',
+                'date' => $version->issue_date?->toDateString() ?? $cycleStartDate,
+                'description' => 'إقرار وثيقة المعايير الوطنية وقفلها رقمياً.',
+                'actorRole' => 'إدارة المعايير',
+                'targetScreen' => 'dashboard',
+                'badgeText' => 'مُقرّة',
+                'isOptional' => false,
+                'completionBranch' => null,
+            ],
+            [
+                'id' => 2,
+                'stepKey' => 'schools_readiness',
+                'label' => 'تهيئة المدارس والكوادر',
+                'status' => 'completed',
+                'date' => $cycleStartDate,
+                'description' => 'تجهيز بيانات المدرسة وتعيين المقيّم والمدير.',
+                'actorRole' => 'إدارة النظام',
+                'targetScreen' => 'dashboard',
+                'badgeText' => 'جاهزة',
+                'isOptional' => false,
+                'completionBranch' => null,
+            ],
+            [
+                'id' => 3,
+                'stepKey' => 'cycle_launch',
+                'label' => 'إطلاق الدورة',
+                'status' => 'completed',
+                'date' => $cycleStartDate,
+                'description' => 'فتح الدورة التقييمية وتفعيل التقييم الذاتي.',
+                'actorRole' => 'المشرف الوزاري',
+                'targetScreen' => 'dashboard',
+                'badgeText' => 'نشطة',
+                'isOptional' => false,
+                'completionBranch' => null,
+            ],
+            [
+                'id' => 4,
+                'stepKey' => 'self_evaluation_evidence',
+                'label' => 'التقييم الذاتي والشواهد (109)',
+                'status' => ($isAllScored || $hasSubmittedOnce) ? 'completed' : 'current',
+                'date' => ($isAllScored || $hasSubmittedOnce) ? 'مكتمل' : "{$scoredCount}/{$totalIndicators}",
+                'description' => 'رصد تقديرات المؤشرات وربط الشواهد الداعمة.',
+                'actorRole' => 'مقيّم المدرسة',
+                'targetScreen' => 'standards-tree',
+                'badgeText' => "{$scoredCount}/{$totalIndicators}",
+                'isOptional' => false,
+                'completionBranch' => null,
+            ],
+            [
+                'id' => 5,
+                'stepKey' => 'gaps_improvement_plan',
+                'label' => 'الفجوات وخطة التحسين',
+                'status' => ($hasSubmittedOnce || ($isAllScored && $planRequiredAndReady))
+                    ? 'completed'
+                    : ($gapsCount > 0 ? 'current' : 'pending'),
+                'date' => $planRequiredAndReady ? "{$improvementActionsCount} إجراء" : "فجوات: {$gapsCount}",
+                'description' => 'تحليل الفجوات وبناء إجراءات خطة التحسين للمؤشرات المتدنية.',
+                'actorRole' => 'مقيّم المدرسة',
+                'targetScreen' => 'improvement-plan',
+                'badgeText' => $gapsCount > 0 ? "{$improvementActionsCount} إجراء" : 'لا فجوات',
+                'isOptional' => false,
+                'completionBranch' => null,
+            ],
+            [
+                'id' => 6,
+                'stepKey' => 'ministry_submission',
+                'label' => 'الرفع والتسليم للوزارة',
+                'status' => $hasSubmittedOnce ? 'completed' : (($isAllScored && $planRequiredAndReady) ? 'current' : 'pending'),
+                'date' => $hasSubmittedOnce ? 'تم الرفع' : $principalBadgeText,
+                'description' => 'رفع الملف للوزارة عبر مقيّم المدرسة (مراجعة المدير اختيارية وغير حاجبة للرفع).',
+                'actorRole' => 'مقيّم المدرسة',
+                'targetScreen' => 'final-review',
+                'badgeText' => $principalBadgeText,
+                'isOptional' => true,
+                'completionBranch' => null,
+            ],
+            [
+                'id' => 7,
+                'stepKey' => 'supervision_audit',
+                'label' => 'التدقيق الإشرافي والاستكمال',
+                'status' => $isCompleted ? 'completed' : (($isUnderSupervisoryReview || $isNeedsCompletion) ? 'current' : 'pending'),
+                'date' => $isCompleted
+                    ? 'مغلق'
+                    : ($isNeedsCompletion
+                        ? ($completionBranch['summary'] ?? 'طلب استكمال مفتوح')
+                        : ($isUnderSupervisoryReview ? "المحاولة {$attemptNo}/3" : 'بانتظار الرفع')),
+                'description' => 'تدقيق المشرف الوزاري، مع تفرّع مسار الاستكمال عند الحاجة.',
+                'actorRole' => 'المشرف الوزاري',
+                'targetScreen' => $isNeedsCompletion ? 'completion-request' : 'audit-hub',
+                'badgeText' => $completionBranch['summary'] ?? ($isUnderSupervisoryReview ? 'قيد التدقيق' : 'بانتظار الرفع'),
+                'isOptional' => false,
+                'completionBranch' => $completionBranch,
+            ],
+            [
+                'id' => 8,
+                'stepKey' => 'review_completed_reports',
+                'label' => 'إتمام المراجعة والتقارير الختامية',
+                'status' => $isCompleted ? 'completed' : 'pending',
+                'date' => $isCompleted ? 'مكتمل' : 'مسودة',
+                'description' => 'إغلاق المراجعة الإشرافية بحالة مكتمل وإصدار التقارير الختامية.',
+                'actorRole' => 'المشرف الوزاري',
+                'targetScreen' => 'reports',
+                'badgeText' => $isCompleted ? 'مكتمل' : 'مسودة',
+                'isOptional' => false,
+                'completionBranch' => null,
             ],
         ];
 
@@ -219,7 +462,9 @@ class EvaluatorApiController extends Controller
                     'indicatorId' => $ind->indicator_id,
                     'code' => $ind->code,
                     'name' => $ind->name,
+                    'weight' => (float) ($ind->weight ?? 1),
                     'standardName' => $ind->subStandard?->standard?->name ?? 'المعايير الوطنية',
+                    'subStandardName' => $ind->subStandard?->name ?? '',
                     'scoreStatus' => $hasScore ? 'scored' : 'unscored',
                     'scoreStatusArabic' => $hasScore ? 'مدخل' : 'غير مدخل',
                     'evidenceStatus' => $hasEvidence ? 'sufficient' : 'missing',
@@ -233,24 +478,17 @@ class EvaluatorApiController extends Controller
             }
         }
 
-        // التحقق من وجود طلب استكمال مفتوح خاص بهذا التقييم والمدرسة حصراً
-        $completionRequest = CompletionRequest::where('status', 'Open')
-            ->whereHas('submission.report', function ($query) use ($evaluation) {
-                $query->where('evaluation_id', $evaluation->evaluation_id);
-            })
-            ->orderBy('request_id', 'desc')
-            ->first();
-
-        $submission = EvaluationSubmission::where('report_id', function ($query) use ($evaluation) {
-            $query->select('report_id')->from('reports')->where('evaluation_id', $evaluation->evaluation_id)->limit(1);
-        })->orderBy('submission_id', 'desc')->first();
-
-        $submissionStatus = $submission ? $submission->status : 'Draft';
+        $submissionStatus = $submission
+            ? $submission->status
+            : (in_array($evaluation->status, ['NeedsCompletion', 'Submitted', 'UnderReview', 'Completed'], true)
+                ? $evaluation->status
+                : 'Draft');
 
         return ApiResponse::success([
             'schoolInfo' => [
+                'evaluationId' => $evaluation->evaluation_id,
                 'schoolId' => $school?->school_id ?? 1,
-                'schoolName' => $school?->school_name ?? 'المدرسة المعتمدة',
+                'schoolName' => $school?->school_name ?? 'المدرسة',
                 'schoolCode' => $school?->school_code ?? $school?->code ?? ('SCH-' . str_pad((string)($school?->school_id ?? 1), 3, '0', STR_PAD_LEFT)),
                 'status' => $submissionStatus,
                 'statusArabic' => $submissionStatus === 'NeedsCompletion' ? 'طلب استكمال من المشرف' : ($submissionStatus === 'Submitted' ? 'تم الرفع (للقراءة فقط)' : 'مسودة قيد الإدخال'),
@@ -297,6 +535,7 @@ class EvaluatorApiController extends Controller
                 'firstUnscoredIndicatorId' => $allIndicatorsList->first(fn($ind) => !in_array($ind->indicator_id, $scoredIndicatorIds))?->indicator_id ?? null,
             ],
             'cycleSteps' => $cycleSteps,
+            'lifecycleSteps' => $lifecycleSteps,
             'standardsProgress' => $standardsProgress,
             'pendingIndicators' => $pendingIndicators,
             'completionAlert' => $completionRequest ? [
@@ -631,14 +870,17 @@ class EvaluatorApiController extends Controller
             'indicatorId' => 'required|integer',
             'score' => 'required|integer|min:0|max:3',
             'scoreDescriptorId' => 'nullable|integer',
-            'justification' => 'nullable|string|max:1000',
-            'verificationMethods' => 'nullable|array',
-            'completionStatus' => 'nullable|in:Pending,Completed',
+            'justification'         => 'nullable|string|max:1000',
+            'verificationMethods'   => 'nullable|array',
+            'verificationMethods.*' => 'integer|exists:verification_tools,tool_id',
+            'completionStatus'      => 'nullable|in:Pending,Completed',
         ], [
-            'score.min' => 'قيمة التقدير يجب أن تكون بين 0 و 3.',
-            'score.max' => 'قيمة التقدير يجب أن تكون بين 0 و 3.',
-            'indicatorId.required' => 'المؤشر مطلوب.',
-            'justification.max' => 'المبررات والشواهد يجب ألا تتجاوز 1000 حرف.',
+            'score.min'                     => 'قيمة التقدير يجب أن تكون بين 0 و 3.',
+            'score.max'                     => 'قيمة التقدير يجب أن تكون بين 0 و 3.',
+            'indicatorId.required'          => 'المؤشر مطلوب.',
+            'justification.max'             => 'المبررات والشواهد يجب ألا تتجاوز 1000 حرف.',
+            'verificationMethods.*.integer' => 'معرف أداة التحقق يجب أن يكون رقماً صحيحاً.',
+            'verificationMethods.*.exists'  => 'أداة التحقق المحددة غير موجودة.',
         ]);
 
         if ($validator->fails()) {
@@ -651,11 +893,51 @@ class EvaluatorApiController extends Controller
         }
 
         $evaluation = $this->getActiveEvaluation($request);
-        if (in_array($evaluation->status, ['Submitted', 'UnderReview', 'Completed'], true) || ($evaluation->cycle && $evaluation->cycle->status === 'Closed')) {
-            return ApiResponse::error('لا يمكن التعديل على ملف تقييم مقفل أو دورة مغلقة (للقراءة فقط).', 422);
+        $indicatorId = (int) $request->input('indicatorId');
+        $score = (int) $request->input('score');
+
+        $generalLock = EvaluationLockChecker::checkEvaluationGeneralStatus($evaluation);
+        if (!$generalLock['allowed'] && !$generalLock['isNeedsCompletion']) {
+            return ApiResponse::error($generalLock['reason'] ?? 'لا يمكن التعديل على ملف تقييم مقفل أو دورة مغلقة (للقراءة فقط).', 422);
         }
-        $indicatorId = $request->input('indicatorId');
-        $score = $request->input('score');
+
+        if ($generalLock['isNeedsCompletion']) {
+            $baseCheck = EvaluationLockChecker::canModifyIndicator($evaluation, $indicatorId);
+            if (!$baseCheck['allowed']) {
+                return ApiResponse::error($baseCheck['message'] ?? 'هذا المؤشر مقفل ولا يندرج ضمن بنود الاستكمال المفتوحة.', 422);
+            }
+
+            $existingResult = EvaluationResult::where('evaluation_id', $evaluation->evaluation_id)
+                ->where('indicator_id', $indicatorId)
+                ->first();
+
+            $scoreChanged = !$existingResult || (int) $existingResult->score !== $score;
+            if ($scoreChanged) {
+                $scoreCheck = EvaluationLockChecker::canModifyIndicator($evaluation, $indicatorId, 'review_score');
+                if (!$scoreCheck['allowed']) {
+                    return ApiResponse::error($scoreCheck['message'] ?? 'غير مصرح بتعديل درجة هذا المؤشر.', 422);
+                }
+            }
+
+            if ($request->has('justification')) {
+                $newJust = trim((string) $request->input('justification'));
+                $oldJust = trim((string) ($existingResult?->textual_result ?? ''));
+                if ($newJust !== $oldJust) {
+                    $justCheck = EvaluationLockChecker::canModifyIndicator($evaluation, $indicatorId, 'edit_justification');
+                    if (!$justCheck['allowed']) {
+                        return ApiResponse::error($justCheck['message'] ?? 'غير مصرح بتعديل المبرر التوثيقي لهذا المؤشر.', 422);
+                    }
+                }
+            }
+
+            if ($request->has('verificationMethods') && !$scoreChanged) {
+                $canScore = EvaluationLockChecker::canModifyIndicator($evaluation, $indicatorId, 'review_score')['allowed'];
+                $canJust = EvaluationLockChecker::canModifyIndicator($evaluation, $indicatorId, 'edit_justification')['allowed'];
+                if (!$canScore && !$canJust) {
+                    return ApiResponse::error('غير مصرح بتعديل بيانات التحقق لهذا المؤشر ضمن صلاحيات طلب الاستكمال.', 422);
+                }
+            }
+        }
 
         // البحث عن وصف الدرجة التلقائي إذا لم يتم تمريره
         $descriptorId = $request->input('scoreDescriptorId');
@@ -818,9 +1100,9 @@ class EvaluatorApiController extends Controller
         }
 
         $evaluation = $this->getActiveEvaluation($request);
-        $lockStatus = \App\Services\EvaluationLockChecker::checkEvaluationGeneralStatus($evaluation);
+        $lockStatus = EvaluationLockChecker::canModifyIndicator($evaluation, $indicatorId, 'review_score');
         if (!$lockStatus['allowed']) {
-            return ApiResponse::error($lockStatus['reason'] ?? 'التقييم مقفل ولا يمكن تصفيره.', 422);
+            return ApiResponse::error($lockStatus['message'] ?? 'التقييم مقفل ولا يمكن تصفيره.', 422);
         }
 
         $unlinkEvidences = filter_var($request->input('unlinkEvidences', false), FILTER_VALIDATE_BOOLEAN);
@@ -938,6 +1220,16 @@ class EvaluatorApiController extends Controller
             'author_user_id' => $user->user_id,
             'text'           => $request->input('text'),
         ]);
+
+        if ($user->hasRole('school_principal')) {
+            $indicatorCode = Indicator::where('indicator_id', $indicatorId)->value('code') ?? "#{$indicatorId}";
+            app(NotificationService::class)->notifyInternalReviewNote(
+                $evaluation,
+                $user,
+                "ملاحظة مراجعة إدارية على المؤشر {$indicatorCode}",
+                (string) $request->input('text')
+            );
+        }
 
         return ApiResponse::success([
             'noteId'     => $note->note_id,

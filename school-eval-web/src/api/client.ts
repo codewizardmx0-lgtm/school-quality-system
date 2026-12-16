@@ -31,7 +31,9 @@ export async function apiClient<T = unknown>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<ApiResponse<T>> {
-  const token = sessionStorage.getItem(TOKEN_STORAGE_KEY);
+  const token =
+    sessionStorage.getItem(TOKEN_STORAGE_KEY) ||
+    localStorage.getItem(TOKEN_STORAGE_KEY);
 
   const headers: Record<string, string> = {
     Accept: 'application/json',

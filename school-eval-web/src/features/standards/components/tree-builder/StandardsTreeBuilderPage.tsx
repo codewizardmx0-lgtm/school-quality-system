@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Screen 2: Standards Tree Builder
  * بناء وهيكلة الشجرة المعيارية والمؤشرات وعناصر التقييم
  * يدعم إضافة وتعديل وحذف المعايير الرئيسية والفرعية، وفتح نافذة تحرير المؤشر التفاعلية
@@ -144,15 +144,15 @@ export const StandardsTreeBuilderPage: React.FC<StandardsTreeBuilderPageProps> =
   };
 
   return (
-    <div style={{ maxWidth: '1280px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '28px' }}>
+    <div style={{ width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '28px' }}>
       {/* 1. Context Bar */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #D97706, #92400E)',
+          background: 'var(--brand-gradient)',
           color: '#FFFFFF',
           borderRadius: '16px',
           padding: '20px 24px',
-          boxShadow: '0 4px 14px rgba(217, 119, 6, 0.2)',
+          boxShadow: 'var(--brand-glow)',
           display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',
@@ -324,9 +324,9 @@ export const StandardsTreeBuilderPage: React.FC<StandardsTreeBuilderPageProps> =
               padding: '9px 16px',
               fontSize: '12px',
               fontWeight: 700,
-              color: '#065F46',
-              backgroundColor: '#ECFDF5',
-              border: '1px solid #A7F3D0',
+              color: 'var(--brand-text)',
+              backgroundColor: 'var(--brand-soft)',
+              border: '1px solid var(--brand-border)',
               borderRadius: '10px',
               cursor: 'pointer',
             }}

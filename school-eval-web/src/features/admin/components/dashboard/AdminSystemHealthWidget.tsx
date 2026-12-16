@@ -54,8 +54,8 @@ export const AdminSystemHealthWidget: React.FC<AdminSystemHealthWidgetProps> = (
               width: '36px',
               height: '36px',
               borderRadius: '8px',
-              backgroundColor: '#EEF2FF',
-              color: '#4F46E5',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -76,9 +76,9 @@ export const AdminSystemHealthWidget: React.FC<AdminSystemHealthWidgetProps> = (
           style={{
             fontSize: '0.75rem',
             fontWeight: 700,
-            color: dbOperational ? '#059669' : '#DC2626',
-            backgroundColor: dbOperational ? '#ECFDF5' : '#FEF2F2',
-            border: dbOperational ? '1px solid #A7F3D0' : '1px solid #FECACA',
+            color: dbOperational ? 'var(--brand-primary)' : '#DC2626',
+            backgroundColor: dbOperational ? 'var(--brand-soft)' : '#FEF2F2',
+            border: dbOperational ? '1px solid var(--brand-border)' : '1px solid #FECACA',
             padding: '3px 10px',
             borderRadius: '9999px',
             display: 'inline-flex',
@@ -111,8 +111,8 @@ export const AdminSystemHealthWidget: React.FC<AdminSystemHealthWidgetProps> = (
                 width: '34px',
                 height: '34px',
                 borderRadius: '8px',
-                backgroundColor: '#EEF2FF',
-                color: '#4F46E5',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -124,7 +124,7 @@ export const AdminSystemHealthWidget: React.FC<AdminSystemHealthWidgetProps> = (
               <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#0B0F19' }}>
                 {aiModel}
               </div>
-              <div style={{ fontSize: '0.75rem', color: aiEnabled ? '#059669' : '#DC2626', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.75rem', color: aiEnabled ? 'var(--brand-primary)' : '#DC2626', fontWeight: 600 }}>
                 {aiEnabled ? 'محرك تحليل الفجوات الحتمي نشط ومربوط' : 'معطّل حالياً من إعدادات النظام'}
               </div>
             </div>
@@ -133,10 +133,10 @@ export const AdminSystemHealthWidget: React.FC<AdminSystemHealthWidgetProps> = (
             style={{
               fontSize: '0.7rem',
               fontWeight: 700,
-              color: aiEnabled ? '#059669' : '#64748B',
-              backgroundColor: aiEnabled ? '#ECFDF5' : '#F1F5F9',
+              color: aiEnabled ? 'var(--brand-primary)' : '#64748B',
+              backgroundColor: aiEnabled ? 'var(--brand-soft)' : '#F1F5F9',
               padding: '3px 8px',
-              borderRadius: '6px',
+              borderRadius: '8px',
             }}
           >
             {aiEnabled ? 'متصل' : 'معطل'}
@@ -162,8 +162,8 @@ export const AdminSystemHealthWidget: React.FC<AdminSystemHealthWidgetProps> = (
                   width: '34px',
                   height: '34px',
                   borderRadius: '8px',
-                  backgroundColor: '#EFF6FF',
-                  color: '#2563EB',
+                  backgroundColor: 'var(--brand-soft)',
+                  color: 'var(--brand-primary)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -184,10 +184,10 @@ export const AdminSystemHealthWidget: React.FC<AdminSystemHealthWidgetProps> = (
               style={{
                 fontSize: '0.7rem',
                 fontWeight: 700,
-                color: '#2563EB',
-                backgroundColor: '#EFF6FF',
+                color: 'var(--brand-primary)',
+                backgroundColor: 'var(--brand-soft)',
                 padding: '3px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
               }}
             >
               {storagePercent}%
@@ -207,7 +207,7 @@ export const AdminSystemHealthWidget: React.FC<AdminSystemHealthWidgetProps> = (
               style={{
                 height: '100%',
                 width: `${Math.max(storageUsedMb > 0 ? 2 : 0, storagePercent)}%`,
-                backgroundColor: storagePercent > 85 ? '#DC2626' : '#2563EB',
+                backgroundColor: storagePercent > 85 ? '#DC2626' : 'var(--brand-primary)',
                 borderRadius: '9999px',
                 transition: 'width 0.3s ease',
               }}
@@ -255,10 +255,10 @@ export const AdminSystemHealthWidget: React.FC<AdminSystemHealthWidgetProps> = (
             style={{
               fontSize: '0.7rem',
               fontWeight: 700,
-              color: smtpEnabled ? '#059669' : '#DC2626',
-              backgroundColor: smtpEnabled ? '#ECFDF5' : '#FEF2F2',
+              color: smtpEnabled ? 'var(--brand-primary)' : '#DC2626',
+              backgroundColor: smtpEnabled ? 'var(--brand-soft)' : '#FEF2F2',
               padding: '3px 8px',
-              borderRadius: '6px',
+              borderRadius: '8px',
             }}
           >
             {smtpEnabled ? 'مفعّل' : 'غير مفعل'}
@@ -283,8 +283,8 @@ export const AdminSystemHealthWidget: React.FC<AdminSystemHealthWidgetProps> = (
                 width: '34px',
                 height: '34px',
                 borderRadius: '8px',
-                backgroundColor: '#ECFDF5',
-                color: '#059669',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -305,10 +305,10 @@ export const AdminSystemHealthWidget: React.FC<AdminSystemHealthWidgetProps> = (
             style={{
               fontSize: '0.7rem',
               fontWeight: 700,
-              color: dbOperational ? '#059669' : '#DC2626',
-              backgroundColor: dbOperational ? '#ECFDF5' : '#FEF2F2',
+              color: dbOperational ? 'var(--brand-primary)' : '#DC2626',
+              backgroundColor: dbOperational ? 'var(--brand-soft)' : '#FEF2F2',
               padding: '3px 8px',
-              borderRadius: '6px',
+              borderRadius: '8px',
             }}
           >
             {dbOperational ? 'نشط ومؤمّن' : 'متعثر'}

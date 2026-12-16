@@ -8,7 +8,7 @@ export type CompletionStatus = 'Pending' | 'Completed';
 export type PriorityLevel = 'Low' | 'Medium' | 'High';
 export type PlanStatus = 'Draft' | 'Active' | 'Submitted' | 'Archived' | 'Completed' | 'Cancelled';
 export type ActionStatus = 'Pending' | 'InProgress' | 'Done' | 'Cancelled';
-export type RequestStatus = 'Open' | 'Resolved';
+export type RequestStatus = 'Open' | 'UnderReview' | 'Resolved';
 export type ItemStatus = 'Pending' | 'Resolved';
 export type AiAnalysisStatus = 'Pending' | 'Completed' | 'Failed';
 export type AiRecommendationStatus = 'PendingReview' | 'Accepted' | 'Modified' | 'Ignored';
@@ -33,6 +33,7 @@ export interface EvaluationCycleSummary {
 }
 
 export interface EvaluatorSchoolInfo {
+  evaluationId?: number;
   schoolId: number;
   schoolName: string;
   schoolCode?: string;
@@ -69,12 +70,30 @@ export interface EvaluatorKpis {
   firstUnscoredIndicatorId?: number | null;
 }
 
+export interface CompletionBranchInfo {
+  active: boolean;
+  status: 'Open' | 'UnderReview' | 'Resolved' | string;
+  isExpired: boolean;
+  pendingItemsCount: number;
+  totalItemsCount: number;
+  attemptNo: number;
+  remainingAttempts?: number;
+  deadline?: string | null;
+  summary: string;
+}
+
 export interface CycleStep {
   id: number;
+  stepKey?: string;
   label: string;
   status: 'completed' | 'current' | 'pending';
   date: string;
   description?: string;
+  actorRole?: string;
+  targetScreen?: string;
+  badgeText?: string;
+  isOptional?: boolean;
+  completionBranch?: CompletionBranchInfo | null;
 }
 
 export interface StandardProgressItem {
@@ -101,8 +120,10 @@ export interface PendingIndicatorItem {
   indicatorId: number;
   code: string;
   name: string;
-  standardName: string;
-  status: string;
+  weight?: number;
+  standardName?: string;
+  subStandardName?: string;
+  status?: string;
   scoreStatus?: 'scored' | 'unscored';
   scoreStatusArabic?: string;
   evidenceStatus?: 'sufficient' | 'missing';
@@ -124,6 +145,7 @@ export interface EvaluatorDashboardData {
   schoolInfo: EvaluatorSchoolInfo;
   kpis: EvaluatorKpis;
   cycleSteps: CycleStep[];
+  lifecycleSteps?: CycleStep[];
   standardsProgress: StandardProgressItem[];
   pendingIndicators: PendingIndicatorItem[];
   completionAlert: CompletionAlert | null;
@@ -296,8 +318,17 @@ export interface LinkedIndicatorBrief {
   standardId?: number;
   standardCode?: string;
   standardName?: string;
+  score?: number | null;
   justification?: string;
   coveredRequirements?: number[];
+  coveredRequirementsDetails?: AiTemplateRequirement[];
+  indicatorRequirements?: AiTemplateRequirement[];
+}
+
+export interface AiTemplateRequirement {
+  requirementId: number;
+  title: string;
+  required: boolean;
 }
 
 export interface EvidenceItem {
@@ -321,11 +352,130 @@ export interface EvidenceItem {
   description?: string;
   justification?: string;
   linkedIndicators?: LinkedIndicatorBrief[];
+  coveredRequirementLabels?: string[];
   uploadedAt: string;
   uploadedBy: string;
   verificationStatus: VerificationTagStatus;
   verificationStatusArabic: string;
   needsReplacement?: boolean;
+  isAiPilotEligible?: boolean;
+  suggestedTemplateId?: string | null;
+  isWordExtractable?: boolean;
+  latestAiInspection?: AiEvidenceInspectionSummary | null;
+  aiReadiness?: AiEvidenceReadiness | null;
+}
+
+export type AiEvidenceReadinessStatus =
+  | 'ready_gemini'
+  | 'ready_fallback'
+  | 'empty_template'
+  | 'out_of_scope'
+  | 'needs_template'
+  | 'unsupported_format'
+  | 'unreadable';
+
+export interface AiEvidenceReadiness {
+  documentVersionId: number;
+  status: AiEvidenceReadinessStatus;
+  willCallGemini: boolean;
+  label: string;
+  reason: string;
+  meaningfulCharCount: number;
+  minRequiredChars: number;
+  matchedTemplateId?: string | null;
+  matchedIndicatorCode?: string | null;
+  configuredModel?: string | null;
+}
+
+export type AiComplianceStatus = 'compliant' | 'partial' | 'non_compliant' | 'unreadable';
+
+export interface AiTemplateScopeItem {
+  templateId: string;
+  title: string;
+  standardCode: string;
+  standardName?: string;
+  indicatorCode: string;
+  indicatorId?: number | null;
+  indicatorName: string;
+  requirements?: AiTemplateRequirement[];
+  requirementsSummary?: string;
+  downloadFileName: string;
+}
+
+export interface AiEvidenceInspectionSummary {
+  inspectionId: number;
+  complianceStatus: AiComplianceStatus;
+  complianceScore: number;
+  aiProvider: string;
+  templateId?: string | null;
+  inspectedAt?: string | null;
+}
+
+export interface AiMissingDetailItem {
+  location: string;
+  issue: string;
+  action: string;
+}
+
+export interface DocumentPreviewBlock {
+  type: 'heading' | 'paragraph' | 'table';
+  text?: string;
+  rows?: string[][];
+}
+
+export interface DocumentPreviewContentResponse {
+  readable: boolean;
+  fileName: string;
+  mimeType: string;
+  mode: 'docx' | 'text' | 'binary';
+  blocks: DocumentPreviewBlock[];
+  plainText: string;
+  note?: string | null;
+}
+
+export interface AiEvidenceInspectionResult {
+  inspectionId: number;
+  documentVersionId: number;
+  documentTitle?: string | null;
+  indicatorId?: number | null;
+  indicatorCode: string;
+  indicatorName?: string | null;
+  templateId?: string | null;
+  requirements?: AiTemplateRequirement[];
+  isEmptyTemplateGuard?: boolean;
+  aiProvider: string;
+  aiProviderLabel: string;
+  complianceStatus: AiComplianceStatus;
+  complianceStatusLabel: string;
+  complianceScore: number;
+  extractedSummary?: string | null;
+  matchedElements: string[];
+  missingElements: string[];
+  missingDetails?: AiMissingDetailItem[];
+  inspectedAt?: string | null;
+  governanceNotice: string;
+  latencyMs?: number | null;
+  fallbackReason?: string | null;
+  cached?: boolean;
+}
+
+export interface AiMvpScopeResponse {
+  scope: {
+    phase: number;
+    phaseLabel: string;
+    supportedTemplates: string[];
+    supportedIndicators: string[];
+    templates?: AiTemplateScopeItem[];
+    allowedFormats?: string[];
+    nextPhasePreview: string;
+  };
+  provider: {
+    configuredDriver: string;
+    activeModel: string;
+    hasLiveKey: boolean;
+    supportsBinary: boolean;
+    geminiEndpointMode?: string;
+  };
 }
 
 export interface EvidencesRepositoryResponse {
@@ -398,19 +548,61 @@ export interface AiInitiative {
   humanModifications?: string | null;
 }
 
+export interface AiRecommendationUpdatePayload {
+  title?: string;
+  description?: string;
+  impactMetric?: string;
+  priority?: PriorityLevel;
+  humanModifications?: string;
+}
+
+export interface Stage1SummaryItem {
+  inspectionId: number;
+  documentVersionId: number;
+  documentTitle: string;
+  indicatorId?: number | null;
+  indicatorCode: string;
+  templateId?: string | null;
+  complianceStatus: AiComplianceStatus;
+  complianceScore: number;
+  aiProvider: string;
+  hasDiscrepancy: boolean;
+}
+
+export interface Stage1SummaryData {
+  inspectedCount: number;
+  compliantCount: number;
+  partialCount: number;
+  nonCompliantCount: number;
+  discrepanciesCount: number;
+  items: Stage1SummaryItem[];
+}
+
 export interface AiAnalysisData {
   analysisId: number;
+  aiProvider?: string;
   summary: string;
   averageScore: number;
   evaluatedEvidences: number;
   totalEvidences: number;
+  stage1InspectionsCount?: number;
+  stage1DiscrepanciesCount?: number;
+  stage1Summary?: Stage1SummaryData;
   suggestedInitiativesCount: number;
   createdAt: string;
+  latencyMs?: number | null;
+  fallbackReason?: string | null;
+  cached?: boolean;
 }
 
 export interface AiRecommendationsResponse {
   analysisId: number;
+  aiProvider?: string;
   summary?: string;
+  stage1Summary?: Stage1SummaryData;
+  latencyMs?: number | null;
+  fallbackReason?: string | null;
+  cached?: boolean;
   strengths: AiStrengthWeakness[];
   improvements: AiStrengthWeakness[];
   initiatives: AiInitiative[];
@@ -579,12 +771,6 @@ export interface UpdateImprovementActionPayload {
   completionPercentage?: number;
 }
 
-export interface PendingIndicatorItem {
-  indicatorId: number;
-  code: string;
-  name: string;
-}
-
 export interface PreflightCheckCriterion {
   id: string;
   title: string;
@@ -647,12 +833,55 @@ export interface ResubmitCompletionResponse {
 export interface CompletionRequestData {
   requestId: number;
   status: RequestStatus;
+  attemptNo?: number;
+  maxAttempts?: number;
+  remainingAttempts?: number;
   supervisorName: string;
   issuedAt: string;
   completionDeadline: string;
   remainingDays: number;
   supervisorGeneralNotes: string;
   flaggedItems: FlaggedCompletionItem[];
+}
+
+export interface CompletionHistoryEvidence {
+  documentId?: number;
+  versionId?: number;
+  title: string;
+  fileName: string;
+  versionNumber: number;
+}
+
+export interface CompletionHistoryItemDetail {
+  itemId: number;
+  indicatorId: number;
+  indicatorCode: string;
+  indicatorTitle: string;
+  standardTitle: string;
+  missingDescription: string;
+  allowedActions: string[];
+  status: string;
+  resolutionNotes: string;
+  evidences: CompletionHistoryEvidence[];
+}
+
+export interface CompletionHistoryRequest {
+  requestId: number;
+  evaluationId?: number;
+  cycleId?: number;
+  cycleName: string;
+  academicYear: string;
+  status: string;
+  statusArabic: string;
+  attemptNo: number;
+  supervisorName: string;
+  issuedAt?: string | null;
+  completionDeadline?: string | null;
+  resolvedAt?: string | null;
+  extensionsCount: number;
+  supervisorGeneralNotes: string;
+  itemsCount: number;
+  items: CompletionHistoryItemDetail[];
 }
 
 export type EvaluatorScreen =
@@ -847,7 +1076,7 @@ export interface DiscrepancyItem {
 }
 
 export interface DiscrepancyCase {
-  caseId: 'case_1' | 'case_2' | 'case_3' | 'case_4' | 'case_5';
+  caseId: 'case_1' | 'case_2' | 'case_3' | 'case_4' | 'case_5' | 'case_6';
   title: string;
   severity: 'critical' | 'medium' | 'warning';
   severityLabel: string;

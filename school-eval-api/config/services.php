@@ -35,4 +35,20 @@ return [
         ],
     ],
 
+    'ai' => [
+        'provider' => env('AI_PROVIDER', 'gemini'), // gemini | openai_compatible | fallback
+        'gemini' => [
+            'api_key'  => env('GEMINI_API_KEY'),
+            'model'    => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+            'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
+            'timeout'  => (int) env('GEMINI_TIMEOUT', 25),
+        ],
+        'openai_compatible' => [
+            'api_key'  => env('AI_COMPAT_API_KEY'),
+            'model'    => env('AI_COMPAT_MODEL', 'deepseek/deepseek-chat'),
+            'base_url' => env('AI_COMPAT_BASE_URL', 'https://openrouter.ai/api/v1'),
+            'timeout'  => (int) env('AI_COMPAT_TIMEOUT', 25),
+        ],
+    ],
+
 ];

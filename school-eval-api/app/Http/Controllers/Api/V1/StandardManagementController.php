@@ -672,6 +672,14 @@ class StandardManagementController extends Controller
      */
     public function storeSubStandardNested(StoreSubStandardRequest $request, int $versionId, int $stdId): JsonResponse
     {
+        $belongsToVersion = Standard::where('standard_id', $stdId)
+            ->where('version_id', $versionId)
+            ->exists();
+
+        if (!$belongsToVersion) {
+            return ApiResponse::notFound('المعيار الرئيسي غير موجود ضمن هذا الإصدار المعياري.');
+        }
+
         return $this->storeSubStandard($request, $stdId);
     }
 }

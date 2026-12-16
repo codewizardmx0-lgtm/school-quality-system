@@ -4,6 +4,9 @@ import { AdminTopBar } from './AdminTopBar';
 import { ToastNotification } from '../common/ToastNotification';
 import { useToast } from '../common/useToast';
 import { PortalLoader } from '../../../../components/ui/PortalLoader';
+import { PortalErrorBoundary } from '../../../../components/ui/PortalErrorBoundary';
+import { PORTAL_SCREEN_KEYS } from '../../../../utils/portalScreenStorage';
+import { usePortalScreen } from '../../../../utils/usePortalScreen';
 import { backupApi } from '../../api/backupApi';
 import type { AdminScreen } from '../../types/admin.types';
 
@@ -12,18 +15,26 @@ const UsersManagement = lazy(() => import('../users/UsersManagement').then((m) =
 const SchoolsDirectory = lazy(() => import('../schools/SchoolsDirectory').then((m) => ({ default: m.SchoolsDirectory })));
 const SecurityAudit = lazy(() => import('../audit/SecurityAudit').then((m) => ({ default: m.SecurityAudit })));
 const BackupAndSettings = lazy(() => import('../backup/BackupAndSettings').then((m) => ({ default: m.BackupAndSettings })));
+const UniversalNotificationsPage = lazy(() => import('../../../../components/notifications/UniversalNotificationsPage').then((m) => ({ default: m.UniversalNotificationsPage })));
 const ChangePasswordModal = lazy(() => import('../../../auth/ChangePasswordModal').then((m) => ({ default: m.ChangePasswordModal })));
 
 interface AdminLayoutProps {
   initialScreen?: AdminScreen;
+  routeScreen?: AdminScreen;
   onLogout?: () => void;
 }
 
 export const AdminLayout: React.FC<AdminLayoutProps> = ({
   initialScreen = 'dashboard',
+  routeScreen,
   onLogout,
 }) => {
-  const [activeScreen, setActiveScreen] = useState<AdminScreen>(initialScreen);
+  const [activeScreen, setActiveScreen] = usePortalScreen<AdminScreen>({
+    portal: 'admin',
+    storageKey: PORTAL_SCREEN_KEYS.admin,
+    initialScreen,
+    routeScreen,
+  });
   const [isMaintenanceMode, setIsMaintenanceMode] = useState(false);
   const [isTogglingMaintenance, setIsTogglingMaintenance] = useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
@@ -97,6 +108,13 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         return <SecurityAudit onNavigate={setActiveScreen} addToast={addToast} />;
       case 'backup':
         return <BackupAndSettings onNavigate={setActiveScreen} addToast={addToast} />;
+      case 'notifications':
+        return (
+          <UniversalNotificationsPage
+            portal="admin"
+            onNavigate={(screen) => setActiveScreen(screen as AdminScreen)}
+          />
+        );
       default:
         return <AdminDashboard onNavigate={setActiveScreen} addToast={addToast} />;
     }
@@ -110,7 +128,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         width: '100%',
         maxWidth: '100vw',
         direction: 'rtl',
-        backgroundColor: '#F8FAFC',
+        backgroundColor: 'var(--surface-page)',
         fontFamily: "'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif",
         position: 'relative',
         overflowX: 'hidden',
@@ -123,7 +141,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
             backdropFilter: 'blur(3px)',
             zIndex: 9998,
             transition: 'opacity 0.25s ease',
@@ -168,6 +186,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           isCollapsed={isCollapsed}
           onToggleCollapse={() => setIsCollapsed((prev) => !prev)}
           onOpenChangePassword={() => setIsChangePasswordOpen(true)}
+          addToast={addToast}
           onLogout={onLogout}
         />
         <main
@@ -179,9 +198,15 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             maxWidth: '100%',
           }}
         >
-          <Suspense fallback={<PortalLoader inline />}>
-            {renderScreen()}
-          </Suspense>
+          <PortalErrorBoundary
+            key={activeScreen}
+            homeLabel="لوحة الإدارة"
+            onNavigateHome={() => setActiveScreen('dashboard')}
+          >
+            <Suspense fallback={<PortalLoader inline />}>
+              {renderScreen()}
+            </Suspense>
+          </PortalErrorBoundary>
         </main>
       </div>
 

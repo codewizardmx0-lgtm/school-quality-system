@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Api\V1\Concerns\ResolvesSupervisorScope;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
+use App\Models\AiEvidenceInspection;
 use App\Models\AuditLog;
 use App\Models\CompletionRequest;
 use App\Models\CompletionRequestItem;
@@ -23,6 +24,7 @@ use App\Models\SupervisorNote;
 use App\Models\SupervisionDeficiencyNote;
 use App\Models\User;
 use App\Services\EvidenceSufficiencyService;
+use App\Services\NotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -105,6 +107,20 @@ class SupervisionReviewController extends Controller
 
         $evaluation = $submission?->report?->evaluation;
 
+        if ($evaluation && $submission && $submission->status === 'NeedsCompletion') {
+            $latestSubmission = $evaluation->reports()
+                ->with('submissions')
+                ->get()
+                ->flatMap->submissions
+                ->sortByDesc('attempt_no')
+                ->first();
+
+            if ($latestSubmission && $latestSubmission->attempt_no > $submission->attempt_no) {
+                $submission = $latestSubmission;
+                $submission->loadMissing(['completionRequests.items', 'supervisorNotes']);
+            }
+        }
+
         if (!$evaluation) {
             $evaluation = Evaluation::with([
                 'school',
@@ -113,19 +129,6 @@ class SupervisionReviewController extends Controller
             ])->find($id);
 
             $submission = $evaluation?->reports?->flatMap->submissions?->sortByDesc('attempt_no')->first();
-        }
-
-        if (!$evaluation) {
-            $candidateSchool = School::find($id);
-            if ($candidateSchool) {
-                $evaluation = Evaluation::with([
-                    'school',
-                    'cycle.standardVersion',
-                    'reports.submissions.completionRequests.items',
-                ])->where('school_id', $candidateSchool->school_id)->latest('evaluation_id')->first();
-
-                $submission = $evaluation?->reports?->flatMap->submissions?->sortByDesc('attempt_no')->first();
-            }
         }
 
         if (!$evaluation) {
@@ -154,10 +157,17 @@ class SupervisionReviewController extends Controller
             ->get()
             ->groupBy('indicator_id');
 
-        $openItems = CompletionRequestItem::whereHas('request', function ($q) use ($submission) {
-            if ($submission) {
-                $q->where('submission_id', $submission->submission_id)->where('status', 'Open');
-            }
+        $inspectionsByVersionId = $school
+            ? AiEvidenceInspection::where('school_id', $school->school_id)
+                ->orderByDesc('inspection_id')
+                ->get()
+                ->unique('document_version_id')
+                ->keyBy('document_version_id')
+            : collect();
+
+        $openItems = CompletionRequestItem::whereHas('request', function ($q) use ($evaluation) {
+            $q->whereHas('submission.report', fn ($sq) => $sq->where('evaluation_id', $evaluation->evaluation_id))
+                ->whereIn('status', ['Open', 'UnderReview']);
         })->get()->keyBy('indicator_id');
 
         $savedDeficiencies = SupervisionDeficiencyNote::where('evaluation_id', $evaluation->evaluation_id)
@@ -165,14 +175,8 @@ class SupervisionReviewController extends Controller
             ->keyBy('indicator_id');
 
         $openCompletionRequest = CompletionRequest::with('items.indicator')
-            ->where(function ($q) use ($submission, $evaluation) {
-                if ($submission) {
-                    $q->where('submission_id', $submission->submission_id);
-                } else {
-                    $q->whereHas('submission.report', fn ($sq) => $sq->where('evaluation_id', $evaluation->evaluation_id));
-                }
-            })
-            ->where('status', 'Open')
+            ->whereHas('submission.report', fn ($sq) => $sq->where('evaluation_id', $evaluation->evaluation_id))
+            ->whereIn('status', ['Open', 'UnderReview'])
             ->latest('request_id')
             ->first();
 
@@ -182,17 +186,38 @@ class SupervisionReviewController extends Controller
             $daysRemaining = $deadline ? max(0, (int) now()->diffInDays(Carbon::parse($deadline), false)) : 0;
             $openCompletionRequestData = [
                 'requestId'     => $openCompletionRequest->request_id,
+                'status'        => $openCompletionRequest->status,
                 'notes'         => $openCompletionRequest->notes,
                 'issuedAt'      => $openCompletionRequest->created_at->toIso8601String(),
+                'resubmittedAt' => $submission?->submitted_at?->toIso8601String(),
                 'deadline'      => $deadline ? Carbon::parse($deadline)->toDateString() : null,
                 'daysRemaining' => $daysRemaining,
                 'itemsCount'    => $openCompletionRequest->items->count(),
-                'items'         => $openCompletionRequest->items->map(fn ($item) => [
-                    'indicatorId'        => $item->indicator_id,
-                    'code'               => $item->indicator?->code ?? '',
-                    'title'              => $item->indicator?->name ?? $item->indicator?->title ?? 'مؤشر تقييمي',
-                    'missingDescription' => $item->missing_description,
-                ])->toArray(),
+                'items'         => $openCompletionRequest->items->map(function ($item) use ($linksByIndicator) {
+                    $indLinks = $linksByIndicator->get($item->indicator_id, collect());
+                    $evidences = $indLinks->map(function ($lnk) {
+                        $ver = $lnk->documentVersion;
+                        $doc = $ver?->document;
+                        return $ver ? [
+                            'documentId'    => $doc?->document_id,
+                            'versionId'     => $ver->version_id,
+                            'title'         => $doc?->title ?? 'شاهد توثيقي',
+                            'fileName'      => $ver->file_name ?? 'evidence_file',
+                            'versionNumber' => (int) ($ver->version_no ?? 1),
+                        ] : null;
+                    })->filter()->values()->toArray();
+
+                    return [
+                        'itemId'             => $item->request_item_id,
+                        'indicatorId'        => $item->indicator_id,
+                        'code'               => $item->indicator?->code ?? '',
+                        'title'              => $item->indicator?->name ?? $item->indicator?->title ?? 'مؤشر تقييمي',
+                        'missingDescription' => $item->missing_description,
+                        'status'             => $item->status,
+                        'resolutionNotes'    => $item->resolution_notes ?? '',
+                        'evidences'          => $evidences,
+                    ];
+                })->toArray(),
             ];
         }
 
@@ -209,7 +234,7 @@ class SupervisionReviewController extends Controller
         $totalScored = 0;
         $totalWithEvidence = 0;
 
-        $standardsTree = $standardsData->map(function ($std) use ($results, $linksByIndicator, $savedDeficiencies, $openItems, &$allFlatIndicators, &$totalScored, &$totalWithEvidence) {
+        $standardsTree = $standardsData->map(function ($std) use ($results, $linksByIndicator, $savedDeficiencies, $openItems, $inspectionsByVersionId, &$allFlatIndicators, &$totalScored, &$totalWithEvidence) {
             $allStdIndicators = $std->subStandards->flatMap(fn ($sub) => $sub->indicators);
             $indIds = $allStdIndicators->pluck('indicator_id');
             $stdResults = $results->whereIn('indicator_id', $indIds);
@@ -225,8 +250,8 @@ class SupervisionReviewController extends Controller
             $stdTotalMandatory = 0;
             $stdTotalCovered = 0;
 
-            $subStandardsList = $std->subStandards->map(function ($sub) use ($results, $linksByIndicator, $savedDeficiencies, $openItems, $std, &$stdTotalEvidences, &$stdTotalMandatory, &$stdTotalCovered, &$allFlatIndicators, &$totalScored, &$totalWithEvidence) {
-                $indicatorsList = $sub->indicators->map(function ($ind) use ($results, $linksByIndicator, $savedDeficiencies, $openItems, $std, $sub, &$stdTotalEvidences, &$stdTotalMandatory, &$stdTotalCovered, &$allFlatIndicators, &$totalScored, &$totalWithEvidence) {
+            $subStandardsList = $std->subStandards->map(function ($sub) use ($results, $linksByIndicator, $savedDeficiencies, $openItems, $inspectionsByVersionId, $std, &$stdTotalEvidences, &$stdTotalMandatory, &$stdTotalCovered, &$allFlatIndicators, &$totalScored, &$totalWithEvidence) {
+                $indicatorsList = $sub->indicators->map(function ($ind) use ($results, $linksByIndicator, $savedDeficiencies, $openItems, $inspectionsByVersionId, $std, $sub, &$stdTotalEvidences, &$stdTotalMandatory, &$stdTotalCovered, &$allFlatIndicators, &$totalScored, &$totalWithEvidence) {
                     $res = $results->get($ind->indicator_id);
                     $hasScore = $res && $res->score !== null;
                     if ($hasScore) {
@@ -260,6 +285,7 @@ class SupervisionReviewController extends Controller
                     $stdTotalCovered += $coveredCnt;
 
                     $evidenceFiles = [];
+                    $indInspections = [];
                     foreach ($indLinks as $link) {
                         $docVersion = $link->documentVersion;
                         $doc = $docVersion?->document;
@@ -267,19 +293,31 @@ class SupervisionReviewController extends Controller
                             $sizeBytes = $docVersion->file_size_bytes ?? $docVersion->file_size ?? 1024;
                             $sizeMb = round($sizeBytes / 1048576, 2);
                             $formattedSize = $sizeMb > 0 ? "{$sizeMb} MB" : round($sizeBytes / 1024, 1) . ' KB';
+                            $evInsp = $inspectionsByVersionId->get($docVersion->id);
+                            if ($evInsp) {
+                                $indInspections[] = $evInsp;
+                            }
 
                             $evidenceFiles[] = [
-                                'id'                => $link->id,
-                                'evidenceLinkId'    => $link->id,
-                                'versionId'         => (int) $docVersion->id,
-                                'documentVersionId' => (int) $docVersion->id,
-                                'documentId'        => $doc?->id,
-                                'fileName'          => $doc?->title ?? $docVersion->file_name ?? "وثيقة شاهد {$link->id}",
-                                'fileUrl'           => url("/api/v1/document-versions/{$docVersion->id}/download"),
-                                'fileSizeBytes'     => $sizeBytes,
-                                'fileSizeFormatted' => $formattedSize,
-                                'mimeType'          => $docVersion->mime_type ?? 'application/pdf',
-                                'uploadedAt'        => $link->created_at?->toIso8601String() ?? now()->toIso8601String(),
+                                'id'                 => $link->id,
+                                'evidenceLinkId'     => $link->id,
+                                'versionId'          => (int) $docVersion->id,
+                                'documentVersionId'  => (int) $docVersion->id,
+                                'documentId'         => $doc?->id,
+                                'fileName'           => $doc?->title ?? $docVersion->file_name ?? "وثيقة شاهد {$link->id}",
+                                'fileUrl'            => url("/api/v1/document-versions/{$docVersion->id}/download"),
+                                'fileSizeBytes'      => $sizeBytes,
+                                'fileSizeFormatted'  => $formattedSize,
+                                'mimeType'           => $docVersion->mime_type ?? 'application/pdf',
+                                'uploadedAt'         => $link->created_at?->toIso8601String() ?? now()->toIso8601String(),
+                                'latestAiInspection' => $evInsp ? [
+                                    'inspectionId'     => (int) $evInsp->inspection_id,
+                                    'complianceStatus' => $evInsp->compliance_status,
+                                    'complianceScore'  => (int) $evInsp->compliance_score,
+                                    'aiProvider'       => $evInsp->ai_provider,
+                                    'templateId'       => $evInsp->template_id,
+                                    'inspectedAt'      => $evInsp->inspected_at?->toIso8601String(),
+                                ] : null,
                             ];
                         }
                     }
@@ -315,6 +353,30 @@ class SupervisionReviewController extends Controller
                         ];
                     })->values()->toArray();
 
+                    $hasDiscrepancyCase6 = false;
+                    $discrepancyReason = null;
+                    if ($scoreVal !== null && (int) $scoreVal >= 2 && !empty($indInspections)) {
+                        foreach ($indInspections as $evInsp) {
+                            $isWeak = in_array($evInsp->compliance_status, [
+                                AiEvidenceInspection::STATUS_NON_COMPLIANT,
+                                AiEvidenceInspection::STATUS_PARTIAL,
+                            ], true) && (int) $evInsp->compliance_score < 60;
+                            if ($isWeak) {
+                                $hasDiscrepancyCase6 = true;
+                                $discrepancyReason = "تقدير المدرسة ({$scoreVal}/3) مقابل نتيجة فحص الشاهد ({$evInsp->compliance_score}% — {$evInsp->compliance_status})";
+                                break;
+                            }
+                        }
+                    }
+
+                    $aiAdvisorySummary = !empty($indInspections) ? [
+                        'inspectedCount'      => count($indInspections),
+                        'maxComplianceScore'  => max(array_map(fn ($i) => (int) $i->compliance_score, $indInspections)),
+                        'minComplianceScore'  => min(array_map(fn ($i) => (int) $i->compliance_score, $indInspections)),
+                        'hasDiscrepancyCase6' => $hasDiscrepancyCase6,
+                        'discrepancyReason'   => $discrepancyReason,
+                    ] : null;
+
                     $indicatorData = [
                         'indicatorId'            => $ind->indicator_id,
                         'code'                   => $ind->code,
@@ -325,6 +387,7 @@ class SupervisionReviewController extends Controller
                         'weight'                 => (float) ($ind->weight ?? 1),
                         'standardId'             => $std->standard_id,
                         'standardName'           => $std->name,
+                        'aiAdvisorySummary'      => $aiAdvisorySummary,
                         'subStandardId'          => $sub->sub_standard_id,
                         'subStandardName'        => $sub->name,
                         'schoolScore'            => $scoreVal,
@@ -434,8 +497,9 @@ class SupervisionReviewController extends Controller
             ])
             ->get();
 
-        $vaultDocuments = $schoolDocs->map(function ($doc) {
+        $vaultDocuments = $schoolDocs->map(function ($doc) use ($inspectionsByVersionId) {
             $ver = $doc->currentVersion;
+            $insp = $ver ? $inspectionsByVersionId->get($ver->id) : null;
             $linkedInds = $doc->evidenceLinks->map(fn ($el) => [
                 'indicatorId' => $el->indicator_id,
                 'code'        => $el->indicator?->code ?? "IND-{$el->indicator_id}",
@@ -478,6 +542,14 @@ class SupervisionReviewController extends Controller
                 'mimeType'           => $ver?->mime_type ?? 'application/pdf',
                 'downloadUrl'        => $ver ? url("/api/v1/document-versions/{$ver->id}/download") : null,
                 'previewUrl'         => $ver ? url("/api/v1/document-versions/{$ver->id}/preview") : null,
+                'latestAiInspection' => $insp ? [
+                    'inspectionId'     => (int) $insp->inspection_id,
+                    'complianceStatus' => $insp->compliance_status,
+                    'complianceScore'  => (int) $insp->compliance_score,
+                    'aiProvider'       => $insp->ai_provider,
+                    'templateId'       => $insp->template_id,
+                    'inspectedAt'      => $insp->inspected_at?->toIso8601String(),
+                ] : null,
             ];
         });
 
@@ -500,6 +572,7 @@ class SupervisionReviewController extends Controller
             'areas.indicator',
             'actions.area',
             'actions.evidenceLinks.documentVersion.document',
+            'actions.aiRecommendations.analysis',
         ])
         ->where('school_id', $school?->school_id)
         ->orderBy('plan_id', 'asc')
@@ -565,6 +638,25 @@ class SupervisionReviewController extends Controller
                     ];
                 })->values()->toArray();
 
+                $linkedRec = $act->aiRecommendations->first();
+                $rawDesc = (string) ($act->progress_description ?? '');
+                $descParts = explode('| مؤشر قياس الأثر:', $rawDesc, 2);
+                $operationalDesc = trim($descParts[0] ?? '');
+                $impactMetric = trim($descParts[1] ?? '');
+
+                if ($impactMetric === '' && $linkedRec && str_contains((string) $linkedRec->description, '| مؤشر قياس الأثر:')) {
+                    $recParts = explode('| مؤشر قياس الأثر:', (string) $linkedRec->description, 2);
+                    $impactMetric = trim($recParts[1] ?? '');
+                }
+
+                $sourceType = 'manual';
+                $aiSourceLabel = 'إجراء مدرسي';
+                if ($linkedRec) {
+                    $isModified = !empty($linkedRec->human_modifications) || $linkedRec->status === 'Modified';
+                    $sourceType = $isModified ? 'ai_modified' : 'ai_adopted';
+                    $aiSourceLabel = $isModified ? 'مقترح AI • معدّل بشرياً' : 'مقترح AI';
+                }
+
                 return [
                     'actionId'             => $act->action_id,
                     'areaId'               => $act->area_id,
@@ -575,6 +667,12 @@ class SupervisionReviewController extends Controller
                     'dueDate'              => $act->due_date?->toDateString(),
                     'completionPercentage' => (int) $act->completion_percentage,
                     'progressDescription'  => $act->progress_description,
+                    'operationalDescription' => $operationalDesc !== '' ? $operationalDesc : null,
+                    'impactMetric'         => $impactMetric !== '' ? $impactMetric : null,
+                    'sourceType'           => $sourceType,
+                    'aiSourceLabel'        => $aiSourceLabel,
+                    'aiProvider'           => $linkedRec?->analysis?->ai_provider,
+                    'humanModifications'   => $linkedRec?->human_modifications,
                     'status'               => $act->status,
                     'statusArabic'         => match (strtolower($act->status)) {
                         'completed', 'done'           => 'مكتمل',
@@ -834,7 +932,11 @@ class SupervisionReviewController extends Controller
             'exportPdfUrl'           => "/api/v1/evaluations/{$evaluation->evaluation_id}/export-pdf",
             'exportExcelUrl'         => "/api/v1/evaluations/{$evaluation->evaluation_id}/export-excel",
             'packageDownloadUrl'     => "/api/v1/evaluations/{$evaluation->evaluation_id}/export-pdf",
+            'cycleId'                => $cycle?->cycle_id,
+            'cycleName'              => $cycle?->name ?? ($cycle?->academic_year ? "الدورة {$cycle->academic_year}" : 'الدورة التقييمية'),
+            'cycleStartDate'         => $cycle?->start_date ? Carbon::parse($cycle->start_date)->toDateString() : null,
             'cycleEndDate'           => $cycle?->end_date ? Carbon::parse($cycle->end_date)->toDateString() : null,
+            'cycleRemainingDays'     => $cycle?->end_date ? max(0, (int) now()->startOfDay()->diffInDays(Carbon::parse($cycle->end_date)->startOfDay(), false)) : null,
             'cycleMaxCompletionDays' => (int) ($cycle?->max_completion_days ?? 14),
         ], 'تم تحميل حزمة مراجعة المخرج بنجاح.');
     }
@@ -1244,6 +1346,10 @@ class SupervisionReviewController extends Controller
             'user_agent'     => $request->userAgent(),
             'created_at'     => now(),
         ]);
+
+        if ($note->is_visible_to_school) {
+            app(NotificationService::class)->notifySupervisorMemo($note, $school);
+        }
 
         return ApiResponse::success([
             'id'                => $note->note_id,

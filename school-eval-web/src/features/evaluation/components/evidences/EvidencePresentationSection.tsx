@@ -10,6 +10,7 @@ import {
   Link2,
   Pencil,
   RefreshCw,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import type { EvidenceItem, EvaluatorScreen } from '../../api/evaluationTypes';
@@ -34,15 +35,16 @@ interface EvidencePresentationSectionProps {
   onReplaceVersion: (docId: number) => void;
   onViewVersions: (ev: EvidenceItem) => void;
   onDeleteUnlinked: (ev: EvidenceItem) => void;
+  onInspectAi?: (ev: EvidenceItem) => void;
 }
 
 const DOC_TYPE_STYLES: Record<string, { label: string; bg: string; text: string; border: string }> = {
-  minutes: { label: 'محضر اجتماع', bg: '#EFF6FF', text: '#1D4ED8', border: '#BFDBFE' },
-  plan: { label: 'خطة عمل', bg: '#ECFDF5', text: '#047857', border: '#A7F3D0' },
-  record: { label: 'سجل رسمي', bg: '#F5F3FF', text: '#6D28D9', border: '#DDD6FE' },
+  minutes: { label: 'محضر اجتماع', bg: 'var(--brand-soft)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)' },
+  plan: { label: 'خطة عمل', bg: 'var(--brand-soft)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)' },
+  record: { label: 'سجل رسمي', bg: 'var(--brand-soft)', text: 'var(--brand-text)', border: 'var(--brand-border)' },
   report: { label: 'تقرير وإحصائية', bg: '#FFFBEB', text: '#B45309', border: '#FDE68A' },
   board: { label: 'لوحة إعلانات', bg: '#FDF2F8', text: '#BE185D', border: '#FBCFE8' },
-  image: { label: 'صورة فوتوغرافية', bg: '#F0FDFA', text: '#0F766E', border: '#99F6E4' },
+  image: { label: 'صورة فوتوغرافية', bg: 'var(--brand-soft)', text: 'var(--brand-primary)', border: 'var(--brand-border)' },
   evidence: { label: 'شاهد توثيقي', bg: '#F8FAFC', text: '#334155', border: '#CBD5E1' },
   other: { label: 'أخرى / عام', bg: '#F8FAFC', text: '#475569', border: '#E2E8F0' },
 };
@@ -56,9 +58,9 @@ const renderSortIcon = (
     return <ArrowUpDown size={12} color="#94A3B8" />;
   }
   return direction === 'asc' ? (
-    <ArrowUp size={13} color="#059669" />
+    <ArrowUp size={13} color="var(--brand-primary)" />
   ) : (
-    <ArrowDown size={13} color="#059669" />
+    <ArrowDown size={13} color="var(--brand-primary)" />
   );
 };
 
@@ -77,6 +79,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
   onReplaceVersion,
   onViewVersions,
   onDeleteUnlinked,
+  onInspectAi,
 }) => {
   if (viewMode === 'grid') {
     return (
@@ -92,6 +95,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
             onEditMetadata={onEditMetadata}
             onViewVersions={onViewVersions}
             onDeleteUnlinked={onDeleteUnlinked}
+            onInspectAi={onInspectAi}
             onNavigate={onNavigate}
           />
         ))}
@@ -119,7 +123,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                   padding: '12px 16px',
                   fontSize: '12px',
                   fontWeight: 700,
-                  color: sortField === 'title' ? '#059669' : '#475569',
+                  color: sortField === 'title' ? 'var(--brand-primary)' : '#475569',
                   cursor: 'pointer',
                   userSelect: 'none',
                 }}
@@ -137,7 +141,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                   padding: '12px 16px',
                   fontSize: '12px',
                   fontWeight: 700,
-                  color: sortField === 'standard' ? '#059669' : '#475569',
+                  color: sortField === 'standard' ? 'var(--brand-primary)' : '#475569',
                   cursor: 'pointer',
                   userSelect: 'none',
                 }}
@@ -159,7 +163,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                   padding: '12px 16px',
                   fontSize: '12px',
                   fontWeight: 700,
-                  color: sortField === 'version' ? '#059669' : '#475569',
+                  color: sortField === 'version' ? 'var(--brand-primary)' : '#475569',
                   cursor: 'pointer',
                   userSelect: 'none',
                 }}
@@ -177,7 +181,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                   padding: '12px 16px',
                   fontSize: '12px',
                   fontWeight: 700,
-                  color: sortField === 'size' ? '#059669' : '#475569',
+                  color: sortField === 'size' ? 'var(--brand-primary)' : '#475569',
                   cursor: 'pointer',
                   userSelect: 'none',
                 }}
@@ -241,9 +245,9 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                           style={{
                             width: '32px',
                             height: '32px',
-                            borderRadius: '6px',
-                            backgroundColor: '#EFF6FF',
-                            color: '#2563EB',
+                            borderRadius: '8px',
+                            backgroundColor: 'var(--brand-soft)',
+                            color: 'var(--brand-primary)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -260,14 +264,14 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                     </td>
                     <td style={{ padding: '14px 16px', fontSize: '12.5px', color: '#334155' }}>
                       {uniqueStds.length === 0 || ev.isUnlinked ? (
-                        <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#B45309', backgroundColor: '#FFFBEB', border: '1px solid #FDE68A', padding: '3px 8px', borderRadius: '6px' }}>
+                        <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#B45309', backgroundColor: '#FFFBEB', border: '1px solid #FDE68A', padding: '3px 8px', borderRadius: '8px' }}>
                           غير مرتبط بأي مؤشر
                         </span>
                       ) : (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                           {uniqueStds.map((std, sIdx) => (
                             <div key={sIdx} style={{ fontSize: '12px' }}>
-                              <span style={{ fontWeight: 700, color: '#059669' }}>{std.code}:</span> {std.name}
+                              <span style={{ fontWeight: 700, color: 'var(--brand-primary)' }}>{std.code}:</span> {std.name}
                             </div>
                           ))}
                         </div>
@@ -295,9 +299,9 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                                     gap: '3px',
                                     padding: '2px 7px',
                                     borderRadius: '5px',
-                                    backgroundColor: '#EFF6FF',
-                                    border: '1px solid #BFDBFE',
-                                    color: '#1D4ED8',
+                                    backgroundColor: 'var(--brand-soft)',
+                                    border: '1px solid var(--brand-border)',
+                                    color: 'var(--brand-primary-hover)',
                                     fontSize: '11px',
                                     fontWeight: 800,
                                     whiteSpace: 'nowrap',
@@ -310,7 +314,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                                   <ExternalLink size={10} />
                                 </button>
                               ) : (
-                                <span style={{ fontSize: '11px', fontWeight: 800, color: '#2563EB', backgroundColor: '#EFF6FF', padding: '2px 6px', borderRadius: '4px', whiteSpace: 'nowrap' }}>
+                                <span style={{ fontSize: '11px', fontWeight: 800, color: 'var(--brand-primary)', backgroundColor: 'var(--brand-soft)', padding: '2px 6px', borderRadius: '4px', whiteSpace: 'nowrap' }}>
                                   {li.indicatorCode}
                                 </span>
                               )}
@@ -333,29 +337,78 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                       {ev.formattedSize}
                     </td>
                     <td style={{ padding: '14px 16px' }}>
-                      <span
-                        style={{
-                          fontSize: '11px',
-                          fontWeight: 700,
-                          padding: '3px 8px',
-                          borderRadius: '6px',
-                          backgroundColor: docConf.bg,
-                          color: docConf.text,
-                          border: `1px solid ${docConf.border}`,
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {docConf.label}
-                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                        <span
+                          style={{
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            padding: '3px 8px',
+                            borderRadius: '8px',
+                            backgroundColor: docConf.bg,
+                            color: docConf.text,
+                            border: `1px solid ${docConf.border}`,
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {docConf.label}
+                        </span>
+                        {ev.latestAiInspection && (
+                          <span
+                            style={{
+                              fontSize: '10.5px',
+                              fontWeight: 800,
+                              padding: '2px 7px',
+                              borderRadius: '999px',
+                              backgroundColor:
+                                ev.latestAiInspection.complianceStatus === 'compliant'
+                                  ? '#DCFCE7'
+                                  : ev.latestAiInspection.complianceStatus === 'partial'
+                                    ? '#FEF3C7'
+                                    : '#FEE2E2',
+                              color:
+                                ev.latestAiInspection.complianceStatus === 'compliant'
+                                  ? '#166534'
+                                  : ev.latestAiInspection.complianceStatus === 'partial'
+                                    ? '#92400E'
+                                    : '#991B1B',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            AI {ev.latestAiInspection.complianceScore}%
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td style={{ padding: '14px 16px', textAlign: 'center' }}>
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', justifyContent: 'center' }}>
+                        {onInspectAi &&
+                          ((!readOnly && (ev.isAiPilotEligible || ev.isWordExtractable)) ||
+                            Boolean(ev.latestAiInspection)) && (
+                            <button
+                              onClick={() => onInspectAi(ev)}
+                              style={{
+                                ...designTokens.buttons.iconAction,
+                                backgroundColor: 'var(--brand-soft)',
+                                borderColor: 'var(--brand-border)',
+                              }}
+                              title={
+                                readOnly
+                                  ? 'عرض نتيجة فحص AI'
+                                  : ev.suggestedTemplateId
+                                    ? `فحص AI مقابل القالب (${ev.suggestedTemplateId})`
+                                    : 'فحص AI لقوالب Word (.docx)'
+                              }
+                            >
+                              <Sparkles size={15} color="var(--brand-primary)" />
+                            </button>
+                          )}
+
                         <button
                           onClick={() => onDownload(ev)}
                           style={designTokens.buttons.iconAction}
                           title="تحميل الشاهد"
                         >
-                          <Download size={15} color="#059669" />
+                          <Download size={15} color="var(--brand-primary)" />
                         </button>
 
                         {!readOnly && (
@@ -364,7 +417,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                             style={designTokens.buttons.iconAction}
                             title="إدارة علاقات الشاهد وربطه بالمؤشرات"
                           >
-                            <Link2 size={15} color="#2563EB" />
+                            <Link2 size={15} color="var(--brand-primary)" />
                           </button>
                         )}
 
@@ -393,7 +446,7 @@ export const EvidencePresentationSection: React.FC<EvidencePresentationSectionPr
                           style={designTokens.buttons.iconAction}
                           title="استعراض سجل الإصدارات التاريخية للشاهد"
                         >
-                          <History size={15} color="#4F46E5" />
+                          <History size={15} color="var(--brand-primary)" />
                         </button>
 
                         {!readOnly && (ev.isUnlinked || !ev.linkedIndicators || ev.linkedIndicators.length === 0) && (

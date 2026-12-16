@@ -423,21 +423,21 @@ class ReportsAnalyticsFeatureTest extends TestCase
     }
 
     /**
-     * اختبار الصلاحية: مسؤول النظام يرى تقارير ولوحات جميع المدارس.
+     * اختبار الصلاحية (BR-GEN-06): مسؤول النظام ممنوع من استعراض تقارير ولوحات المدارس (403).
      */
-    public function test_system_admin_can_access_all_schools_reports(): void
+    public function test_system_admin_cannot_access_schools_reports_per_br_gen_06(): void
     {
         Sanctum::actingAs($this->adminUser);
 
-        // استعراض لوحة مدرسة بلقيس (1)
+        // محاولة استعراض لوحة مدرسة بلقيس (1) ← 403
         $resp1 = $this->getJson("/api/v1/schools/{$this->schoolBelqees->school_id}/dashboard");
-        $resp1->assertStatus(200);
+        $resp1->assertStatus(403);
 
-        // استعراض لوحة مدرسة الفاروق (2)
+        // محاولة استعراض لوحة مدرسة الفاروق (2) ← 403
         $resp2 = $this->getJson("/api/v1/schools/{$this->schoolFarouq->school_id}/dashboard");
-        $resp2->assertStatus(200);
+        $resp2->assertStatus(403);
 
-        // استعراض ملخص شواهد مدرسة الفاروق
+        // محاولة استعراض ملخص شواهد مدرسة الفاروق ← 403
         $evalFarouq = Evaluation::firstOrCreate(
             [
                 'school_id' => $this->schoolFarouq->school_id,
@@ -449,7 +449,7 @@ class ReportsAnalyticsFeatureTest extends TestCase
             ]
         );
         $resp3 = $this->getJson("/api/v1/schools/{$this->schoolFarouq->school_id}/assessments/{$evalFarouq->evaluation_id}/evidence-summary");
-        $resp3->assertStatus(200);
+        $resp3->assertStatus(403);
     }
 
     /**

@@ -24,6 +24,10 @@ import {
 } from '../../api/supervisionTypes';
 import { supervisionApi } from '../../api/supervisionApi';
 import { SharedDeficiencyFormFields } from '../common/SharedDeficiencyFormFields';
+import { useToast } from '../../../admin/components/common/useToast';
+import { ToastNotification } from '../../../admin/components/common/ToastNotification';
+import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 
 interface SupervisionStandardsTreeTabProps {
   standards: SupervisionStandardItem[];
@@ -42,6 +46,8 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
   onDeficiencyUpdated,
   targetIndicatorId,
 }) => {
+  const { toasts, addToast, dismissToast } = useToast();
+  const [confirmDeleteDefectIndId, setConfirmDeleteDefectIndId] = useState<number | null>(null);
   // حالات البحث والفلترة
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<'all' | 'deficiencies' | 'low_score' | 'unscored' | 'needs_evidence'>('all');
@@ -88,7 +94,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
             const el = document.getElementById(`indicator-${targetIndicatorId}`);
             if (el) {
               el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              el.style.outline = '2px solid #2563EB';
+              el.style.outline = '2px solid var(--brand-primary)';
               el.style.boxShadow = '0 0 12px rgba(37, 99, 235, 0.35)';
               setTimeout(() => {
                 el.style.outline = 'none';
@@ -195,7 +201,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
           : ['upload_replace_evidence']);
 
     if (!note.trim()) {
-      alert('يرجى تدوين الملاحظة الإشرافية حول النقص المرصود قبل الحفظ.');
+      addToast('warning', 'يرجى تدوين الملاحظة الإشرافية حول النقص المرصود قبل الحفظ.');
       return;
     }
 
@@ -217,7 +223,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
 
       onDeficiencyUpdated?.();
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : 'تعذر حفظ رصد النقص. يرجى المحاولة لاحقاً.');
+      addToast('error', e instanceof Error ? e.message : 'تعذر حفظ رصد النقص. يرجى المحاولة لاحقاً.');
     } finally {
       setSavingDeficiency((prev) => ({ ...prev, [indId]: false }));
     }
@@ -226,193 +232,54 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* 1. شريط الأدوات العلوي: البحث، الفلترة، زر طي/توسيع الكل */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px',
-          padding: '16px 20px',
-          backgroundColor: '#FFFFFF',
-          borderRadius: '12px',
-          border: '1px solid #E2E8F0',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+      {/* شريط الفلترة والبحث الموحد */}
+      <UnifiedFilterSortBar
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="ابحث برمز المؤشر، العنوان، أو المعيار..."
+        onResetAll={() => {
+          setSearchQuery('');
+          setFilterMode('all');
         }}
-      >
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', flex: 1 }}>
-          {/* حقل البحث */}
-          <div
+        filterSections={[
+          {
+            id: 'treeFilter',
+            label: 'نطاق المؤشرات',
+            mode: 'single',
+            selectedValues: filterMode === 'all' ? [] : [filterMode],
+            onChange: (vals) =>
+              setFilterMode((vals[0] as 'all' | 'deficiencies' | 'low_score' | 'unscored' | 'needs_evidence') ?? 'all'),
+            options: [
+              { value: 'deficiencies', label: 'النواقص المرصودة' },
+              { value: 'low_score', label: 'الدرجات المنخفضة (0–1)' },
+              { value: 'unscored', label: 'غير مرصودة' },
+              { value: 'needs_evidence', label: 'عناصر بحاجة لاستيفاء التوثيق' },
+            ],
+          },
+        ]}
+        extraActions={
+          <button
+            type="button"
+            onClick={toggleAllStandards}
             style={{
-              position: 'relative',
-              minWidth: '280px',
-              maxWidth: '420px',
-              flex: 1,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '7px 14px',
+              borderRadius: '8px',
+              fontSize: '12px',
+              fontWeight: 700,
+              color: '#334155',
+              backgroundColor: '#F8FAFC',
+              border: '1px solid #CBD5E1',
+              cursor: 'pointer',
             }}
           >
-            <Search
-              size={16}
-              style={{
-                position: 'absolute',
-                right: '12px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                color: '#94A3B8',
-              }}
-            />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ابحث برمز المؤشر، العنوان، أو المعيار..."
-              style={{
-                width: '100%',
-                padding: '9px 38px 9px 12px',
-                borderRadius: '8px',
-                border: '1px solid #CBD5E1',
-                fontSize: '13px',
-                color: '#1E293B',
-                outline: 'none',
-                boxSizing: 'border-box',
-              }}
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                style={{
-                  position: 'absolute',
-                  left: '10px',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  background: 'none',
-                  border: 'none',
-                  color: '#94A3B8',
-                  cursor: 'pointer',
-                  padding: 0,
-                }}
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
-
-          {/* أزرار الفلترة السريعة */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              onClick={() => setFilterMode('all')}
-              style={{
-                padding: '6px 12px',
-                borderRadius: '6px',
-                fontSize: '12px',
-                fontWeight: 600,
-                border: filterMode === 'all' ? '1px solid #2563EB' : '1px solid #E2E8F0',
-                backgroundColor: filterMode === 'all' ? '#EFF6FF' : '#FFFFFF',
-                color: filterMode === 'all' ? '#1D4ED8' : '#64748B',
-                cursor: 'pointer',
-              }}
-            >
-              كافة المؤشرات (109)
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterMode('deficiencies')}
-              style={{
-                padding: '6px 12px',
-                borderRadius: '6px',
-                fontSize: '12px',
-                fontWeight: 600,
-                border: filterMode === 'deficiencies' ? '1px solid #DC2626' : '1px solid #E2E8F0',
-                backgroundColor: filterMode === 'deficiencies' ? '#FEF2F2' : '#FFFFFF',
-                color: filterMode === 'deficiencies' ? '#B91C1C' : '#64748B',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-              }}
-            >
-              <AlertTriangle size={13} />
-              النواقص المرصودة
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterMode('low_score')}
-              style={{
-                padding: '6px 12px',
-                borderRadius: '6px',
-                fontSize: '12px',
-                fontWeight: 600,
-                border: filterMode === 'low_score' ? '1px solid #D97706' : '1px solid #E2E8F0',
-                backgroundColor: filterMode === 'low_score' ? '#FFFBEB' : '#FFFFFF',
-                color: filterMode === 'low_score' ? '#B45309' : '#64748B',
-                cursor: 'pointer',
-              }}
-            >
-              الدرجات المنخفضة (0-1)
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterMode('unscored')}
-              style={{
-                padding: '6px 12px',
-                borderRadius: '6px',
-                fontSize: '12px',
-                fontWeight: 600,
-                border: filterMode === 'unscored' ? '1px solid #64748B' : '1px solid #E2E8F0',
-                backgroundColor: filterMode === 'unscored' ? '#F1F5F9' : '#FFFFFF',
-                color: filterMode === 'unscored' ? '#334155' : '#64748B',
-                cursor: 'pointer',
-              }}
-            >
-              غير مرصودة
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterMode('needs_evidence')}
-              style={{
-                padding: '6px 12px',
-                borderRadius: '6px',
-                fontSize: '12px',
-                fontWeight: 700,
-                border: filterMode === 'needs_evidence' ? '1px solid #EA580C' : '1px solid #E2E8F0',
-                backgroundColor: filterMode === 'needs_evidence' ? '#FFF7ED' : '#FFFFFF',
-                color: filterMode === 'needs_evidence' ? '#C2410C' : '#64748B',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-              }}
-            >
-              <FileCheck size={13} />
-              عناصر بحاجة لاستيفاء التوثيق
-            </button>
-          </div>
-        </div>
-
-        {/* زر طي / توسيع الكل */}
-        <button
-          type="button"
-          onClick={toggleAllStandards}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '8px 14px',
-            borderRadius: '8px',
-            fontSize: '12px',
-            fontWeight: 700,
-            color: '#334155',
-            backgroundColor: '#F8FAFC',
-            border: '1px solid #CBD5E1',
-            cursor: 'pointer',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <Layers size={14} color="#64748B" />
-          {isAllExpanded ? 'طي كافة المعايير' : 'توسيع كافة المعايير'}
-        </button>
-      </div>
+            <Layers size={14} color="#64748B" />
+            <span>{isAllExpanded ? 'طي كافة المعايير' : 'توسيع كافة المعايير'}</span>
+          </button>
+        }
+      />
 
       {/* 2. قائمة المعايير السبعة وشجرتها الهيكلية */}
       {filteredStandards.length === 0 ? (
@@ -470,8 +337,8 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                         width: '32px',
                         height: '32px',
                         borderRadius: '8px',
-                        backgroundColor: '#EFF6FF',
-                        color: '#2563EB',
+                        backgroundColor: 'var(--brand-soft)',
+                        color: 'var(--brand-primary)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -516,7 +383,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                         title="متحقق (المستوى 3)"
                         style={{
                           padding: '3px 8px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           fontSize: '11px',
                           fontWeight: 700,
                           backgroundColor: '#DCFCE7',
@@ -529,11 +396,11 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                         title="متوسط (المستوى 2)"
                         style={{
                           padding: '3px 8px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           fontSize: '11px',
                           fontWeight: 700,
-                          backgroundColor: '#DBEAFE',
-                          color: '#1D4ED8',
+                          backgroundColor: 'var(--brand-soft-hover)',
+                          color: 'var(--brand-primary-hover)',
                         }}
                       >
                         متوسط (2): {stats.level2Count}
@@ -542,7 +409,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                         title="ضعيف (المستوى 1)"
                         style={{
                           padding: '3px 8px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           fontSize: '11px',
                           fontWeight: 700,
                           backgroundColor: '#FEF3C7',
@@ -555,7 +422,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                         title="غير متوفر (المستوى 0)"
                         style={{
                           padding: '3px 8px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           fontSize: '11px',
                           fontWeight: 700,
                           backgroundColor: '#FEE2E2',
@@ -585,7 +452,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                           style={{
                             width: `${stats.coveragePercentage}%`,
                             height: '100%',
-                            backgroundColor: stats.coveragePercentage >= 90 ? '#10B981' : '#F59E0B',
+                            backgroundColor: stats.coveragePercentage >= 90 ? 'var(--brand-primary)' : '#F59E0B',
                           }}
                         />
                       </div>
@@ -631,8 +498,8 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                 style={{
                                   fontSize: '11px',
                                   fontWeight: 800,
-                                  color: '#2563EB',
-                                  backgroundColor: '#EFF6FF',
+                                  color: 'var(--brand-primary)',
+                                  backgroundColor: 'var(--brand-soft)',
                                   padding: '2px 6px',
                                   borderRadius: '4px',
                                 }}
@@ -661,9 +528,9 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                   style={{
                                     padding: '10px 14px',
                                     borderRadius: '8px',
-                                    backgroundColor: '#F0F9FF',
-                                    border: '1px solid #BAE6FD',
-                                    color: '#0369A1',
+                                    backgroundColor: 'var(--brand-soft)',
+                                    border: '1px solid var(--brand-border)',
+                                    color: 'var(--brand-primary)',
                                     fontSize: '12px',
                                     lineHeight: '1.6',
                                     display: 'flex',
@@ -671,9 +538,9 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                     gap: '8px',
                                   }}
                                 >
-                                  <FileText size={16} color="#0284C7" style={{ marginTop: '2px', flexShrink: 0 }} />
+                                  <FileText size={16} color="var(--brand-primary)" style={{ marginTop: '2px', flexShrink: 0 }} />
                                   <div>
-                                    <strong style={{ color: '#0C4A6E' }}>الإطار التوجيهي للمعيار الفرعي: </strong>
+                                    <strong style={{ color: 'var(--brand-text)' }}>الإطار التوجيهي للمعيار الفرعي: </strong>
                                     {sub.guidance}
                                   </div>
                                 </div>
@@ -699,7 +566,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                 // تحديد لون شارة المستوى المرصود
                                 const scoreColorMap = {
                                   3: { bg: '#DCFCE7', text: '#15803D', border: '#86EFAC' },
-                                  2: { bg: '#DBEAFE', text: '#1D4ED8', border: '#93C5FD' },
+                                  2: { bg: 'var(--brand-soft-hover)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)' },
                                   1: { bg: '#FEF3C7', text: '#B45309', border: '#FCD34D' },
                                   0: { bg: '#FEE2E2', text: '#B91C1C', border: '#FCA5A5' },
                                 };
@@ -739,7 +606,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                             fontSize: '11px',
                                             fontWeight: 800,
                                             padding: '2px 8px',
-                                            borderRadius: '6px',
+                                            borderRadius: '8px',
                                             backgroundColor: '#0F172A',
                                             color: '#FFFFFF',
                                           }}
@@ -756,7 +623,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                         <span
                                           style={{
                                             padding: '4px 10px',
-                                            borderRadius: '6px',
+                                            borderRadius: '8px',
                                             fontSize: '12px',
                                             fontWeight: 700,
                                             backgroundColor: badgeColors.bg,
@@ -774,26 +641,26 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                         <span
                                           style={{
                                             padding: '4px 9px',
-                                            borderRadius: '6px',
+                                            borderRadius: '8px',
                                             fontSize: '11px',
                                             fontWeight: 700,
                                             backgroundColor:
                                               ind.mandatoryRequirementsCount > 0 && ind.coveredRequirementsCount >= ind.mandatoryRequirementsCount && ind.evidenceCount > 0
-                                                ? '#ECFDF5'
+                                                ? 'var(--brand-soft)'
                                                 : ind.evidenceCount > 0
-                                                ? '#EFF6FF'
+                                                ? 'var(--brand-soft)'
                                                 : '#FFFBEB',
                                             color:
                                               ind.mandatoryRequirementsCount > 0 && ind.coveredRequirementsCount >= ind.mandatoryRequirementsCount && ind.evidenceCount > 0
-                                                ? '#059669'
+                                                ? 'var(--brand-primary)'
                                                 : ind.evidenceCount > 0
-                                                ? '#1D4ED8'
+                                                ? 'var(--brand-primary-hover)'
                                                 : '#B45309',
                                             border: `1px solid ${
                                               ind.mandatoryRequirementsCount > 0 && ind.coveredRequirementsCount >= ind.mandatoryRequirementsCount && ind.evidenceCount > 0
-                                                ? '#A7F3D0'
+                                                ? 'var(--brand-border)'
                                                 : ind.evidenceCount > 0
-                                                ? '#BFDBFE'
+                                                ? 'var(--brand-border)'
                                                 : '#FDE68A'
                                             }`,
                                             display: 'inline-flex',
@@ -812,7 +679,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                           <span
                                             style={{
                                               padding: '4px 8px',
-                                              borderRadius: '6px',
+                                              borderRadius: '8px',
                                               fontSize: '11px',
                                               fontWeight: 700,
                                               backgroundColor: '#FEF2F2',
@@ -858,8 +725,8 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                   style={{
                                                     padding: '12px',
                                                     borderRadius: '8px',
-                                                    border: isSelected ? '2px solid #2563EB' : '1px solid #E2E8F0',
-                                                    backgroundColor: isSelected ? '#EFF6FF' : '#FFFFFF',
+                                                    border: isSelected ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
+                                                    backgroundColor: isSelected ? 'var(--brand-soft)' : '#FFFFFF',
                                                     display: 'flex',
                                                     flexDirection: 'column',
                                                     gap: '6px',
@@ -876,7 +743,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                       style={{
                                                         fontSize: '11px',
                                                         fontWeight: 800,
-                                                        color: isSelected ? '#1D4ED8' : '#475569',
+                                                        color: isSelected ? 'var(--brand-primary-hover)' : '#475569',
                                                       }}
                                                     >
                                                       {desc.title}
@@ -886,7 +753,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                         style={{
                                                           fontSize: '10px',
                                                           fontWeight: 800,
-                                                          backgroundColor: '#2563EB',
+                                                          backgroundColor: 'var(--brand-primary)',
                                                           color: '#FFFFFF',
                                                           padding: '2px 6px',
                                                           borderRadius: '10px',
@@ -946,7 +813,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                 gap: '6px',
                                               }}
                                             >
-                                              <FileText size={13} color="#2563EB" />
+                                              <FileText size={13} color="var(--brand-primary)" />
                                               تبرير مقيّم المدرسة للدرجة المرصودة:
                                             </div>
                                             <p
@@ -1003,7 +870,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                       key={n.noteId}
                                                       style={{
                                                         padding: '8px 10px',
-                                                        borderRadius: '6px',
+                                                        borderRadius: '8px',
                                                         backgroundColor: '#FFFFFF',
                                                         border: '1px solid #DCFCE7',
                                                       }}
@@ -1040,7 +907,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                   style={{
                                                     fontSize: '11px',
                                                     padding: '3px 8px',
-                                                    borderRadius: '6px',
+                                                    borderRadius: '8px',
                                                     backgroundColor: '#F1F5F9',
                                                     color: '#334155',
                                                     border: '1px solid #CBD5E1',
@@ -1120,7 +987,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                             <div
                                               style={{
                                                 padding: '10px 14px',
-                                                borderRadius: '6px',
+                                                borderRadius: '8px',
                                                 backgroundColor: '#FFFBEB',
                                                 border: '1px solid #FDE68A',
                                                 fontSize: '12px',
@@ -1151,7 +1018,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                     fontWeight: 600,
                                                   }}
                                                 >
-                                                  <FileText size={15} color="#2563EB" />
+                                                  <FileText size={15} color="var(--brand-primary)" />
                                                   <span>{ev.fileName}</span>
                                                   <span style={{ fontSize: '10px', color: '#64748B' }}>
                                                     ({ev.fileSizeFormatted})
@@ -1166,7 +1033,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                         border: 'none',
                                                         padding: '4px',
                                                         cursor: 'pointer',
-                                                        color: '#2563EB',
+                                                        color: 'var(--brand-primary)',
                                                         display: 'flex',
                                                         alignItems: 'center',
                                                       }}
@@ -1182,7 +1049,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                         border: 'none',
                                                         padding: '4px',
                                                         cursor: 'pointer',
-                                                        color: '#059669',
+                                                        color: 'var(--brand-primary)',
                                                         display: 'flex',
                                                         alignItems: 'center',
                                                       }}
@@ -1222,7 +1089,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                   alignItems: 'center',
                                                   gap: '6px',
                                                   padding: '6px 12px',
-                                                  borderRadius: '6px',
+                                                  borderRadius: '8px',
                                                   fontSize: '12px',
                                                   fontWeight: 700,
                                                   backgroundColor: '#FEF2F2',
@@ -1331,7 +1198,7 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                     onClick={() => handleSaveDeficiency(ind)}
                                                     style={{
                                                       padding: '7px 16px',
-                                                      borderRadius: '6px',
+                                                      borderRadius: '8px',
                                                       fontSize: '12px',
                                                       fontWeight: 700,
                                                       backgroundColor: '#EA580C',
@@ -1351,21 +1218,10 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
                                                     <button
                                                       type="button"
                                                       disabled={isSaving}
-                                                      onClick={async () => {
-                                                        if (!confirm('هل أنت متأكد من إلغاء رصد النقص عن هذا المؤشر؟')) return;
-                                                        setSavingDeficiency((prev) => ({ ...prev, [ind.indicatorId]: true }));
-                                                        try {
-                                                          await supervisionApi.deleteDeficiencyNote(submissionId || evaluationId, ind.indicatorId);
-                                                          onDeficiencyUpdated?.();
-                                                        } catch (e: unknown) {
-                                                          alert(e instanceof Error ? e.message : 'تعذر إلغاء رصد النقص.');
-                                                        } finally {
-                                                          setSavingDeficiency((prev) => ({ ...prev, [ind.indicatorId]: false }));
-                                                        }
-                                                      }}
+                                                      onClick={() => setConfirmDeleteDefectIndId(ind.indicatorId)}
                                                       style={{
                                                         padding: '7px 14px',
-                                                        borderRadius: '6px',
+                                                        borderRadius: '8px',
                                                         fontSize: '12px',
                                                         fontWeight: 700,
                                                         backgroundColor: '#FEF2F2',
@@ -1415,6 +1271,30 @@ export const SupervisionStandardsTreeTab: React.FC<SupervisionStandardsTreeTabPr
           })}
         </div>
       )}
+      <ConfirmationDialog
+        isOpen={confirmDeleteDefectIndId !== null}
+        title="إلغاء رصد النقص"
+        message="هل أنت متأكد من إلغاء رصد النقص عن هذا المؤشر؟"
+        confirmLabel="تأكيد الإلغاء"
+        variant="danger"
+        isLoading={confirmDeleteDefectIndId !== null && Boolean(savingDeficiency[confirmDeleteDefectIndId])}
+        onCancel={() => setConfirmDeleteDefectIndId(null)}
+        onConfirm={async () => {
+          if (confirmDeleteDefectIndId === null) return;
+          const targetId = confirmDeleteDefectIndId;
+          setSavingDeficiency((prev) => ({ ...prev, [targetId]: true }));
+          try {
+            await supervisionApi.deleteDeficiencyNote(submissionId || evaluationId, targetId);
+            setConfirmDeleteDefectIndId(null);
+            onDeficiencyUpdated?.();
+          } catch (e: unknown) {
+            addToast('error', e instanceof Error ? e.message : 'تعذر إلغاء رصد النقص.');
+          } finally {
+            setSavingDeficiency((prev) => ({ ...prev, [targetId]: false }));
+          }
+        }}
+      />
+      <ToastNotification toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 };

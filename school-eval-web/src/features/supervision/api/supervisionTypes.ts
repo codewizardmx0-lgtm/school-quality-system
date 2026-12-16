@@ -8,11 +8,13 @@ export type SupervisionScreenKey =
   | 'dashboard'
   | 'cycles-list'
   | 'cycles-new'
+  | 'completion-tracker'
   | 'submissions'
   | 'completion-requests'
   | 'tracking-log'
   | 'reports'
-  | 'historical';
+  | 'historical'
+  | 'notifications';
 
 export type OutputStatusType =
   | 'Draft'
@@ -94,6 +96,7 @@ export interface SupervisionDashboardData {
 
 export interface ActiveStandardVersion {
   versionId: number;
+  versionNo?: string;
   versionNumber: string;
   title: string;
   status: 'Active' | 'Approved' | 'Draft' | 'Archived';
@@ -132,6 +135,14 @@ export interface EvidenceItem {
   fileSizeFormatted: string;
   mimeType: string;
   uploadedAt: string;
+  latestAiInspection?: {
+    inspectionId: number;
+    complianceStatus: 'compliant' | 'partial' | 'non_compliant' | 'unreadable';
+    complianceScore: number;
+    aiProvider: string;
+    templateId?: string | null;
+    inspectedAt?: string | null;
+  } | null;
 }
 
 export const DEFICIENCY_CATEGORIES = [
@@ -217,6 +228,13 @@ export interface SupervisionIndicatorItem {
   directives?: string | null;
   allowedActions?: string[];
   supervisorFeedback?: string;
+  aiAdvisorySummary?: {
+    inspectedCount: number;
+    maxComplianceScore: number;
+    minComplianceScore: number;
+    hasDiscrepancyCase6: boolean;
+    discrepancyReason?: string | null;
+  } | null;
 }
 
 export interface SupervisionSubStandardItem {
@@ -275,6 +293,14 @@ export interface SupervisionVaultDocument {
   mimeType: string;
   downloadUrl: string | null;
   previewUrl: string | null;
+  latestAiInspection?: {
+    inspectionId: number;
+    complianceStatus: string;
+    complianceScore: number;
+    aiProvider: string;
+    templateId?: string | null;
+    inspectedAt?: string | null;
+  } | null;
 }
 
 export interface SupervisionVaultStats {
@@ -326,6 +352,12 @@ export interface SupervisionPlanActionItem {
   dueDate?: string | null;
   completionPercentage: number;
   progressDescription?: string | null;
+  operationalDescription?: string | null;
+  impactMetric?: string | null;
+  sourceType?: 'ai_modified' | 'ai_adopted' | 'manual';
+  aiSourceLabel?: string;
+  aiProvider?: string | null;
+  humanModifications?: string | null;
   status: string;
   statusArabic: string;
   baselineScore?: number | null;
@@ -412,20 +444,39 @@ export interface IndicatorAuditItem {
   directives?: string | null;
   allowedActions?: string[];
   supervisorFeedback?: string;
+  aiAdvisorySummary?: {
+    inspectedCount: number;
+    maxComplianceScore: number;
+    minComplianceScore: number;
+    hasDiscrepancyCase6: boolean;
+    discrepancyReason?: string | null;
+  } | null;
 }
 
 export interface OpenCompletionRequestData {
   requestId: number;
+  status?: string;
   notes?: string;
   issuedAt: string;
+  resubmittedAt?: string | null;
   deadline?: string | null;
   daysRemaining: number;
   itemsCount: number;
   items: Array<{
+    itemId?: number;
     indicatorId: number;
     code: string;
     title: string;
     missingDescription?: string;
+    status?: string;
+    resolutionNotes?: string;
+    evidences?: Array<{
+      documentId?: number;
+      versionId?: number;
+      title: string;
+      fileName: string;
+      versionNumber?: number;
+    }>;
   }>;
 }
 
@@ -506,6 +557,12 @@ export interface SubmissionReviewData {
   exportPdfUrl?: string;
   exportExcelUrl?: string;
   packageDownloadUrl?: string;
+  cycleId?: number | null;
+  cycleName?: string | null;
+  cycleStartDate?: string | null;
+  cycleEndDate?: string | null;
+  cycleRemainingDays?: number | null;
+  cycleMaxCompletionDays?: number;
 }
 
 export interface PreloadedCompletionItem {
@@ -558,6 +615,7 @@ export interface CompletionTrackerIndicatorItem {
   missingDescription: string;
   directives?: string;
   allowedActions?: string[];
+  resolutionNotes?: string;
   status: string;
 }
 
@@ -577,6 +635,7 @@ export interface CompletionTrackerItem {
   isOverdue: boolean;
   isResubmitted: boolean;
   issuedAt: string;
+  resolvedAt?: string | null;
   deadline?: string | null;
   deadlineFormatted?: string;
   deadlineExtendedAt?: string | null;
@@ -585,7 +644,10 @@ export interface CompletionTrackerItem {
   itemsCount: number;
   items: CompletionTrackerIndicatorItem[];
   notes?: string;
+  cycleId?: number | null;
+  cycleStartDate?: string | null;
   cycleEndDate?: string | null;
+  cycleRemainingDays?: number | null;
   cycleMaxCompletionDays?: number;
   cycleName?: string;
   issuedByName?: string;
@@ -596,11 +658,14 @@ export interface CompletionTrackerSummary {
   openRequests: number;
   resubmittedRequests: number;
   overdueRequests: number;
+  resolvedRequests?: number;
 }
 
 export interface CompletionTrackerResponse {
   summary: CompletionTrackerSummary;
   requests: CompletionTrackerItem[];
+  availableCycles?: Array<{ cycleId: number; cycleName: string }>;
+  availableSchools?: Array<{ schoolId: number; schoolName: string }>;
 }
 
 export interface NationalStandardTreeIndicator {
@@ -761,6 +826,8 @@ export interface CentralSchoolsReportItem {
 export interface CentralAnalyticsParams {
   cycle_id?: number | string;
   stage?: string;
+  governorate?: string;
+  directorate?: string;
   school_ids?: number[];
 }
 
@@ -818,7 +885,13 @@ export interface CentralReportsData {
     schoolCode: string;
     schoolName: string;
     stage: string;
+    governorate?: string;
     directorate: string;
+  }>;
+  availableGovernorates?: string[];
+  availableDirectorates?: Array<{
+    directorate: string;
+    governorate?: string;
   }>;
   activeCycleId?: number;
   academicYear?: string;
@@ -832,6 +905,22 @@ export interface CentralReportsData {
   governanceNotice?: string;
 }
 
+export interface HistoricalEvidenceDocSummary {
+  title: string;
+  documentType?: string | null;
+  fileName?: string | null;
+  justification?: string | null;
+  status?: string;
+}
+
+export interface HistoricalIndicatorPlanInfo {
+  planId: number;
+  planTitle: string;
+  planStatus: string;
+  actionsCount: number;
+  completedActionsCount: number;
+}
+
 export interface HistoricalIndicatorDelta {
   indicatorId: number;
   code: string;
@@ -841,10 +930,49 @@ export interface HistoricalIndicatorDelta {
   subStandardId: number;
   subStandardName?: string;
   weight?: number;
+  previousWeight?: number;
   previousScore: number;
   currentScore: number;
   delta: number;
   trend: 'improved' | 'regressed' | 'maintained' | 'new' | 'deprecated';
+  previousPercentage?: number;
+  currentPercentage?: number;
+  percentageDelta?: number;
+  previousScoreLabel?: string | null;
+  currentScoreLabel?: string | null;
+  previousDescriptor?: string | null;
+  currentDescriptor?: string | null;
+  previousJustification?: string | null;
+  currentJustification?: string | null;
+  previousEvidenceCount?: number;
+  currentEvidenceCount?: number;
+  requiredEvidenceCount?: number;
+  previousEvidenceDocs?: HistoricalEvidenceDocSummary[];
+  currentEvidenceDocs?: HistoricalEvidenceDocSummary[];
+  verificationTools?: string[];
+  isIndicatorTextChanged?: boolean;
+  previousIndicatorName?: string | null;
+  hasImprovementAction?: boolean;
+  improvementPlanInfo?: HistoricalIndicatorPlanInfo | null;
+}
+
+export interface HistoricalSubStandardDelta {
+  subStandardId: number;
+  code?: string;
+  name: string;
+  weight?: number;
+  previousWeight?: number;
+  indicatorsCount?: number;
+  previousScore: number;
+  currentScore: number;
+  delta: number;
+  previousPercentage?: number;
+  currentPercentage?: number;
+  percentageDelta?: number;
+  improvedCount?: number;
+  regressedCount?: number;
+  maintainedCount?: number;
+  trend: 'up' | 'same' | 'down';
 }
 
 export interface HistoricalStandardDelta {
@@ -852,10 +980,50 @@ export interface HistoricalStandardDelta {
   code?: string;
   name: string;
   weight?: number;
+  previousWeight?: number;
+  weightDelta?: number;
+  indicatorsCount?: number;
   previousScore: number;
   currentScore: number;
   delta: number;
+  previousPercentage?: number;
+  currentPercentage?: number;
+  percentageDelta?: number;
+  improvedCount?: number;
+  regressedCount?: number;
+  maintainedCount?: number;
+  newCount?: number;
   trend: 'up' | 'same' | 'down';
+  subStandards?: HistoricalSubStandardDelta[];
+}
+
+export interface HistoricalCycleTimelineEntry {
+  evaluationId: number;
+  cycleId?: number;
+  name: string;
+  academicYear: string;
+  status?: string;
+  evaluationStatus?: string;
+  versionNo?: string;
+  overallScore: number;
+  overallPercentage: number;
+  evaluatedIndicatorsCount: number;
+  evidenceLinksCount: number;
+  completionRequestsCount: number;
+  improvementActionsCount: number;
+}
+
+export interface HistoricalEvidenceAndPlanStats {
+  previousEvidenceTotal: number;
+  currentEvidenceTotal: number;
+  previousIndicatorsWithEvidence: number;
+  currentIndicatorsWithEvidence: number;
+  previousCompletionRequests: number;
+  currentCompletionRequests: number;
+  planActionsTotal: number;
+  planActionsDone: number;
+  planProgressPercentage: number;
+  indicatorsCoveredByPlans: number;
 }
 
 export interface HistoricalComparisonData {
@@ -864,6 +1032,8 @@ export interface HistoricalComparisonData {
     schoolCode: string;
     schoolName: string;
     governorate?: string;
+    directorate?: string;
+    educationalStage?: string;
   };
   hasPreviousCycle?: boolean;
   alternateFlow?: boolean;
@@ -873,6 +1043,8 @@ export interface HistoricalComparisonData {
     cycleId?: number;
     name: string;
     academicYear: string;
+    status?: string;
+    evaluationStatus?: string;
     versionNo?: string;
     versionName?: string;
   };
@@ -880,30 +1052,47 @@ export interface HistoricalComparisonData {
     cycleId?: number;
     name: string;
     academicYear: string;
+    status?: string;
+    evaluationStatus?: string;
     versionNo?: string;
     versionName?: string;
   };
   isVersionMismatch?: boolean;
   versionNotice?: string | null;
+  versionDiffSummary?: {
+    baseVersionNo?: string;
+    comparedVersionNo?: string;
+    sharedCount: number;
+    newInBaseCount: number;
+    deprecatedCount: number;
+    rewordedCount: number;
+    reweightedStandards: number;
+  } | null;
   trajectory: {
     growthPercentage: number;
     growthDirection: 'positive' | 'neutral' | 'negative';
     growthPillText: string;
     previousTotalScore: number;
     currentTotalScore: number;
+    previousPercentage?: number;
+    currentPercentage?: number;
     netDelta: number;
     improvedCount?: number;
     regressedCount?: number;
     maintainedCount?: number;
     newlyEvaluatedCount?: number;
+    deprecatedCount?: number;
   };
   impactMetrics?: {
     planGapsClosedPercentage: number;
     evidenceQualityGrowthPercentage: number;
     completionRequestsReductionPercentage: number;
   };
+  evidenceAndPlanStats?: HistoricalEvidenceAndPlanStats;
   standardsDeltas: HistoricalStandardDelta[];
   allIndicatorsDeltas?: HistoricalIndicatorDelta[];
+  deprecatedIndicators?: HistoricalIndicatorDelta[];
+  cyclesTimeline?: HistoricalCycleTimelineEntry[];
   recommendations?: string[];
   availableCycles?: AvailableCycleSummary[];
 }
@@ -940,6 +1129,7 @@ export interface EvaluationCycleItem {
   evaluationsCount?: number;
   version?: {
     versionId: number;
+    versionNo?: string;
     versionName: string;
     versionNumber: string;
   };

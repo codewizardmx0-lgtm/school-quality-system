@@ -111,7 +111,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
             gap: '6px',
           }}
         >
-          <ShieldCheck size={16} color="#2563EB" />
+          <ShieldCheck size={16} color="var(--brand-primary)" />
           <span>نتائج الفحص الآلي للمنظومة</span>
         </h3>
 
@@ -124,7 +124,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
               justifyContent: 'space-between',
               padding: '8px 12px',
               backgroundColor: '#F8FAFC',
-              borderRadius: '6px',
+              borderRadius: '8px',
               fontSize: '12px',
             }}
           >
@@ -132,7 +132,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
               اكتمال التقديرات ({scoredCount}/{totalCount}):
             </span>
             {isAllScored ? (
-              <span style={{ color: '#059669', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ color: 'var(--brand-primary)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <CheckCircle2 size={14} /> مستوفٍ بالكامل
               </span>
             ) : (
@@ -150,7 +150,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
               justifyContent: 'space-between',
               padding: '8px 12px',
               backgroundColor: '#F8FAFC',
-              borderRadius: '6px',
+              borderRadius: '8px',
               fontSize: '12px',
             }}
           >
@@ -162,7 +162,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
                 <AlertTriangle size={14} /> ملاحظات ({defectiveCount} بنود)
               </span>
             ) : attachedEvidencesCount > 0 ? (
-              <span style={{ color: '#059669', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ color: 'var(--brand-primary)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <CheckCircle2 size={14} /> متوفرة
               </span>
             ) : (
@@ -180,13 +180,13 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
               justifyContent: 'space-between',
               padding: '8px 12px',
               backgroundColor: '#F8FAFC',
-              borderRadius: '6px',
+              borderRadius: '8px',
               fontSize: '12px',
             }}
           >
             <span style={{ color: '#475569' }}>خطة تحسين الأداء:</span>
             {actionsCount > 0 ? (
-              <span style={{ color: '#059669', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ color: 'var(--brand-primary)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <CheckCircle2 size={14} /> {actionsCount} أولويات مرصودة
               </span>
             ) : (
@@ -203,15 +203,15 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
         style={{
           padding: '12px',
           borderRadius: '8px',
-          backgroundColor: '#F0F9FF',
-          border: '1px solid #BAE6FD',
+          backgroundColor: 'var(--brand-soft)',
+          border: '1px solid var(--brand-border)',
           fontSize: '11px',
-          color: '#0369A1',
+          color: 'var(--brand-primary)',
           lineHeight: 1.5,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 800, marginBottom: '4px' }}>
-          <Info size={14} color="#0284C7" />
+          <Info size={14} color="var(--sem-info-icon)" />
           <span>ضوابط القرار الإشرافي المعتمدة:</span>
         </div>
         <ul style={{ margin: 0, paddingRight: '18px' }}>
@@ -230,22 +230,22 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
           style={{
             padding: '16px',
             borderRadius: '8px',
-            backgroundColor: '#ECFDF5',
-            border: '1.5px solid #059669',
+            backgroundColor: 'var(--brand-soft)',
+            border: '1.5px solid var(--brand-primary)',
             display: 'flex',
             flexDirection: 'column',
             gap: '8px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#065F46', fontWeight: 800, fontSize: '13px' }}>
-            <CheckCircle2 size={18} color="#059669" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--brand-text)', fontWeight: 800, fontSize: '13px' }}>
+            <CheckCircle2 size={18} color="var(--brand-primary)" />
             <span>تم إغلاق المراجعة الإشرافية بنجاح</span>
           </div>
-          <div style={{ fontSize: '12px', color: '#047857' }}>
+          <div style={{ fontSize: '12px', color: 'var(--brand-primary-hover)' }}>
             حالة المخرج الحالية: <strong>مكتمل (Completed)</strong>. الملف مقفل بصيغة التوثيق والقراءة فقط.
           </div>
           {closedAt && (
-            <div style={{ fontSize: '11px', color: '#065F46' }}>
+            <div style={{ fontSize: '11px', color: 'var(--brand-text)' }}>
               تاريخ الإغلاق:{' '}
               {new Date(closedAt).toLocaleDateString('ar-YE', {
                 year: 'numeric',
@@ -260,8 +260,8 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
                 marginTop: '6px',
                 padding: '8px 10px',
                 backgroundColor: '#FFFFFF',
-                borderRadius: '6px',
-                border: '1px solid #A7F3D0',
+                borderRadius: '8px',
+                border: '1px solid var(--brand-border)',
                 fontSize: '11px',
                 color: '#1E293B',
               }}
@@ -278,7 +278,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
             <div
               style={{
                 padding: '10px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#FEF3C7',
                 border: '1px solid #FDE68A',
                 fontSize: '12px',
@@ -339,8 +339,8 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
                   gap: '10px',
                   padding: '12px',
                   borderRadius: '8px',
-                  border: decisionMode === 'close' ? '2px solid #2563EB' : '1px solid #E2E8F0',
-                  backgroundColor: decisionMode === 'close' ? '#EFF6FF' : '#FFFFFF',
+                  border: decisionMode === 'close' ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
+                  backgroundColor: decisionMode === 'close' ? 'var(--brand-soft)' : '#FFFFFF',
                   cursor: isNeedsCompletion ? 'not-allowed' : 'pointer',
                   opacity: isNeedsCompletion ? 0.6 : 1,
                 }}
@@ -351,13 +351,13 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
                   disabled={isNeedsCompletion}
                   checked={decisionMode === 'close'}
                   onChange={() => onSelectDecisionMode('close')}
-                  style={{ marginTop: '3px', accentColor: '#2563EB' }}
+                  style={{ marginTop: '3px', accentColor: 'var(--brand-primary)' }}
                 />
                 <div>
-                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#1E40AF' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-text)' }}>
                     تأكيد إغلاق المراجعة الإشرافية بنجاح (مكتمل)
                   </div>
-                  <div style={{ fontSize: '11px', color: '#1D4ED8', marginTop: '2px' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--brand-primary-hover)', marginTop: '2px' }}>
                     استيفاء المتطلبات ونقل حالة التقييم إلى مكتمل (Completed) وفق قاعدة العمل BR-MIN-03.
                   </div>
                 </div>
@@ -395,12 +395,12 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
             <div
               style={{
                 padding: '10px 12px',
-                borderRadius: '6px',
-                backgroundColor: '#ECFDF5',
-                color: '#065F46',
+                borderRadius: '8px',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-text)',
                 fontSize: '12px',
                 fontWeight: 700,
-                border: '1px solid #A7F3D0',
+                border: '1px solid var(--brand-border)',
               }}
             >
               {actionSuccessMessage}
@@ -411,7 +411,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
             <div
               style={{
                 padding: '10px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#FEF2F2',
                 color: '#991B1B',
                 fontSize: '12px',
@@ -443,7 +443,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
                   fontWeight: 800,
                   cursor: 'pointer',
                   border: 'none',
-                  boxShadow: '0 4px 12px rgba(217, 119, 6, 0.3)',
+                  boxShadow: 'var(--brand-glow)',
                   transition: 'background-color 0.15s ease',
                 }}
                 onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#B45309')}
@@ -470,7 +470,7 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
                   gap: '8px',
                   padding: '11px 16px',
                   backgroundColor:
-                    isActionLoading || isNeedsCompletion ? '#93C5FD' : '#2563EB',
+                    isActionLoading || isNeedsCompletion ? 'var(--brand-border)' : 'var(--brand-primary)',
                   color: '#FFFFFF',
                   borderRadius: '8px',
                   fontSize: '13px',
@@ -478,16 +478,16 @@ export const SupervisorDecisionPanel: React.FC<SupervisorDecisionPanelProps> = (
                   cursor:
                     isActionLoading || isNeedsCompletion ? 'not-allowed' : 'pointer',
                   border: 'none',
-                  boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)',
+                  boxShadow: 'var(--brand-glow)',
                   transition: 'background-color 0.15s ease',
                 }}
                 onMouseEnter={(e) => {
                   if (!isActionLoading && !isNeedsCompletion)
-                    e.currentTarget.style.backgroundColor = '#1D4ED8';
+                    e.currentTarget.style.backgroundColor = 'var(--brand-primary-hover)';
                 }}
                 onMouseLeave={(e) => {
                   if (!isActionLoading && !isNeedsCompletion)
-                    e.currentTarget.style.backgroundColor = '#2563EB';
+                    e.currentTarget.style.backgroundColor = 'var(--brand-primary)';
                 }}
               >
                 {isActionLoading ? (

@@ -1,11 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { evaluatorApi } from '../../api/evaluatorApi';
 import { useFinalSubmission } from '../../hooks/useFinalSubmission';
+import { useCompletionRequest } from '../../hooks/useCompletionRequest';
 import { DraftReportPreview } from './DraftReportPreview';
 import { FinalSubmissionLockModal } from './FinalSubmissionLockModal';
 import { StandardsProgressBar } from '../dashboard/StandardsProgressBar';
 import { InteractiveDonutChart } from '../../../../components/ui/InteractiveDonutChart';
 import { InteractiveBarChart } from '../../../../components/ui/InteractiveBarChart';
+import { EvaluationWorkflowStepper } from '../common/EvaluationWorkflowStepper';
+import { useToast } from '../../../admin/components/common/useToast';
+import { ToastNotification } from '../../../admin/components/common/ToastNotification';
 import type { EvaluatorScreen, EvaluatorDashboardData, StandardNode } from '../../api/evaluationTypes';
 import {
   CheckCircle2,
@@ -111,13 +115,18 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
   const readiness = preflightData?.readinessPercentage ?? 0;
   const [isExporting, setIsExporting] = useState(false);
 
-  const submissionStatus = dashboardData?.schoolInfo?.status || preflightData?.digitalSealInfo?.submissionStatus || (isLocked ? 'Submitted' : 'Draft');
+  const { isNeedsCompletionMode, isLoading: isLoadingCompletion } = useCompletionRequest();
+  const submissionStatus = isNeedsCompletionMode
+    ? 'NeedsCompletion'
+    : (dashboardData?.schoolInfo?.status || preflightData?.digitalSealInfo?.submissionStatus || (isLocked ? 'Submitted' : 'Draft'));
   const activeTrackingCode = preflightData?.digitalSealInfo?.trackingCode || preflightData?.digitalSealInfo?.systemCode || dashboardData?.schoolInfo?.trackingCode || (isLocked ? 'ARQ-LOCKED' : 'بانتظار الإقرار والختم');
   const activeDigitalHash = preflightData?.digitalSealInfo?.digitalHash || dashboardData?.schoolInfo?.digitalHash || (isLocked ? 'بصمة مشفرة مسجلة' : 'تُولَّد البصمة المشفرة (SHA-256) فور تأكيد الختم النهائي');
 
   const toggleCriterionExpand = (id: string) => {
     setExpandedCriteria((prev) => ({ ...prev, [id]: !prev[id] }));
   };
+
+  const { toasts, addToast, dismissToast } = useToast();
 
   const handleExportPdfReport = async () => {
     if (isExporting) return;
@@ -126,7 +135,20 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
       await evaluatorApi.exportReportPdf();
     } catch (err: unknown) {
       console.error('Failed to export PDF report:', err);
-      alert((err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'تعذر تصدير إشعار الختم / تقرير التقييم PDF.');
+      addToast('error', (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'تعذر تصدير إشعار الختم / تقرير التقييم PDF.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleExportSealCertificate = async () => {
+    if (isExporting) return;
+    setIsExporting(true);
+    try {
+      await evaluatorApi.exportSealCertificatePdf();
+    } catch (err: unknown) {
+      console.error('Failed to export seal certificate:', err);
+      addToast('error', (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'تعذر تحميل شهادة الختم الرسمي (PDF).');
     } finally {
       setIsExporting(false);
     }
@@ -155,14 +177,14 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
       id: 'level-3',
       label: 'المستوى 3: متحقق',
       value: l3,
-      color: '#10B981',
+      color: '#059669',
       description: 'وصول المؤسسة للمستوى المطلوب تحقيقه وبشكل مستمر مع خطط للتحسين',
     },
     {
       id: 'level-2',
       label: 'المستوى 2: متحقق بدرجة متوسطة',
       value: l2,
-      color: '#3B82F6',
+      color: '#2563EB',
       description: 'أداءات متحققة بصورة متوسطة الفاعلية مع وجود مجال للتحسين',
     },
     {
@@ -203,7 +225,8 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
   }));
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+    <div style={{ padding: '24px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <EvaluationWorkflowStepper currentStage="audit-review" onNavigate={onNavigate} />
       {/* 1. Legal Status Banner */}
       {submissionStatus === 'NeedsCompletion' ? (
         <div
@@ -255,32 +278,33 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
           style={{
             padding: '16px 20px',
             borderRadius: '12px',
-            backgroundColor: '#ECFDF5',
-            border: '1px solid #A7F3D0',
+            backgroundColor: 'var(--brand-soft)',
+            border: '1px solid var(--brand-border)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '14px',
-            color: '#065F46',
+            color: 'var(--brand-text)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <ShieldCheck size={24} color="#059669" />
+            <ShieldCheck size={24} color="var(--brand-primary)" />
             <div>
               <div style={{ fontSize: '14px', fontWeight: 800 }}>
                 تم الرفع والختم الرقمي بنجاح (رمز التتبع الوطني: {activeTrackingCode})
               </div>
-              <div style={{ fontSize: '12px', color: '#047857', marginTop: '2px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--brand-primary-hover)', marginTop: '2px' }}>
                 الملف قيد المراجعة الوزارية الرسمية، وجميع الشاشات في وضع القراءة فقط.
               </div>
             </div>
           </div>
           <button
-            onClick={handleExportPdfReport}
+            onClick={handleExportSealCertificate}
+            disabled={isExporting}
             style={{
               padding: '8px 14px',
               borderRadius: '8px',
-              backgroundColor: '#059669',
+              backgroundColor: 'var(--brand-primary)',
               color: '#FFFFFF',
               fontSize: '12.5px',
               fontWeight: 700,
@@ -309,7 +333,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <RefreshCw size={20} color="#059669" className="animate-spin" />
+            <RefreshCw size={20} color="var(--brand-primary)" className="animate-spin" />
             <div>
               <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#1E293B' }}>
                 جاري فحص معايير الجاهزية والتحقق من الشواهد المرفقة...
@@ -337,8 +361,8 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
           style={{
             padding: '14px 18px',
             borderRadius: '12px',
-            backgroundColor: canSubmit ? '#EFF6FF' : '#F8FAFC',
-            border: `1px solid ${canSubmit ? '#BFDBFE' : '#E2E8F0'}`,
+            backgroundColor: canSubmit ? 'var(--brand-soft)' : '#F8FAFC',
+            border: `1px solid ${canSubmit ? 'var(--brand-border)' : '#E2E8F0'}`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -346,14 +370,14 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Info size={20} color={canSubmit ? '#2563EB' : '#64748B'} />
+            <Info size={20} color={canSubmit ? 'var(--brand-primary)' : '#64748B'} />
             <div>
-              <div style={{ fontSize: '13.5px', fontWeight: 800, color: canSubmit ? '#1E40AF' : '#1E293B' }}>
+              <div style={{ fontSize: '13.5px', fontWeight: 800, color: canSubmit ? 'var(--brand-text)' : '#1E293B' }}>
                 {canSubmit
                   ? 'ملف التقييم الذاتي مستوفٍ لكافة المعايير الوطنية وجاهز للختم الرقمي'
                   : 'مسودة ملف التقييم الذاتي قيد المراجعة الداخلية والتدقيق قبل الختم'}
               </div>
-              <div style={{ fontSize: '12px', color: canSubmit ? '#1D4ED8' : '#64748B', marginTop: '2px' }}>
+              <div style={{ fontSize: '12px', color: canSubmit ? 'var(--brand-primary-hover)' : '#64748B', marginTop: '2px' }}>
                 {canSubmit
                   ? 'تم استيفاء معايير الجاهزية الأربعة بنسبة 100%، يمكنك تأكيد الختم وقفل الملف للرفع الوزاري.'
                   : 'يرجى مراجعة واستيفاء بنود قائمة التحقق أدناه لتأهيل الملف للتسليم النهائي.'}
@@ -364,8 +388,8 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
             style={{
               padding: '4px 12px',
               borderRadius: '20px',
-              backgroundColor: canSubmit ? '#DBEAFE' : '#E2E8F0',
-              color: canSubmit ? '#1E40AF' : '#475569',
+              backgroundColor: canSubmit ? 'var(--brand-soft-hover)' : '#E2E8F0',
+              color: canSubmit ? 'var(--brand-text)' : '#475569',
               fontSize: '12px',
               fontWeight: 700,
             }}
@@ -389,7 +413,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
             borderRadius: '12px',
             padding: '16px',
             border: '1px solid #E2E8F0',
-            borderRight: '4px solid #3B82F6',
+            borderRight: '4px solid var(--brand-primary)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
           }}
         >
@@ -397,7 +421,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
           <div style={{ fontSize: '24px', fontWeight: 800, color: '#1E293B', marginTop: '4px' }}>
             {checklist.find((c) => c.id === 'scores_completed')?.passed ? '109 / 109' : 'قيد الاستكمال'}
           </div>
-          <div style={{ fontSize: '11.5px', color: checklist.find((c) => c.id === 'scores_completed')?.passed ? '#059669' : '#DC2626', marginTop: '4px', fontWeight: 600 }}>
+          <div style={{ fontSize: '11.5px', color: checklist.find((c) => c.id === 'scores_completed')?.passed ? 'var(--sem-success-icon)' : '#DC2626', marginTop: '4px', fontWeight: 600 }}>
             {checklist.find((c) => c.id === 'scores_completed')?.passed ? 'مكتمل بنسبة 100%' : 'بانتظار رصد كافة التقديرات'}
           </div>
         </div>
@@ -408,12 +432,12 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
             borderRadius: '12px',
             padding: '16px',
             border: '1px solid #E2E8F0',
-            borderRight: '4px solid #10B981',
+            borderRight: '4px solid var(--brand-primary)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
           }}
         >
           <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>جاهزية الرفع الوزاري</div>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: readiness >= 100 ? '#059669' : '#D97706', marginTop: '4px' }}>
+          <div style={{ fontSize: '24px', fontWeight: 800, color: readiness >= 100 ? 'var(--brand-primary)' : '#D97706', marginTop: '4px' }}>
             {readiness}%
           </div>
           <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '4px' }}>
@@ -427,7 +451,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
             borderRadius: '12px',
             padding: '16px',
             border: '1px solid #E2E8F0',
-            borderRight: '4px solid #8B5CF6',
+            borderRight: '4px solid var(--brand-primary)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
           }}
         >
@@ -435,7 +459,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
           <div style={{ fontSize: '24px', fontWeight: 800, color: '#1E293B', marginTop: '4px' }}>
             {checklist.find((c) => c.id === 'evidence_linked')?.passed ? 'مستوفى' : 'ناقص'}
           </div>
-          <div style={{ fontSize: '11.5px', color: checklist.find((c) => c.id === 'evidence_linked')?.passed ? '#059669' : '#DC2626', marginTop: '4px', fontWeight: 600 }}>
+          <div style={{ fontSize: '11.5px', color: checklist.find((c) => c.id === 'evidence_linked')?.passed ? 'var(--sem-success-icon)' : '#DC2626', marginTop: '4px', fontWeight: 600 }}>
             {checklist.find((c) => c.id === 'evidence_linked')?.passed ? 'الشواهد مربوطة بالمؤشرات' : 'يتطلب ربط وثائق داعمة'}
           </div>
         </div>
@@ -446,12 +470,12 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
             borderRadius: '12px',
             padding: '16px',
             border: '1px solid #E2E8F0',
-            borderRight: `4px solid ${isLocked || submissionStatus === 'Submitted' ? '#059669' : isLoadingCheck ? '#94A3B8' : canSubmit ? '#2563EB' : '#EF4444'}`,
+            borderRight: `4px solid ${isLocked || submissionStatus === 'Submitted' ? 'var(--brand-primary)' : isLoadingCheck ? '#94A3B8' : canSubmit ? 'var(--brand-primary)' : '#EF4444'}`,
             boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
           }}
         >
           <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>حالة الختم الرقمي</div>
-          <div style={{ fontSize: '20px', fontWeight: 800, color: isLocked || submissionStatus === 'Submitted' ? '#059669' : isLoadingCheck ? '#64748B' : canSubmit ? '#2563EB' : '#EF4444', marginTop: '6px' }}>
+          <div style={{ fontSize: '20px', fontWeight: 800, color: isLocked || submissionStatus === 'Submitted' ? 'var(--brand-primary)' : isLoadingCheck ? '#64748B' : canSubmit ? 'var(--brand-primary)' : '#EF4444', marginTop: '6px' }}>
             {isLocked || submissionStatus === 'Submitted' ? 'مختوم ومرفوع' : isLoadingCheck ? 'جاري التحقق...' : canSubmit ? 'جاهز للختم النهائي' : 'غير مؤهل للختم'}
           </div>
           <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '4px' }}>
@@ -507,17 +531,17 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
               style={{
                 padding: '6px 14px',
                 borderRadius: '20px',
-                backgroundColor: isLoadingCheck ? '#F1F5F9' : canSubmit ? '#ECFDF5' : '#FEF2F2',
-                color: isLoadingCheck ? '#64748B' : canSubmit ? '#059669' : '#EF4444',
+                backgroundColor: isLoadingCheck ? '#F1F5F9' : canSubmit ? 'var(--brand-soft)' : '#FEF2F2',
+                color: isLoadingCheck ? '#64748B' : canSubmit ? 'var(--brand-primary)' : '#EF4444',
                 fontSize: '13px',
                 fontWeight: 800,
-                border: `1px solid ${isLoadingCheck ? '#CBD5E1' : canSubmit ? '#A7F3D0' : '#FECACA'}`,
+                border: `1px solid ${isLoadingCheck ? '#CBD5E1' : canSubmit ? 'var(--brand-border)' : '#FECACA'}`,
               }}
             >
               {isLoadingCheck ? 'نسبة الجاهزية: جارٍ الفحص...' : `نسبة الجاهزية: ${readiness}%`}
             </div>
 
-            {!isLocked && !isPrincipal && submissionStatus !== 'Submitted' && (
+            {!isLocked && !isPrincipal && !isLoadingCompletion && submissionStatus !== 'Submitted' && submissionStatus !== 'NeedsCompletion' && (
               <button
                 onClick={() => setIsLockModalOpen(true)}
                 disabled={!canSubmit || isSubmitting || isLoadingCheck}
@@ -648,7 +672,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     {item.passed ? (
-                      <CheckCircle2 size={20} color="#059669" />
+                      <CheckCircle2 size={20} color="var(--brand-primary)" />
                     ) : (
                       <XCircle size={20} color="#EF4444" />
                     )}
@@ -671,7 +695,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
                         }}
                         style={{
                           padding: '4px 10px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           backgroundColor: '#FFFFFF',
                           border: '1px solid #FECACA',
                           color: '#DC2626',
@@ -696,7 +720,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
                         }}
                         style={{
                           padding: '4px 10px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           backgroundColor: '#FFFFFF',
                           border: '1px solid #FECACA',
                           color: '#DC2626',
@@ -756,7 +780,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
                             alignItems: 'center',
                             gap: '6px',
                             padding: '5px 10px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             backgroundColor: '#FFFFFF',
                             border: '1px solid #FCA5A5',
                             color: '#991B1B',
@@ -806,7 +830,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <FileCheck2 size={20} color="#059669" />
+                <FileCheck2 size={20} color="var(--brand-primary)" />
                 <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
                   إقرار ومراجعة مدير المدرسة الداخلي
                 </h3>
@@ -816,9 +840,9 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
                   fontSize: '11px',
                   fontWeight: 700,
                   padding: '3px 8px',
-                  borderRadius: '6px',
-                  backgroundColor: '#ECFDF5',
-                  color: '#059669',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--brand-soft)',
+                  color: 'var(--brand-primary)',
                 }}
               >
                 مُقَرّ داخلياً
@@ -864,7 +888,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Fingerprint size={20} color="#2563EB" />
+                <Fingerprint size={20} color="var(--brand-primary)" />
                 <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
                   البصمة الرقمية ورمز التتبع الوطني
                 </h3>
@@ -874,9 +898,9 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
                   fontSize: '11px',
                   fontWeight: 700,
                   padding: '3px 8px',
-                  borderRadius: '6px',
-                  backgroundColor: (isLocked || submissionStatus === 'Submitted') ? '#ECFDF5' : '#EFF6FF',
-                  color: (isLocked || submissionStatus === 'Submitted') ? '#059669' : '#2563EB',
+                  borderRadius: '8px',
+                  backgroundColor: (isLocked || submissionStatus === 'Submitted') ? 'var(--brand-soft)' : 'var(--brand-soft)',
+                  color: (isLocked || submissionStatus === 'Submitted') ? 'var(--brand-primary)' : 'var(--brand-primary)',
                 }}
               >
                 {(isLocked || submissionStatus === 'Submitted') ? 'SHA-256 Validated' : 'جاهز للترميز الرقمي'}
@@ -885,17 +909,17 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: '#64748B' }}>رمز التتبع الوطني الرسمي:</span>
-                <span style={{ fontWeight: 800, color: '#1E40AF', fontFamily: 'monospace' }}>
+                <span style={{ fontWeight: 800, color: 'var(--brand-text)', fontFamily: 'monospace' }}>
                   {isLoadingCheck ? 'جاري الفحص...' : activeTrackingCode}
                 </span>
               </div>
               <div style={{ color: '#64748B' }}>البصمة المشفرة للبيانات:</div>
-              <div style={{ fontSize: '10px', color: '#64748B', wordBreak: 'break-all', fontFamily: 'monospace', backgroundColor: '#F8FAFC', padding: '6px 8px', borderRadius: '6px', border: '1px solid #E2E8F0' }}>
+              <div style={{ fontSize: '10px', color: '#64748B', wordBreak: 'break-all', fontFamily: 'monospace', backgroundColor: '#F8FAFC', padding: '6px 8px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
                 {isLoadingCheck ? 'جاري التحقق من بصمة التشفير...' : activeDigitalHash}
               </div>
             </div>
           </div>
-          <div style={{ marginTop: '12px', fontSize: '11px', color: '#059669', fontWeight: 600 }}>
+          <div style={{ marginTop: '12px', fontSize: '11px', color: 'var(--brand-primary)', fontWeight: 600 }}>
             ✓ إثبات عدم الإنكار وحصانة المحتوى ضد التعديل بعد الختم
           </div>
         </div>
@@ -917,7 +941,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
           <div>
             <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <PieChart size={18} color="#059669" />
+              <PieChart size={18} color="var(--brand-primary)" />
               <span>مؤشرات التحليل البياني وتوزيع التقديرات (Analytics Overview)</span>
             </h3>
             <p style={{ fontSize: '12.5px', color: '#64748B', margin: '2px 0 0 0' }}>
@@ -946,32 +970,32 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
           {/* 4 Performance Level Description Cards */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 800, color: '#334155', marginBottom: '4px' }}>
-              <Info size={16} color="#059669" />
+              <Info size={16} color="var(--brand-primary)" />
               <span>دليل مستويات الأداء الرسمية في الإطار الوطني:</span>
             </div>
 
             {/* Level 3 */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '10px', backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '10px', backgroundColor: 'var(--brand-soft)', border: '1px solid var(--brand-border)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#10B981' }} />
+                <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: 'var(--brand-primary)' }} />
                 <div>
-                  <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#065F46' }}>المستوى 3: متحقق</div>
-                  <div style={{ fontSize: '11px', color: '#047857' }}>وصول المؤسسة للمستوى المطلوب تحقيقه وبشكل مستمر مع متابعة دورية وخطط تحسين.</div>
+                  <div style={{ fontSize: '12.5px', fontWeight: 800, color: 'var(--sem-success-text)' }}>المستوى 3: متحقق</div>
+                  <div style={{ fontSize: '11px', color: 'var(--brand-primary-hover)' }}>وصول المؤسسة للمستوى المطلوب تحقيقه وبشكل مستمر مع متابعة دورية وخطط تحسين.</div>
                 </div>
               </div>
-              <span style={{ fontSize: '14px', fontWeight: 900, color: '#065F46' }}>{l3}</span>
+              <span style={{ fontSize: '14px', fontWeight: 900, color: 'var(--brand-text)' }}>{l3}</span>
             </div>
 
             {/* Level 2 */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '10px', backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '10px', backgroundColor: 'var(--brand-soft)', border: '1px solid var(--brand-border)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#3B82F6' }} />
+                <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: 'var(--brand-primary)' }} />
                 <div>
-                  <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#1E40AF' }}>المستوى 2: متحقق بدرجة متوسطة</div>
-                  <div style={{ fontSize: '11px', color: '#1D4ED8' }}>أداءات متحققة بصورة متوسطة الفاعلية مع وجود مجال للتحسين وخطط للتطوير.</div>
+                  <div style={{ fontSize: '12.5px', fontWeight: 800, color: 'var(--brand-text)' }}>المستوى 2: متحقق بدرجة متوسطة</div>
+                  <div style={{ fontSize: '11px', color: 'var(--brand-primary-hover)' }}>أداءات متحققة بصورة متوسطة الفاعلية مع وجود مجال للتحسين وخطط للتطوير.</div>
                 </div>
               </div>
-              <span style={{ fontSize: '14px', fontWeight: 900, color: '#1E40AF' }}>{l2}</span>
+              <span style={{ fontSize: '14px', fontWeight: 900, color: 'var(--brand-text)' }}>{l2}</span>
             </div>
 
             {/* Level 1 */}
@@ -1047,7 +1071,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <FileCheck2 size={18} color="#059669" />
+                <FileCheck2 size={18} color="var(--brand-primary)" />
                 <h4 style={{ fontSize: '14.5px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
                   تقسيم المعايير الفرعية الـ 14 والأوزان النسبية المقررة (النموذج الوطني)
                 </h4>
@@ -1058,9 +1082,9 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
                   fontWeight: 700,
                   padding: '3px 10px',
                   borderRadius: '8px',
-                  backgroundColor: '#ECFDF5',
-                  color: '#065F46',
-                  border: '1px solid #A7F3D0',
+                  backgroundColor: 'var(--brand-soft)',
+                  color: 'var(--brand-text)',
+                  border: '1px solid var(--brand-border)',
                 }}
               >
                 14 معياراً فرعياً — إجمالي الأوزان: 100%
@@ -1096,8 +1120,8 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
                           fontWeight: 800,
                           padding: '2px 7px',
                           borderRadius: '4px',
-                          backgroundColor: '#EFF6FF',
-                          color: '#1D4ED8',
+                          backgroundColor: 'var(--brand-soft)',
+                          color: 'var(--brand-primary-hover)',
                         }}
                       >
                         {sub.code}
@@ -1117,10 +1141,10 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
                         fontSize: '12px',
                         fontWeight: 800,
                         padding: '3px 8px',
-                        borderRadius: '6px',
-                        backgroundColor: '#ECFDF5',
-                        color: '#065F46',
-                        border: '1px solid #A7F3D0',
+                        borderRadius: '8px',
+                        backgroundColor: 'var(--brand-soft)',
+                        color: 'var(--brand-text)',
+                        border: '1px solid var(--brand-border)',
                         whiteSpace: 'nowrap',
                       }}
                     >
@@ -1151,6 +1175,7 @@ export const InternalReviewPage: React.FC<InternalReviewPageProps> = ({
         trackingCode={activeTrackingCode}
         digitalHash={activeDigitalHash}
       />
+      <ToastNotification toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 };

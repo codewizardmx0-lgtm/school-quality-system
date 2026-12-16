@@ -96,6 +96,11 @@ class BatchEImprovementPlansAndArchiveTest extends TestCase
         }
 
         // 2. اختبار المفتاح المركب (plan_id, area_id)
+        $evalFarouq = Evaluation::where('school_id', $evaluator->school_id)->orderBy('evaluation_id', 'desc')->firstOrFail();
+        $evalFarouq->update(['status' => 'InProgress']);
+        \App\Models\EvaluationSubmission::whereHas('report', fn ($q) => $q->where('evaluation_id', $evalFarouq->evaluation_id))
+            ->update(['status' => 'InProgress']);
+
         $planRes = $this->actingAs($evaluator, 'sanctum')
             ->getJson('/api/v1/improvement-plans/current?plan_type=QualityImprovement');
         $planId = $planRes->json('data.planId');

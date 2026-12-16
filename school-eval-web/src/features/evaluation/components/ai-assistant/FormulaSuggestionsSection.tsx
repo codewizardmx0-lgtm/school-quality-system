@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog';
 import {
   Target,
   CheckCircle2,
@@ -6,14 +7,11 @@ import {
   ArrowRight,
   RefreshCw,
   Trash2,
-  Search,
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
   EyeOff,
   RotateCcw,
-  X,
-  Filter,
 } from 'lucide-react';
 import { evaluatorApi } from '../../api/evaluatorApi';
 import type { ImprovementSuggestion, PriorityLevel } from '../../api/evaluationTypes';
@@ -21,6 +19,7 @@ import { AdoptSuggestionModal } from './AdoptSuggestionModal';
 import { getRecommendedPlanType } from '../../utils/planRecommendation';
 import { extractApiErrorMessage } from '../../../../api/apiTypes';
 import { getScoreLevelColor } from '../../../../styles/designTokens';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 
 interface FormulaSuggestionsSectionProps {
   readOnly?: boolean;
@@ -38,21 +37,19 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
   const [customTargetScores, setCustomTargetScores] = useState<Record<number, number>>({});
   const [customPriorities, setCustomPriorities] = useState<Record<number, PriorityLevel>>({});
   
-  // Unified Filters (replaces old scattered cards)
-  const [scorePriorityFilter, setScorePriorityFilter] = useState<'all' | 'score_0' | 'score_1' | 'score_2' | 'score_3'>('all');
-  const [adoptionFilter, setAdoptionFilter] = useState<'all' | 'unadopted' | 'adopted'>('all');
+  // Unified Multi-Select Filters
+  const [selectedScoreLevels, setSelectedScoreLevels] = useState<string[]>([]);
+  const [selectedAdoptions, setSelectedAdoptions] = useState<string[]>([]);
   const [exclusionFilter, setExclusionFilter] = useState<'active' | 'excluded' | 'all'>('active');
-  const [planTypeFilter, setPlanTypeFilter] = useState<'all' | 'QualityImprovement' | 'StaffProfessionalDevelopment' | 'AnnualOperational'>('all');
-  
+  const [selectedPlanTypes, setSelectedPlanTypes] = useState<string[]>([]);
+
   type SortField = 'gap' | 'code' | 'title' | 'standard' | 'score' | 'target' | 'priority' | 'adopted';
   type SortDirection = 'asc' | 'desc';
   const [sortField, setSortField] = useState<SortField>('gap');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
   const [selectedStandards, setSelectedStandards] = useState<string[]>([]);
-  
+
   const [searchTerm, setSearchTerm] = useState<string>('');
-  const [standardFilter, setStandardFilter] = useState<string>('all');
-  const [sortBy, setSortBy] = useState<'gap_desc' | 'gap_asc' | 'code' | 'priority'>('gap_desc');
   const [isLoading, setIsLoading] = useState(true);
   const [selectedSuggestion, setSelectedSuggestion] = useState<ImprovementSuggestion | null>(null);
   const [isAdoptModalOpen, setIsAdoptModalOpen] = useState(false);
@@ -73,9 +70,9 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
       return <ArrowUpDown size={13} color="#94A3B8" />;
     }
     return sortDirection === 'asc' ? (
-      <ArrowUp size={13} color="#059669" />
+      <ArrowUp size={13} color="var(--brand-primary)" />
     ) : (
-      <ArrowDown size={13} color="#059669" />
+      <ArrowDown size={13} color="var(--brand-primary)" />
     );
   };
 
@@ -101,14 +98,16 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
     void Promise.resolve().then(() => fetchSuggestions(targetScore));
   }, [fetchSuggestions, targetScore]);
 
+  const [pendingAction, setPendingAction] = useState<
+    | { type: 'targetScore'; newScore: 1 | 2 | 3 }
+    | { type: 'unadopt'; sugg: ImprovementSuggestion }
+    | { type: 'exclude'; sugg: ImprovementSuggestion }
+    | null
+  >(null);
+
   const handleToggleTargetScore = (newScore: 1 | 2 | 3) => {
     if (newScore === targetScore) return;
-    const confirmed = window.confirm(
-      'تغيير التقدير المستهدف الجماعي سيؤدي إلى إعادة احتساب كافة فجوات المؤشرات وفق المستهدف الجديد. هل تريد الاستمرار؟'
-    );
-    if (!confirmed) return;
-    setCustomTargetScores({});
-    setTargetScore(newScore);
+    setPendingAction({ type: 'targetScore', newScore });
   };
 
   // Dynamic counts for dropdown filters
@@ -122,7 +121,6 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
   const unadoptedCount = suggestions.filter((s) => !s.isAdopted).length;
 
   const excludedCount = suggestions.filter((s) => s.isExcluded).length;
-  const activeCount = suggestions.filter((s) => !s.isExcluded).length;
 
   const standardsList = Array.from(new Set(suggestions.map((s) => s.standardName).filter(Boolean))) as string[];
 
@@ -133,31 +131,27 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
       if (exclusionFilter === 'excluded') return Boolean(s.isExcluded);
       return true; // 'all'
     })
-    // 2. Score / Priority Level filter
+    // 2. Score / Priority Level filter (Multi-select)
     .filter((s) => {
-      if (scorePriorityFilter === 'score_0') return s.score === 0;
-      if (scorePriorityFilter === 'score_1') return s.score === 1;
-      if (scorePriorityFilter === 'score_2') return s.score === 2;
-      if (scorePriorityFilter === 'score_3') return s.score === 3;
-      return true;
+      if (selectedScoreLevels.length === 0) return true;
+      return selectedScoreLevels.includes(String(s.score));
     })
-    // 3. Adoption status filter
+    // 3. Adoption status filter (Multi-select)
     .filter((s) => {
-      if (adoptionFilter === 'unadopted') return !s.isAdopted;
-      if (adoptionFilter === 'adopted') return s.isAdopted;
-      return true;
+      if (selectedAdoptions.length === 0) return true;
+      const key = s.isAdopted ? 'adopted' : 'unadopted';
+      return selectedAdoptions.includes(key);
     })
-    // 4. Standard filter (support single & multi-select)
+    // 4. Standard filter (Multi-select)
     .filter((s) => {
-      if (selectedStandards.length > 0 && !selectedStandards.includes(s.standardName || '')) return false;
-      if (standardFilter !== 'all' && s.standardName !== standardFilter) return false;
-      return true;
+      if (selectedStandards.length === 0) return true;
+      return selectedStandards.includes(s.standardName || '');
     })
-    // 5. Recommended Plan Type filter
+    // 5. Recommended Plan Type filter (Multi-select)
     .filter((s) => {
-      if (planTypeFilter === 'all') return true;
+      if (selectedPlanTypes.length === 0) return true;
       const rec = getRecommendedPlanType(s);
-      return rec.type === planTypeFilter;
+      return selectedPlanTypes.includes(rec.type);
     })
     // 6. Search query
     .filter((s) => {
@@ -237,42 +231,33 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
       return compareCodesNumeric(a.indicatorCode, b.indicatorCode);
     });
 
-  const hasActiveFilters = Boolean(
-    searchTerm.trim() ||
-    scorePriorityFilter !== 'all' ||
-    adoptionFilter !== 'all' ||
-    exclusionFilter !== 'active' ||
-    standardFilter !== 'all' ||
-    selectedStandards.length > 0 ||
-    planTypeFilter !== 'all'
-  );
-
   const clearAllFilters = () => {
     setSearchTerm('');
-    setScorePriorityFilter('all');
-    setAdoptionFilter('all');
+    setSelectedScoreLevels([]);
+    setSelectedAdoptions([]);
     setExclusionFilter('active');
-    setStandardFilter('all');
     setSelectedStandards([]);
-    setPlanTypeFilter('all');
-    setSortBy('gap_desc');
+    setSelectedPlanTypes([]);
     setSortField('gap');
     setSortDirection('desc');
   };
 
-  const handleUnadopt = async (sugg: ImprovementSuggestion) => {
+  const handleUnadopt = (sugg: ImprovementSuggestion) => {
     if (readOnly) return;
     if (!sugg.adoptedAreaId) {
       onToast('error', 'تعذر تحديد معرف إجراء التحسين المتبنى.');
       return;
     }
-    if (!window.confirm(`هل أنت متأكد من إلغاء تبني مؤشر «${sugg.indicatorName}» وحذفه من إجراءات التحسين؟`)) {
-      return;
-    }
+    setPendingAction({ type: 'unadopt', sugg });
+  };
+
+  const executeUnadopt = async (sugg: ImprovementSuggestion) => {
+    if (!sugg.adoptedAreaId) return;
     setIsUnadopting(sugg.resultId);
     try {
       await evaluatorApi.deleteImprovementArea(sugg.adoptedAreaId);
       onToast('success', 'تم إلغاء تبني المقترح وحذفه من إجراءات التحسين بنجاح.');
+      setPendingAction(null);
       await fetchSuggestions(targetScore);
     } catch (err: unknown) {
       onToast('error', extractApiErrorMessage(err, 'تعذر إلغاء تبني إجراء التحسين.'));
@@ -295,19 +280,21 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
     setIsAdoptModalOpen(true);
   };
 
-  const handleExclude = async (sugg: ImprovementSuggestion) => {
+  const handleExclude = (sugg: ImprovementSuggestion) => {
     if (readOnly) return;
     if (sugg.isAdopted) {
       onToast('error', 'لا يمكن استبعاد مقترح تم تبنيه كإجراء تحسين مسبقاً.');
       return;
     }
-    if (!window.confirm(`هل أنت متأكد من استبعاد مقترح المؤشر «${sugg.indicatorName}» من خطة العمل الحالية؟`)) {
-      return;
-    }
+    setPendingAction({ type: 'exclude', sugg });
+  };
+
+  const executeExclude = async (sugg: ImprovementSuggestion) => {
     setIsExcluding(sugg.resultId);
     try {
       await evaluatorApi.excludeSuggestion(sugg.resultId);
       onToast('success', 'تم استبعاد المقترح من قائمة العمل بنجاح.');
+      setPendingAction(null);
       await fetchSuggestions(targetScore);
     } catch (err: unknown) {
       onToast('error', extractApiErrorMessage(err, 'تعذر استبعاد المقترح.'));
@@ -332,46 +319,13 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', direction: 'rtl' }}>
-      {/* Workflow Guidance Banner */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          backgroundColor: '#f8fafc',
-          borderRadius: '10px',
-          padding: '12px 20px',
-          border: '1px solid #e2e8f0',
-          fontSize: '12.5px',
-          fontWeight: 700,
-          color: '#475569',
-          flexWrap: 'wrap',
-          gap: '8px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', borderRadius: '50%', backgroundColor: '#dbeafe', color: '#1d4ed8', fontSize: '11px' }}>1</span>
-          <span style={{ color: '#1e293b' }}>رصد الفجوة المعيارية</span>
-        </div>
-        <span style={{ color: '#94a3b8' }}>←</span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', borderRadius: '50%', backgroundColor: '#fef3c7', color: '#b45309', fontSize: '11px' }}>2</span>
-          <span style={{ color: '#1e293b' }}>تبني المؤشر كإجراء تحسين</span>
-        </div>
-        <span style={{ color: '#94a3b8' }}>←</span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', borderRadius: '50%', backgroundColor: '#dcfce7', color: '#15803d', fontSize: '11px' }}>3</span>
-          <span style={{ color: '#1e293b' }}>صياغة الأهداف والإجراءات التنفيذية</span>
-        </div>
-      </div>
-
       {/* Description & Navigation Header */}
       <div
         style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--surface-card)',
           borderRadius: '12px',
           padding: '18px 24px',
-          border: '1px solid #e2e8f0',
+          border: '1px solid var(--surface-border)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -380,11 +334,11 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
         }}
       >
         <div>
-          <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#1e293b' }}>
-            اقتراحات إجراءات التحسين وتبني المبادرات (FR-SCH-16)
+          <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)' }}>
+            السجل الرياضي الشامل للمؤشرات دون المستوى المستهدف (FR-SCH-16)
           </h3>
-          <p style={{ margin: '4px 0 0 0', fontSize: '12.5px', color: '#64748b' }}>
-            يقوم النظام بحساب الفجوة تلقائيًا للمؤشرات المرصودة بتقدير أقل من المستهدف (المستهدف العام = {targetScore}) ويتيح التحكم المباشر بالأولوية والتقدير المستهدف واستبعاد المقترحات غير المرغوبة.
+          <p style={{ margin: '4px 0 0 0', fontSize: '12.5px', color: 'var(--text-muted)', lineHeight: 1.55 }}>
+            جدول حسابي حتمي (بدون ذكاء اصطناعي) يعرض كافة المؤشرات المرصودة بدرجة أقل من المستهدف العام ({targetScore}) — بما فيها الدرجة 2 نحو التميز — لتعديل المستهدف الجماعي والأولوية أو التبني/الاستبعاد السريع.
           </p>
         </div>
 
@@ -393,10 +347,10 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
           <div
             style={{
               display: 'inline-flex',
-              backgroundColor: '#F1F5F9',
+              backgroundColor: 'var(--surface-subtle)',
               borderRadius: '8px',
               padding: '3px',
-              border: '1px solid #E2E8F0',
+              border: '1px solid var(--surface-border)',
             }}
           >
             <button
@@ -404,13 +358,13 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
               onClick={() => handleToggleTargetScore(3)}
               style={{
                 padding: '5px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 border: 'none',
                 fontSize: '12px',
                 fontWeight: 700,
                 cursor: 'pointer',
-                backgroundColor: targetScore === 3 ? '#FFFFFF' : 'transparent',
-                color: targetScore === 3 ? '#059669' : '#64748B',
+                backgroundColor: targetScore === 3 ? 'var(--surface-card)' : 'transparent',
+                color: targetScore === 3 ? 'var(--sem-success-icon)' : 'var(--text-muted)',
                 boxShadow: targetScore === 3 ? '0 1px 2px rgba(0,0,0,0.08)' : 'none',
               }}
             >
@@ -421,13 +375,13 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
               onClick={() => handleToggleTargetScore(2)}
               style={{
                 padding: '5px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 border: 'none',
                 fontSize: '12px',
                 fontWeight: 700,
                 cursor: 'pointer',
-                backgroundColor: targetScore === 2 ? '#FFFFFF' : 'transparent',
-                color: targetScore === 2 ? '#B45309' : '#64748B',
+                backgroundColor: targetScore === 2 ? 'var(--surface-card)' : 'transparent',
+                color: targetScore === 2 ? 'var(--sem-warning-icon)' : 'var(--text-muted)',
                 boxShadow: targetScore === 2 ? '0 1px 2px rgba(0,0,0,0.08)' : 'none',
               }}
             >
@@ -438,13 +392,13 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
               onClick={() => handleToggleTargetScore(1)}
               style={{
                 padding: '5px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 border: 'none',
                 fontSize: '12px',
                 fontWeight: 700,
                 cursor: 'pointer',
-                backgroundColor: targetScore === 1 ? '#FFFFFF' : 'transparent',
-                color: targetScore === 1 ? '#DC2626' : '#64748B',
+                backgroundColor: targetScore === 1 ? 'var(--surface-card)' : 'transparent',
+                color: targetScore === 1 ? 'var(--sem-danger-icon)' : 'var(--text-muted)',
                 boxShadow: targetScore === 1 ? '0 1px 2px rgba(0,0,0,0.08)' : 'none',
               }}
             >
@@ -461,9 +415,9 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
               gap: '6px',
               padding: '7px 14px',
               borderRadius: '8px',
-              border: '1px solid #cbd5e1',
-              backgroundColor: '#ffffff',
-              color: '#475569',
+              border: '1px solid var(--surface-border-strong)',
+              backgroundColor: 'var(--surface-card)',
+              color: 'var(--text-secondary)',
               fontSize: '12.5px',
               fontWeight: 600,
               cursor: 'pointer',
@@ -483,7 +437,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                 padding: '7px 16px',
                 borderRadius: '8px',
                 border: 'none',
-                backgroundColor: '#059669',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#ffffff',
                 fontSize: '12.5px',
                 fontWeight: 700,
@@ -497,422 +451,86 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
         </div>
       </div>
 
-      {/* Unified Search, Filter & Sort Controls (Replaces old scattered boxes) */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '12px',
-          backgroundColor: '#FFFFFF',
-          borderRadius: '12px',
-          padding: '14px 18px',
-          border: '1px solid #E2E8F0',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
+      {/* Unified Search, Filter & Sort Controls */}
+      <UnifiedFilterSortBar
+        searchValue={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="ابحث برمز المؤشر أو اسمه أو المعيار..."
+        totalResultsCount={filteredSuggestions.length}
+        onResetAll={clearAllFilters}
+        filterSections={[
+          {
+            id: 'score',
+            label: 'مستوى الدرجة',
+            mode: 'multi',
+            selectedValues: selectedScoreLevels,
+            onChange: setSelectedScoreLevels,
+            options: [
+              { value: '0', label: 'أولوية حرجة — درجة 0', count: count0 },
+              { value: '1', label: 'أولوية عالية — درجة 1', count: count1 },
+              { value: '2', label: 'أولوية متوسطة — درجة 2', count: count2 },
+              { value: '3', label: 'فجوات التميز — درجة 3', count: count3 },
+            ],
+          },
+          {
+            id: 'adoption',
+            label: 'حالة التبني',
+            mode: 'multi',
+            selectedValues: selectedAdoptions,
+            onChange: setSelectedAdoptions,
+            options: [
+              { value: 'unadopted', label: 'لم يتم تبنيها بعد', count: unadoptedCount },
+              { value: 'adopted', label: 'تم تبنيها مسبقاً', count: adoptedCount },
+            ],
+          },
+          {
+            id: 'exclusion',
+            label: 'حالة الاستبعاد',
+            mode: 'single',
+            selectedValues: exclusionFilter === 'active' ? [] : [exclusionFilter],
+            onChange: (vals) => setExclusionFilter((vals[0] as 'active' | 'excluded' | 'all') || 'active'),
+            options: [
+              { value: 'excluded', label: 'المستبعدة فقط', count: excludedCount },
+              { value: 'all', label: 'عرض الكل مع المستبعدة', count: totalCount },
+            ],
+          },
+          {
+            id: 'standard',
+            label: 'المعيار الرئيسي',
+            mode: 'multi',
+            searchable: true,
+            selectedValues: selectedStandards,
+            onChange: setSelectedStandards,
+            options: standardsList.map((std) => ({ value: std, label: std })),
+          },
+          {
+            id: 'planType',
+            label: 'مسار الخطة الموصى به',
+            mode: 'multi',
+            selectedValues: selectedPlanTypes,
+            onChange: setSelectedPlanTypes,
+            options: [
+              { value: 'QualityImprovement', label: 'خطة تحسين الجودة المدرسية' },
+              { value: 'StaffProfessionalDevelopment', label: 'خطة التطوير المهني للكوادر' },
+              { value: 'AnnualOperational', label: 'الخطة التشغيلية السنوية' },
+            ],
+          },
+        ]}
+        sortKey={sortField}
+        sortDirection={sortDirection}
+        onSortChange={(key, dir) => {
+          setSortField(key as SortField);
+          setSortDirection(dir);
         }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: '300px', flexWrap: 'wrap' }}>
-          {/* Search box */}
-          <div style={{ position: 'relative', flex: 1, minWidth: '200px', maxWidth: '300px' }}>
-            <Search size={15} color="#94A3B8" style={{ position: 'absolute', right: '12px', top: '10px' }} />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="ابحث برمز المؤشر أو اسمه أو المعيار..."
-              style={{
-                width: '100%',
-                padding: '8px 36px 8px 12px',
-                borderRadius: '8px',
-                border: '1px solid #CBD5E1',
-                fontSize: '12.5px',
-                outline: 'none',
-                boxSizing: 'border-box',
-              }}
-            />
-          </div>
-
-          {/* Unified Filter 1: Score & Priority Breakdown */}
-          <select
-            value={scorePriorityFilter}
-            onChange={(e) => setScorePriorityFilter(e.target.value as 'all' | 'score_0' | 'score_1' | 'score_2' | 'score_3')}
-            style={{
-              padding: '8px 12px',
-              borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              fontSize: '12.5px',
-              fontWeight: 600,
-              backgroundColor: '#FFFFFF',
-              color: '#1E293B',
-              cursor: 'pointer',
-              outline: 'none',
-            }}
-          >
-            <option value="all">كافة مستويات الفجوة ({totalCount})</option>
-            <option value="score_0">أولوية حرجة — درجة 0 ({count0})</option>
-            <option value="score_1">أولوية عالية — درجة 1 ({count1})</option>
-            <option value="score_2">أولوية متوسطة — درجة 2 ({count2})</option>
-            <option value="score_3">فجوات التميز — درجة 3 ({count3})</option>
-          </select>
-
-          {/* Unified Filter 2: Adoption Status */}
-          <select
-            value={adoptionFilter}
-            onChange={(e) => setAdoptionFilter(e.target.value as 'all' | 'unadopted' | 'adopted')}
-            style={{
-              padding: '8px 12px',
-              borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              fontSize: '12.5px',
-              fontWeight: 600,
-              backgroundColor: '#FFFFFF',
-              color: '#1E293B',
-              cursor: 'pointer',
-              outline: 'none',
-            }}
-          >
-            <option value="all">حالة التبني: الكل</option>
-            <option value="unadopted">لم يتم تبنيها بعد ({unadoptedCount})</option>
-            <option value="adopted">تم تبنيها مسبقاً ({adoptedCount})</option>
-          </select>
-
-          {/* Unified Filter 3: Exclusion Filter */}
-          <select
-            value={exclusionFilter}
-            onChange={(e) => setExclusionFilter(e.target.value as 'active' | 'excluded' | 'all')}
-            style={{
-              padding: '8px 12px',
-              borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              fontSize: '12.5px',
-              fontWeight: 600,
-              backgroundColor: '#FFFFFF',
-              color: exclusionFilter === 'excluded' ? '#DC2626' : '#1E293B',
-              cursor: 'pointer',
-              outline: 'none',
-            }}
-          >
-            <option value="active">غير المستبعدة ({activeCount})</option>
-            <option value="excluded">المستبعدة فقط ({excludedCount})</option>
-            <option value="all">عرض الكل ({totalCount})</option>
-          </select>
-
-          {/* Standard Filter */}
-          <select
-            value={standardFilter}
-            onChange={(e) => setStandardFilter(e.target.value)}
-            style={{
-              padding: '8px 12px',
-              borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              fontSize: '12.5px',
-              backgroundColor: '#FFFFFF',
-              color: '#334155',
-              cursor: 'pointer',
-              outline: 'none',
-            }}
-          >
-            <option value="all">كافة المعايير الرئيسية</option>
-            {standardsList.map((std) => (
-              <option key={std} value={std}>
-                {std}
-              </option>
-            ))}
-          </select>
-
-          {/* Recommended Plan Type Filter */}
-          <select
-            value={planTypeFilter}
-            onChange={(e) =>
-              setPlanTypeFilter(
-                e.target.value as 'all' | 'QualityImprovement' | 'StaffProfessionalDevelopment' | 'AnnualOperational'
-              )
-            }
-            style={{
-              padding: '8px 12px',
-              borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              fontSize: '12.5px',
-              backgroundColor: '#FFFFFF',
-              color: '#334155',
-              cursor: 'pointer',
-              outline: 'none',
-              fontWeight: planTypeFilter !== 'all' ? 700 : 500,
-            }}
-          >
-            <option value="all">كافة مسارات الخطط الموصى بها</option>
-            <option value="QualityImprovement">خطة تحسين الجودة المدرسية</option>
-            <option value="StaffProfessionalDevelopment">خطة التطوير المهني للكوادر</option>
-            <option value="AnnualOperational">الخطة التشغيلية السنوية</option>
-          </select>
-        </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <ArrowUpDown size={15} color="#64748B" />
-            <span style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>ترتيب حسب:</span>
-            <select
-              value={sortBy}
-              onChange={(e) => {
-                const val = e.target.value as 'gap_desc' | 'gap_asc' | 'code' | 'priority';
-                setSortBy(val);
-                if (val === 'gap_desc') {
-                  setSortField('gap');
-                  setSortDirection('desc');
-                } else if (val === 'gap_asc') {
-                  setSortField('gap');
-                  setSortDirection('asc');
-                } else if (val === 'code') {
-                  setSortField('code');
-                  setSortDirection('asc');
-                } else if (val === 'priority') {
-                  setSortField('priority');
-                  setSortDirection('desc');
-                }
-              }}
-              style={{
-                padding: '8px 12px',
-                borderRadius: '8px',
-                border: '1px solid #CBD5E1',
-                fontSize: '12.5px',
-                backgroundColor: '#FFFFFF',
-                color: '#334155',
-                cursor: 'pointer',
-                outline: 'none',
-              }}
-            >
-              <option value="gap_desc">حجم الفجوة (من الأكبر للأصغر)</option>
-              <option value="gap_asc">حجم الفجوة (من الأصغر للأكبر)</option>
-              <option value="code">رمز المؤشر</option>
-              <option value="priority">الأولوية المحددة</option>
-            </select>
-
-            {/* زر إعادة ضبط الفلاتر */}
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={clearAllFilters}
-                style={{
-                  padding: '7px 12px',
-                  borderRadius: '8px',
-                  backgroundColor: '#FEF2F2',
-                  border: '1px solid #FECACA',
-                  color: '#DC2626',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  transition: 'all 0.15s ease',
-                }}
-                title="إعادة ضبط كافة الفلاتر والبحث"
-              >
-                <RotateCcw size={13} />
-                <span>إعادة ضبط الفلاتر</span>
-              </button>
-            )}
-          </div>
-      </div>
-
-      {/* Active Filter Chips Bar */}
-      {hasActiveFilters && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            flexWrap: 'wrap',
-            padding: '10px 14px',
-            backgroundColor: '#F8FAFC',
-            borderRadius: '10px',
-            border: '1px solid #E2E8F0',
-            marginBottom: '14px',
-          }}
-        >
-          <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748B', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <Filter size={12} />
-            الفلاتر النشطة:
-          </span>
-
-          {searchTerm.trim() && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '6px',
-                backgroundColor: '#EFF6FF',
-                border: '1px solid #BFDBFE',
-                color: '#1E40AF',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>البحث: &quot;{searchTerm}&quot;</span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => setSearchTerm('')} />
-            </span>
-          )}
-
-          {scorePriorityFilter !== 'all' && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '6px',
-                backgroundColor: '#FFFBEB',
-                border: '1px solid #FDE68A',
-                color: '#92400E',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>
-                {scorePriorityFilter === 'score_0'
-                  ? 'الدرجة: 0 (حرجة)'
-                  : scorePriorityFilter === 'score_1'
-                  ? 'الدرجة: 1 (عالية)'
-                  : scorePriorityFilter === 'score_2'
-                  ? 'الدرجة: 2 (متوسطة)'
-                  : 'الدرجة: 3 (تميز)'}
-              </span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => setScorePriorityFilter('all')} />
-            </span>
-          )}
-
-          {adoptionFilter !== 'all' && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '6px',
-                backgroundColor: '#ECFDF5',
-                border: '1px solid #A7F3D0',
-                color: '#065F46',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>{adoptionFilter === 'unadopted' ? 'لم يتم تبنيها بعد' : 'تم تبنيها مسبقاً'}</span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => setAdoptionFilter('all')} />
-            </span>
-          )}
-
-          {exclusionFilter !== 'active' && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '6px',
-                backgroundColor: '#FEF2F2',
-                border: '1px solid #FECACA',
-                color: '#991B1B',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>{exclusionFilter === 'excluded' ? 'المستبعدة فقط' : 'عرض الكل مع المستبعدة'}</span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => setExclusionFilter('active')} />
-            </span>
-          )}
-
-          {standardFilter !== 'all' && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '6px',
-                backgroundColor: '#F1F5F9',
-                border: '1px solid #CBD5E1',
-                color: '#334155',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>معيار: {standardFilter}</span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => setStandardFilter('all')} />
-            </span>
-          )}
-
-          {selectedStandards.map((std) => (
-            <span
-              key={std}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '6px',
-                backgroundColor: '#F1F5F9',
-                border: '1px solid #CBD5E1',
-                color: '#334155',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>معيار: {std}</span>
-              <X
-                size={12}
-                style={{ cursor: 'pointer' }}
-                onClick={() => setSelectedStandards((prev) => prev.filter((s) => s !== std))}
-              />
-            </span>
-          ))}
-
-          {planTypeFilter !== 'all' && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '6px',
-                backgroundColor: '#F5F3FF',
-                border: '1px solid #DDD6FE',
-                color: '#6D28D9',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>
-                مسار: {planTypeFilter === 'QualityImprovement' ? 'تحسين الجودة' : planTypeFilter === 'StaffProfessionalDevelopment' ? 'تطوير الكوادر' : 'تشغيلية سنوية'}
-              </span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => setPlanTypeFilter('all')} />
-            </span>
-          )}
-
-          <button
-            type="button"
-            onClick={clearAllFilters}
-            style={{
-              padding: '3px 8px',
-              borderRadius: '6px',
-              backgroundColor: '#FEF2F2',
-              border: '1px solid #FECACA',
-              color: '#DC2626',
-              fontSize: '11px',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-              marginRight: 'auto',
-            }}
-          >
-            <RotateCcw size={11} />
-            <span>مسح كافة الفلاتر</span>
-          </button>
-        </div>
-      )}
+        sortOptions={[
+          { key: 'gap', label: 'حجم الفجوة', defaultDirection: 'desc' },
+          { key: 'priority', label: 'الأولوية المحددة', defaultDirection: 'desc' },
+          { key: 'score', label: 'الدرجة الحالية', defaultDirection: 'asc' },
+          { key: 'code', label: 'رمز المؤشر', defaultDirection: 'asc' },
+          { key: 'standard', label: 'المعيار الرئيسي', defaultDirection: 'asc' },
+          { key: 'adopted', label: 'حالة التبني', defaultDirection: 'desc' },
+        ]}
+      />
 
       {/* Suggestions Table */}
       <div
@@ -1037,19 +655,19 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                     <tr
                       key={sugg.resultId}
                       style={{
-                        borderBottom: '1px solid #f1f5f9',
-                        backgroundColor: sugg.isExcluded ? '#FEF2F2' : sugg.isAdopted ? '#fcfdfd' : '#ffffff',
-                        opacity: sugg.isExcluded ? 0.75 : 1,
+                        borderBottom: '1px solid var(--surface-border)',
+                        backgroundColor: sugg.isExcluded ? 'var(--sem-danger-bg)' : sugg.isAdopted ? 'var(--surface-subtle)' : 'var(--surface-card)',
+                        opacity: sugg.isExcluded ? 0.78 : 1,
                       }}
                     >
-                      <td style={{ padding: '12px 14px', color: '#475569', fontSize: '12.5px', fontWeight: 700 }}>
+                      <td style={{ padding: '12px 14px', color: 'var(--text-secondary)', fontSize: '12.5px', fontWeight: 700 }}>
                         {sugg.standardName || 'المعايير الوطنية'}
                       </td>
-                      <td style={{ padding: '12px 14px', fontWeight: 700, color: '#2563eb' }}>
+                      <td style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--brand-primary)' }}>
                         {sugg.indicatorCode}
                       </td>
                       <td style={{ padding: '12px 14px' }}>
-                        <div style={{ fontWeight: 600, color: '#1e293b' }}>
+                        <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
                           {sugg.indicatorName}
                           {sugg.isExcluded && (
                             <span
@@ -1057,8 +675,9 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                                 marginRight: '8px',
                                 padding: '1px 6px',
                                 borderRadius: '4px',
-                                backgroundColor: '#FEE2E2',
-                                color: '#991B1B',
+                                backgroundColor: 'var(--sem-danger-bg)',
+                                color: 'var(--sem-danger-text)',
+                                border: '1px solid var(--sem-danger-border)',
                                 fontSize: '10.5px',
                                 fontWeight: 700,
                               }}
@@ -1067,7 +686,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                             </span>
                           )}
                         </div>
-                        <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
                           الإجراء المقترح: {sugg.suggestedName}
                         </div>
                       </td>
@@ -1080,7 +699,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                                 display: 'inline-block',
                                 minWidth: '30px',
                                 padding: '2px 8px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 backgroundColor: scoreTheme.bg,
                                 color: scoreTheme.primary,
                                 border: `1px solid ${scoreTheme.border}`,
@@ -1113,12 +732,12 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                           }}
                           style={{
                             padding: '4px 6px',
-                            borderRadius: '6px',
-                            border: '1px solid #cbd5e1',
+                            borderRadius: '8px',
+                            border: '1px solid var(--surface-border-strong)',
                             fontSize: '11.5px',
                             fontWeight: 700,
-                            backgroundColor: '#ffffff',
-                            color: '#16a34a',
+                            backgroundColor: 'var(--surface-card)',
+                            color: 'var(--sem-success-icon)',
                             cursor: readOnly ? 'default' : 'pointer',
                           }}
                         >
@@ -1151,27 +770,27 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                           }}
                           style={{
                             padding: '4px 8px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             fontSize: '11.5px',
                             fontWeight: 700,
                             backgroundColor:
                               effectivePriority === 'High'
-                                ? '#fef2f2'
+                                ? 'var(--sem-danger-bg)'
                                 : effectivePriority === 'Medium'
-                                ? '#fffbeb'
-                                : '#f0fdf4',
+                                ? 'var(--sem-warning-bg)'
+                                : 'var(--sem-success-bg)',
                             color:
                               effectivePriority === 'High'
-                                ? '#dc2626'
+                                ? 'var(--sem-danger-text)'
                                 : effectivePriority === 'Medium'
-                                ? '#d97706'
-                                : '#15803d',
+                                ? 'var(--sem-warning-text)'
+                                : 'var(--sem-success-text)',
                             border: `1px solid ${
                               effectivePriority === 'High'
-                                ? '#fecaca'
+                                ? 'var(--sem-danger-border)'
                                 : effectivePriority === 'Medium'
-                                ? '#fde68a'
-                                : '#bbf7d0'
+                                ? 'var(--sem-warning-border)'
+                                : 'var(--sem-success-border)'
                             }`,
                             cursor: readOnly ? 'default' : 'pointer',
                             outline: 'none',
@@ -1192,7 +811,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '4px',
-                                color: '#059669',
+                                color: 'var(--brand-primary)',
                                 fontSize: '12px',
                                 fontWeight: 800,
                               }}
@@ -1213,7 +832,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                               style={{
                                 fontSize: '11px',
                                 padding: '3px 8px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 backgroundColor: '#F0FDF4',
                                 border: '1px solid #BBF7D0',
                                 color: '#15803D',
@@ -1278,7 +897,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                               style={{
                                 fontSize: '11px',
                                 padding: '3px 8px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 backgroundColor: '#FFFBEB',
                                 border: '1px solid #FDE68A',
                                 color: '#B45309',
@@ -1331,8 +950,8 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                                 onClick={() => handleOpenAdopt(sugg)}
                                 style={{
                                   padding: '5px 10px',
-                                  borderRadius: '6px',
-                                  backgroundColor: sugg.isPreviouslyAdopted ? '#2563EB' : '#059669',
+                                  borderRadius: '8px',
+                                  backgroundColor: sugg.isPreviouslyAdopted ? 'var(--brand-primary)' : 'var(--brand-primary)',
                                   color: '#ffffff',
                                   border: 'none',
                                   fontSize: '11.5px',
@@ -1342,8 +961,8 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                                   alignItems: 'center',
                                   gap: '4px',
                                   boxShadow: sugg.isPreviouslyAdopted
-                                    ? '0 1px 2px rgba(37,99,235,0.2)'
-                                    : '0 1px 2px rgba(5,150,105,0.2)',
+                                    ? 'var(--brand-glow)'
+                                    : 'var(--brand-glow)',
                                 }}
                                 title={
                                   sugg.isPreviouslyAdopted
@@ -1362,10 +981,10 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                                   onClick={() => handleExclude(sugg)}
                                   style={{
                                     padding: '5px 8px',
-                                    borderRadius: '6px',
-                                    backgroundColor: '#FFFFFF',
-                                    color: '#64748B',
-                                    border: '1px solid #CBD5E1',
+                                    borderRadius: '8px',
+                                    backgroundColor: 'var(--surface-card)',
+                                    color: 'var(--text-secondary)',
+                                    border: '1px solid var(--surface-border-strong)',
                                     fontSize: '11px',
                                     fontWeight: 600,
                                     cursor: isBusy ? 'not-allowed' : 'pointer',
@@ -1385,10 +1004,10 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                                   onClick={() => handleRestore(sugg)}
                                   style={{
                                     padding: '5px 8px',
-                                    borderRadius: '6px',
-                                    backgroundColor: '#EFF6FF',
-                                    color: '#1D4ED8',
-                                    border: '1px solid #BFDBFE',
+                                    borderRadius: '8px',
+                                    backgroundColor: 'var(--brand-soft)',
+                                    color: 'var(--brand-primary-hover)',
+                                    border: '1px solid var(--brand-border)',
                                     fontSize: '11px',
                                     fontWeight: 700,
                                     cursor: isBusy ? 'not-allowed' : 'pointer',
@@ -1398,7 +1017,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                                   }}
                                   title="استعادة هذا المقترح وإعادته للمقترحات النشطة"
                                 >
-                                  <RotateCcw size={12} color="#2563EB" />
+                                  <RotateCcw size={12} color="var(--brand-primary)" />
                                   <span>استعادة</span>
                                 </button>
                               )}
@@ -1410,7 +1029,7 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                               onClick={() => handleUnadopt(sugg)}
                               style={{
                                 padding: '5px 10px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 backgroundColor: '#FEF2F2',
                                 color: '#DC2626',
                                 border: '1px solid #FECACA',
@@ -1430,8 +1049,8 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
                             <span
                               style={{
                                 fontSize: '11px',
-                                color: sugg.isAdopted ? '#059669' : '#64748B',
-                                backgroundColor: sugg.isAdopted ? '#ECFDF5' : '#F1F5F9',
+                                color: sugg.isAdopted ? 'var(--brand-primary)' : '#64748B',
+                                backgroundColor: sugg.isAdopted ? 'var(--brand-soft)' : '#F1F5F9',
                                 padding: '2px 8px',
                                 borderRadius: '4px',
                                 fontWeight: 600,
@@ -1463,6 +1082,41 @@ export const FormulaSuggestionsSection: React.FC<FormulaSuggestionsSectionProps>
         onSuccess={(msg) => {
           onToast('success', msg);
           fetchSuggestions();
+        }}
+      />
+      <ConfirmationDialog
+        isOpen={pendingAction !== null}
+        title={
+          pendingAction?.type === 'targetScore'
+            ? 'تغيير التقدير المستهدف الجماعي'
+            : pendingAction?.type === 'unadopt'
+            ? 'إلغاء تبني المقترح'
+            : 'استبعاد مقترح المؤشر'
+        }
+        message={
+          pendingAction?.type === 'targetScore'
+            ? 'تغيير التقدير المستهدف الجماعي سيؤدي إلى إعادة احتساب كافة فجوات المؤشرات وفق المستهدف الجديد. هل تريد الاستمرار؟'
+            : pendingAction?.type === 'unadopt'
+            ? `هل أنت متأكد من إلغاء تبني مؤشر «${pendingAction.sugg.indicatorName}» وحذفه من إجراءات التحسين؟`
+            : pendingAction?.type === 'exclude'
+            ? `هل أنت متأكد من استبعاد مقترح المؤشر «${pendingAction.sugg.indicatorName}» من خطة العمل الحالية؟`
+            : ''
+        }
+        confirmLabel={pendingAction?.type === 'targetScore' ? 'تأكيد التغيير' : 'تأكيد'}
+        variant={pendingAction?.type === 'unadopt' ? 'danger' : 'warning'}
+        isLoading={Boolean(isUnadopting || isExcluding)}
+        onCancel={() => setPendingAction(null)}
+        onConfirm={async () => {
+          if (!pendingAction) return;
+          if (pendingAction.type === 'targetScore') {
+            setCustomTargetScores({});
+            setTargetScore(pendingAction.newScore);
+            setPendingAction(null);
+          } else if (pendingAction.type === 'unadopt') {
+            await executeUnadopt(pendingAction.sugg);
+          } else if (pendingAction.type === 'exclude') {
+            await executeExclude(pendingAction.sugg);
+          }
         }}
       />
     </div>

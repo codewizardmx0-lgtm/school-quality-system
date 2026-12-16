@@ -22,10 +22,12 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { useStandardsVersions } from '../../hooks/useStandardsVersions';
+import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog';
 import { StandardsTreeBuilderPage } from '../tree-builder/StandardsTreeBuilderPage';
 import { StandardsWeightsRubricsPage } from '../weights-rubrics/StandardsWeightsRubricsPage';
 import { VersionAuditLockPage } from '../audit-lock/VersionAuditLockPage';
 import { CreateDraftModal } from '../versions/CreateDraftModal';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 
 export type WorkspaceTabKey = 'tree' | 'weights' | 'audit-lock';
 
@@ -74,37 +76,30 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
   const isDraft = currentStatus === 'draft';
   const isArchived = currentStatus === 'archived' || (!isActive && !isApproved && !isDraft);
 
-  const handleSelectVersionSafe = (versionId: number) => {
+  const [pendingUnsavedAction, setPendingUnsavedAction] = useState<(() => void) | null>(null);
+
+  const runWithDirtyCheck = (action: () => void) => {
     if (isWeightsDirty) {
-      const proceed = window.confirm(
-        'تنبيه: لديك تعديلات غير محفوظة في أوزان المعايير والمؤشرات.\nهل تريد المتابعة دون حفظ؟\n\n(موافق = المتابعة دون حفظ، إلغاء = البقاء لحفظ التعديلات)'
-      );
-      if (!proceed) return;
-      setIsWeightsDirty(false);
+      setPendingUnsavedAction(() => action);
+      return;
     }
-    setSelectedVersionId(versionId);
+    action();
+  };
+
+  const handleSelectVersionSafe = (versionId: number) => {
+    runWithDirtyCheck(() => setSelectedVersionId(versionId));
   };
 
   const handleTabSwitch = (newTab: WorkspaceTabKey) => {
-    if (activeTab === 'weights' && isWeightsDirty && newTab !== 'weights') {
-      const proceed = window.confirm(
-        'تنبيه: لديك تعديلات غير محفوظة في أوزان المعايير والمؤشرات.\nهل تريد المتابعة دون حفظ؟\n\n(موافق = المتابعة دون حفظ، إلغاء = البقاء لحفظ التعديلات)'
-      );
-      if (!proceed) return;
-      setIsWeightsDirty(false);
+    if (activeTab === 'weights' && newTab !== 'weights') {
+      runWithDirtyCheck(() => setActiveTab(newTab));
+      return;
     }
     setActiveTab(newTab);
   };
 
   const handleNavigateToVersionsSafe = () => {
-    if (isWeightsDirty) {
-      const proceed = window.confirm(
-        'تنبيه: لديك تعديلات غير محفوظة في أوزان المعايير والمؤشرات.\nهل تريد المتابعة دون حفظ؟\n\n(موافق = المتابعة دون حفظ، إلغاء = البقاء لحفظ التعديلات)'
-      );
-      if (!proceed) return;
-      setIsWeightsDirty(false);
-    }
-    onNavigateToVersions();
+    runWithDirtyCheck(() => onNavigateToVersions());
   };
 
   const handleCreateDraftSuccess = async (payload: Parameters<typeof createDraft>[0]) => {
@@ -118,7 +113,7 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
   };
 
   return (
-    <div className="w-full max-w-[1360px] mx-auto space-y-6 text-right">
+    <div className="w-full space-y-5 text-right">
       {/* 1. Master Workspace Top Bar (Version Selector + Create CTA + Quick Switch) */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Left: Breadcrumbs & Version Selector */}
@@ -128,13 +123,13 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
               <button
                 type="button"
                 onClick={handleNavigateToVersionsSafe}
-                className="hover:text-amber-700 transition-colors flex items-center gap-1 cursor-pointer"
+                className="hover:text-[var(--brand-primary)] transition-colors flex items-center gap-1 cursor-pointer"
               >
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>سجل وثائق المعايير</span>
               </button>
               <span>/</span>
-              <span className="text-amber-800 font-bold">بيئة عمل الإصدار الموحدة</span>
+              <span className="text-[var(--brand-text)] font-bold">بيئة عمل الإصدار الموحدة</span>
             </div>
 
             <div className="flex items-center gap-3 flex-wrap">
@@ -148,18 +143,18 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
                   value={currentVersion?.versionId || ''}
                   onChange={(e) => handleSelectVersionSafe(Number(e.target.value))}
                   disabled={isVersionsLoading || versions.length === 0}
-                  className="appearance-none bg-amber-50/70 hover:bg-amber-100/70 text-amber-950 font-black text-sm px-4 py-2 pl-9 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer transition-all shadow-sm"
+                  className="appearance-none bg-[var(--brand-soft)] hover:bg-[var(--brand-soft-hover)] text-[var(--brand-text)] font-black text-sm px-4 py-2 pl-9 rounded-xl border border-[var(--brand-border)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] cursor-pointer transition-all shadow-sm"
                 >
                   {versions.map((ver) => {
                     const st = ver.status?.toLowerCase();
                     const label =
                       st === 'active'
-                        ? 'مُقرّ ونافذ حاكم للدورة الجارية'
+                        ? 'نافذ للدورة الجارية'
                         : st === 'approved'
-                        ? 'مُقرّ ومجدول للدورة القادمة'
+                        ? 'مُقرّ للدورة القادمة'
                         : st === 'draft'
-                        ? 'مسودة قيد التطوير'
-                        : 'إصدار سابق مؤرشف';
+                        ? 'مسودة'
+                        : 'مؤرشف';
                     return (
                       <option key={ver.versionId} value={ver.versionId}>
                         الإصدار {ver.versionNo} — {label}
@@ -167,35 +162,28 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
                     );
                   })}
                 </select>
-                <ChevronDown className="w-4 h-4 text-amber-700 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-4 h-4 text-[var(--brand-text)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
-              {/* Status Pill Badge */}
-              {isActive && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>مُقرّ ونافذ حاكم للدورة الجارية (للقراءة فقط)</span>
-                </span>
-              )}
-
-              {isApproved && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
-                  <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
-                  <span>مُقرّ ومجدول للدورة القادمة (للقراءة فقط)</span>
+              {/* Status Pill Badge (Clear non-redundant access state) */}
+              {(isActive || isApproved) && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[var(--brand-soft)] text-[var(--brand-text)] border border-[var(--brand-border)]">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[var(--brand-text)]" />
+                  <span>للقراءة فقط</span>
                 </span>
               )}
 
               {isDraft && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300">
-                  <Edit3 className="w-3.5 h-3.5 text-amber-600" />
-                  <span>مسودة قيد التعديل والتطوير</span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[var(--brand-soft)] text-[var(--brand-text)] border border-[var(--brand-border)]">
+                  <Edit3 className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
+                  <span>قابل للتعديل والتطوير</span>
                 </span>
               )}
 
               {isArchived && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
                   <Archive className="w-3.5 h-3.5" />
-                  <span>نسخة سابقة مؤرشفة</span>
+                  <span>مؤرشف (للقراءة فقط)</span>
                 </span>
               )}
             </div>
@@ -217,7 +205,7 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
           <button
             type="button"
             onClick={() => setIsCreateDraftOpen(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-extrabold text-white bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 rounded-xl shadow-md shadow-amber-600/20 transition-all cursor-pointer transform hover:-translate-y-0.5"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-extrabold text-white bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-hover)] hover:from-[var(--brand-primary)] hover:to-[var(--brand-primary-hover)] rounded-xl shadow-md shadow-amber-600/20 transition-all cursor-pointer transform hover:-translate-y-0.5"
           >
             <PlusCircle className="w-4 h-4" />
             <span>+ إنشاء مسودة إصدار جديد</span>
@@ -225,55 +213,31 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
         </div>
       </div>
 
-      {/* 2. Unified Workspace Navigation Tabs */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-1.5 flex items-center justify-between gap-1 overflow-x-auto text-xs font-bold">
-        <div className="flex items-center gap-1.5 flex-1 min-w-0">
-          {/* Tab 1: Tree Builder */}
-          <button
-            type="button"
-            onClick={() => handleTabSwitch('tree')}
-            className={`flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl transition-all cursor-pointer flex-1 whitespace-nowrap ${
-              activeTab === 'tree'
-                ? 'bg-amber-600 text-white font-black shadow-md shadow-amber-600/25'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
-          >
-            <GitFork className="w-4 h-4" />
-            <span>1. بناء وهيكلة الشجرة (Tree Builder)</span>
-          </button>
-
-          {/* Tab 2: Weights Calibration */}
-          <button
-            type="button"
-            onClick={() => handleTabSwitch('weights')}
-            className={`flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl transition-all cursor-pointer flex-1 whitespace-nowrap ${
-              activeTab === 'weights'
-                ? 'bg-amber-600 text-white font-black shadow-md shadow-amber-600/25'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
-          >
-            <Scale className="w-4 h-4" />
-            <span>2. معايرة وتوزيع الأوزان (Weights Calibration)</span>
-            {isWeightsDirty && (
-              <span className="w-2 h-2 rounded-full bg-amber-300 animate-pulse mr-1" title="تعديلات غير محفوظة" />
-            )}
-          </button>
-
-          {/* Tab 3: Audit & Lock Seal */}
-          <button
-            type="button"
-            onClick={() => handleTabSwitch('audit-lock')}
-            className={`flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl transition-all cursor-pointer flex-1 whitespace-nowrap ${
-              activeTab === 'audit-lock'
-                ? 'bg-amber-600 text-white font-black shadow-md shadow-amber-600/25'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
-          >
-            <ShieldCheck className="w-4 h-4" />
-            <span>3. تدقيق وقفل الإقرار (Audit & Lock Seal)</span>
-          </button>
-        </div>
-      </div>
+      {/* 3. Unified Workspace Navigation Tabs (Underline style, non-duplicated labels) */}
+      <UnifiedTabs
+        fullWidth
+        activeId={activeTab}
+        onChange={(tabId) => handleTabSwitch(tabId)}
+        items={[
+          {
+            id: 'tree',
+            label: 'بناء الشجرة',
+            icon: <GitFork className="w-4 h-4" />,
+          },
+          {
+            id: 'weights',
+            label: 'معايرة الأوزان',
+            icon: <Scale className="w-4 h-4" />,
+            badge: isWeightsDirty ? 'غير محفوظ' : undefined,
+            badgeVariant: 'warning',
+          },
+          {
+            id: 'audit-lock',
+            label: 'تدقيق وقفل الإقرار',
+            icon: <ShieldCheck className="w-4 h-4" />,
+          },
+        ]}
+      />
 
       {/* 3. Tab Contents with Dynamic Version Binding */}
       <div className="pt-2">
@@ -315,6 +279,21 @@ export const StandardVersionWorkspacePage: React.FC<StandardVersionWorkspacePage
           onSubmit={handleCreateDraftSuccess}
         />
       )}
+      <ConfirmationDialog
+        isOpen={pendingUnsavedAction !== null}
+        title="تعديلات غير محفوظة"
+        message={'لديك تعديلات غير محفوظة في أوزان المعايير والمؤشرات.\nهل تريد المتابعة دون حفظ؟'}
+        confirmLabel="المتابعة دون حفظ"
+        cancelLabel="البقاء للحفظ"
+        variant="warning"
+        onConfirm={() => {
+          const act = pendingUnsavedAction;
+          setPendingUnsavedAction(null);
+          setIsWeightsDirty(false);
+          act?.();
+        }}
+        onCancel={() => setPendingUnsavedAction(null)}
+      />
     </div>
   );
 };

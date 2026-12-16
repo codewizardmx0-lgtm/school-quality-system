@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { supervisionApi } from '../../api/supervisionApi';
 import type { CompletionTrackerItem } from '../../api/supervisionTypes';
+import { CycleDeadlineContextCard } from './CycleDeadlineContextCard';
 
 interface ExtendDeadlineModalProps {
   request: CompletionTrackerItem | null;
@@ -170,7 +171,7 @@ export const ExtendDeadlineModal: React.FC<ExtendDeadlineModalProps> = ({
               color: '#64748B',
               cursor: 'pointer',
               padding: '6px',
-              borderRadius: '6px',
+              borderRadius: '8px',
             }}
           >
             <X size={20} />
@@ -199,31 +200,30 @@ export const ExtendDeadlineModal: React.FC<ExtendDeadlineModalProps> = ({
             </div>
           )}
 
-          {/* سياق المهلة الحالية والدورة */}
+          {/* بطاقة سياق الدورة الزمني والأيام المتبقية + المهلة الحالية */}
+          <CycleDeadlineContextCard
+            cycleName={request.cycleName}
+            cycleStartDate={request.cycleStartDate}
+            cycleEndDate={cycleEndDate}
+            cycleRemainingDays={request.cycleRemainingDays}
+            maxAllowedDays={request.cycleMaxCompletionDays || 14}
+            selectedDeadlineDate={newDeadline}
+          />
           <div
             style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: '12px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
               backgroundColor: '#F8FAFC',
-              padding: '12px 16px',
+              padding: '10px 14px',
               borderRadius: '8px',
               border: '1px solid #E2E8F0',
-              marginBottom: '20px',
+              marginBottom: '16px',
+              fontSize: '12px',
             }}
           >
-            <div>
-              <span style={{ fontSize: '11px', color: '#64748B', display: 'block' }}>المهلة الحالية</span>
-              <span style={{ fontSize: '13px', fontWeight: 700, color: '#1E293B' }}>
-                {request.deadline || 'غير محدد'}
-              </span>
-            </div>
-            <div>
-              <span style={{ fontSize: '11px', color: '#64748B', display: 'block' }}>نهاية دورة التقييم</span>
-              <span style={{ fontSize: '13px', fontWeight: 700, color: '#B45309' }}>
-                {cycleEndDate || 'غير مقيد'}
-              </span>
-            </div>
+            <span style={{ color: '#64748B', fontWeight: 600 }}>المهلة الحالية للطلب:</span>
+            <strong style={{ color: '#0F172A' }}>{request.deadline || 'غير محدد'}</strong>
           </div>
 
           {/* تحديد المهلة الجديدة وأزرار الإضافة السريعة */}
@@ -264,7 +264,7 @@ export const ExtendDeadlineModal: React.FC<ExtendDeadlineModalProps> = ({
                 onClick={() => handleAddDays(3)}
                 style={{
                   padding: '4px 10px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   border: '1px solid #E2E8F0',
                   backgroundColor: '#F1F5F9',
                   fontSize: '11px',
@@ -279,7 +279,7 @@ export const ExtendDeadlineModal: React.FC<ExtendDeadlineModalProps> = ({
                 onClick={() => handleAddDays(7)}
                 style={{
                   padding: '4px 10px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   border: '1px solid #E2E8F0',
                   backgroundColor: '#F1F5F9',
                   fontSize: '11px',
@@ -294,7 +294,7 @@ export const ExtendDeadlineModal: React.FC<ExtendDeadlineModalProps> = ({
                 onClick={() => handleAddDays(14)}
                 style={{
                   padding: '4px 10px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   border: '1px solid #E2E8F0',
                   backgroundColor: '#F1F5F9',
                   fontSize: '11px',
@@ -381,7 +381,7 @@ export const ExtendDeadlineModal: React.FC<ExtendDeadlineModalProps> = ({
                 padding: '9px 24px',
                 borderRadius: '8px',
                 border: 'none',
-                backgroundColor: isSubmitting ? '#93C5FD' : '#2563EB',
+                backgroundColor: isSubmitting ? 'var(--brand-border)' : 'var(--brand-primary)',
                 color: '#FFFFFF',
                 fontSize: '13px',
                 fontWeight: 700,

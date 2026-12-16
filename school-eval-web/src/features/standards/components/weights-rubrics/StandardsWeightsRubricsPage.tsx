@@ -1,9 +1,10 @@
-/**
+﻿/**
  * Screen 3: Standards Weights Calibration & Rubrics (0-3)
  * معايرة توزيع الأوزان النسبية وفرض شرط التوازن الحتمي 100.0%
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog';
 import {
   Save,
   ArrowRight,
@@ -76,18 +77,18 @@ export const StandardsWeightsRubricsPage: React.FC<StandardsWeightsRubricsPagePr
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [isDirty, onDirtyChange]);
 
+  const [pendingNavCallback, setPendingNavCallback] = useState<(() => void) | null>(null);
+
   const confirmNavigation = (navigateCallback: () => void) => {
     if (isDirty) {
-      const proceed = window.confirm(
-        'تنبيه: لديك تعديلات غير محفوظة في أوزان المعايير والمؤشرات.\nهل تريد المتابعة دون حفظ؟\n\n(موافق = المتابعة دون حفظ، إلغاء = البقاء لحفظ التعديلات)'
-      );
-      if (!proceed) return;
+      setPendingNavCallback(() => navigateCallback);
+      return;
     }
     navigateCallback();
   };
 
   return (
-    <div style={{ maxWidth: '1280px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+    <div style={{ width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '24px' }}>
       {/* Top Header */}
       <div
         style={{
@@ -207,15 +208,15 @@ export const StandardsWeightsRubricsPage: React.FC<StandardsWeightsRubricsPagePr
             alignItems: 'center',
             gap: '8px',
             padding: '12px 18px',
-            backgroundColor: '#ECFDF5',
-            border: '1px solid #A7F3D0',
+            backgroundColor: 'var(--brand-soft)',
+            border: '1px solid var(--brand-border)',
             borderRadius: '12px',
-            color: '#065F46',
+            color: 'var(--brand-text)',
             fontSize: '13px',
             fontWeight: 700,
           }}
         >
-          <CheckCircle2 size={18} color="#059669" />
+          <CheckCircle2 size={18} color="var(--brand-primary)" />
           <span>تم حفظ توزيع الأوزان النسبية بنجاح وتحديث قاعدة بيانات وثيقة المعايير.</span>
         </div>
       )}
@@ -301,9 +302,9 @@ export const StandardsWeightsRubricsPage: React.FC<StandardsWeightsRubricsPagePr
               padding: '9px 18px',
               fontSize: '13px',
               fontWeight: 700,
-              color: '#065F46',
-              backgroundColor: '#ECFDF5',
-              border: '1px solid #A7F3D0',
+              color: 'var(--brand-text)',
+              backgroundColor: 'var(--brand-soft)',
+              border: '1px solid var(--brand-border)',
               borderRadius: '12px',
               cursor: 'pointer',
             }}
@@ -334,7 +335,7 @@ export const StandardsWeightsRubricsPage: React.FC<StandardsWeightsRubricsPagePr
             zIndex: 30,
             backgroundColor: 'rgba(255, 255, 255, 0.96)',
             backdropFilter: 'blur(8px)',
-            borderTop: '2px solid #10B981',
+            borderTop: '2px solid var(--brand-primary)',
             padding: '14px 24px',
             borderRadius: '16px 16px 0 0',
             boxShadow: '0 -4px 16px rgba(0, 0, 0, 0.08)',
@@ -351,7 +352,7 @@ export const StandardsWeightsRubricsPage: React.FC<StandardsWeightsRubricsPagePr
                 width: '12px',
                 height: '12px',
                 borderRadius: '50%',
-                backgroundColor: isBalanced ? '#10B981' : '#EF4444',
+                backgroundColor: isBalanced ? 'var(--sem-success-icon)' : '#EF4444',
                 boxShadow: isBalanced ? '0 0 0 3px rgba(16, 185, 129, 0.2)' : '0 0 0 3px rgba(239, 68, 68, 0.2)',
               }}
             />
@@ -376,10 +377,10 @@ export const StandardsWeightsRubricsPage: React.FC<StandardsWeightsRubricsPagePr
               borderRadius: '12px',
               fontSize: '14px',
               fontWeight: 800,
-              backgroundColor: isBalanced && !isSaving ? '#059669' : '#94A3B8',
+              backgroundColor: isBalanced && !isSaving ? 'var(--sem-success-icon)' : '#94A3B8',
               color: '#FFFFFF',
               border: 'none',
-              boxShadow: isBalanced && !isSaving ? '0 4px 14px rgba(5, 150, 105, 0.35)' : 'none',
+              boxShadow: isBalanced && !isSaving ? 'var(--brand-glow)' : 'none',
               cursor: isBalanced && !isSaving ? 'pointer' : 'not-allowed',
               display: 'inline-flex',
               alignItems: 'center',
@@ -401,6 +402,20 @@ export const StandardsWeightsRubricsPage: React.FC<StandardsWeightsRubricsPagePr
           </button>
         </div>
       )}
+      <ConfirmationDialog
+        isOpen={pendingNavCallback !== null}
+        title="تعديلات غير محفوظة"
+        message={'لديك تعديلات غير محفوظة في أوزان المعايير والمؤشرات.\nهل تريد المتابعة دون حفظ؟'}
+        confirmLabel="المتابعة دون حفظ"
+        cancelLabel="البقاء للحفظ"
+        variant="warning"
+        onConfirm={() => {
+          const cb = pendingNavCallback;
+          setPendingNavCallback(null);
+          cb?.();
+        }}
+        onCancel={() => setPendingNavCallback(null)}
+      />
     </div>
   );
 };

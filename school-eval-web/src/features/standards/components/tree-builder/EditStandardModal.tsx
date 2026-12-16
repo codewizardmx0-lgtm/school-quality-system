@@ -69,14 +69,14 @@ export const EditStandardModal: React.FC<EditStandardModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in text-slate-800">
       <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden text-right">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-amber-50/80 border-b border-amber-200">
+        <div className="flex items-center justify-between px-6 py-4 bg-[var(--brand-soft)] border-b border-[var(--brand-border)]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-700">
+            <div className="w-9 h-9 rounded-xl bg-[var(--brand-soft)] border border-[var(--brand-border)] flex items-center justify-center text-[var(--brand-text)]">
               <Award className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-base font-extrabold text-slate-900">تعديل المعيار الرئيسي</h3>
-              <p className="text-xs text-amber-800/80">
+              <p className="text-xs text-[var(--brand-text)]">
                 تحديث بيانات المعيار في المسودة الحالية ({standard.code})
               </p>
             </div>
@@ -111,7 +111,7 @@ export const EditStandardModal: React.FC<EditStandardModalProps> = ({
                 required
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-mono font-bold bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 text-slate-900"
+                className="w-full px-3 py-2 text-xs font-mono font-bold bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] text-slate-900"
               />
             </div>
 
@@ -127,7 +127,7 @@ export const EditStandardModal: React.FC<EditStandardModalProps> = ({
                   step="0.5"
                   value={weight}
                   onChange={(e) => setWeight(e.target.value === '' ? '' : Number(e.target.value))}
-                  className="w-full px-3 py-2 text-xs font-bold bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 text-slate-900"
+                  className="w-full px-3 py-2 text-xs font-bold bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] text-slate-900"
                 />
                 <span className="absolute left-3 top-2 text-xs text-slate-400">%</span>
               </div>
@@ -143,7 +143,7 @@ export const EditStandardModal: React.FC<EditStandardModalProps> = ({
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 text-sm font-bold bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 text-slate-900"
+              className="w-full px-3 py-2 text-sm font-bold bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] text-slate-900"
             />
           </div>
 
@@ -155,7 +155,7 @@ export const EditStandardModal: React.FC<EditStandardModalProps> = ({
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 text-slate-800"
+              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] text-slate-800"
             />
           </div>
 
@@ -171,7 +171,7 @@ export const EditStandardModal: React.FC<EditStandardModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-extrabold text-white bg-amber-700 hover:bg-amber-800 rounded-xl shadow-sm transition-all disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-extrabold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] rounded-xl shadow-sm transition-all disabled:opacity-50 cursor-pointer"
             >
               {isSubmitting ? (
                 <>

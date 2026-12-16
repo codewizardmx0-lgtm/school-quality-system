@@ -163,7 +163,15 @@ class AdminDirectorateController extends Controller
         $name = trim($validated['directorateName']);
         $shortName = str_replace('مديرية ', '', $name);
 
+        $targetGovId = $validated['governorateId'] ?? null;
+        if (!$targetGovId && !empty($validated['governorate'])) {
+            $govModel = Governorate::where('name_ar', trim($validated['governorate']))->first();
+            $targetGovId = $govModel?->governorate_id;
+        }
+        $targetGovId = $targetGovId ?? $dir->governorate_id;
+
         $exists = Directorate::where('directorate_id', '!=', $dir->directorate_id)
+            ->where('governorate_id', $targetGovId)
             ->where(function ($q) use ($name, $shortName) {
                 $q->where('name_ar', $name)
                   ->orWhere('name_ar', "مديرية {$shortName}")
@@ -172,8 +180,8 @@ class AdminDirectorateController extends Controller
 
         if ($exists) {
             return ApiResponse::validationError([
-                'directorateName' => ['اسم المديرية مسجل مسبقاً.'],
-            ], 'اسم المديرية مسجل مسبقاً.');
+                'directorateName' => ['اسم المديرية مسجل مسبقاً في هذه المحافظة.'],
+            ], 'اسم المديرية مسجل مسبقاً في هذه المحافظة.');
         }
 
         $oldName = $dir->name_ar;
@@ -184,13 +192,19 @@ class AdminDirectorateController extends Controller
         $dir->save();
 
         $oldShort = str_replace('مديرية ', '', $oldName);
-        School::where('directorate_id', $dir->directorate_id)
-            ->orWhere('educational_district', $oldName)
-            ->orWhere('educational_district', $oldShort)
-            ->update([
-                'directorate_id'       => $dir->directorate_id,
-                'educational_district' => $name,
-            ]);
+        School::where(function ($q) use ($dir, $oldName, $oldShort) {
+            $q->where('directorate_id', $dir->directorate_id)
+              ->orWhere(function ($sub) use ($dir, $oldName, $oldShort) {
+                  $sub->where('governorate_id', $dir->governorate_id)
+                      ->where(function ($n) use ($oldName, $oldShort) {
+                          $n->where('educational_district', $oldName)
+                            ->orWhere('educational_district', $oldShort);
+                      });
+              });
+        })->update([
+            'directorate_id'       => $dir->directorate_id,
+            'educational_district' => $name,
+        ]);
 
         (new AuditLoggerService())->log(
             action: 'directorate.updated',

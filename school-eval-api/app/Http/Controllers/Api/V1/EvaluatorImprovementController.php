@@ -17,6 +17,7 @@ use App\Models\Indicator;
 use App\Models\IndicatorEvidenceRequirement;
 use App\Models\PlanImprovementArea;
 use App\Models\PlanReviewNote;
+use App\Services\EvaluationLockChecker;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -40,7 +41,8 @@ class EvaluatorImprovementController extends Controller
 
         $payload = $gapAnalysisService->runForEvaluation(
             $evaluation,
-            (int) ($user?->user_id ?? 1)
+            (int) ($user?->user_id ?? 1),
+            (bool) $request->boolean('force', false)
         );
 
         return ApiResponse::created(
@@ -53,9 +55,10 @@ class EvaluatorImprovementController extends Controller
      * GET /api/v1/ai/analyses/{id}/recommendations
      * Retrieve identified strengths and initiatives dynamically scoped to active evaluation
      */
-    public function getAiRecommendations(Request $request, int $id): JsonResponse
+    public function getAiRecommendations(Request $request, int $id, GapAnalysisService $gapAnalysisService): JsonResponse
     {
         $evaluation = $this->getActiveEvaluation($request);
+        $stage1Summary = $gapAnalysisService->buildStage1SummaryForEvaluation($evaluation);
 
         $analysis = $id > 0
             ? AiAnalysis::where('analysis_id', $id)
@@ -67,11 +70,12 @@ class EvaluatorImprovementController extends Controller
 
         if (!$analysis) {
             return ApiResponse::success([
-                'analysisId'   => 0,
-                'summary'      => 'لم يتم إجراء تحليل آلي لبيانات المدرسة الحالية بعد. اضغط على «تشغيل التحليل» لاستخلاص نقاط القوة وفرص التحسين الفعلية.',
-                'strengths'    => [],
-                'improvements' => [],
-                'initiatives'  => [],
+                'analysisId'    => 0,
+                'summary'       => 'لم يتم إجراء تحليل آلي لبيانات المدرسة الحالية بعد. اضغط على «تشغيل التحليل» لاستخلاص نقاط القوة وفرص التحسين الفعلية.',
+                'stage1Summary' => $stage1Summary,
+                'strengths'     => [],
+                'improvements'  => [],
+                'initiatives'   => [],
             ]);
         }
 
@@ -80,9 +84,11 @@ class EvaluatorImprovementController extends Controller
             ->get();
 
         return ApiResponse::success([
-            'analysisId' => $analysis->analysis_id,
-            'summary'    => $analysis->summary,
-            'strengths'  => $recommendations->where('type', 'strength')->values()->map(fn ($r) => [
+            'analysisId'    => $analysis->analysis_id,
+            'aiProvider'    => $analysis->ai_provider ?? 'deterministic-fallback',
+            'summary'       => $analysis->summary,
+            'stage1Summary' => $stage1Summary,
+            'strengths'     => $recommendations->where('type', 'strength')->values()->map(fn ($r) => [
                 'id'          => $r->recommendation_id,
                 'title'       => $r->title,
                 'description' => $r->description,
@@ -107,32 +113,99 @@ class EvaluatorImprovementController extends Controller
 
     /**
      * PATCH /api/v1/ai/recommendations/{id}
-     * Update recommendation review status
+     * Update recommendation review status and optional full human modifications (FR-AI-03 / BR-AI-02)
      */
     public function updateAiRecommendation(Request $request, int $id): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'status'             => 'required|in:PendingReview,Accepted,Modified,Ignored',
-            'humanModifications' => 'nullable|string',
+            'status'              => 'required|in:PendingReview,Accepted,Modified,Ignored',
+            'title'               => 'nullable|string|max:200',
+            'description'         => 'nullable|string|max:2000',
+            'impactMetric'        => 'nullable|string|max:500',
+            'impact_metric'       => 'nullable|string|max:500',
+            'priority'            => 'nullable|in:High,Medium,Low',
+            'humanModifications'  => 'nullable|string|max:2000',
+            'human_modifications' => 'nullable|string|max:2000',
         ]);
 
         if ($validator->fails()) {
             return ApiResponse::validationError($validator->errors()->toArray());
         }
 
-        $rec = AiRecommendation::find($id);
-        if ($rec) {
-            $rec->status = $request->input('status');
-            if ($request->filled('humanModifications')) {
-                $rec->human_modifications = $request->input('humanModifications');
-            }
-            $rec->save();
+        $user = $request->user();
+        $rec = AiRecommendation::with('analysis.evaluation')->find($id);
+        if (!$rec) {
+            return ApiResponse::notFound('التوصية المطلوبة غير موجودة.');
         }
 
+        if ($user && $user->user_type === 'school' && (int) ($rec->analysis?->evaluation?->school_id ?? 0) !== (int) $user->school_id) {
+            return ApiResponse::notFound('التوصية المطلوبة غير موجودة.');
+        }
+
+        $changedFields = [];
+
+        if ($request->filled('title')) {
+            $newTitle = trim((string) $request->input('title'));
+            if ($newTitle !== '' && $newTitle !== $rec->title) {
+                $rec->title = $newTitle;
+                $changedFields[] = 'العنوان';
+            }
+        }
+
+        if ($request->filled('priority')) {
+            $newPriority = (string) $request->input('priority');
+            if ($newPriority !== $rec->priority) {
+                $rec->priority = $newPriority;
+                $changedFields[] = 'الأولوية';
+            }
+        }
+
+        $hasDesc = $request->has('description') && $request->input('description') !== null;
+        $hasImpact = $request->has('impactMetric') || $request->has('impact_metric');
+        if ($hasDesc || $hasImpact) {
+            $existingParts = explode('| مؤشر قياس الأثر:', (string) $rec->description, 2);
+            $existingBase = trim($existingParts[0] ?? '');
+            $existingImpact = trim($existingParts[1] ?? '');
+
+            $baseDesc = $hasDesc
+                ? trim((string) explode('| مؤشر قياس الأثر:', (string) $request->input('description'), 2)[0])
+                : $existingBase;
+            $impactMetric = $hasImpact
+                ? trim((string) ($request->input('impactMetric') ?? $request->input('impact_metric') ?? ''))
+                : $existingImpact;
+
+            $composedDescription = $impactMetric !== ''
+                ? ($baseDesc !== '' ? "{$baseDesc} | مؤشر قياس الأثر: {$impactMetric}" : "مؤشر قياس الأثر: {$impactMetric}")
+                : $baseDesc;
+
+            if ($composedDescription !== '' && $composedDescription !== $rec->description) {
+                $rec->description = $composedDescription;
+                if ($hasDesc) {
+                    $changedFields[] = 'الوصف الإجرائي';
+                }
+                if ($hasImpact) {
+                    $changedFields[] = 'مؤشر قياس الأثر';
+                }
+            }
+        }
+
+        $humanMods = $request->input('humanModifications') ?? $request->input('human_modifications');
+        if ($humanMods !== null && trim((string) $humanMods) !== '') {
+            $rec->human_modifications = trim((string) $humanMods);
+        } elseif (!empty($changedFields)) {
+            $rec->human_modifications = 'تعديل بشري على: ' . implode('، ', array_unique($changedFields));
+        }
+
+        $rec->status = $request->input('status');
+        $rec->save();
+
         return ApiResponse::success([
-            'id'                 => $id,
-            'status'             => $request->input('status'),
-            'humanModifications' => $request->input('humanModifications'),
+            'id'                 => (int) $rec->recommendation_id,
+            'title'              => $rec->title,
+            'description'        => $rec->description,
+            'priority'           => $rec->priority,
+            'status'             => $rec->status,
+            'humanModifications' => $rec->human_modifications,
         ], 'تم تحديث حالة التوصية بنجاح');
     }
 
@@ -256,12 +329,17 @@ class EvaluatorImprovementController extends Controller
             ->orderBy('action_id', 'desc')
             ->get();
 
+        $actionEvidencesMap = EvidenceLink::whereIn('action_id', $actions->pluck('action_id'))
+            ->with('documentVersion.document')
+            ->get()
+            ->groupBy('action_id');
+
         $totalActions = $actions->count();
         $inProgressActions = $actions->where('status', 'InProgress')->count();
         $doneActions = $actions->where('status', 'Done')->count();
         $pendingActions = $actions->where('status', 'Pending')->count();
 
-        $actionsFormatted = $actions->map(function ($act) use ($plan, $evaluation) {
+        $actionsFormatted = $actions->map(function ($act) use ($plan, $evaluation, $actionEvidencesMap) {
             $isNewInVersion = false;
             if (($plan->version_number ?? 1) > 1 && $plan->created_at && $act->created_at) {
                 $isNewInVersion = $act->created_at->gt($plan->created_at->addSeconds(2));
@@ -312,6 +390,12 @@ class EvaluatorImprovementController extends Controller
                 'completionPercentage' => $act->completion_percentage,
                 'progressDescription'  => $act->progress_description ?: 'لا يوجد وصف للتقدم بعد',
                 'isNewInVersion'       => $isNewInVersion,
+                'evidences'            => ($actionEvidencesMap->get($act->action_id) ?? collect())->map(fn ($ev) => [
+                    'evidenceId'     => (int) $ev->id,
+                    'evidenceLinkId' => (int) $ev->id,
+                    'title'          => $ev->documentVersion?->document?->title ?? $ev->documentVersion?->file_name ?? 'شاهد تنفيذ',
+                    'fileName'       => $ev->documentVersion?->file_name ?? '',
+                ])->values(),
             ];
         });
 
@@ -407,11 +491,16 @@ class EvaluatorImprovementController extends Controller
      */
     public function createImprovementPlan(Request $request): JsonResponse
     {
+        $user = $request->user();
+        if ($user && !$user->hasPermission('plans.manage')) {
+            return ApiResponse::forbidden('ليس لديك صلاحية إنشاء خطة تحسين.');
+        }
+
         $evaluation = $this->getActiveEvaluation($request);
-        if (in_array($evaluation->status, ['Submitted', 'UnderReview', 'Completed'], true) || $evaluation->cycle?->status === 'Closed') {
-            return ApiResponse::validationError([
-                'evaluation' => ['لا يمكن إنشاء خطة تحسين لدورة تقييم مقفلة أو مؤرشفة (وضع القراءة فقط).'],
-            ], 'لا يمكن إنشاء خطة تحسين لدورة تقييم مقفلة أو مؤرشفة (وضع القراءة فقط).');
+        $planLock = EvaluationLockChecker::canModifyImprovementPlan($evaluation);
+        if (!$planLock['allowed']) {
+            $reason = $planLock['message'] ?? 'دورة التقييم مقفلة أو مؤرشفة (وضع القراءة فقط).';
+            return ApiResponse::error("لا يمكن إنشاء خطة تحسين: {$reason}", 422);
         }
 
         $validator = Validator::make($request->all(), [
@@ -535,6 +624,15 @@ class EvaluatorImprovementController extends Controller
             'text'           => $request->input('text'),
         ]);
 
+        if ($reviewerRole === 'school_principal' && $user) {
+            app(\App\Services\NotificationService::class)->notifyInternalReviewNote(
+                $evaluation,
+                $user,
+                "ملاحظة على خطة التحسين «{$plan->title}»",
+                (string) $request->input('text')
+            );
+        }
+
         return ApiResponse::created([
             'noteId'         => $note->note_id,
             'authorName'     => $user?->full_name ?? $user?->username ?? 'مراجع معتمد',
@@ -636,6 +734,11 @@ class EvaluatorImprovementController extends Controller
 
         if ($user && !$user->hasPermission('plans.manage')) {
             return ApiResponse::forbidden('ليس لديك صلاحية استنساخ إصدار جديد من خطة التحسين.');
+        }
+
+        $planLock = EvaluationLockChecker::canModifyImprovementPlan($evaluation);
+        if (!$planLock['allowed']) {
+            return ApiResponse::error($planLock['message'] ?? 'غير مصرح باستنساخ خطة التحسين في الحالة الحالية.', 422);
         }
 
         $sourcePlan = ImprovementPlan::where('plan_id', $id)
@@ -754,8 +857,11 @@ class EvaluatorImprovementController extends Controller
         }
 
         $evaluation = $this->getActiveEvaluation($request);
-        if (in_array($evaluation->status, ['Submitted', 'UnderReview', 'Completed'], true)) {
-            return ApiResponse::error('لا يمكن إضافة إجراءات في تقييم مقفل أو مرفوع للمراجعة.', 422);
+        $areaId = $request->input('areaId');
+        $areaIndicatorId = $areaId ? ImprovementArea::where('area_id', (int) $areaId)->value('indicator_id') : null;
+        $planLock = EvaluationLockChecker::canModifyImprovementPlan($evaluation, $areaIndicatorId ? (int) $areaIndicatorId : null);
+        if (!$planLock['allowed']) {
+            return ApiResponse::error($planLock['message'] ?? 'لا يمكن إضافة إجراءات في تقييم مقفل أو مرفوع للمراجعة.', 422);
         }
 
         $planQuery = ImprovementPlan::where('school_id', $evaluation->school_id)
@@ -910,9 +1016,22 @@ class EvaluatorImprovementController extends Controller
             return ApiResponse::forbidden('ليس لديك صلاحية تعديل إجراءات خطة التحسين.');
         }
 
-        $action = ImprovementAction::with('area')->find($id);
+        $action = ImprovementAction::with(['area', 'plan'])->find($id);
         if (!$action) {
-            return ApiResponse::success(null, 'تم حفظ التحديث (وضع التجربة)');
+            return ApiResponse::notFound('إجراء التحسين المطلوب غير موجود.');
+        }
+
+        if ($user && $user->user_type === 'school' && (int) ($action->plan?->school_id ?? 0) !== (int) $user->school_id) {
+            return ApiResponse::notFound('إجراء التحسين المطلوب غير موجود.');
+        }
+
+        $evaluation = $this->getActiveEvaluation($request);
+        $isStructuralEdit = $request->hasAny(['title', 'leader', 'startDate', 'dueDate', 'priority', 'targetScore']);
+        if ($isStructuralEdit) {
+            $planLock = EvaluationLockChecker::canModifyImprovementPlan($evaluation, $action->area?->indicator_id);
+            if (!$planLock['allowed']) {
+                return ApiResponse::error($planLock['message'] ?? 'غير مصرح بتعديل بنية إجراء التحسين في الحالة الحالية.', 422);
+            }
         }
 
         if ($request->filled('title')) {
@@ -978,12 +1097,13 @@ class EvaluatorImprovementController extends Controller
             return ApiResponse::notFound('الإجراء المطلوب غير موجود.');
         }
 
+        $user = $request->user();
         $plan = ImprovementPlan::find($action->plan_id);
-        if ($plan) {
-            return app(ImprovementPlanController::class)->attachActionEvidence($request, $plan->plan_id, $id);
+        if (!$plan || ($user && $user->user_type === 'school' && (int) $plan->school_id !== (int) $user->school_id)) {
+            return ApiResponse::notFound('الإجراء المطلوب غير موجود.');
         }
 
-        return ApiResponse::notFound('الخطة غير موجودة.');
+        return app(ImprovementPlanController::class)->attachActionEvidence($request, $plan->plan_id, $id);
     }
 
     /**

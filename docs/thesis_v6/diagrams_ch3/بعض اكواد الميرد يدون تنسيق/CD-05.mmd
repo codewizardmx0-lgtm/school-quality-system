@@ -1,0 +1,227 @@
+%%{init: {'theme': 'default'}}%%
+classDiagram
+    class User {
+        +int userId
+        +string fullName
+    }
+
+    class School {
+        +int schoolId
+        +string schoolName
+    }
+
+    class EvaluationCycle {
+        +int cycleId
+        +string academicYear
+    }
+
+    class Evaluation {
+        +int evaluationId
+        +int schoolId
+        +string status
+    }
+
+    class Indicator {
+        +int indicatorId
+        +string code
+    }
+
+    class EvidenceLink {
+        +int id
+        +int documentVersionId
+    }
+
+    class ImprovementPlan {
+        +int planId
+        +string title
+    }
+
+    class Report {
+        +int reportId
+        +int evaluationId
+        +datetime generatedAt
+        +datetime updatedAt
+        +ReportStatus status
+        +generate()
+        +finalize()
+    }
+
+    class EvaluationSubmission {
+        +int submissionId
+        +int reportId
+        +int submittedByUserId
+        +int attemptNo
+        +datetime submittedAt
+        +SubmissionStatus status
+        +string trackingCode
+        +string digitalHash
+        +submit()
+        +resubmit()
+        +lockEditing()
+    }
+
+    class InternalReviewNote {
+        +int noteId
+        +int reportId
+        +int authorUserId
+        +string text
+        +datetime createdAt
+    }
+
+    class PlanReviewNote {
+        +int noteId
+        +int planId
+        +int authorUserId
+        +string reviewerRole
+        +string text
+        +datetime createdAt
+    }
+
+    class SupervisorNote {
+        +int noteId
+        +int submissionId
+        +int schoolId
+        +int cycleId
+        +int completionRequestId
+        +int authorUserId
+        +string memoType
+        +string subject
+        +string text
+        +bool isVisibleToSchool
+        +datetime createdAt
+    }
+
+    class SupervisionDeficiencyNote {
+        +int id
+        +int evaluationId
+        +int submissionId
+        +int indicatorId
+        +string deficiencyCategory
+        +json deficiencyCategories
+        +string supervisorNote
+        +string directives
+        +json allowedActions
+        +int createdBy
+        +datetime createdAt
+    }
+
+    class CompletionRequest {
+        +int requestId
+        +int submissionId
+        +int issuedByUserId
+        +datetime completionDeadline
+        +string notes
+        +datetime deadlineExtendedAt
+        +int deadlineExtensionsCount
+        +datetime resolvedAt
+        +CompletionRequestStatus status
+        +create()
+        +extendDeadline()
+        +close()
+    }
+
+    class CompletionRequestItem {
+        +int requestItemId
+        +int requestId
+        +int indicatorId
+        +int evidenceLinkId
+        +string missingDescription
+        +json allowedActions
+        +string resolutionNotes
+        +CompletionItemStatus status
+        +markResolved()
+    }
+
+    class Notification {
+        +int notificationId
+        +int recipientUserId
+        +string title
+        +string message
+        +string type
+        +string relatedEntityType
+        +int relatedEntityId
+        +bool isRead
+        +datetime createdAt
+        +datetime readAt
+        +markAsRead()
+    }
+
+    class AuditLog {
+        +int logId
+        +int userId
+        +int schoolId
+        +string action
+        +string descriptionAr
+        +string targetType
+        +int targetId
+        +json oldValues
+        +json newValues
+        +string ipAddress
+        +string userAgent
+        +datetime createdAt
+        +log()
+    }
+
+    class ReportStatus {
+        <<enumeration>>
+        Draft
+        Final
+    }
+
+    class SubmissionStatus {
+        <<enumeration>>
+        Draft
+        Submitted
+        UnderReview
+        NeedsCompletion
+        Completed
+    }
+
+    class CompletionRequestStatus {
+        <<enumeration>>
+        Open
+        UnderReview
+        Resolved
+    }
+
+    class CompletionItemStatus {
+        <<enumeration>>
+        Pending
+        Resolved
+    }
+
+    Evaluation "1" --> "0..1" Report : يُنتج تقريراً
+    Report "1" *-- "1..*" EvaluationSubmission : يحتوي محاولات (بحد أقصى 3)
+    Report "1" --> "0..*" InternalReviewNote : يتضمن ملاحظات داخلية
+    ImprovementPlan "1" --> "0..*" PlanReviewNote : لها ملاحظات مراجعة
+    User "1" --> "0..*" EvaluationSubmission : يُجري الإرسال
+    User "1" --> "0..*" InternalReviewNote : يكتب
+    User "1" --> "0..*" PlanReviewNote : يكتب
+    User "1" --> "0..*" SupervisorNote : يكتب
+    User "1" --> "0..*" SupervisionDeficiencyNote : يرصد نقصاً
+    User "1" --> "0..*" CompletionRequest : يُصدر
+    User "1" --> "0..*" Notification : يتلقى
+    User "0..1" --> "0..*" AuditLog : يوثّق أفعاله
+    School "0..1" --> "0..*" AuditLog : سجل تدقيق المدرسة
+
+    EvaluationSubmission "0..1" --> "0..*" SupervisorNote : ملاحظات على المحاولة (اختياري)
+    School "0..1" --> "0..*" SupervisorNote : متابعة مدرسة (FR-SUP-16)
+    EvaluationCycle "0..1" --> "0..*" SupervisorNote : سياق الدورة
+    CompletionRequest "0..1" --> "0..*" SupervisorNote : ملاحظة على طلب الاستكمال
+
+    Evaluation "1" --> "0..*" SupervisionDeficiencyNote : ملاحظات النواقص
+    EvaluationSubmission "0..1" --> "0..*" SupervisionDeficiencyNote : يرتبط بالمحاولة
+    Indicator "1" --> "0..*" SupervisionDeficiencyNote : مؤشر النقص
+
+    EvaluationSubmission "1" --> "0..*" CompletionRequest : قد يتطلب استكمالاً
+    CompletionRequest "1" *-- "1..*" CompletionRequestItem : يحدد بنوداً
+    Indicator "1" --> "0..*" CompletionRequestItem : مؤشر مستهدف (إلزامي)
+    EvidenceLink "0..1" --> "0..*" CompletionRequestItem : رابط شاهد مستهدف (اختياري)
+
+    Report ..> ReportStatus
+    EvaluationSubmission ..> SubmissionStatus
+    CompletionRequest ..> CompletionRequestStatus
+    CompletionRequestItem ..> CompletionItemStatus
+
+    note for AuditLog "جدول تدقيق مستقل غير قابل للتعديل أو الحذف (Append-Only Immutable) يحقق NFR-INT-02."
+    note for SupervisorNote "submissionId اختياري (nullable) لدعم الملاحظات المباشرة على مستوى المدرسة والدورة وطلب الاستكمال (FR-SUP-16)."

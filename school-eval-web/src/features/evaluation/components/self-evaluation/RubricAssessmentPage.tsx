@@ -31,7 +31,6 @@ import {
   ChevronDown,
   Layers,
   BarChart3,
-  Info,
   MessageSquare,
   Send,
   Compass,
@@ -39,6 +38,7 @@ import {
 } from 'lucide-react';
 import { SafeResetConfirmModal } from './SafeResetConfirmModal';
 import { QuickNavModal } from './QuickNavModal';
+import { useCompletionRequest } from '../../hooks/useCompletionRequest';
 
 interface RubricAssessmentPageProps {
   selectedIndicatorId?: number | null;
@@ -80,6 +80,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
 
   const { uploadEvidenceFile, isUploading, uploadProgress } = useEvidences();
   const { toasts, addToast, dismissToast } = useToast();
+  const { isNeedsCompletionMode, getItemPermissions, completionData } = useCompletionRequest();
 
   // Local form state
   const { user } = useAuth();
@@ -103,10 +104,35 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
     targetPlanIndicatorId && activeId && Number(targetPlanIndicatorId) === activeId
   );
 
+  const targetAiInspectorIndicatorId = typeof window !== 'undefined'
+    ? sessionStorage.getItem('navigated_from_ai_inspector_indicator_id')
+    : null;
+  const isFromAiInspector = Boolean(
+    targetAiInspectorIndicatorId && activeId && Number(targetAiInspectorIndicatorId) === activeId
+  );
+
+  const [highlightPulse, setHighlightPulse] = useState(false);
+
+  useEffect(() => {
+    if (isFromAiInspector || isFromImprovementPlan) {
+      setHighlightPulse(true);
+      const el = document.getElementById('rubric-indicator-header');
+      el?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      const timer = setTimeout(() => setHighlightPulse(false), 2400);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [isFromAiInspector, isFromImprovementPlan, activeId]);
+
   const handleReturnToImprovementPlan = () => {
     sessionStorage.removeItem('navigated_from_improvement_plan');
     sessionStorage.removeItem('navigated_from_improvement_plan_indicator_id');
     onNavigate?.('improvement-plan');
+  };
+
+  const handleReturnToAiInspector = () => {
+    sessionStorage.removeItem('navigated_from_ai_inspector_indicator_id');
+    onNavigate?.('ai-assistant');
   };
 
   // IMP-07: School Quantitative Metrics Context
@@ -209,17 +235,17 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
       level: 2,
       title: 'المستوى 2: متحقق بدرجة متوسطة',
       description: 'أداءات متحققة بصورة متوسطة الفاعلية مع وجود مجال للتحسين وخطط للتطوير.',
-      badgeColor: '#2563EB',
-      badgeBg: '#EFF6FF',
-      borderActive: '#2563EB',
+      badgeColor: 'var(--brand-primary)',
+      badgeBg: 'var(--brand-soft)',
+      borderActive: 'var(--brand-primary)',
     },
     {
       level: 3,
       title: 'المستوى 3: متحقق',
       description: 'وصول المؤسسة للمستوى المطلوب تحقيقه وبشكل مستمر مع متابعة دورية وخطط تحسين.',
-      badgeColor: '#059669',
-      badgeBg: '#ECFDF5',
-      borderActive: '#059669',
+      badgeColor: 'var(--brand-primary)',
+      badgeBg: 'var(--brand-soft)',
+      borderActive: 'var(--brand-primary)',
     },
   ];
 
@@ -228,8 +254,16 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
     ? indicator.verificationMethods
     : [];
 
+  // صلاحيات طلب الاستكمال الدقيق (NeedsCompletion) على مستوى المؤشر والإجراء
+  const itemPerms = getItemPermissions(activeId ?? 0);
+  const isBlockedByCompletion = isNeedsCompletionMode && (!itemPerms.isFlagged || itemPerms.isResolved);
+  const isEffectiveLocked = isLocked || isBlockedByCompletion;
+  const canScore = !isEffectiveLocked && !isPrincipal && (!isNeedsCompletionMode || itemPerms.canReviewScore);
+  const canEditJustification = !isEffectiveLocked && !isPrincipal && (!isNeedsCompletionMode || itemPerms.canEditJustification);
+  const canUploadEvidence = !isEffectiveLocked && !isPrincipal && (!isNeedsCompletionMode || itemPerms.canUploadEvidence);
+
   const handleScoreSelect = (level: number) => {
-    if (isLocked || isPrincipal) return;
+    if (!canScore) return;
     setSelectedScore(level);
     // Instant save according to zero dead button guideline
     saveRubricAssessment({
@@ -237,13 +271,13 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
       justification,
       verificationMethods: selectedVerificationMethods,
       completionStatus: 'Completed',
-    }).then(() => {
-      onResetSuccess?.();
+    }).then((ok) => {
+      if (ok) onResetSuccess?.();
     });
   };
 
   const handleToggleVerificationMethod = (methodId: number) => {
-    if (isLocked || isPrincipal) return;
+    if (!canScore && !canEditJustification) return;
     const next = selectedVerificationMethods.includes(methodId)
       ? selectedVerificationMethods.filter((id) => id !== methodId)
       : [...selectedVerificationMethods, methodId];
@@ -264,29 +298,37 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
     (justification !== (currentResult?.justification || ''));
 
   const handleSaveDraft = async () => {
-    if (isLocked || isPrincipal || selectedScore === null) return;
-    await saveRubricAssessment({
+    if ((!canScore && !canEditJustification) || selectedScore === null) return;
+    const ok = await saveRubricAssessment({
       score: selectedScore,
       justification,
       verificationMethods: selectedVerificationMethods,
       completionStatus: 'Completed',
     });
+    if (!ok) {
+      addToast('error', 'تعذر حفظ تقييم المؤشر على الخادم، يرجى إعادة المحاولة.');
+      return;
+    }
     onResetSuccess?.();
     addToast('success', 'تم حفظ تقييم المؤشر بنجاح على الخادم.');
   };
 
   const handleSaveAndNext = async () => {
-    if (isLocked || isPrincipal) {
+    if (isEffectiveLocked || isPrincipal || (!canScore && !canEditJustification)) {
       goToNextIndicator();
       return;
     }
     if (selectedScore !== null) {
-      await saveRubricAssessment({
+      const ok = await saveRubricAssessment({
         score: selectedScore,
         justification,
         verificationMethods: selectedVerificationMethods,
         completionStatus: 'Completed',
       });
+      if (!ok) {
+        addToast('error', 'تعذر حفظ التقييم على الخادم، لم يتم الانتقال للمؤشر التالي.');
+        return;
+      }
       onResetSuccess?.();
       addToast('success', 'تم حفظ التقييم بنجاح، جاري الانتقال للمؤشر التالي.');
     }
@@ -416,7 +458,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
   };
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
+    <div data-testid="rubric-assessment-root" data-needs-completion={isNeedsCompletionMode ? 'true' : 'false'} style={{ padding: '24px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '22px' }}>
       <style>{`
         @media (max-width: 1024px) {
           .rubric-split-layout {
@@ -460,6 +502,37 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
         >
           <Lock size={18} />
           <span>تم إقفال ملف التقييم بالختم الرقمي النهائي. شاشة الرصد في وضع القراءة فقط.</span>
+        </div>
+      ) : isNeedsCompletionMode ? (
+        <div
+          style={{
+            backgroundColor: !itemPerms.isFlagged ? '#FEF2F2' : itemPerms.isResolved ? 'var(--brand-soft)' : 'var(--brand-soft)',
+            border: !itemPerms.isFlagged ? '1px solid #FECACA' : itemPerms.isResolved ? '1px solid var(--brand-border)' : '1px solid var(--brand-border)',
+            borderRadius: '10px',
+            padding: '12px 18px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+            color: !itemPerms.isFlagged ? '#B91C1C' : itemPerms.isResolved ? 'var(--brand-text)' : 'var(--brand-text)',
+            fontSize: '13px',
+            fontWeight: 700,
+          }}
+        >
+          <Lock size={18} />
+          <span>
+            {!itemPerms.isFlagged
+              ? `طلب استكمال نشط (${completionData?.supervisorName || 'المشرف الوزاري'}) — هذا المؤشر غير مشمول في بنود الاستكمال المطلوبة وهو مقفل للقراءة فقط.`
+              : itemPerms.isResolved
+                ? 'تم تعليم هذا المؤشر كمُعالج في طلب الاستكمال — وهو مقفل حالياً للقراءة فقط.'
+                : `بند مطلوب للاستكمال — الصلاحيات الممنوحة: ${[
+                    itemPerms.canReviewScore && 'تعديل التقدير',
+                    itemPerms.canEditJustification && 'تعديل التبرير',
+                    itemPerms.canUploadEvidence && 'رفع/استبدال الشواهد',
+                    itemPerms.canLinkPlan && 'ربط خطة التحسين',
+                  ]
+                    .filter(Boolean)
+                    .join(' • ') || 'قراءة فقط'}`}
+          </span>
         </div>
       ) : null}
 
@@ -511,12 +584,12 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
         </div>
       )}
 
-      {/* زر العودة إلى خطة التحسين عند الدخول عبر زر الاختصار في الخطة */}
-      {isFromImprovementPlan && (
+      {/* زر العودة إلى فحص الشواهد الذكي عند الانتقال من المساعد الذكي */}
+      {isFromAiInspector && (
         <div
           style={{
-            backgroundColor: '#ECFDF5',
-            border: '1.5px solid #10B981',
+            backgroundColor: 'var(--brand-soft)',
+            border: '1.5px solid var(--brand-primary)',
             borderRadius: '12px',
             padding: '12px 18px',
             display: 'flex',
@@ -524,7 +597,50 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '12px',
-            boxShadow: '0 2px 5px rgba(5, 150, 105, 0.08)',
+            boxShadow: 'var(--brand-glow)',
+          }}
+        >
+          <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-text)' }}>
+            تم نقلك مباشرةً إلى هذا المؤشر انطلاقاً من شاشة فحص الشواهد الذكي.
+          </div>
+          <button
+            type="button"
+            onClick={handleReturnToAiInspector}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '8px 16px',
+              borderRadius: '8px',
+              backgroundColor: 'var(--brand-primary)',
+              color: '#FFFFFF',
+              border: 'none',
+              fontSize: '12.5px',
+              fontWeight: 800,
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <ArrowRight size={16} />
+            <span>العودة إلى فحص الشواهد الذكي</span>
+          </button>
+        </div>
+      )}
+
+      {/* زر العودة إلى خطة التحسين عند الدخول عبر زر الاختصار في الخطة */}
+      {isFromImprovementPlan && (
+        <div
+          style={{
+            backgroundColor: 'var(--brand-soft)',
+            border: '1.5px solid var(--brand-primary)',
+            borderRadius: '12px',
+            padding: '12px 18px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px',
+            boxShadow: 'var(--brand-glow)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -533,8 +649,8 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
                 width: '36px',
                 height: '36px',
                 borderRadius: '8px',
-                backgroundColor: '#D1FAE5',
-                color: '#059669',
+                backgroundColor: 'var(--brand-soft-hover)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -545,10 +661,10 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
               🎯
             </div>
             <div>
-              <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#065F46' }}>
+              <div style={{ fontSize: '13.5px', fontWeight: 800, color: 'var(--brand-text)' }}>
                 أنت الآن تقوم برصد وتقييم هذا المؤشر استجابةً لخطة التحسين والتطوير
               </div>
-              <div style={{ fontSize: '12px', color: '#047857', marginTop: '2px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--brand-primary-hover)', marginTop: '2px' }}>
                 يمكنك رصد أو تحديث الدرجة وإرفاق الشواهد، ثم الضغط هنا للعودة مباشرة إلى مصفوفة الخطة.
               </div>
             </div>
@@ -562,21 +678,21 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
               gap: '6px',
               padding: '8px 16px',
               borderRadius: '8px',
-              backgroundColor: '#059669',
+              backgroundColor: 'var(--brand-primary)',
               color: '#FFFFFF',
               border: 'none',
               fontSize: '12.5px',
               fontWeight: 800,
               cursor: 'pointer',
               whiteSpace: 'nowrap',
-              boxShadow: '0 2px 4px rgba(5,150,105,0.25)',
+              boxShadow: 'var(--brand-glow)',
               transition: 'all 0.15s ease',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#047857';
+              e.currentTarget.style.backgroundColor = 'var(--brand-primary-hover)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#059669';
+              e.currentTarget.style.backgroundColor = 'var(--brand-primary)';
             }}
           >
             <ArrowRight size={16} />
@@ -607,13 +723,13 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-              <Layers size={18} color="#059669" />
+              <Layers size={18} color="var(--brand-primary)" />
               <span style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A' }}>
                 التنقل بين المعايير والمؤشرات:
               </span>
               {standard ? (
                 <>
-                  <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#059669' }}>
+                  <span style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--brand-primary)' }}>
                     {standard?.code} — {standard?.title}
                   </span>
                   {standard?.stats && (
@@ -622,10 +738,10 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
                         fontSize: '11px',
                         fontWeight: 700,
                         padding: '2px 8px',
-                        borderRadius: '6px',
-                        backgroundColor: '#ECFDF5',
-                        color: '#065F46',
-                        border: '1px solid #A7F3D0',
+                        borderRadius: '8px',
+                        backgroundColor: 'var(--brand-soft)',
+                        color: 'var(--brand-text)',
+                        border: '1px solid var(--brand-border)',
                       }}
                     >
                       ممتلئة: {standard.stats.scoredIndicators ?? 0} • فارغة:{' '}
@@ -647,30 +763,6 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
                 transition: 'transform 0.2s',
               }}
             />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsQuickNavOpen(true)}
-            disabled={!treeData || treeData.standards.length === 0}
-            style={{
-              padding: '0 16px',
-              borderRadius: '12px',
-              border: '1.5px solid #4F46E5',
-              backgroundColor: '#EEF2FF',
-              color: '#4338CA',
-              fontSize: '12.5px',
-              fontWeight: 800,
-              cursor: !treeData ? 'default' : 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              whiteSpace: 'nowrap',
-            }}
-            title="دليل التنقل السريع بين كافة المعايير والمؤشرات الـ 109"
-          >
-            <Compass size={15} />
-            تصفح المعايير والمؤشرات (109)
           </button>
 
           <button
@@ -702,488 +794,321 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
         </div>
       </div>
 
-      {/* 2-Column Desktop Split Layout (UX Overhaul: Center Workflow vs Side Panel) */}
+      {/* Full-Width Responsive Workspace Flow */}
       <div
-        className="rubric-split-layout"
+        className="rubric-single-column-flow"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1.45fr) minmax(360px, 1fr)',
-          gap: '24px',
-          alignItems: 'start',
+          width: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '20px',
         }}
       >
-        {/* Right Main Column: Indicator Context, Rubric Scale 0-3, Evaluator Justification, Verification Tools */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
-          {/* Indicator Context Header */}
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '14px',
-              padding: '24px',
-              border: '1px solid #E2E8F0',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', color: '#64748B', flexWrap: 'wrap' }}>
-                  <span style={{ fontWeight: 700, color: '#1E293B' }}>{standard?.title || 'المعيار الرئيسي'}</span>
-                  <span>›</span>
-                  <span style={{ fontWeight: 600, color: '#059669' }}>
-                    {subStandard ? `${subStandard.code}: ${subStandard.title}` : 'المعيار الفرعي'}
-                  </span>
-                  <span>›</span>
-                  <span
-                    style={{
-                      fontSize: '11.5px',
-                      fontWeight: 800,
-                      padding: '2px 8px',
-                      borderRadius: '6px',
-                      backgroundColor: '#ECFDF5',
-                      color: '#059669',
-                      border: '1px solid #A7F3D0',
-                    }}
-                  >
-                    {indicator?.code || 'IND-01-01'}
-                  </span>
-                </div>
-              </div>
-
-              {/* مؤشر حالة الحفظ التفاعلي الصريح */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                {saveStatus === 'saving' && (
-                  <span
-                    style={{
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      color: '#2563EB',
-                      backgroundColor: '#EFF6FF',
-                      padding: '3px 10px',
-                      borderRadius: '6px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                    }}
-                  >
-                    <Loader2 size={13} className="animate-spin" />
-                    <span>قيد الحفظ...</span>
-                  </span>
-                )}
-
-                {saveStatus === 'saved_server' && (
-                  <span
-                    style={{
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      color: '#059669',
-                      backgroundColor: '#ECFDF5',
-                      padding: '3px 10px',
-                      borderRadius: '6px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                    }}
-                  >
-                    <CheckCircle2 size={13} />
-                    <span>محفوظ على الخادم</span>
-                  </span>
-                )}
-
-                {saveStatus === 'error' && (
-                  <button
-                    type="button"
-                    onClick={retryLastSave}
-                    style={{
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      color: '#DC2626',
-                      backgroundColor: '#FEF2F2',
-                      border: '1px solid #FECACA',
-                      padding: '3px 10px',
-                      borderRadius: '6px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <AlertCircle size={13} />
-                    <span>تعذر الحفظ (اضغط لإعادة المحاولة)</span>
-                  </button>
-                )}
-              </div>
+        {/* ZONE 1: Static Read-Only Indicator Reference Card + Inline Status Strip */}
+        <div
+          id="rubric-indicator-header"
+          style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: 'var(--radius-card)',
+            padding: '22px 24px',
+            border: highlightPulse ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
+            boxShadow: highlightPulse ? '0 0 0 4px var(--brand-soft)' : 'var(--shadow-card)',
+            transition: 'border-color 0.25s ease, box-shadow 0.25s ease',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '14px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', color: '#64748B', flexWrap: 'wrap' }}>
+              <span style={{ fontWeight: 700, color: '#1E293B' }}>{standard?.title || 'المعيار الرئيسي'}</span>
+              <span>›</span>
+              <span style={{ fontWeight: 600, color: 'var(--brand-primary)' }}>
+                {subStandard ? `${subStandard.code}: ${subStandard.title}` : 'المعيار الفرعي'}
+              </span>
+              <span>›</span>
+              <span
+                style={{
+                  fontSize: '11.5px',
+                  fontWeight: 800,
+                  padding: '2px 8px',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--brand-soft)',
+                  color: 'var(--brand-primary)',
+                  border: '1px solid var(--brand-border)',
+                }}
+              >
+                {indicator?.code || 'IND-01-01'}
+              </span>
             </div>
 
-            <h2 style={{ fontSize: '17px', fontWeight: 800, color: '#0F172A', margin: '4px 0 8px 0', lineHeight: 1.4 }}>
-              {indicator?.title || 'وضوح الرؤية والرسالة والأهداف الإجرائية للمدرسة ومشاركتها مع المجتمع المدرسي'}
-            </h2>
-            <p style={{ fontSize: '13px', color: '#64748B', margin: 0 }}>
-              {indicator?.description || 'تمتلك المدرسة خطة تشغيلية واضحة وموثقة تعكس الرؤية الوطنية لجودة التعليم.'}
-            </p>
+            {/* Live Save Status */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              {saveStatus === 'saving' && (
+                <span
+                  style={{
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    color: 'var(--brand-primary)',
+                    backgroundColor: 'var(--brand-soft)',
+                    padding: '3px 10px',
+                    borderRadius: '999px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                  }}
+                >
+                  <Loader2 size={13} className="animate-spin" />
+                  <span>قيد الحفظ...</span>
+                </span>
+              )}
+
+              {saveStatus === 'saved_server' && (
+                <span
+                  style={{
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    color: 'var(--sem-success-text)',
+                    backgroundColor: 'var(--sem-success-bg)',
+                    border: '1px solid var(--sem-success-border)',
+                    padding: '3px 10px',
+                    borderRadius: '999px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                  }}
+                >
+                  <CheckCircle2 size={13} />
+                  <span>محفوظ على الخادم</span>
+                </span>
+              )}
+
+              {saveStatus === 'error' && (
+                <button
+                  type="button"
+                  onClick={retryLastSave}
+                  style={{
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    color: '#DC2626',
+                    backgroundColor: '#FEF2F2',
+                    border: '1px solid #FECACA',
+                    padding: '3px 10px',
+                    borderRadius: '999px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <AlertCircle size={13} />
+                  <span>تعذر الحفظ (اضغط لإعادة المحاولة)</span>
+                </button>
+              )}
+            </div>
           </div>
 
-          {/* الإطار التوجيهي للمعيار الفرعي (GAP-EVAL-STD-DESC / IMP-11 / الخيار أ) */}
-          <div
-            data-testid="substandard-guidance-card"
-            style={{
-              backgroundColor: '#F8FAFC',
-              borderRadius: '12px',
-              border: '1px solid #CBD5E1',
-              borderRight: '4px solid #059669',
-              padding: '14px 18px',
-              boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                <Compass size={17} color="#059669" />
-                <span style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A' }}>
-                  الإطار التوجيهي للمعيار الفرعي: {subStandard?.title || indicator?.subStandardName || 'المعيار الفرعي'}
-                </span>
-                {(subStandard?.weight !== undefined || indicator?.subStandardWeight !== undefined) && (
-                  <span
-                    style={{
-                      fontSize: '11px',
-                      fontWeight: 800,
-                      padding: '2px 8px',
-                      borderRadius: '6px',
-                      backgroundColor: '#ECFDF5',
-                      color: '#065F46',
-                      border: '1px solid #A7F3D0',
-                    }}
-                  >
-                    الوزن النسبي: {subStandard?.weight ?? indicator?.subStandardWeight}%
-                  </span>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setIsGuidanceExpanded((prev) => !prev)}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  background: 'none',
-                  border: 'none',
-                  color: '#059669',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  padding: '2px 6px',
-                }}
-              >
-                <span>{isGuidanceExpanded ? 'إخفاء الإرشادات ▴' : 'عرض الإرشادات الكاملة ▾'}</span>
-              </button>
-            </div>
-
-            {/* سطر مقتضب يظهر دائماً */}
-            <p style={{ fontSize: '12px', color: '#475569', margin: '6px 0 0 0', lineHeight: 1.5 }}>
-              {subStandard?.description || indicator?.subStandardDescription || 'يركز هذا المعيار الفرعي على قياس جودة الممارسات المدرسية الداعمة لفاعلية المؤشرات.'}
-            </p>
-
-            {/* المحتوى التفصيلي عند التوسيع */}
-            {isGuidanceExpanded && (
-              <div
-                style={{
-                  marginTop: '12px',
-                  paddingTop: '12px',
-                  borderTop: '1px dashed #CBD5E1',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '8px',
-                  fontSize: '12px',
-                  color: '#334155',
-                }}
-              >
-                <div>
-                  <strong style={{ color: '#0F172A' }}>المجال المعياري الرئيسي: </strong>
-                  <span>{standard?.title || indicator?.standardName}</span>
-                  {(standard?.description || indicator?.standardDescription) && (
-                    <div style={{ color: '#64748B', marginTop: '2px', fontSize: '11.5px' }}>
-                      {standard?.description || indicator?.standardDescription}
-                    </div>
-                  )}
-                </div>
-
-                <div style={{ marginTop: '4px' }}>
-                  <strong style={{ color: '#0F172A' }}>إرشادات التطبيق للمقيم: </strong>
-                  <span style={{ color: '#475569' }}>
-                    يجب استناد التقدير إلى مطابقة الممارسات الموثقة بالشواهد مع واصفات المستويات الأربعة، والتحقق الميداني عبر الأدوات المعتمدة أدناه قبل تثبيت الدرجة.
-                  </span>
-                </div>
-              </div>
+          <div>
+            <h2 style={{ fontSize: '17.5px', fontWeight: 800, color: '#0F172A', margin: '0 0 6px 0', lineHeight: 1.45 }}>
+              {indicator?.title || 'بيانات المؤشر المرجعية'}
+            </h2>
+            {indicator?.description && (
+              <p style={{ fontSize: '13px', color: '#64748B', margin: 0, lineHeight: 1.6 }}>
+                {indicator.description}
+              </p>
             )}
           </div>
 
-          {/* Rubric Grading Scale 0 to 3 */}
+          {/* Inline Live Summary Strip */}
           <div
             style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '14px',
-              padding: '24px',
-              border: '1px solid #E2E8F0',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '10px',
+              paddingTop: '12px',
+              borderTop: '1px solid #F1F5F9',
+              fontSize: '12px',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-              <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <span
+                style={{
+                  fontWeight: 800,
+                  padding: '3px 10px',
+                  borderRadius: '999px',
+                  backgroundColor: currentResult?.completionStatus === 'Completed' ? 'var(--sem-success-bg)' : 'var(--sem-warning-bg)',
+                  color: currentResult?.completionStatus === 'Completed' ? 'var(--sem-success-text)' : 'var(--sem-warning-text)',
+                  border: currentResult?.completionStatus === 'Completed' ? '1px solid var(--sem-success-border)' : '1px solid var(--sem-warning-border)',
+                }}
+              >
+                {currentResult?.completionStatus === 'Completed' ? 'مكتمل الرصد' : 'مسودة'}
+              </span>
+              <span style={{ color: '#475569' }}>
+                التقدير: <strong style={{ color: selectedScore !== null ? 'var(--brand-primary)' : '#94A3B8' }}>{selectedScore !== null ? `${selectedScore}★ من 3★` : 'غير محدد'}</strong>
+                {selectedScore !== null && selectedScore < 3 && (
+                  <span style={{ color: '#D97706', marginRight: '4px' }}>(فجوة: {3 - selectedScore})</span>
+                )}
+              </span>
+              <span style={{ color: '#CBD5E1' }}>•</span>
+              <span style={{ color: '#475569' }}>
+                الشواهد: <strong style={{ color: (currentResult?.evidenceLinks?.length ?? 0) > 0 ? 'var(--brand-primary)' : '#DC2626' }}>{currentResult?.evidenceLinks?.length ?? 0} وثائق</strong>
+              </span>
+              <span style={{ color: '#CBD5E1' }}>•</span>
+              <span style={{ color: '#475569' }}>
+                التبرير الفني: <strong style={{ color: justification.trim() ? 'var(--sem-success-text)' : '#94A3B8' }}>{justification.trim() ? 'مدوّن' : 'غير مدوّن'}</strong>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* ZONE 2: Interactive Work Area (Highlighted Border + Clear Action Header) */}
+        <div
+          style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: 'var(--radius-card)',
+            border: '1.5px solid var(--brand-border)',
+            boxShadow: 'var(--shadow-card)',
+            overflow: 'hidden',
+          }}
+        >
+          <div
+            style={{
+              padding: '12px 22px',
+              backgroundColor: 'var(--brand-soft)',
+              borderBottom: '1px solid var(--brand-border)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '8px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13.5px', fontWeight: 800, color: 'var(--brand-text)' }}>
+              {isPrincipal || isEffectiveLocked ? <Lock size={15} /> : <CheckCircle2 size={15} color="var(--brand-primary)" />}
+              <span>
+                {isPrincipal
+                  ? 'منطقة استعراض الرصد والشواهد (وضع الملاحظة والإقرار — للقراءة فقط)'
+                  : isEffectiveLocked
+                  ? 'منطقة الرصد والتوثيق (مقفلة للقراءة فقط)'
+                  : 'منطقة الرصد والتوثيق التفاعلية (إدخال المقيم)'}
+              </span>
+            </div>
+          </div>
+
+          <div style={{ padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            {/* Step 1: Rubric Grading Scale 0 to 3 */}
+            <div>
+              <div style={{ marginBottom: '14px' }}>
                 <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-                  مقياس التقدير والواصفات المعيارية (Rubric Scale 0 - 3)
+                  1. مقياس التقدير والواصفات المعيارية (0 - 3)
                 </h3>
                 <p style={{ fontSize: '12px', color: '#64748B', margin: '3px 0 0 0' }}>
                   حدد المستوى الذي يطابق واقع الأداء المدرسي الحالي بناءً على فحص الشواهد
                 </p>
               </div>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))',
+                  gap: '12px',
+                }}
+              >
+                {rubricLevels.map((lvl) => {
+                  const isSelected = selectedScore === lvl.level;
+                  const officialDesc = indicator?.descriptors?.find((d) => Number(d.level) === lvl.level);
+                  const levelTitle = officialDesc?.title || lvl.title;
+                  const levelDesc = officialDesc?.description || lvl.description;
+
+                  return (
+                    <div
+                      key={lvl.level}
+                      onClick={() => handleScoreSelect(lvl.level)}
+                      title={
+                        isPrincipal
+                          ? 'تحديد المستوى محصور بمقيم المدرسة المعتمد (وضع الملاحظة والإقرار)'
+                          : !canScore
+                            ? 'تعديل التقدير مقفل في هذا المؤشر وفق صلاحيات طلب الاستكمال'
+                            : undefined
+                      }
+                      style={{
+                        padding: '15px',
+                        borderRadius: '12px',
+                        border: isSelected ? `2px solid ${lvl.borderActive}` : '1px solid #E2E8F0',
+                        backgroundColor: isSelected ? lvl.badgeBg : '#FFFFFF',
+                        cursor: !canScore ? 'not-allowed' : 'pointer',
+                        opacity: !canScore && !isSelected ? 0.65 : 1,
+                        transition: 'all 0.18s ease',
+                        position: 'relative',
+                        boxShadow: isSelected ? 'var(--brand-glow)' : 'none',
+                      }}
+                      onMouseEnter={(e) => {
+                        if (canScore && !isSelected) {
+                          e.currentTarget.style.borderColor = '#CBD5E1';
+                          e.currentTarget.style.backgroundColor = '#F8FAFC';
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (canScore && !isSelected) {
+                          e.currentTarget.style.borderColor = '#E2E8F0';
+                          e.currentTarget.style.backgroundColor = '#FFFFFF';
+                        }
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                        <span
+                          style={{
+                            fontSize: '12px',
+                            fontWeight: 800,
+                            padding: '3px 8px',
+                            borderRadius: '8px',
+                            backgroundColor: lvl.badgeColor,
+                            color: '#FFFFFF',
+                          }}
+                        >
+                          المستوى {lvl.level}
+                        </span>
+                        {isSelected && <CheckCircle2 size={18} color={lvl.borderActive} />}
+                      </div>
+
+                      <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#1E293B', marginBottom: '6px' }}>
+                        {levelTitle}
+                      </div>
+
+                      <div style={{ fontSize: '12px', color: '#64748B', lineHeight: '1.5' }}>
+                        {levelDesc}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                gap: '14px',
-              }}
-            >
-              {rubricLevels.map((lvl) => {
-                const isSelected = selectedScore === lvl.level;
-                const officialDesc = indicator?.descriptors?.find((d) => Number(d.level) === lvl.level);
-                const levelTitle = officialDesc?.title || lvl.title;
-                const levelDesc = officialDesc?.description || lvl.description;
+            <div style={{ height: '1px', backgroundColor: '#F1F5F9' }} />
 
-                return (
-                  <div
-                    key={lvl.level}
-                    onClick={() => handleScoreSelect(lvl.level)}
-                    title={isPrincipal ? 'تحديد المستوى محصور بمقيم المدرسة المعتمد (وضع الملاحظة والإقرار)' : isLocked ? 'ملف التقييم مقفل' : undefined}
-                    style={{
-                      padding: '16px',
-                      borderRadius: '12px',
-                      border: isSelected ? `2px solid ${lvl.borderActive}` : '1px solid #E2E8F0',
-                      backgroundColor: isSelected ? lvl.badgeBg : '#FFFFFF',
-                      cursor: isLocked ? 'default' : 'pointer',
-                      transition: 'all 0.18s ease',
-                      position: 'relative',
-                      boxShadow: isSelected ? '0 4px 12px rgba(5, 150, 105, 0.12)' : 'none',
-                    }}
-                    onMouseEnter={(e) => {
-                      if (!isLocked && !isSelected) {
-                        e.currentTarget.style.borderColor = '#CBD5E1';
-                        e.currentTarget.style.backgroundColor = '#F8FAFC';
-                      }
-                    }}
-                    onMouseLeave={(e) => {
-                      if (!isLocked && !isSelected) {
-                        e.currentTarget.style.borderColor = '#E2E8F0';
-                        e.currentTarget.style.backgroundColor = '#FFFFFF';
-                      }
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span
-                        style={{
-                          fontSize: '12px',
-                          fontWeight: 800,
-                          padding: '3px 8px',
-                          borderRadius: '6px',
-                          backgroundColor: lvl.badgeColor,
-                          color: '#FFFFFF',
-                        }}
-                      >
-                        المستوى {lvl.level}
-                      </span>
-                      {isSelected && <CheckCircle2 size={18} color={lvl.borderActive} />}
-                    </div>
-
-                    <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#1E293B', marginBottom: '6px' }}>
-                      {levelTitle}
-                    </div>
-
-                    <div style={{ fontSize: '12px', color: '#64748B', lineHeight: '1.5' }}>
-                      {levelDesc}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Evaluator Justification Notes */}
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '14px',
-              padding: '24px',
-              border: '1px solid #E2E8F0',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-            }}
-          >
+            {/* Step 2: Evaluator Justification Notes */}
             <EvaluatorJustification
               value={justification}
               onChange={setJustification}
-              readOnly={isLocked}
+              readOnly={!canEditJustification}
             />
-          </div>
 
-          {/* Official Verification Tools (Interactive Checkboxes FR-SCH-03 + FR-SCH-13) */}
-          <RubricVerificationToolsCard
-            officialMethods={officialMethods}
-            selectedVerificationMethods={selectedVerificationMethods}
-            isLocked={isLocked}
-            isPrincipal={isPrincipal}
-            onToggleVerificationMethod={handleToggleVerificationMethod}
-          />
-        </div>
+            <div style={{ height: '1px', backgroundColor: '#F1F5F9' }} />
 
-        {/* Left Side Column: Status & Live Summary Card, Quantitative Context, Evidence Uploader, Reviewer Notes */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          {/* Indicator Status & Live Summary Card (Vertical Inspector) */}
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '14px',
-              padding: '20px',
-              border: '1px solid #E2E8F0',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '14px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #F1F5F9', paddingBottom: '12px' }}>
-              <span style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A' }}>
-                ملخص حالة الرصد والتقييم
-              </span>
-              <span
-                style={{
-                  fontSize: '11px',
-                  fontWeight: 800,
-                  padding: '2px 8px',
-                  borderRadius: '6px',
-                  backgroundColor: currentResult?.completionStatus === 'Completed' ? '#ECFDF5' : '#FFFBEB',
-                  color: currentResult?.completionStatus === 'Completed' ? '#065F46' : '#B45309',
-                  border: currentResult?.completionStatus === 'Completed' ? '1px solid #A7F3D0' : '1px solid #FDE68A',
-                }}
-              >
-                {currentResult?.completionStatus === 'Completed' ? 'مكتمل الرصد' : 'مسودة'}
-              </span>
-            </div>
+            {/* Step 3: Official Verification Tools */}
+            <RubricVerificationToolsCard
+              officialMethods={officialMethods}
+              selectedVerificationMethods={selectedVerificationMethods}
+              isLocked={!canScore}
+              isPrincipal={isPrincipal}
+              onToggleVerificationMethod={handleToggleVerificationMethod}
+            />
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-              {/* التقدير الحالي */}
-              <div style={{ backgroundColor: '#F8FAFC', borderRadius: '10px', padding: '10px 12px', border: '1px solid #E2E8F0' }}>
-                <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>التقدير المعتمد</div>
-                <div style={{ fontSize: '15px', fontWeight: 800, color: selectedScore !== null ? '#059669' : '#94A3B8', marginTop: '2px' }}>
-                  {selectedScore !== null ? `${selectedScore}★` : 'غير محدد'}
-                </div>
-              </div>
+            <div style={{ height: '1px', backgroundColor: '#F1F5F9' }} />
 
-              {/* المستهدف والفجوة */}
-              <div style={{ backgroundColor: '#F8FAFC', borderRadius: '10px', padding: '10px 12px', border: '1px solid #E2E8F0' }}>
-                <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>المستهدف الوطني</div>
-                <div style={{ fontSize: '15px', fontWeight: 800, color: '#1D4ED8', marginTop: '2px' }}>
-                  3★
-                  {selectedScore !== null && (
-                    <span style={{ fontSize: '11px', fontWeight: 700, marginRight: '4px', color: selectedScore >= 3 ? '#059669' : '#D97706' }}>
-                      {selectedScore >= 3 ? '(فجوة: 0)' : `(فجوة: ${3 - selectedScore})`}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* تغطية الشواهد والتبرير */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '12px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', borderRadius: '8px', backgroundColor: '#F8FAFC', border: '1px solid #F1F5F9' }}>
-                <span style={{ color: '#475569' }}>الشواهد المرفقة:</span>
-                <span style={{ fontWeight: 700, color: (currentResult?.evidenceLinks?.length ?? 0) > 0 ? '#059669' : '#DC2626' }}>
-                  {currentResult?.evidenceLinks?.length ?? 0} وثائق
-                </span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', borderRadius: '8px', backgroundColor: '#F8FAFC', border: '1px solid #F1F5F9' }}>
-                <span style={{ color: '#475569' }}>التبرير الفني:</span>
-                <span style={{ fontWeight: 700, color: justification.trim() ? '#059669' : '#94A3B8' }}>
-                  {justification.trim() ? 'مدوّن ومكتمل' : 'غير مدوّن بعد'}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* IMP-07 (GAP-EV-08): Quantitative School Metrics Context Card */}
-          {indicatorMetricsContext && (
-            <div
-              data-testid="indicator-metrics-context-card"
-              style={{
-                backgroundColor: '#EFF6FF',
-                border: '1px solid #93C5FD',
-                borderRight: '4px solid #2563EB',
-                borderRadius: '14px',
-                padding: '18px 20px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '8px',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <BarChart3 size={17} color="#1D4ED8" />
-                  <span style={{ fontSize: '13.5px', fontWeight: 800, color: '#1E3A8A' }}>
-                    السياق الاسترشادي الكمي
-                  </span>
-                </div>
-                <span
-                  style={{
-                    fontSize: '11.5px',
-                    fontWeight: 800,
-                    padding: '3px 10px',
-                    borderRadius: '99px',
-                    backgroundColor:
-                      indicatorMetricsContext.suggested_level === 3
-                        ? '#D1FAE5'
-                        : indicatorMetricsContext.suggested_level === 2
-                        ? '#DBEAFE'
-                        : indicatorMetricsContext.suggested_level === 1
-                        ? '#FEF3C7'
-                        : '#E2E8F0',
-                    color:
-                      indicatorMetricsContext.suggested_level === 3
-                        ? '#065F46'
-                        : indicatorMetricsContext.suggested_level === 2
-                        ? '#1E40AF'
-                        : indicatorMetricsContext.suggested_level === 1
-                        ? '#92400E'
-                        : '#475569',
-                  }}
-                >
-                  {indicatorMetricsContext.badge}
-                </span>
-              </div>
-
-              <p style={{ fontSize: '12.5px', color: '#1E293B', margin: 0, lineHeight: 1.5 }}>
-                {indicatorMetricsContext.message}
-              </p>
-
-              <div style={{ fontSize: '11px', color: '#475569', marginTop: '2px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <Info size={12} color="#2563EB" />
-                  <span>تقدير استرشادي لدعم القرار — الواصفات الرسمية هي الأساس.</span>
-                </div>
-                {indicatorsContextNotice && (
-                  <span style={{ color: '#64748B', fontWeight: 600 }}>{indicatorsContextNotice}</span>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Evidence Uploader */}
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '14px',
-              padding: '20px',
-              border: '1px solid #E2E8F0',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-            }}
-          >
+            {/* Step 4: Evidence Uploader */}
             <EvidenceUploader
               indicatorId={indicator?.indicatorId}
               indicatorCode={indicator?.code}
@@ -1197,135 +1122,265 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
               onUpdateCoveredRequirements={handleUpdateCoveredRequirements}
               isUploading={isUploading}
               uploadProgress={uploadProgress}
-              readOnly={isLocked}
+              readOnly={!canUploadEvidence}
             />
           </div>
+        </div>
 
-          {/* Reviewer Notes Section (Item 22) */}
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '14px',
-              padding: '20px',
-              border: '1px solid #E2E8F0',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '12px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <MessageSquare size={17} color="#4338CA" />
-                <h4 style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-                  توجيهات وملاحظات المراجع:
-                </h4>
-              </div>
-              <span style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
-                {currentResult?.reviewerNotes?.length ?? 0} ملاحظة
+        {/* ZONE 3: Quiet Helper Guidance & Reviewer Notes */}
+        <div
+          data-testid="substandard-guidance-card"
+          style={{
+            backgroundColor: '#F8FAFC',
+            borderRadius: '14px',
+            border: '1px dashed #CBD5E1',
+            padding: '16px 20px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <Compass size={17} color="#64748B" />
+              <span style={{ fontSize: '13.5px', fontWeight: 800, color: '#334155' }}>
+                إرشادات المعيار الفرعي: {subStandard?.title || indicator?.subStandardName || 'المعيار الفرعي'}
               </span>
-            </div>
-
-            {/* Existing notes list */}
-            {currentResult?.reviewerNotes && currentResult.reviewerNotes.length > 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                {currentResult.reviewerNotes.map((n) => (
-                  <div
-                    key={n.noteId}
-                    style={{
-                      padding: '10px 12px',
-                      borderRadius: '8px',
-                      backgroundColor: '#F8FAFC',
-                      border: '1px solid #E2E8F0',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '4px',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span style={{ fontSize: '12px', fontWeight: 700, color: '#1E293B' }}>{n.authorName}</span>
-                        <span
-                          style={{
-                            fontSize: '10px',
-                            fontWeight: 700,
-                            padding: '1px 6px',
-                            borderRadius: '4px',
-                            backgroundColor: n.authorRole === 'ministry_supervisor' ? '#E0F2FE' : '#EEF2FF',
-                            color: n.authorRole === 'ministry_supervisor' ? '#0369A1' : '#4338CA',
-                          }}
-                        >
-                          {n.authorRole === 'ministry_supervisor'
-                            ? 'مشرف الوزارة'
-                            : n.authorRole === 'school_principal'
-                            ? 'مدير المدرسة'
-                            : n.authorRole || 'مراجع'}
-                        </span>
-                      </div>
-                      {n.createdAt && (
-                        <span style={{ fontSize: '10.5px', color: '#94A3B8' }}>
-                          {new Date(n.createdAt).toLocaleDateString('ar-SA')}
-                        </span>
-                      )}
-                    </div>
-                    <p style={{ margin: 0, fontSize: '12px', color: '#334155', lineHeight: 1.5 }}>{n.text}</p>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div style={{ padding: '10px', borderRadius: '8px', backgroundColor: '#F8FAFC', border: '1px dashed #CBD5E1', color: '#64748B', fontSize: '12px', textAlign: 'center' }}>
-                لا توجد ملاحظات أو توجيهات مسجلة حتى الآن.
-              </div>
-            )}
-
-            {/* Add note form */}
-            {(!isLocked || isPrincipal) && currentResult?.resultId && (
-              user?.roles?.some((r) => ['admin', 'school_principal', 'ministry_supervisor'].includes(r.roleName)) ||
-              user?.userType === 'ministry'
-            ) ? (
-              <form onSubmit={handleAddReviewerNote} style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
-                <input
-                  type="text"
-                  value={newReviewerNote}
-                  onChange={(e) => setNewReviewerNote(e.target.value)}
-                  placeholder={
-                    user?.roles?.some((r) => r.roleName === 'ministry_supervisor') || user?.userType === 'ministry'
-                      ? 'اكتب توجيهاً إشرافياً وزارياً...'
-                      : 'اكتب توجيه مراجعة داخلية...'
-                  }
+              {(subStandard?.weight !== undefined || indicator?.subStandardWeight !== undefined) && (
+                <span
                   style={{
-                    flex: 1,
-                    padding: '7px 10px',
-                    borderRadius: '6px',
-                    border: '1px solid #CBD5E1',
-                    fontSize: '12px',
-                    outline: 'none',
-                  }}
-                />
-                <button
-                  type="submit"
-                  disabled={isAddingNote || !newReviewerNote.trim()}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    padding: '7px 12px',
-                    borderRadius: '6px',
-                    backgroundColor: '#4338CA',
-                    color: '#FFFFFF',
-                    border: 'none',
-                    fontSize: '12px',
+                    fontSize: '11px',
                     fontWeight: 700,
-                    cursor: isAddingNote || !newReviewerNote.trim() ? 'not-allowed' : 'pointer',
-                    opacity: isAddingNote || !newReviewerNote.trim() ? 0.6 : 1,
+                    padding: '2px 8px',
+                    borderRadius: '999px',
+                    backgroundColor: '#FFFFFF',
+                    color: '#475569',
+                    border: '1px solid #E2E8F0',
                   }}
                 >
-                  <Send size={12} />
-                  <span>إرسال</span>
-                </button>
-              </form>
-            ) : null}
+                  الوزن النسبي: {subStandard?.weight ?? indicator?.subStandardWeight}%
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsGuidanceExpanded((prev) => !prev)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                background: 'none',
+                border: 'none',
+                color: 'var(--brand-primary)',
+                fontSize: '12px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                padding: '2px 6px',
+              }}
+            >
+              <span>{isGuidanceExpanded ? 'إخفاء الإرشادات ▴' : 'عرض الإرشادات والتقدير الكمي ▾'}</span>
+            </button>
           </div>
+
+          <p style={{ fontSize: '12px', color: '#64748B', margin: '6px 0 0 0', lineHeight: 1.55 }}>
+            {subStandard?.description || indicator?.subStandardDescription || 'يركز هذا المعيار الفرعي على قياس جودة الممارسات المدرسية الداعمة لفاعلية المؤشرات.'}
+          </p>
+
+          {isGuidanceExpanded && (
+            <div
+              style={{
+                marginTop: '12px',
+                paddingTop: '12px',
+                borderTop: '1px dashed #CBD5E1',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '10px',
+                fontSize: '12px',
+                color: '#475569',
+              }}
+            >
+              <div>
+                <strong style={{ color: '#0F172A' }}>المجال المعياري الرئيسي: </strong>
+                <span>{standard?.title || indicator?.standardName}</span>
+                {(standard?.description || indicator?.standardDescription) && (
+                  <div style={{ color: '#64748B', marginTop: '2px', fontSize: '11.5px' }}>
+                    {standard?.description || indicator?.standardDescription}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <strong style={{ color: '#0F172A' }}>إرشادات التطبيق للمقيم: </strong>
+                <span>
+                  يجب استناد التقدير إلى مطابقة الممارسات الموثقة بالشواهد مع واصفات المستويات الأربعة، والتحقق الميداني عبر الأدوات المعتمدة قبل تثبيت الدرجة.
+                </span>
+              </div>
+
+              {indicatorMetricsContext && (
+                <div
+                  data-testid="indicator-metrics-context-card"
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #E2E8F0',
+                    borderRadius: '10px',
+                    padding: '12px 14px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '6px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <BarChart3 size={15} color="var(--brand-primary)" />
+                      <span style={{ fontSize: '12.5px', fontWeight: 800, color: '#0F172A' }}>
+                        السياق الاسترشادي الكمي
+                      </span>
+                    </div>
+                    <span
+                      style={{
+                        fontSize: '11px',
+                        fontWeight: 800,
+                        padding: '2px 9px',
+                        borderRadius: '99px',
+                        backgroundColor: 'var(--brand-soft)',
+                        color: 'var(--brand-text)',
+                      }}
+                    >
+                      {indicatorMetricsContext.badge}
+                    </span>
+                  </div>
+                  <p style={{ fontSize: '12px', color: '#334155', margin: 0, lineHeight: 1.5 }}>
+                    {indicatorMetricsContext.message}
+                  </p>
+                  {indicatorsContextNotice && (
+                    <div style={{ fontSize: '11px', color: '#64748B' }}>{indicatorsContextNotice}</div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Reviewer Notes Section (Quiet Bottom Card) */}
+        <div
+          style={{
+            backgroundColor: '#F8FAFC',
+            borderRadius: '14px',
+            padding: '18px 20px',
+            border: '1px solid #E2E8F0',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '12px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <MessageSquare size={16} color="#64748B" />
+              <h4 style={{ fontSize: '13.5px', fontWeight: 800, color: '#334155', margin: 0 }}>
+                توجيهات وملاحظات المراجع
+              </h4>
+            </div>
+            <span style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
+              {currentResult?.reviewerNotes?.length ?? 0} ملاحظة
+            </span>
+          </div>
+
+          {currentResult?.reviewerNotes && currentResult.reviewerNotes.length > 0 ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {currentResult.reviewerNotes.map((n) => (
+                <div
+                  key={n.noteId}
+                  style={{
+                    padding: '10px 14px',
+                    borderRadius: '10px',
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #E2E8F0',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '4px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 700, color: '#1E293B' }}>{n.authorName}</span>
+                      <span
+                        style={{
+                          fontSize: '10px',
+                          fontWeight: 700,
+                          padding: '1px 7px',
+                          borderRadius: '999px',
+                          backgroundColor: 'var(--brand-soft)',
+                          color: 'var(--brand-text)',
+                        }}
+                      >
+                        {n.authorRole === 'ministry_supervisor'
+                          ? 'مشرف الوزارة'
+                          : n.authorRole === 'school_principal'
+                          ? 'مدير المدرسة'
+                          : n.authorRole || 'مراجع'}
+                      </span>
+                    </div>
+                    {n.createdAt && (
+                      <span style={{ fontSize: '10.5px', color: '#94A3B8' }}>
+                        {new Date(n.createdAt).toLocaleDateString('ar-SA')}
+                      </span>
+                    )}
+                  </div>
+                  <p style={{ margin: 0, fontSize: '12px', color: '#334155', lineHeight: 1.5 }}>{n.text}</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div style={{ padding: '10px', borderRadius: '8px', backgroundColor: '#FFFFFF', border: '1px dashed #CBD5E1', color: '#64748B', fontSize: '12px', textAlign: 'center' }}>
+              لا توجد ملاحظات أو توجيهات مسجلة حتى الآن.
+            </div>
+          )}
+
+          {(!isLocked || isPrincipal) && currentResult?.resultId && (
+            user?.roles?.some((r) => ['admin', 'school_principal', 'ministry_supervisor'].includes(r.roleName)) ||
+            user?.userType === 'ministry'
+          ) ? (
+            <form onSubmit={handleAddReviewerNote} style={{ display: 'flex', gap: '8px', marginTop: '2px' }}>
+              <input
+                type="text"
+                value={newReviewerNote}
+                onChange={(e) => setNewReviewerNote(e.target.value)}
+                placeholder={
+                  user?.roles?.some((r) => r.roleName === 'ministry_supervisor') || user?.userType === 'ministry'
+                    ? 'اكتب توجيهاً إشرافياً وزارياً...'
+                    : 'اكتب توجيه مراجعة داخلية...'
+                }
+                style={{
+                  flex: 1,
+                  padding: '8px 12px',
+                  borderRadius: 'var(--radius-control)',
+                  border: '1px solid #CBD5E1',
+                  backgroundColor: '#FFFFFF',
+                  fontSize: '12.5px',
+                  outline: 'none',
+                }}
+              />
+              <button
+                type="submit"
+                disabled={isAddingNote || !newReviewerNote.trim()}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '8px 14px',
+                  borderRadius: 'var(--radius-control)',
+                  backgroundColor: 'var(--brand-primary)',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  cursor: isAddingNote || !newReviewerNote.trim() ? 'not-allowed' : 'pointer',
+                  opacity: isAddingNote || !newReviewerNote.trim() ? 0.6 : 1,
+                }}
+              >
+                <Send size={12} />
+                <span>إرسال</span>
+              </button>
+            </form>
+          ) : null}
         </div>
       </div>
 
@@ -1387,7 +1442,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
             </div>
           )}
 
-          {!isLocked && !isPrincipal && hasIndicatorData && (
+          {!isEffectiveLocked && !isPrincipal && !isNeedsCompletionMode && hasIndicatorData && (
             <button
               type="button"
               onClick={() => setIsResetModalOpen(true)}
@@ -1412,7 +1467,7 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
             </button>
           )}
 
-          {!isLocked && !isPrincipal && (
+          {(canScore || canEditJustification) && (
             <button
               onClick={handleSaveDraft}
               disabled={isSaving || selectedScore === null}
@@ -1448,17 +1503,17 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
               gap: '6px',
               padding: '10px 22px',
               borderRadius: '8px',
-              backgroundColor: '#059669',
+              backgroundColor: 'var(--brand-primary)',
               color: '#FFFFFF',
               fontWeight: 800,
               fontSize: '13.5px',
               border: 'none',
               cursor: hasNext ? 'pointer' : 'not-allowed',
-              boxShadow: '0 2px 8px rgba(5, 150, 105, 0.25)',
+              boxShadow: 'var(--brand-glow)',
             }}
-            title={isPrincipal || isLocked ? 'الانتقال المباشر للمؤشر التالي' : 'حفظ التقدير والانتقال المباشر للمؤشر التالي'}
+            title={isPrincipal || (!canScore && !canEditJustification) ? 'الانتقال المباشر للمؤشر التالي' : 'حفظ التقدير والانتقال المباشر للمؤشر التالي'}
           >
-            <span>{isPrincipal || isLocked ? 'المؤشر التالي' : 'حفظ والانتقال للمؤشر التالي'}</span>
+            <span>{isPrincipal || (!canScore && !canEditJustification) ? 'المؤشر التالي' : 'حفظ والانتقال للمؤشر التالي'}</span>
             <ArrowLeft size={16} />
           </button>
         </div>

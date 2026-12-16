@@ -1,0 +1,26 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#f3f4f6', 'primaryTextColor': '#111827', 'primaryBorderColor': '#374151', 'lineColor': '#374151', 'secondaryColor': '#ffffff', 'tertiaryColor': '#e5e7eb', 'background': '#ffffff', 'mainBkg': '#ffffff', 'textColor': '#111827', 'clusterBkg': '#f9fafb', 'clusterBorder': '#4b5563'}}}%%
+flowchart TB
+    subgraph Shell["الهيكل القياسي الموحد لشاشات البوابات الخمس (Unified RTL Page Layout)"]
+        direction TB
+        TopBar["الشريط العلوي (TopBar): اسم البوابة والدور النشط | تبديل السمة (ThemeSwitcher) | الوضع الليلي/النهاري (ColorModeToggle) | الإشعارات | الحساب"]
+
+        subgraph Workspace["منطقة العمل الرئيسة (Main Workspace — محمية بـ PortalErrorBoundary)"]
+            direction TB
+            Header["1. ترويسة الصفحة (PageHeader) + مسار دورة التقييم (WorkflowStepper / UnifiedCycleLifecycleTracker)"]
+            Banner["2. شريط الحالة والحوكمة: وضع القراءة فقط (effectiveReadOnly) لمدير المدرسة أو تنبيه طلب الاستكمال المفتوح"]
+            Controls["3. شريط التصفية والفرز والتصدير (UnifiedFilterSortBar + كبسولات الفلاتر النشطة + تصدير PDF / Excel)"]
+            Content["4. حاوية المحتوى التفاعلية: بطاقات المؤشرات (StatCards) | شجرة المعايير | جداول الشواهد والخطط | النوافذ المنبثقة (Modals)"]
+            Header --> Banner --> Controls --> Content
+        end
+
+        subgraph Sidebar["القائمة الجانبية للتنقل (Collapsible RTL Sidebar)"]
+            direction TB
+            SB_Brand["الهوية: منصة ارتقاء + شارة الدور"]
+            SB_Nav["روابط الشاشات المصنّفة حسب الصلاحيات<br/>(حفظ المسار عبر sessionStorage)"]
+            SB_Arch["محوّل أرشيف الدورات السابقة<br/>(استعراض القراءة فقط)"]
+            SB_Brand --> SB_Nav --> SB_Arch
+        end
+
+        TopBar --> Sidebar
+        TopBar --> Workspace
+    end

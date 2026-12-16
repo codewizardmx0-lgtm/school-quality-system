@@ -28,7 +28,14 @@ class EvidenceReplacementAndVersionsTest extends TestCase
         Storage::fake('local');
 
         $evaluator = User::where('username', 'quality_farouq')->firstOrFail();
+        $eval = Evaluation::where('school_id', $evaluator->school_id)->orderBy('evaluation_id', 'desc')->firstOrFail();
+        $eval->update(['status' => 'InProgress']);
+        \App\Models\EvaluationSubmission::whereHas('report', fn ($q) => $q->where('evaluation_id', $eval->evaluation_id))
+            ->update(['status' => 'InProgress']);
         $evaluation = Evaluation::where('school_id', $evaluator->school_id)->firstOrFail();
+        $evaluation->update(['status' => 'InProgress']);
+        \App\Models\EvaluationSubmission::whereHas('report', fn ($q) => $q->where('evaluation_id', $evaluation->evaluation_id))
+            ->update(['status' => 'InProgress']);
 
         // 1. إنشاء مستند ونسخة أولى
         $document = SchoolDocument::create([
@@ -124,6 +131,10 @@ class EvidenceReplacementAndVersionsTest extends TestCase
     public function test_get_evidences_returns_only_current_versions(): void
     {
         $evaluator = User::where('username', 'quality_farouq')->firstOrFail();
+        $eval = Evaluation::where('school_id', $evaluator->school_id)->orderBy('evaluation_id', 'desc')->firstOrFail();
+        $eval->update(['status' => 'InProgress']);
+        \App\Models\EvaluationSubmission::whereHas('report', fn ($q) => $q->where('evaluation_id', $eval->evaluation_id))
+            ->update(['status' => 'InProgress']);
 
         $document = SchoolDocument::create([
             'school_id' => $evaluator->school_id,
@@ -177,6 +188,10 @@ class EvidenceReplacementAndVersionsTest extends TestCase
         Storage::fake('local');
 
         $evaluator = User::where('username', 'quality_farouq')->firstOrFail();
+        $eval = Evaluation::where('school_id', $evaluator->school_id)->orderBy('evaluation_id', 'desc')->firstOrFail();
+        $eval->update(['status' => 'InProgress']);
+        \App\Models\EvaluationSubmission::whereHas('report', fn ($q) => $q->where('evaluation_id', $eval->evaluation_id))
+            ->update(['status' => 'InProgress']);
 
         $document = SchoolDocument::create([
             'school_id' => $evaluator->school_id,
@@ -223,6 +238,10 @@ class EvidenceReplacementAndVersionsTest extends TestCase
     public function test_prune_version_physical_file_fails_for_current_version(): void
     {
         $evaluator = User::where('username', 'quality_farouq')->firstOrFail();
+        $eval = Evaluation::where('school_id', $evaluator->school_id)->orderBy('evaluation_id', 'desc')->firstOrFail();
+        $eval->update(['status' => 'InProgress']);
+        \App\Models\EvaluationSubmission::whereHas('report', fn ($q) => $q->where('evaluation_id', $eval->evaluation_id))
+            ->update(['status' => 'InProgress']);
 
         $document = SchoolDocument::create([
             'school_id' => $evaluator->school_id,
@@ -255,6 +274,10 @@ class EvidenceReplacementAndVersionsTest extends TestCase
     public function test_get_versions_archive_returns_all_documents_with_versions(): void
     {
         $evaluator = User::where('username', 'quality_farouq')->firstOrFail();
+        $eval = Evaluation::where('school_id', $evaluator->school_id)->orderBy('evaluation_id', 'desc')->firstOrFail();
+        $eval->update(['status' => 'InProgress']);
+        \App\Models\EvaluationSubmission::whereHas('report', fn ($q) => $q->where('evaluation_id', $eval->evaluation_id))
+            ->update(['status' => 'InProgress']);
 
         $response = $this->actingAs($evaluator, 'sanctum')
             ->getJson('/api/v1/evidences/versions-archive');

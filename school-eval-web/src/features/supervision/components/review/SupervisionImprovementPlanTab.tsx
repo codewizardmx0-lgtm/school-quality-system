@@ -7,19 +7,22 @@ import {
   FileCheck,
   CheckCircle2,
   AlertCircle,
-  AlertTriangle,
   ExternalLink,
   Briefcase,
   GraduationCap,
   CalendarClock,
   Download,
   Eye,
+  Sparkles,
+  Edit3,
 } from 'lucide-react';
 import type {
   SupervisionPlanDetails,
   LowIndicatorMatrixItem,
 } from '../../api/supervisionTypes';
 import { supervisionApi } from '../../api/supervisionApi';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 
 interface SupervisionImprovementPlanTabProps {
   planDetails?: SupervisionPlanDetails | null;
@@ -140,107 +143,40 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {/* 1. شريط التنقل بين الخطط الثلاث ومصفوفة الفجوات المعيارية */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px',
-          borderBottom: '2px solid #E2E8F0',
-          paddingBottom: '2px',
-        }}
-      >
-        {/* أزرار التبديل بين الخطط المدرسية الثلاث */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
-          {allPlans.map((p) => {
-            const isSelected = viewMode === 'plans' && p.planId === currentPlan?.planId;
-
-            return (
-              <button
-                key={p.planId}
-                type="button"
-                onClick={() => {
-                  setActivePlanId(p.planId);
-                  setViewMode('plans');
-                }}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '10px 16px',
-                  borderRadius: '8px 8px 0 0',
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  color: isSelected ? '#2563EB' : '#475569',
-                  backgroundColor: isSelected ? '#EFF6FF' : '#F8FAFC',
-                  borderBottom: isSelected ? '2px solid #2563EB' : 'none',
-                  borderTop: 'none',
-                  borderLeft: 'none',
-                  borderRight: 'none',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                }}
-              >
-                {getPlanIcon(p.planType)}
-                <span>{p.planTypeLabel}</span>
-                <span
-                  style={{
-                    fontSize: '11px',
-                    padding: '2px 6px',
-                    borderRadius: '10px',
-                    backgroundColor: isSelected ? '#DBEAFE' : '#E2E8F0',
-                    color: isSelected ? '#1D4ED8' : '#64748B',
-                  }}
-                >
-                  {p.stats.averageProgress}%
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* زر التبديل إلى مصفوفة تغطية المؤشرات المنخفضة (0، 1، 2) */}
-        {matrixStats.totalLow > 0 && (
-          <button
-            type="button"
-            onClick={() => setViewMode('gap_matrix')}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '10px 16px',
-              borderRadius: '8px 8px 0 0',
-              fontSize: '13px',
-              fontWeight: 700,
-              color: viewMode === 'gap_matrix' ? '#EA580C' : '#475569',
-              backgroundColor: viewMode === 'gap_matrix' ? '#FFF7ED' : 'transparent',
-              borderBottom: viewMode === 'gap_matrix' ? '2px solid #EA580C' : 'none',
-              borderTop: 'none',
-              borderLeft: 'none',
-              borderRight: 'none',
-              cursor: 'pointer',
-            }}
-          >
-            <Layers size={16} color={viewMode === 'gap_matrix' ? '#EA580C' : '#64748B'} />
-            <span>مصفوفة تغطية المؤشرات المنخفضة (0-2)</span>
-            {matrixStats.unaddressedCount > 0 && (
-              <span
-                style={{
-                  fontSize: '11px',
-                  fontWeight: 800,
-                  padding: '2px 6px',
-                  borderRadius: '10px',
-                  backgroundColor: '#FEE2E2',
-                  color: '#DC2626',
-                }}
-              >
-                {matrixStats.unaddressedCount} فجوة غير مغطاة
-              </span>
-            )}
-          </button>
-        )}
+      {/* 1. شريط التبديل الثانوي بين الخطط الثلاث ومصفوفة الفجوات المعيارية */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+        <UnifiedTabs
+          variant="pill"
+          size="sm"
+          activeId={viewMode === 'gap_matrix' ? '__gap_matrix__' : String(currentPlan?.planId ?? '')}
+          onChange={(id) => {
+            if (id === '__gap_matrix__') {
+              setViewMode('gap_matrix');
+            } else {
+              setActivePlanId(Number(id));
+              setViewMode('plans');
+            }
+          }}
+          items={[
+            ...allPlans.map((p) => ({
+              id: String(p.planId),
+              label: p.planTypeLabel,
+              icon: getPlanIcon(p.planType),
+              badge: `${p.stats.averageProgress}%`,
+            })),
+            ...(matrixStats.totalLow > 0
+              ? [
+                  {
+                    id: '__gap_matrix__',
+                    label: 'مصفوفة الفجوات (0-2)',
+                    icon: <Layers size={14} />,
+                    badge: matrixStats.unaddressedCount > 0 ? `${matrixStats.unaddressedCount} غير مغطاة` : undefined,
+                    badgeVariant: 'danger' as const,
+                  },
+                ]
+              : []),
+          ]}
+        />
       </div>
 
       {/* 2. استعراض مصفوفة تغطية المؤشرات المنخفضة (0، 1، 2) */}
@@ -275,85 +211,32 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
               </div>
             </div>
 
-            <div style={{ padding: '16px', borderRadius: '10px', backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
-              <div style={{ fontSize: '11px', fontWeight: 600, color: '#1E40AF' }}>نسبة شمول خطط التحسين للفجوات</div>
-              <div style={{ fontSize: '22px', fontWeight: 800, color: '#2563EB', marginTop: '2px' }}>
+            <div style={{ padding: '16px', borderRadius: '10px', backgroundColor: 'var(--brand-soft)', border: '1px solid var(--brand-border)', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
+              <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--brand-text)' }}>نسبة شمول خطط التحسين للفجوات</div>
+              <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--brand-primary)', marginTop: '2px' }}>
                 {matrixStats.coveragePct}%
               </div>
             </div>
           </div>
 
-          {/* شريط الفلترة وجدول المصفوفة */}
-          <div
-            style={{
-              padding: '12px 18px',
-              backgroundColor: '#FFFFFF',
-              borderRadius: '10px',
-              border: '1px solid #E2E8F0',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <button
-                type="button"
-                onClick={() => setMatrixFilter('all')}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: '6px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  backgroundColor: matrixFilter === 'all' ? '#EFF6FF' : '#FFFFFF',
-                  color: matrixFilter === 'all' ? '#1D4ED8' : '#64748B',
-                  border: matrixFilter === 'all' ? '1px solid #2563EB' : '1px solid #CBD5E1',
-                  cursor: 'pointer',
-                }}
-              >
-                كافة المؤشرات المنخفضة ({matrixStats.totalLow})
-              </button>
-              <button
-                type="button"
-                onClick={() => setMatrixFilter('unaddressed')}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: '6px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  backgroundColor: matrixFilter === 'unaddressed' ? '#FEF2F2' : '#FFFFFF',
-                  color: matrixFilter === 'unaddressed' ? '#DC2626' : '#64748B',
-                  border: matrixFilter === 'unaddressed' ? '1px solid #DC2626' : '1px solid #CBD5E1',
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                }}
-              >
-                <AlertTriangle size={13} />
-                فجوات غير مغطاة ({matrixStats.unaddressedCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setMatrixFilter('covered')}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: '6px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  backgroundColor: matrixFilter === 'covered' ? '#F0FDF4' : '#FFFFFF',
-                  color: matrixFilter === 'covered' ? '#15803D' : '#64748B',
-                  border: matrixFilter === 'covered' ? '1px solid #16A34A' : '1px solid #CBD5E1',
-                  cursor: 'pointer',
-                }}
-              >
-                فجوات مغطاة ({matrixStats.coveredCount})
-              </button>
-            </div>
-
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>
-              عرض {filteredMatrix.length} من أصل {matrixStats.totalLow} فجوة
-            </div>
-          </div>
+          {/* شريط الفلترة الموحد لمصفوفة الفجوات */}
+          <UnifiedFilterSortBar
+            totalResultsCount={filteredMatrix.length}
+            onResetAll={() => setMatrixFilter('all')}
+            filterSections={[
+              {
+                id: 'coverage',
+                label: 'حالة تغطية الفجوة',
+                mode: 'single',
+                selectedValues: matrixFilter === 'all' ? [] : [matrixFilter],
+                onChange: (vals) => setMatrixFilter((vals[0] as 'all' | 'unaddressed' | 'covered') ?? 'all'),
+                options: [
+                  { value: 'unaddressed', label: 'فجوات غير مغطاة', count: matrixStats.unaddressedCount },
+                  { value: 'covered', label: 'فجوات مغطاة', count: matrixStats.coveredCount },
+                ],
+              },
+            ]}
+          />
 
           {/* جدول مصفوفة الفجوات المعيارية */}
           <div
@@ -403,7 +286,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                           <span
                             style={{
                               padding: '2px 8px',
-                              borderRadius: '6px',
+                              borderRadius: '8px',
                               backgroundColor: '#0F172A',
                               color: '#FFFFFF',
                               fontSize: '11px',
@@ -422,13 +305,13 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                         <span
                           style={{
                             padding: '3px 8px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             fontSize: '11px',
                             fontWeight: 700,
                             backgroundColor:
-                              item.schoolScore === 2 ? '#DBEAFE' : item.schoolScore === 1 ? '#FEF3C7' : '#FEE2E2',
+                              item.schoolScore === 2 ? 'var(--brand-soft-hover)' : item.schoolScore === 1 ? '#FEF3C7' : '#FEE2E2',
                             color:
-                              item.schoolScore === 2 ? '#1D4ED8' : item.schoolScore === 1 ? '#B45309' : '#B91C1C',
+                              item.schoolScore === 2 ? 'var(--brand-primary-hover)' : item.schoolScore === 1 ? '#B45309' : '#B91C1C',
                           }}
                         >
                           {item.scoreLevelName}
@@ -447,7 +330,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                             alignItems: 'center',
                             gap: '4px',
                             padding: '3px 8px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             fontSize: '11px',
                             fontWeight: 700,
                             backgroundColor: item.isCovered ? '#DCFCE7' : '#FEF2F2',
@@ -483,7 +366,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                                   gap: '6px',
                                 }}
                               >
-                                <span style={{ fontWeight: 700, color: '#2563EB' }}>
+                                <span style={{ fontWeight: 700, color: 'var(--brand-primary)' }}>
                                   [{cp.planTitle}]:
                                 </span>
                                 <span>{cp.areaTitle}</span>
@@ -507,10 +390,10 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                           title="عرض وتفحص هذا المؤشر في شجرة المعايير لرصد نقص أو توجيه"
                           style={{
                             padding: '6px 12px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             backgroundColor: item.isCovered ? '#F1F5F9' : '#FEF2F2',
                             border: `1px solid ${item.isCovered ? '#CBD5E1' : '#FCA5A5'}`,
-                            color: item.isCovered ? '#2563EB' : '#DC2626',
+                            color: item.isCovered ? 'var(--brand-primary)' : '#DC2626',
                             fontSize: '11.5px',
                             fontWeight: 700,
                             cursor: 'pointer',
@@ -565,11 +448,11 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                     <span
                       style={{
                         padding: '4px 10px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         fontSize: '12px',
                         fontWeight: 700,
-                        backgroundColor: '#EFF6FF',
-                        color: '#2563EB',
+                        backgroundColor: 'var(--brand-soft)',
+                        color: 'var(--brand-primary)',
                       }}
                     >
                       {currentPlan.planTypeLabel}
@@ -632,7 +515,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                         width: `${stats.averageProgress}%`,
                         height: '100%',
                         backgroundColor:
-                          stats.averageProgress >= 70 ? '#10B981' : stats.averageProgress >= 40 ? '#2563EB' : '#F59E0B',
+                          stats.averageProgress >= 70 ? 'var(--brand-primary)' : stats.averageProgress >= 40 ? 'var(--brand-primary)' : '#F59E0B',
                       }}
                     />
                   </div>
@@ -668,10 +551,10 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                   </div>
                 </div>
 
-                <div style={{ padding: '12px 16px', borderRadius: '8px', backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE' }}>
-                  <div style={{ fontSize: '11px', color: '#1E40AF', fontWeight: 600 }}>الإجراءات قيد التنفيذ</div>
-                  <div style={{ fontSize: '20px', fontWeight: 800, color: '#2563EB', marginTop: '2px' }}>
-                    {stats.inProgressActions} <span style={{ fontSize: '11px', fontWeight: 500, color: '#1E40AF' }}>إجراءً</span>
+                <div style={{ padding: '12px 16px', borderRadius: '8px', backgroundColor: 'var(--brand-soft)', border: '1px solid var(--brand-border)' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--brand-text)', fontWeight: 600 }}>الإجراءات قيد التنفيذ</div>
+                  <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--brand-primary)', marginTop: '2px' }}>
+                    {stats.inProgressActions} <span style={{ fontSize: '11px', fontWeight: 500, color: 'var(--brand-text)' }}>إجراءً</span>
                   </div>
                 </div>
               </div>
@@ -682,7 +565,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div>
                   <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 800, color: '#1E293B', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Target size={18} color="#2563EB" />
+                    <Target size={18} color="var(--brand-primary)" />
                     مجالات التحسين المستهدفة وتحليل الفجوة المعيارية ({areas.length})
                   </h3>
                   <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: '#64748B' }}>
@@ -697,7 +580,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                     onChange={(e) => setFilterPriority(e.target.value)}
                     style={{
                       padding: '6px 10px',
-                      borderRadius: '6px',
+                      borderRadius: '8px',
                       border: '1px solid #CBD5E1',
                       fontSize: '12px',
                       backgroundColor: '#FFFFFF',
@@ -785,13 +668,13 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                         </div>
                         <div>
                           <div style={{ fontSize: '10px', color: '#64748B', fontWeight: 600 }}>الدرجة المستهدفة</div>
-                          <div style={{ fontSize: '15px', fontWeight: 800, color: '#10B981', marginTop: '2px' }}>
+                          <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--brand-primary)', marginTop: '2px' }}>
                             {area.targetScore}
                           </div>
                         </div>
                         <div>
                           <div style={{ fontSize: '10px', color: '#64748B', fontWeight: 600 }}>الفجوة المعيارية</div>
-                          <div style={{ fontSize: '15px', fontWeight: 800, color: '#2563EB', marginTop: '2px' }}>
+                          <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--brand-primary)', marginTop: '2px' }}>
                             +{area.gap}
                           </div>
                         </div>
@@ -806,12 +689,12 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                       <div
                         style={{
                           fontSize: '11px',
-                          color: '#1E40AF',
+                          color: 'var(--brand-text)',
                           fontWeight: 700,
-                          backgroundColor: '#EFF6FF',
+                          backgroundColor: 'var(--brand-soft)',
                           padding: '6px 10px',
-                          borderRadius: '6px',
-                          border: '1px solid #BFDBFE',
+                          borderRadius: '8px',
+                          border: '1px solid var(--brand-border)',
                         }}
                       >
                         الإجراءات التنفيذية لمعالجة هذا المجال (عدد {area.actionsCount} إجراء)
@@ -826,7 +709,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 800, color: '#1E293B', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <TrendingUp size={18} color="#2563EB" />
+                  <TrendingUp size={18} color="var(--brand-primary)" />
                   جدول الإجراءات التنفيذية وشواهد الإنجاز الميداني ({actions.length})
                 </h3>
 
@@ -837,7 +720,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                     onChange={(e) => setFilterStatus(e.target.value)}
                     style={{
                       padding: '6px 10px',
-                      borderRadius: '6px',
+                      borderRadius: '8px',
                       border: '1px solid #CBD5E1',
                       fontSize: '12px',
                       backgroundColor: '#FFFFFF',
@@ -899,13 +782,101 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                             {idx + 1}
                           </td>
 
-                          <td style={{ padding: '14px 16px', maxWidth: '280px' }}>
-                            <div style={{ fontSize: '13px', fontWeight: 700, color: '#1E293B' }}>
-                              {act.title}
+                          <td style={{ padding: '14px 16px', maxWidth: '320px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '3px' }}>
+                              <span style={{ fontSize: '13px', fontWeight: 700, color: '#1E293B' }}>
+                                {act.title}
+                              </span>
+                              {act.sourceType && (
+                                <span
+                                  title={
+                                    act.sourceType === 'manual'
+                                      ? 'إجراء مضاف يدوياً من المدرسة'
+                                      : `مخرج استشاري من المستشار الذكي (${act.aiProvider || 'AI'}) أقرته المدرسة — مرجع استشاري (BR-AI-01)`
+                                  }
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '3px',
+                                    padding: '1px 7px',
+                                    borderRadius: '999px',
+                                    fontSize: '10px',
+                                    fontWeight: 700,
+                                    backgroundColor:
+                                      act.sourceType === 'ai_modified'
+                                        ? '#FEF3C7'
+                                        : act.sourceType === 'ai_adopted'
+                                        ? '#EFF6FF'
+                                        : '#F1F5F9',
+                                    color:
+                                      act.sourceType === 'ai_modified'
+                                        ? '#92400E'
+                                        : act.sourceType === 'ai_adopted'
+                                        ? '#1D4ED8'
+                                        : '#475569',
+                                    border: `1px solid ${
+                                      act.sourceType === 'ai_modified'
+                                        ? '#FDE68A'
+                                        : act.sourceType === 'ai_adopted'
+                                        ? '#BFDBFE'
+                                        : '#E2E8F0'
+                                    }`,
+                                  }}
+                                >
+                                  {act.sourceType !== 'manual' && <Sparkles size={10} />}
+                                  <span>{act.aiSourceLabel || 'إجراء مدرسي'}</span>
+                                </span>
+                              )}
                             </div>
-                            {act.progressDescription && (
-                              <div style={{ fontSize: '11px', color: '#64748B', marginTop: '3px' }}>
-                                {act.progressDescription}
+
+                            {(act.operationalDescription || act.progressDescription) && (
+                              <div style={{ fontSize: '11.5px', color: '#475569', marginTop: '3px', lineHeight: 1.45 }}>
+                                {act.operationalDescription || act.progressDescription}
+                              </div>
+                            )}
+
+                            {act.impactMetric && (
+                              <div
+                                style={{
+                                  marginTop: '6px',
+                                  padding: '4px 8px',
+                                  borderRadius: '6px',
+                                  backgroundColor: 'var(--brand-soft)',
+                                  border: '1px solid var(--brand-border)',
+                                  color: 'var(--brand-text)',
+                                  fontSize: '11px',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '5px',
+                                }}
+                              >
+                                <Target size={11} style={{ flexShrink: 0 }} />
+                                <span>
+                                  <strong>مؤشر قياس الأثر:</strong> {act.impactMetric}
+                                </span>
+                              </div>
+                            )}
+
+                            {act.humanModifications && (
+                              <div
+                                style={{
+                                  marginTop: '5px',
+                                  padding: '4px 8px',
+                                  borderRadius: '6px',
+                                  backgroundColor: '#FFFBEB',
+                                  borderRight: '3px solid #D97706',
+                                  color: '#78350F',
+                                  fontSize: '10.5px',
+                                  display: 'flex',
+                                  alignItems: 'flex-start',
+                                  gap: '4px',
+                                  lineHeight: 1.4,
+                                }}
+                              >
+                                <Edit3 size={11} style={{ flexShrink: 0, marginTop: '2px' }} />
+                                <span>
+                                  <strong>تعديل بشري موثق:</strong> {act.humanModifications}
+                                </span>
                               </div>
                             )}
                           </td>
@@ -939,7 +910,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                                   style={{
                                     width: `${act.completionPercentage}%`,
                                     height: '100%',
-                                    backgroundColor: act.completionPercentage === 100 ? '#10B981' : '#2563EB',
+                                    backgroundColor: act.completionPercentage === 100 ? 'var(--brand-primary)' : 'var(--brand-primary)',
                                   }}
                                 />
                               </div>
@@ -959,9 +930,9 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                                     style={{
                                       padding: '3px 8px',
                                       borderRadius: '4px',
-                                      backgroundColor: '#ECFDF5',
-                                      border: '1px solid #A7F3D0',
-                                      color: '#059669',
+                                      backgroundColor: 'var(--brand-soft)',
+                                      border: '1px solid var(--brand-border)',
+                                      color: 'var(--brand-primary)',
                                       fontSize: '11px',
                                       fontWeight: 600,
                                       display: 'inline-flex',
@@ -980,7 +951,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                                         border: 'none',
                                         padding: '2px',
                                         cursor: 'pointer',
-                                        color: '#059669',
+                                        color: 'var(--brand-primary)',
                                         display: 'inline-flex',
                                         alignItems: 'center',
                                       }}
@@ -996,7 +967,7 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                                         border: 'none',
                                         padding: '2px',
                                         cursor: 'pointer',
-                                        color: '#047857',
+                                        color: 'var(--brand-primary-hover)',
                                         display: 'inline-flex',
                                         alignItems: 'center',
                                       }}
@@ -1015,20 +986,20 @@ export const SupervisionImprovementPlanTab: React.FC<SupervisionImprovementPlanT
                             <span
                               style={{
                                 padding: '3px 8px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 fontSize: '11px',
                                 fontWeight: 700,
                                 backgroundColor:
                                   act.status === 'completed' || act.status === 'Done'
                                     ? '#DCFCE7'
                                     : act.status === 'in_progress' || act.status === 'InProgress'
-                                    ? '#EFF6FF'
+                                    ? 'var(--brand-soft)'
                                     : '#F1F5F9',
                                 color:
                                   act.status === 'completed' || act.status === 'Done'
                                     ? '#15803D'
                                     : act.status === 'in_progress' || act.status === 'InProgress'
-                                    ? '#2563EB'
+                                    ? 'var(--brand-primary)'
                                     : '#64748B',
                               }}
                             >

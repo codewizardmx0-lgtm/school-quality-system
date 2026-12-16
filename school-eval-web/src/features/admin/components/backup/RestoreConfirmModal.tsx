@@ -34,7 +34,7 @@ export const RestoreConfirmModal: React.FC<RestoreConfirmModalProps> = ({
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: 'rgba(15,23,42,0.7)',
-        backdropFilter: 'blur(4px)',
+        backdropFilter: 'blur(6px)',
       }}
       onClick={(e) => {
         if (e.target === e.currentTarget && !isLoading) onClose();

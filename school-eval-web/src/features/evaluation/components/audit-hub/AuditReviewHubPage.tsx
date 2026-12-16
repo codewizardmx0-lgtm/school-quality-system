@@ -1,13 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { EvaluationWorkflowStepper } from '../common/EvaluationWorkflowStepper';
 import {
-  ClipboardCheck,
   CheckCircle2,
   Clock,
   AlertCircle,
-  AlertTriangle,
   FileCheck2,
   Target,
-  Search,
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
@@ -22,6 +20,10 @@ import {
 } from 'lucide-react';
 import { evaluatorApi } from '../../api/evaluatorApi';
 import { extractApiErrorMessage } from '../../../../api/apiTypes';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
+import { PageHeader } from '../../../../components/ui/PageHeader';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
+import { StaticKpiCard } from '../../../../components/ui/StaticKpiCard';
 import type {
   AuditHubData,
   AuditHubIndicator,
@@ -47,11 +49,12 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
   // Active Tab
   const [activeTab, setActiveTab] = useState<'indicators' | 'plans' | 'completion' | 'final-signoff'>('indicators');
 
-  // Filters state
+  // Multi-select Filters state
   const [searchTerm, setSearchTerm] = useState<string>('');
-  const [selectedStandard, setSelectedStandard] = useState<string>('all');
-  const [selectedReviewStatus, setSelectedReviewStatus] = useState<'all' | 'reviewed' | 'pending'>('all');
-  const [selectedScore, setSelectedScore] = useState<string>('all');
+  const [selectedStandards, setSelectedStandards] = useState<string[]>([]);
+  const [selectedReviewStatuses, setSelectedReviewStatuses] = useState<string[]>([]);
+  const [selectedScores, setSelectedScores] = useState<string[]>([]);
+  const [selectedCoverages, setSelectedCoverages] = useState<string[]>([]);
 
   // Sorting state
   const [sortKey, setSortKey] = useState<IndicatorSortKey>('code');
@@ -84,6 +87,20 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
     void Promise.resolve().then(() => fetchHubData());
   }, []);
 
+  const availableStandards = useMemo(() => {
+    if (!data?.indicators) return [];
+    const map = new Map<string, string>();
+    data.indicators.forEach((ind) => {
+      if (ind.standardCode && !map.has(ind.standardCode)) {
+        map.set(ind.standardCode, ind.standardName || ind.standardCode);
+      }
+    });
+    return Array.from(map.entries()).map(([code, name]) => ({
+      value: code,
+      label: `${name} (${code})`,
+    }));
+  }, [data]);
+
   // Filter and Sort Indicators
   const filteredAndSortedIndicators = useMemo(() => {
     if (!data?.indicators) return [];
@@ -102,26 +119,39 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
       );
     }
 
-    // Standard filter
-    if (selectedStandard !== 'all') {
-      list = list.filter((ind) => ind.standardCode === selectedStandard);
+    // Standard filter (Multi-select)
+    if (selectedStandards.length > 0) {
+      list = list.filter((ind) => selectedStandards.includes(ind.standardCode));
     }
 
-    // Review status filter
-    if (selectedReviewStatus === 'reviewed') {
-      list = list.filter((ind) => ind.hasPrincipalReview);
-    } else if (selectedReviewStatus === 'pending') {
-      list = list.filter((ind) => !ind.hasPrincipalReview);
+    // Review status filter (Multi-select)
+    if (selectedReviewStatuses.length > 0) {
+      list = list.filter((ind) => {
+        const status = ind.hasPrincipalReview ? 'reviewed' : 'pending';
+        return selectedReviewStatuses.includes(status);
+      });
     }
 
-    // Score filter
-    if (selectedScore !== 'all') {
-      if (selectedScore === 'unscored') {
-        list = list.filter((ind) => ind.score === null || ind.score === undefined);
-      } else {
-        const targetScore = parseInt(selectedScore, 10);
-        list = list.filter((ind) => ind.score === targetScore);
-      }
+    // Score filter (Multi-select)
+    if (selectedScores.length > 0) {
+      list = list.filter((ind) => {
+        const scoreKey = ind.score === null || ind.score === undefined ? 'unscored' : String(ind.score);
+        return selectedScores.includes(scoreKey);
+      });
+    }
+
+    // Evidence coverage filter (Multi-select)
+    if (selectedCoverages.length > 0) {
+      list = list.filter((ind) => {
+        const ratio =
+          ind.mandatoryRequirementsCount > 0
+            ? ind.coveredRequirementsCount / ind.mandatoryRequirementsCount
+            : ind.evidenceCount > 0
+              ? 1
+              : 0;
+        const covKey = ratio >= 1 ? 'complete' : ratio > 0 ? 'partial' : 'missing';
+        return selectedCoverages.includes(covKey);
+      });
     }
 
     // Sorting
@@ -159,7 +189,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
     });
 
     return list;
-  }, [data, searchTerm, selectedStandard, selectedReviewStatus, selectedScore, sortKey, sortDirection]);
+  }, [data, searchTerm, selectedStandards, selectedReviewStatuses, selectedScores, selectedCoverages, sortKey, sortDirection]);
 
   const handleSort = (key: IndicatorSortKey) => {
     if (sortKey === key) {
@@ -218,31 +248,31 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
     switch (score) {
       case 3:
         return (
-          <span style={{ backgroundColor: '#DCFCE7', color: '#15803D', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 700 }}>
+          <span style={{ backgroundColor: '#DCFCE7', color: '#15803D', padding: '4px 8px', borderRadius: '8px', fontSize: '11px', fontWeight: 700 }}>
             متقدم (3)
           </span>
         );
       case 2:
         return (
-          <span style={{ backgroundColor: '#DBEAFE', color: '#1E40AF', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 700 }}>
+          <span style={{ backgroundColor: 'var(--brand-soft-hover)', color: 'var(--brand-text)', padding: '4px 8px', borderRadius: '8px', fontSize: '11px', fontWeight: 700 }}>
             كافٍ (2)
           </span>
         );
       case 1:
         return (
-          <span style={{ backgroundColor: '#FEF3C7', color: '#92400E', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 700 }}>
+          <span style={{ backgroundColor: '#FEF3C7', color: '#92400E', padding: '4px 8px', borderRadius: '8px', fontSize: '11px', fontWeight: 700 }}>
             محدود (1)
           </span>
         );
       case 0:
         return (
-          <span style={{ backgroundColor: '#FEE2E2', color: '#991B1B', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 700 }}>
+          <span style={{ backgroundColor: '#FEE2E2', color: '#991B1B', padding: '4px 8px', borderRadius: '8px', fontSize: '11px', fontWeight: 700 }}>
             غير متوفر (0)
           </span>
         );
       default:
         return (
-          <span style={{ backgroundColor: '#F1F5F9', color: '#64748B', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 600 }}>
+          <span style={{ backgroundColor: '#F1F5F9', color: '#64748B', padding: '4px 8px', borderRadius: '8px', fontSize: '11px', fontWeight: 600 }}>
             غير مرصود
           </span>
         );
@@ -252,7 +282,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
   if (isLoading) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '360px', gap: '14px' }}>
-        <RefreshCw size={36} className="animate-spin" style={{ color: '#0284C7' }} />
+        <RefreshCw size={36} className="animate-spin" style={{ color: 'var(--brand-primary)' }} />
         <p style={{ color: '#64748B', fontSize: '15px', fontWeight: 600 }}>جاري تحميل مركز التدقيق والمراجعة الشاملة...</p>
       </div>
     );
@@ -277,415 +307,233 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
   const { summary, indicators, plans, completionRequest, finalReview } = data;
 
   return (
-    <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '24px', direction: 'rtl' }}>
-      {/* Header Banner */}
-      <div
-        style={{
-          background: 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)',
-          borderRadius: '16px',
-          padding: '24px',
-          color: '#FFFFFF',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '16px',
-          boxShadow: '0 4px 16px rgba(15, 23, 42, 0.15)',
-        }}
-      >
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-            <div
-              style={{
-                backgroundColor: isPrincipal ? 'rgba(2, 132, 199, 0.3)' : 'rgba(16, 185, 129, 0.3)',
-                padding: '8px',
-                borderRadius: '10px',
-                display: 'inline-flex',
-              }}
-            >
-              <ClipboardCheck size={24} style={{ color: isPrincipal ? '#38BDF8' : '#34D399' }} />
-            </div>
-            <h1 style={{ fontSize: '22px', fontWeight: 800, margin: 0 }}>
-              {isPrincipal ? 'مركز التدقيق والمراجعة الإدارية الشاملة' : 'سجل تدقيق ومراجعات مدير المدرسة'}
-            </h1>
-            <span
-              style={{
-                backgroundColor: isPrincipal ? '#0284C7' : '#059669',
-                fontSize: '11px',
-                fontWeight: 700,
-                padding: '3px 10px',
-                borderRadius: '999px',
-              }}
-            >
-              {isPrincipal ? 'صلاحيات الإشراف الإداري' : 'سجل المراجعة والإقرار الداخلي'}
-            </span>
-          </div>
-          <p style={{ color: '#94A3B8', fontSize: '13px', margin: 0, maxWidth: '780px', lineHeight: 1.6 }}>
-            {isPrincipal
-              ? 'نافذة القيادة الموحدة لمراجعة وتدقيق كافة مؤشرات الأداء المدرسي الـ 109، ومتابعة خطط التحسين المدرسية، وطلبات الاستكمال، والإقرار الإداري الشامل.'
-              : 'استعراض تدقيقات وملاحظات الإدارة المدرسية على مؤشرات التقييم الذاتي وخطط التطوير المدرسية قبل الإقرار والختم النهائي.'}
-          </p>
-        </div>
+    <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '18px', direction: 'rtl' }}>
+      <EvaluationWorkflowStepper currentStage="audit-review" onNavigate={(screen) => onNavigate(screen)} />
+      <PageHeader
+        title={isPrincipal ? 'مركز التدقيق والمراجعة الإدارية الشاملة' : 'سجل تدقيق ومراجعات مدير المدرسة'}
+        subtitle={
+          isPrincipal
+            ? 'نافذة القيادة الموحدة لمراجعة وتدقيق مؤشرات الأداء المدرسي، ومتابعة خطط التحسين، وطلبات الاستكمال، والإقرار الإداري.'
+            : 'استعراض تدقيقات وملاحظات الإدارة المدرسية على مؤشرات التقييم الذاتي وخطط التطوير قبل الإقرار النهائي.'
+        }
+        badge={
+          <span
+            style={{
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-text)',
+              border: '1px solid var(--brand-border)',
+              fontSize: '11.5px',
+              fontWeight: 700,
+              padding: '3px 10px',
+              borderRadius: '999px',
+            }}
+          >
+            {isPrincipal ? 'صلاحيات الإشراف الإداري' : 'سجل المراجعة والإقرار الداخلي'}
+          </span>
+        }
+        actions={
+          <button
+            type="button"
+            onClick={fetchHubData}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
+              backgroundColor: '#FFFFFF',
+              color: '#334155',
+              border: '1px solid #CBD5E1',
+              borderRadius: '10px',
+              padding: '8px 14px',
+              fontSize: '12.5px',
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+            title="تحديث البيانات فورياً"
+          >
+            <RefreshCw size={14} />
+            <span>تحديث السجل</span>
+          </button>
+        }
+      />
 
-        <button
-          onClick={fetchHubData}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            backgroundColor: 'rgba(255, 255, 255, 0.1)',
-            color: '#FFFFFF',
-            border: '1px solid rgba(255, 255, 255, 0.2)',
-            borderRadius: '10px',
-            padding: '10px 18px',
-            fontSize: '13px',
-            fontWeight: 600,
-            cursor: 'pointer',
-            transition: 'background-color 0.15s ease',
-          }}
-          title="تحديث البيانات فورياً"
-        >
-          <RefreshCw size={15} />
-          <span>تحديث السجل</span>
-        </button>
-      </div>
-
-      {/* KPI Summary Cards */}
+      {/* Static KPI Summary Cards (4 بطاقات إحصاء ساكنة صرفة بدون نقر أو فلترة) */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
-          gap: '16px',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(215px, 1fr))',
+          gap: '14px',
         }}
       >
-        {/* Card 1: Total Indicators */}
-        <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>المؤشرات الوطنية</span>
-            <BookOpen size={18} style={{ color: '#0284C7' }} />
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 800, color: '#0F172A' }}>{summary.totalIndicators}</div>
-          <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>موزعة عبر 7 معايير وطنية</div>
-        </div>
+        <StaticKpiCard
+          title="المؤشرات الوطنية"
+          value={summary.totalIndicators}
+          suffix="مؤشراً"
+          subtitle="موزعة عبر 7 معايير وطنية"
+          icon={<BookOpen size={18} />}
+          accentColor="var(--brand-primary)"
+          borderAccentRight
+        />
 
-        {/* Card 2: Reviewed Indicators */}
-        <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>تمت مراجعتها</span>
-            <CheckCircle2 size={18} style={{ color: '#10B981' }} />
-          </div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-            <span style={{ fontSize: '26px', fontWeight: 800, color: '#10B981' }}>{summary.reviewedIndicatorsCount}</span>
-            <span style={{ backgroundColor: '#DCFCE7', color: '#15803D', fontSize: '11px', fontWeight: 700, padding: '2px 6px', borderRadius: '4px' }}>
+        <StaticKpiCard
+          title="تغطية المراجعة الإدارية"
+          value={summary.reviewedIndicatorsCount}
+          suffix={`من ${summary.totalIndicators}`}
+          badge={
+            <span style={{ backgroundColor: '#DCFCE7', color: '#15803D', fontSize: '11px', fontWeight: 700, padding: '2px 7px', borderRadius: '6px' }}>
               {summary.reviewCoveragePercentage}% تغطية
             </span>
-          </div>
-          <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>تحتوي على ملاحظات مراجعة إدارية</div>
-        </div>
+          }
+          subtitle={`${summary.pendingIndicatorsCount} مؤشرات بانتظار المراجعة`}
+          icon={<CheckCircle2 size={18} />}
+          accentColor="#059669"
+          iconBgColor="#ECFDF5"
+          iconColor="#059669"
+          valueColor="var(--brand-primary)"
+          borderAccentRight
+        />
 
-        {/* Card 3: Pending Review */}
-        <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>بانتظار المراجعة</span>
-            <Clock size={18} style={{ color: '#F59E0B' }} />
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 800, color: summary.pendingIndicatorsCount > 0 ? '#D97706' : '#10B981' }}>
-            {summary.pendingIndicatorsCount}
-          </div>
-          <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>مؤشرات بحاجة لتدقيق المدير</div>
-        </div>
-
-        {/* Card 4: Plans Status */}
-        <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>خطط التحسين</span>
-            <Target size={18} style={{ color: '#2563EB' }} />
-          </div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-            <span style={{ fontSize: '26px', fontWeight: 800, color: '#2563EB' }}>{summary.plansCount}</span>
-            <span style={{ backgroundColor: '#EFF6FF', color: '#1D4ED8', fontSize: '11px', fontWeight: 700, padding: '2px 6px', borderRadius: '4px' }}>
-              {summary.reviewedPlansCount} مراجعة
+        <StaticKpiCard
+          title="خطط التحسين والإجراءات"
+          value={summary.plansCount}
+          suffix="خطط"
+          badge={
+            <span style={{ backgroundColor: (summary.overdueActionsCount || 0) > 0 ? '#FEE2E2' : 'var(--brand-soft)', color: (summary.overdueActionsCount || 0) > 0 ? '#DC2626' : 'var(--brand-primary)', fontSize: '11px', fontWeight: 700, padding: '2px 7px', borderRadius: '6px' }}>
+              {(summary.overdueActionsCount || 0) > 0 ? `${summary.overdueActionsCount} متأخرة` : 'منتظمة'}
             </span>
-          </div>
-          <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>الخطط الثلاث الأساسية</div>
-        </div>
+          }
+          subtitle={`${summary.reviewedPlansCount} خطط تمت مراجعتها إدارياً`}
+          icon={<Target size={18} />}
+          accentColor={(summary.overdueActionsCount || 0) > 0 ? '#EF4444' : 'var(--brand-primary)'}
+          borderAccentRight
+        />
 
-        {/* Card 5: Overdue Actions (FR-SCH-24) */}
-        <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>الإجراءات المتأخرة</span>
-            <AlertTriangle size={18} style={{ color: (summary.overdueActionsCount || 0) > 0 ? '#EF4444' : '#10B981' }} />
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 800, color: (summary.overdueActionsCount || 0) > 0 ? '#DC2626' : '#10B981' }}>
-            {summary.overdueActionsCount ?? 0}
-          </div>
-          <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>
-            {(summary.overdueActionsCount || 0) > 0 ? 'تجاوزت تاريخ الاستحقاق' : 'لا توجد إجراءات متأخرة'}
-          </div>
-        </div>
-
-        {/* Card 6: Completion Requests */}
-        <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>طلبات الاستكمال</span>
-            <AlertCircle size={18} style={{ color: summary.hasOpenCompletionRequest ? '#EF4444' : '#10B981' }} />
-          </div>
-          <div style={{ fontSize: '18px', fontWeight: 800, color: summary.hasOpenCompletionRequest ? '#DC2626' : '#10B981' }}>
-            {summary.hasOpenCompletionRequest ? 'يوجد طلب مفتوح' : 'لا توجد طلبات'}
-          </div>
-          <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>
-            {completionRequest ? `${completionRequest.pendingItems} بنود غير مكتملة` : 'كافة المتطلبات مستوفاة'}
-          </div>
-        </div>
-
-        {/* Card 7: Final Signoff */}
-        <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>الإقرار الإداري</span>
-            <FileCheck2 size={18} style={{ color: summary.finalReviewAcknowledged ? '#10B981' : '#F59E0B' }} />
-          </div>
-          <div style={{ fontSize: '18px', fontWeight: 800, color: summary.finalReviewAcknowledged ? '#10B981' : '#D97706' }}>
-            {summary.finalReviewAcknowledged ? 'تم الإقرار الإداري' : 'بانتظار الإقرار'}
-          </div>
-          <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>
-            {finalReview.isLocked ? 'التقرير مقفل ومختوم' : 'المراجعة قيد التنفيذ'}
-          </div>
-        </div>
+        <StaticKpiCard
+          title="حالة الاستكمال والإقرار"
+          value={summary.hasOpenCompletionRequest ? 'طلب مفتوح' : summary.finalReviewAcknowledged ? 'تم الإقرار' : 'بانتظار الإقرار'}
+          valueColor={summary.hasOpenCompletionRequest ? '#DC2626' : summary.finalReviewAcknowledged ? '#047857' : '#B45309'}
+          subtitle={
+            completionRequest
+              ? `${completionRequest.pendingItems} بنود استكمال متبقية`
+              : finalReview.isLocked
+              ? 'التقرير مقفل ومختوم'
+              : 'كافة متطلبات الاستكمال مستوفاة'
+          }
+          icon={<FileCheck2 size={18} />}
+          accentColor={summary.hasOpenCompletionRequest ? '#EF4444' : summary.finalReviewAcknowledged ? '#059669' : '#D97706'}
+          iconBgColor={summary.hasOpenCompletionRequest ? '#FEF2F2' : '#FFFBEB'}
+          iconColor={summary.hasOpenCompletionRequest ? '#DC2626' : '#D97706'}
+          borderAccentRight
+        />
       </div>
 
       {/* Tabs Navigation */}
-      <div style={{ borderBottom: '1px solid #E2E8F0', display: 'flex', gap: '8px' }}>
-        <button
-          onClick={() => setActiveTab('indicators')}
-          style={{
-            padding: '12px 20px',
-            fontSize: '14px',
-            fontWeight: 700,
-            border: 'none',
-            background: 'none',
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            color: activeTab === 'indicators' ? '#0284C7' : '#64748B',
-            borderBottom: activeTab === 'indicators' ? '3px solid #0284C7' : '3px solid transparent',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <BookOpen size={16} />
-          <span>مؤشرات التقييم الذاتي ({indicators.length})</span>
-        </button>
+      <UnifiedTabs
+        activeId={activeTab}
+        onChange={setActiveTab}
+        items={[
+          {
+            id: 'indicators',
+            label: `مؤشرات التقييم الذاتي (${indicators.length})`,
+            icon: <BookOpen size={16} />,
+          },
+          {
+            id: 'plans',
+            label: `متابعة خطط التحسين (${plans.length})`,
+            icon: <Target size={16} />,
+          },
+          {
+            id: 'completion',
+            label: 'طلبات الاستكمال الوزارية',
+            icon: <AlertCircle size={16} />,
+            badge: completionRequest && completionRequest.status === 'Open' ? 'مفتوح' : undefined,
+            badgeVariant: 'danger',
+          },
+          {
+            id: 'final-signoff',
+            label: 'المراجعة والإقرار الإداري',
+            icon: <FileCheck2 size={16} />,
+          },
+        ]}
+      />
 
-        <button
-          onClick={() => setActiveTab('plans')}
-          style={{
-            padding: '12px 20px',
-            fontSize: '14px',
-            fontWeight: 700,
-            border: 'none',
-            background: 'none',
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            color: activeTab === 'plans' ? '#0284C7' : '#64748B',
-            borderBottom: activeTab === 'plans' ? '3px solid #0284C7' : '3px solid transparent',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <Target size={16} />
-          <span>متابعة خطط التحسين ({plans.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('completion')}
-          style={{
-            padding: '12px 20px',
-            fontSize: '14px',
-            fontWeight: 700,
-            border: 'none',
-            background: 'none',
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            color: activeTab === 'completion' ? '#0284C7' : '#64748B',
-            borderBottom: activeTab === 'completion' ? '3px solid #0284C7' : '3px solid transparent',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <AlertCircle size={16} />
-          <span>طلبات الاستكمال الوزارية</span>
-          {completionRequest && completionRequest.status === 'Pending' && (
-            <span style={{ backgroundColor: '#EF4444', color: '#FFFFFF', fontSize: '10px', padding: '2px 6px', borderRadius: '999px' }}>
-              مفتوح
-            </span>
-          )}
-        </button>
-
-        <button
-          onClick={() => setActiveTab('final-signoff')}
-          style={{
-            padding: '12px 20px',
-            fontSize: '14px',
-            fontWeight: 700,
-            border: 'none',
-            background: 'none',
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            color: activeTab === 'final-signoff' ? '#0284C7' : '#64748B',
-            borderBottom: activeTab === 'final-signoff' ? '3px solid #0284C7' : '3px solid transparent',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <FileCheck2 size={16} />
-          <span>المراجعة والإقرار الإداري</span>
-        </button>
-      </div>
-
-      {/* TAB 1: INDICATORS TABLE WITH FILTERS & SORT */}
+      {/* TAB 1: FULL-WIDTH INDICATORS AUDIT TABLE */}
       {activeTab === 'indicators' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          {/* Filter Bar */}
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #E2E8F0',
-              borderRadius: '12px',
-              padding: '16px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '12px',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', minWidth: 0 }}>
+          {/* Unified Filter & Sort Bar */}
+          <UnifiedFilterSortBar
+            searchValue={searchTerm}
+            onSearchChange={setSearchTerm}
+            searchPlaceholder="ابحث بالرمز أو اسم المؤشر أو المعيار..."
+            totalResultsCount={filteredAndSortedIndicators.length}
+            onResetAll={() => {
+              setSearchTerm('');
+              setSelectedStandards([]);
+              setSelectedReviewStatuses([]);
+              setSelectedScores([]);
+              setSelectedCoverages([]);
             }}
-          >
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
-              {/* Search */}
-              <div style={{ position: 'relative', flex: '1 1 240px', minWidth: '220px' }}>
-                <Search size={16} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
-                <input
-                  type="text"
-                  placeholder="ابحث بالرمز أو اسم المؤشر أو المعيار..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '8px 36px 8px 12px',
-                    borderRadius: '8px',
-                    border: '1px solid #CBD5E1',
-                    fontSize: '13px',
-                    outline: 'none',
-                  }}
-                />
-                {searchTerm && (
-                  <button
-                    onClick={() => setSearchTerm('')}
-                    style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', border: 'none', background: 'none', cursor: 'pointer', color: '#94A3B8' }}
-                  >
-                    <X size={14} />
-                  </button>
-                )}
-              </div>
-
-              {/* Standard Filter */}
-              <select
-                value={selectedStandard}
-                onChange={(e) => setSelectedStandard(e.target.value)}
-                style={{
-                  padding: '8px 12px',
-                  borderRadius: '8px',
-                  border: '1px solid #CBD5E1',
-                  fontSize: '13px',
-                  backgroundColor: '#FFFFFF',
-                  cursor: 'pointer',
-                  color: '#1E293B',
-                  fontWeight: 600,
-                }}
-              >
-                <option value="all">كافة المعايير (4)</option>
-                <option value="STD-01">القيادة المدرسية (STD-01)</option>
-                <option value="STD-02">التعليم والتعلم (STD-02)</option>
-                <option value="STD-03">نواتج التعلم (STD-03)</option>
-                <option value="STD-04">البيئة المدرسية (STD-04)</option>
-              </select>
-
-              {/* Review Status Filter */}
-              <select
-                value={selectedReviewStatus}
-                onChange={(e) => setSelectedReviewStatus(e.target.value as 'all' | 'reviewed' | 'pending')}
-                style={{
-                  padding: '8px 12px',
-                  borderRadius: '8px',
-                  border: '1px solid #CBD5E1',
-                  fontSize: '13px',
-                  backgroundColor: '#FFFFFF',
-                  cursor: 'pointer',
-                  color: '#1E293B',
-                  fontWeight: 600,
-                }}
-              >
-                <option value="all">كافة حالات المراجعة</option>
-                <option value="reviewed">✓ تمت مراجعته فقط</option>
-                <option value="pending">⏳ بانتظار المراجعة فقط</option>
-              </select>
-
-              {/* Score Filter */}
-              <select
-                value={selectedScore}
-                onChange={(e) => setSelectedScore(e.target.value)}
-                style={{
-                  padding: '8px 12px',
-                  borderRadius: '8px',
-                  border: '1px solid #CBD5E1',
-                  fontSize: '13px',
-                  backgroundColor: '#FFFFFF',
-                  cursor: 'pointer',
-                  color: '#1E293B',
-                  fontWeight: 600,
-                }}
-              >
-                <option value="all">كافة التقديرات</option>
-                <option value="3">متقدم (3)</option>
-                <option value="2">كافٍ (2)</option>
-                <option value="1">محدود (1)</option>
-                <option value="0">غير متوفر (0)</option>
-                <option value="unscored">غير مرصود</option>
-              </select>
-
-              {/* Reset button */}
-              {(searchTerm || selectedStandard !== 'all' || selectedReviewStatus !== 'all' || selectedScore !== 'all') && (
-                <button
-                  onClick={() => {
-                    setSearchTerm('');
-                    setSelectedStandard('all');
-                    setSelectedReviewStatus('all');
-                    setSelectedScore('all');
-                  }}
-                  style={{
-                    backgroundColor: '#F1F5F9',
-                    border: 'none',
-                    borderRadius: '8px',
-                    padding: '8px 12px',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    color: '#64748B',
-                    cursor: 'pointer',
-                  }}
-                >
-                  إلغاء الفلاتر
-                </button>
-              )}
-            </div>
-
-            {/* Filter Count & Active Chips */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px', color: '#64748B', paddingTop: '4px' }}>
-              <span>
-                عرض <strong>{filteredAndSortedIndicators.length}</strong> من إجمالي <strong>{indicators.length}</strong> مؤشراً
-              </span>
-            </div>
-          </div>
+            filterSections={[
+              {
+                id: 'standard',
+                label: 'المعيار الرئيسي',
+                mode: 'multi',
+                searchable: true,
+                selectedValues: selectedStandards,
+                onChange: setSelectedStandards,
+                options: availableStandards,
+              },
+              {
+                id: 'reviewStatus',
+                label: 'حالة المراجعة',
+                mode: 'multi',
+                selectedValues: selectedReviewStatuses,
+                onChange: setSelectedReviewStatuses,
+                options: [
+                  { value: 'reviewed', label: 'تمت مراجعته' },
+                  { value: 'pending', label: 'بانتظار المراجعة' },
+                ],
+              },
+              {
+                id: 'score',
+                label: 'التقدير',
+                mode: 'multi',
+                selectedValues: selectedScores,
+                onChange: setSelectedScores,
+                options: [
+                  { value: '3', label: 'متقدم (3)' },
+                  { value: '2', label: 'كافٍ (2)' },
+                  { value: '1', label: 'محدود (1)' },
+                  { value: '0', label: 'غير متوفر (0)' },
+                  { value: 'unscored', label: 'غير مرصود' },
+                ],
+              },
+              {
+                id: 'coverage',
+                label: 'تغطية الشواهد',
+                mode: 'multi',
+                selectedValues: selectedCoverages,
+                onChange: setSelectedCoverages,
+                options: [
+                  { value: 'complete', label: 'مستوفٍ' },
+                  { value: 'partial', label: 'جزئي' },
+                  { value: 'missing', label: 'غير مستوفٍ' },
+                ],
+              },
+            ]}
+            sortKey={sortKey}
+            sortDirection={sortDirection}
+            onSortChange={(key, dir) => {
+              setSortKey(key as IndicatorSortKey);
+              setSortDirection(dir);
+            }}
+            sortOptions={[
+              { key: 'code', label: 'رمز المؤشر', defaultDirection: 'asc' },
+              { key: 'standard', label: 'المعيار الرئيسي', defaultDirection: 'asc' },
+              { key: 'score', label: 'التقدير', defaultDirection: 'desc' },
+              { key: 'requirementsCoverage', label: 'تغطية الشواهد', defaultDirection: 'desc' },
+              { key: 'reviewStatus', label: 'حالة المراجعة', defaultDirection: 'desc' },
+            ]}
+          />
 
           {/* Indicators Table */}
           <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
@@ -768,7 +616,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                               backgroundColor: '#F1F5F9',
                               color: '#334155',
                               padding: '3px 8px',
-                              borderRadius: '6px',
+                              borderRadius: '8px',
                               fontSize: '12px',
                               fontWeight: 700,
                               fontFamily: 'monospace',
@@ -810,7 +658,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                                   backgroundColor: ind.isRequirementFullyCovered ? '#DCFCE7' : ind.coveredRequirementsCount > 0 ? '#FEF3C7' : '#FEE2E2',
                                   color: ind.isRequirementFullyCovered ? '#15803D' : ind.coveredRequirementsCount > 0 ? '#92400E' : '#991B1B',
                                   padding: '3px 8px',
-                                  borderRadius: '6px',
+                                  borderRadius: '8px',
                                   fontSize: '11.5px',
                                   fontWeight: 700,
                                 }}
@@ -827,10 +675,10 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '4px',
-                                backgroundColor: ind.evidenceCount > 0 ? '#EFF6FF' : '#F1F5F9',
-                                color: ind.evidenceCount > 0 ? '#1D4ED8' : '#94A3B8',
+                                backgroundColor: ind.evidenceCount > 0 ? 'var(--brand-soft)' : '#F1F5F9',
+                                color: ind.evidenceCount > 0 ? 'var(--brand-primary-hover)' : '#94A3B8',
                                 padding: '3px 8px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 fontSize: '11px',
                                 fontWeight: 600,
                               }}
@@ -850,7 +698,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                                     backgroundColor: '#DCFCE7',
                                     color: '#15803D',
                                     padding: '2px 8px',
-                                    borderRadius: '6px',
+                                    borderRadius: '8px',
                                     fontSize: '11px',
                                     fontWeight: 700,
                                     display: 'inline-flex',
@@ -869,7 +717,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                                     color: '#475569',
                                     backgroundColor: '#F8FAFC',
                                     border: '1px dashed #CBD5E1',
-                                    borderRadius: '6px',
+                                    borderRadius: '8px',
                                     padding: '6px 8px',
                                     lineHeight: 1.4,
                                     maxWidth: '280px',
@@ -891,7 +739,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                                 backgroundColor: '#FEF3C7',
                                 color: '#92400E',
                                 padding: '2px 8px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 fontSize: '11px',
                                 fontWeight: 700,
                                 display: 'inline-flex',
@@ -916,9 +764,9 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                                 alignItems: 'center',
                                 gap: '4px',
                                 backgroundColor: '#F1F5F9',
-                                color: '#0284C7',
+                                color: 'var(--brand-primary)',
                                 border: '1px solid #CBD5E1',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 padding: '5px 10px',
                                 fontSize: '12px',
                                 fontWeight: 600,
@@ -939,10 +787,10 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   gap: '4px',
-                                  backgroundColor: ind.hasPrincipalReview ? '#EFF6FF' : '#0284C7',
-                                  color: ind.hasPrincipalReview ? '#1D4ED8' : '#FFFFFF',
-                                  border: ind.hasPrincipalReview ? '1px solid #BFDBFE' : 'none',
-                                  borderRadius: '6px',
+                                  backgroundColor: ind.hasPrincipalReview ? 'var(--brand-soft)' : 'var(--brand-primary)',
+                                  color: ind.hasPrincipalReview ? 'var(--brand-primary-hover)' : '#FFFFFF',
+                                  border: ind.hasPrincipalReview ? '1px solid var(--brand-border)' : 'none',
+                                  borderRadius: '8px',
                                   padding: '5px 10px',
                                   fontSize: '12px',
                                   fontWeight: 600,
@@ -988,12 +836,12 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                   <div>
                     <span
                       style={{
-                        backgroundColor: '#EFF6FF',
-                        color: '#2563EB',
+                        backgroundColor: 'var(--brand-soft)',
+                        color: 'var(--brand-primary)',
                         fontSize: '11px',
                         fontWeight: 700,
                         padding: '3px 8px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         fontFamily: 'monospace',
                       }}
                     >
@@ -1016,7 +864,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                           fontSize: '11px',
                           fontWeight: 700,
                           padding: '3px 8px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                         }}
                       >
                         {p.overdueActionsCount} متأخرة
@@ -1029,7 +877,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                         fontSize: '11px',
                         fontWeight: 700,
                         padding: '3px 8px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                       }}
                     >
                       {p.status === 'Active' ? 'نشطة' : p.status}
@@ -1071,7 +919,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: '8px',
-                    backgroundColor: '#2563EB',
+                    backgroundColor: 'var(--brand-primary)',
                     color: '#FFFFFF',
                     border: 'none',
                     borderRadius: '8px',
@@ -1122,15 +970,15 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
 
                 <span
                   style={{
-                    backgroundColor: completionRequest.status === 'Pending' ? '#FEE2E2' : '#DCFCE7',
-                    color: completionRequest.status === 'Pending' ? '#991B1B' : '#15803D',
+                    backgroundColor: completionRequest.status === 'Open' ? '#FEE2E2' : '#DCFCE7',
+                    color: completionRequest.status === 'Open' ? '#991B1B' : '#15803D',
                     fontSize: '12px',
                     fontWeight: 700,
                     padding: '4px 10px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                   }}
                 >
-                  {completionRequest.status === 'Pending' ? 'بانتظار المعالجة' : 'مكتمل'}
+                  {completionRequest.status === 'Open' ? 'بانتظار المعالجة' : 'مكتمل'}
                 </span>
               </div>
 
@@ -1183,7 +1031,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                 gap: '12px',
               }}
             >
-              <CheckCircle2 size={44} style={{ color: '#10B981' }} />
+              <CheckCircle2 size={44} style={{ color: 'var(--brand-primary)' }} />
               <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#0F172A', margin: 0 }}>
                 لا توجد طلبات استكمال وزارية مفتوحة
               </h3>
@@ -1212,7 +1060,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <FileCheck2 size={24} style={{ color: '#0284C7' }} />
+                <FileCheck2 size={24} style={{ color: 'var(--brand-primary)' }} />
                 <div>
                   <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
                     حالة الإقرار الإداري والختم الرقمي للتقرير
@@ -1230,7 +1078,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                   fontSize: '12px',
                   fontWeight: 700,
                   padding: '4px 10px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                 }}
               >
                 {finalReview.hasPrincipalAcknowledgment ? '✓ تم الإقرار الإداري' : '⏳ بانتظار الإقرار'}
@@ -1264,7 +1112,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '8px',
-                backgroundColor: '#0284C7',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#FFFFFF',
                 border: 'none',
                 borderRadius: '8px',
@@ -1288,7 +1136,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
             backdropFilter: 'blur(3px)',
             display: 'flex',
             alignItems: 'center',
@@ -1312,7 +1160,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', borderBottom: '1px solid #E2E8F0', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <PlusCircle size={20} style={{ color: '#0284C7' }} />
+                <PlusCircle size={20} style={{ color: 'var(--brand-primary)' }} />
                 <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800, color: '#0F172A' }}>
                   تدوين مراجعة إدارية سريعة
                 </h3>
@@ -1328,7 +1176,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
 
             <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '12px', marginBottom: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                <span style={{ backgroundColor: '#0284C7', color: '#FFFFFF', padding: '2px 6px', borderRadius: '4px', fontSize: '11px', fontWeight: 700 }}>
+                <span style={{ backgroundColor: 'var(--brand-primary)', color: '#FFFFFF', padding: '2px 6px', borderRadius: '4px', fontSize: '11px', fontWeight: 700 }}>
                   {selectedIndicatorForReview.indicatorCode}
                 </span>
                 <span style={{ fontSize: '13px', fontWeight: 700, color: '#1E293B' }}>
@@ -1353,7 +1201,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                       style={{
                         backgroundColor: n.isPrincipal ? '#F0FDF4' : '#F8FAFC',
                         border: n.isPrincipal ? '1px solid #BBF7D0' : '1px solid #E2E8F0',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         padding: '6px 10px',
                         fontSize: '11px',
                         color: '#334155',
@@ -1435,7 +1283,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
                     padding: '8px 18px',
                     borderRadius: '8px',
                     border: 'none',
-                    backgroundColor: '#0284C7',
+                    backgroundColor: 'var(--brand-primary)',
                     color: '#FFFFFF',
                     fontSize: '13px',
                     fontWeight: 700,
@@ -1458,7 +1306,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
             backdropFilter: 'blur(3px)',
             display: 'flex',
             alignItems: 'center',
@@ -1482,7 +1330,7 @@ export const AuditReviewHubPage: React.FC<AuditReviewHubPageProps> = ({
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', borderBottom: '1px solid #E2E8F0', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <MessageSquare size={20} style={{ color: '#0284C7' }} />
+                <MessageSquare size={20} style={{ color: 'var(--brand-primary)' }} />
                 <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800, color: '#0F172A' }}>
                   سجل مراجعات المؤشر [{viewingNotesIndicator.indicatorCode}]
                 </h3>

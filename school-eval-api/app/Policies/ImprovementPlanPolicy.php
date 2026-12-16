@@ -2,8 +2,10 @@
 
 namespace App\Policies;
 
+use App\Models\Evaluation;
 use App\Models\ImprovementPlan;
 use App\Models\User;
+use App\Services\EvaluationLockChecker;
 
 /**
  * سياسة خطط التحسين المدرسي (ImprovementPlanPolicy).
@@ -57,11 +59,16 @@ class ImprovementPlanPolicy
      */
     public function create(User $user): bool
     {
-        if ($user->user_type !== 'school') {
+        if ($user->user_type !== 'school' || !$user->hasPermission('plans.manage')) {
             return false;
         }
 
-        return $user->hasPermission('plans.manage');
+        $evaluation = Evaluation::where('school_id', $user->school_id)->orderBy('evaluation_id', 'desc')->first();
+        if ($evaluation && $evaluation->status === 'NeedsCompletion') {
+            return EvaluationLockChecker::canModifyImprovementPlan($evaluation)['allowed'];
+        }
+
+        return true;
     }
 
     /**
@@ -77,7 +84,18 @@ class ImprovementPlanPolicy
             return false;
         }
 
-        return $user->hasPermission('plans.manage');
+        if (!$user->hasPermission('plans.manage')) {
+            return false;
+        }
+
+        $evaluation = Evaluation::where('school_id', $plan->school_id)
+            ->where('cycle_id', $plan->cycle_id)
+            ->first();
+        if ($evaluation && $evaluation->status === 'NeedsCompletion') {
+            return EvaluationLockChecker::canModifyImprovementPlan($evaluation)['allowed'];
+        }
+
+        return true;
     }
 
     /**

@@ -9,6 +9,7 @@ import {
   X,
   FileText,
   RotateCcw,
+  Target,
 } from 'lucide-react';
 import type { CompletionTrackerItem } from '../../api/supervisionTypes';
 
@@ -16,12 +17,14 @@ interface CompletionItemDetailsModalProps {
   request: CompletionTrackerItem | null;
   onClose: () => void;
   onReviewUpdatedSubmission?: (submissionId: number, schoolId: number) => void;
+  onNavigateToIndicator?: (submissionId: number, schoolId: number, indicatorId: number) => void;
 }
 
 export const CompletionItemDetailsModal: React.FC<CompletionItemDetailsModalProps> = ({
   request,
   onClose,
   onReviewUpdatedSubmission,
+  onNavigateToIndicator,
 }) => {
   if (!request) return null;
 
@@ -114,17 +117,17 @@ export const CompletionItemDetailsModal: React.FC<CompletionItemDetailsModalProp
                     color: request.isOverdue
                       ? '#DC2626'
                       : request.isResubmitted
-                      ? '#0284C7'
+                      ? 'var(--brand-primary)'
                       : request.status === 'Open'
                       ? '#D97706'
-                      : '#059669',
+                      : 'var(--brand-primary)',
                     backgroundColor: request.isOverdue
                       ? '#FEE2E2'
                       : request.isResubmitted
-                      ? '#E0F2FE'
+                      ? 'var(--brand-soft)'
                       : request.status === 'Open'
                       ? '#FEF3C7'
-                      : '#ECFDF5',
+                      : 'var(--brand-soft)',
                     padding: '2px 8px',
                     borderRadius: '4px',
                   }}
@@ -147,7 +150,7 @@ export const CompletionItemDetailsModal: React.FC<CompletionItemDetailsModalProp
               color: '#64748B',
               cursor: 'pointer',
               padding: '6px',
-              borderRadius: '6px',
+              borderRadius: '8px',
             }}
           >
             <X size={20} />
@@ -210,7 +213,7 @@ export const CompletionItemDetailsModal: React.FC<CompletionItemDetailsModalProp
                 {request.isOverdue ? (
                   <span style={{ fontSize: '11px', color: '#DC2626' }}>(متأخر)</span>
                 ) : (
-                  <span style={{ fontSize: '11px', color: '#059669' }}>
+                  <span style={{ fontSize: '11px', color: 'var(--brand-primary)' }}>
                     (متبقي {request.daysRemaining} يوم)
                   </span>
                 )}
@@ -274,6 +277,11 @@ export const CompletionItemDetailsModal: React.FC<CompletionItemDetailsModalProp
                     <th style={{ padding: '10px 14px', fontWeight: 700, color: '#475569', width: '90px' }}>
                       الحالة
                     </th>
+                    {onNavigateToIndicator && (
+                      <th style={{ padding: '10px 14px', fontWeight: 700, color: '#475569', width: '130px', textAlign: 'center' }}>
+                        المؤشر
+                      </th>
+                    )}
                   </tr>
                 </thead>
                 <tbody>
@@ -285,7 +293,7 @@ export const CompletionItemDetailsModal: React.FC<CompletionItemDetailsModalProp
                         backgroundColor: idx % 2 === 0 ? '#FFFFFF' : '#FAFAFA',
                       }}
                     >
-                      <td style={{ padding: '10px 14px', fontFamily: 'monospace', fontWeight: 700, color: '#0F766E' }}>
+                      <td style={{ padding: '10px 14px', fontFamily: 'monospace', fontWeight: 700, color: 'var(--brand-primary)' }}>
                         {item.code}
                       </td>
                       <td style={{ padding: '10px 14px' }}>
@@ -320,9 +328,9 @@ export const CompletionItemDetailsModal: React.FC<CompletionItemDetailsModalProp
                                     fontWeight: 700,
                                     padding: '2px 6px',
                                     borderRadius: '4px',
-                                    backgroundColor: '#EFF6FF',
-                                    color: '#1D4ED8',
-                                    border: '1px solid #BFDBFE',
+                                    backgroundColor: 'var(--brand-soft)',
+                                    color: 'var(--brand-primary-hover)',
+                                    border: '1px solid var(--brand-border)',
                                   }}
                                 >
                                   {labels[act] || act}
@@ -339,13 +347,41 @@ export const CompletionItemDetailsModal: React.FC<CompletionItemDetailsModalProp
                             fontWeight: 700,
                             padding: '2px 8px',
                             borderRadius: '4px',
-                            backgroundColor: item.status === 'Resolved' ? '#ECFDF5' : '#FEF3C7',
-                            color: item.status === 'Resolved' ? '#059669' : '#D97706',
+                            backgroundColor: item.status === 'Resolved' ? 'var(--brand-soft)' : '#FEF3C7',
+                            color: item.status === 'Resolved' ? 'var(--brand-primary)' : '#D97706',
                           }}
                         >
                           {item.status === 'Resolved' ? 'مستوفى' : 'قيد الانتظار'}
                         </span>
                       </td>
+                      {onNavigateToIndicator && (
+                        <td style={{ padding: '10px 14px', textAlign: 'center' }}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onClose();
+                              onNavigateToIndicator(request.submissionId, request.schoolId, item.indicatorId);
+                            }}
+                            style={{
+                              padding: '4px 10px',
+                              borderRadius: '7px',
+                              border: '1px solid var(--brand-border)',
+                              backgroundColor: 'var(--brand-soft)',
+                              color: 'var(--brand-primary)',
+                              fontSize: '11px',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            <Target size={12} />
+                            <span>الانتقال للمؤشر</span>
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -378,7 +414,7 @@ export const CompletionItemDetailsModal: React.FC<CompletionItemDetailsModalProp
                   alignItems: 'center',
                   gap: '6px',
                   padding: '8px 16px',
-                  backgroundColor: '#0284C7',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   borderRadius: '8px',
                   border: 'none',

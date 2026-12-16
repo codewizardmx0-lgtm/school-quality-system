@@ -13,22 +13,33 @@ import { StandardsSidebar, type StandardsScreenKey } from './StandardsSidebar';
 import { StandardsTopBar } from './StandardsTopBar';
 import type { WorkspaceTabKey } from '../workspace/StandardVersionWorkspacePage';
 import { PortalLoader } from '../../../../components/ui/PortalLoader';
+import { PortalErrorBoundary } from '../../../../components/ui/PortalErrorBoundary';
+import { PORTAL_SCREEN_KEYS } from '../../../../utils/portalScreenStorage';
+import { usePortalScreen } from '../../../../utils/usePortalScreen';
 import { useStandardsVersions } from '../../hooks/useStandardsVersions';
 
 const StandardsVersionsPage = lazy(() => import('../versions/StandardsVersionsPage').then((m) => ({ default: m.StandardsVersionsPage })));
 const StandardVersionWorkspacePage = lazy(() => import('../workspace/StandardVersionWorkspacePage').then((m) => ({ default: m.StandardVersionWorkspacePage })));
 const StandardsDiffLogPage = lazy(() => import('../diff-log/StandardsDiffLogPage').then((m) => ({ default: m.StandardsDiffLogPage })));
+const UniversalNotificationsPage = lazy(() => import('../../../../components/notifications/UniversalNotificationsPage').then((m) => ({ default: m.UniversalNotificationsPage })));
 
 interface StandardsLayoutProps {
   initialScreen?: StandardsScreenKey;
+  routeScreen?: StandardsScreenKey;
   onLogout?: () => void;
 }
 
 export const StandardsLayout: React.FC<StandardsLayoutProps> = ({
   initialScreen = 'versions',
+  routeScreen,
   onLogout,
 }) => {
-  const [activeScreen, setActiveScreen] = useState<StandardsScreenKey>(initialScreen);
+  const [activeScreen, setActiveScreen] = usePortalScreen<StandardsScreenKey>({
+    portal: 'standards',
+    storageKey: PORTAL_SCREEN_KEYS.standards,
+    initialScreen,
+    routeScreen,
+  });
   const [selectedVersionId, setSelectedVersionId] = useState<number | undefined>(undefined);
 
   // Responsive & Sidebar Collapse state (UI_STANDARDS.md §2 & §7)
@@ -130,6 +141,14 @@ export const StandardsLayout: React.FC<StandardsLayoutProps> = ({
           />
         );
 
+      case 'notifications':
+        return (
+          <UniversalNotificationsPage
+            portal="standards"
+            onNavigate={(screen) => navigateToScreen(screen as StandardsScreenKey)}
+          />
+        );
+
       default:
         return null;
     }
@@ -160,7 +179,7 @@ export const StandardsLayout: React.FC<StandardsLayoutProps> = ({
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
             backdropFilter: 'blur(3px)',
             WebkitBackdropFilter: 'blur(3px)',
             zIndex: 9998,
@@ -216,9 +235,15 @@ export const StandardsLayout: React.FC<StandardsLayoutProps> = ({
             padding: '28px 36px 64px',
           }}
         >
-          <Suspense fallback={<PortalLoader inline />}>
-            {renderScreen()}
-          </Suspense>
+          <PortalErrorBoundary
+            key={activeScreen}
+            homeLabel="سجل المعايير"
+            onNavigateHome={() => navigateToScreen('versions')}
+          >
+            <Suspense fallback={<PortalLoader inline />}>
+              {renderScreen()}
+            </Suspense>
+          </PortalErrorBoundary>
         </main>
       </div>
     </div>

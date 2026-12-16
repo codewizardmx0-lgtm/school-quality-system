@@ -32,5 +32,7 @@
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="SEED_DEFAULT_PASSWORD" value="TestingEnv_Seed_Password_2026_Strict!"/>
+        <env name="AI_PROVIDER" value="fallback"/>
+        <env name="GEMINI_API_KEY" value=""/>
     </php>
 </phpunit>

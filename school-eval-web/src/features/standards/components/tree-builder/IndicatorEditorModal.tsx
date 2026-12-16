@@ -8,6 +8,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog';
 import {
   X,
   Save,
@@ -24,6 +25,7 @@ import {
   FileCheck,
   Layers,
 } from 'lucide-react';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 import type {
   IndicatorNode,
   UpdateIndicatorPayload,
@@ -126,6 +128,8 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
   const [editingReqTitle, setEditingReqTitle] = useState('');
   const [editingReqRequired, setEditingReqRequired] = useState(true);
 
+  const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
+
   // حماية التعديلات غير المحفوظة في بيانات المؤشر (الملاحظة 8)
   const handleRequestClose = () => {
     const isFormDirty =
@@ -135,10 +139,8 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
       String(weight) !== String(indicator?.weight !== undefined && indicator?.weight !== null ? indicator.weight : '');
 
     if (isFormDirty && isDraft) {
-      const proceed = window.confirm(
-        'تنبيه: لديك تعديلات غير محفوظة في بيانات المؤشر المعياري.\nهل تريد المتابعة دون حفظ وإغلاق النافذة؟\n\n(موافق = المتابعة دون حفظ، إلغاء = البقاء لحفظ التعديلات)'
-      );
-      if (!proceed) return;
+      setShowDiscardConfirm(true);
+      return;
     }
     onClose();
   };
@@ -281,8 +283,8 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
         
         {/* Immutability Banner if not Draft */}
         {!isDraft && (
-          <div className="bg-amber-50 border-b border-amber-200 px-6 py-2.5 text-xs font-bold text-amber-800 flex items-center gap-2">
-            <Lock className="w-4 h-4 text-amber-600 shrink-0" />
+          <div className="bg-[var(--brand-soft)] border-b border-[var(--brand-border)] px-6 py-2.5 text-xs font-bold text-[var(--brand-text)] flex items-center gap-2">
+            <Lock className="w-4 h-4 text-[var(--brand-primary)] shrink-0" />
             <span>هذا الإصدار مُقرّ ونافذ — وضع القراءة والاطلاع فقط (التعديل متاح للمسودات قيد الإعداد فقط).</span>
           </div>
         )}
@@ -290,7 +292,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-800 font-mono font-extrabold text-sm shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-[var(--brand-soft)] border border-[var(--brand-border)] flex items-center justify-center text-[var(--brand-text)] font-mono font-extrabold text-sm shadow-sm">
               {indicator.code}
             </div>
             <div>
@@ -298,7 +300,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
                 <h3 className="text-base font-extrabold text-slate-900">
                   لوحة تحرير وتفصيل المؤشر المعياري
                 </h3>
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[var(--brand-soft)] text-[var(--brand-text)] font-bold">
                   {indicator.code}
                 </span>
               </div>
@@ -322,58 +324,34 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
         </div>
 
         {/* Tabs Bar */}
-        <div className="flex items-center gap-2 px-6 pt-3 bg-white border-b border-slate-200 overflow-x-auto text-xs font-bold">
-          <button
-            type="button"
-            onClick={() => setActiveTab('details')}
-            className={`pb-3 px-3.5 border-b-2 transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'details'
-                ? 'border-amber-600 text-amber-800 font-extrabold'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Layers className="w-4 h-4" />
-            <span>بيانات المؤشر والوزن</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('tools')}
-            className={`pb-3 px-3.5 border-b-2 transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'tools'
-                ? 'border-amber-600 text-amber-800 font-extrabold'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <CheckSquare className="w-4 h-4" />
-            <span>أدوات التحقق المعتمدة ({selectedTools.length}/{toolsList.length || 4})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('descriptors')}
-            className={`pb-3 px-3.5 border-b-2 transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'descriptors'
-                ? 'border-amber-600 text-amber-800 font-extrabold'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Sparkles className="w-4 h-4" />
-            <span>واصفات سلم التقدير (0 - 3)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('evidence')}
-            className={`pb-3 px-3.5 border-b-2 transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'evidence'
-                ? 'border-amber-600 text-amber-800 font-extrabold'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <FileCheck className="w-4 h-4" />
-            <span>متطلبات الشواهد ({evidenceReqs.length})</span>
-          </button>
+        <div className="px-6 pt-3 pb-2 bg-white border-b border-slate-200">
+          <UnifiedTabs
+            size="sm"
+            activeId={activeTab}
+            onChange={(id) => setActiveTab(id as typeof activeTab)}
+            items={[
+              {
+                id: 'details',
+                label: 'بيانات المؤشر والوزن',
+                icon: <Layers className="w-4 h-4" />,
+              },
+              {
+                id: 'tools',
+                label: `أدوات التحقق المعتمدة (${selectedTools.length}/${toolsList.length || 4})`,
+                icon: <CheckSquare className="w-4 h-4" />,
+              },
+              {
+                id: 'descriptors',
+                label: 'واصفات سلم التقدير (0 - 3)',
+                icon: <Sparkles className="w-4 h-4" />,
+              },
+              {
+                id: 'evidence',
+                label: `متطلبات الشواهد (${evidenceReqs.length})`,
+                icon: <FileCheck className="w-4 h-4" />,
+              },
+            ]}
+          />
         </div>
 
         {/* Notifications */}
@@ -385,14 +363,14 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
         )}
 
         {successMessage && (
-          <div className="mx-6 mt-4 flex items-center gap-2 p-3 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl">
+          <div className="mx-6 mt-4 flex items-center gap-2 p-3 text-xs text-[var(--brand-text)] bg-[var(--brand-soft)] border border-[var(--brand-border)] rounded-xl">
             <Check className="w-4 h-4 shrink-0" />
             <span>{successMessage}</span>
           </div>
         )}
 
         {/* Modal Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-6">
           {/* TAB 1: DETAILS */}
           {activeTab === 'details' && (
             <div className="space-y-4">
@@ -407,7 +385,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
                     onChange={(e) => setCode(e.target.value)}
                     disabled={!isDraft}
                     placeholder="مثال: IND-1-1-1"
-                    className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white text-left font-mono disabled:opacity-60"
+                    className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:bg-white text-left font-mono disabled:opacity-60"
                     dir="ltr"
                   />
                 </div>
@@ -425,7 +403,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
                     onChange={(e) => setWeight(e.target.value === '' ? '' : parseFloat(e.target.value))}
                     disabled={!isDraft}
                     placeholder="افتراضي: يوزع بالتساوي"
-                    className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white text-left font-mono disabled:opacity-60"
+                    className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:bg-white text-left font-mono disabled:opacity-60"
                     dir="ltr"
                   />
                   <span className="text-[10px] text-slate-500 mt-1 block">
@@ -453,7 +431,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
                   onChange={(e) => setName(e.target.value)}
                   disabled={!isDraft}
                   placeholder="نص المؤشر الإجرائي القابل للملاحظة والقياس..."
-                  className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white resize-none disabled:opacity-60"
+                  className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:bg-white resize-none disabled:opacity-60"
                 />
               </div>
 
@@ -467,7 +445,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
                   onChange={(e) => setRubricNotes(e.target.value)}
                   disabled={!isDraft}
                   placeholder="وصف تفصيلي للمؤشر وتوجيهات للمقيمين الميدانيين حول كيفية تطبيق سلم التقدير وفحص الشواهد..."
-                  className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white resize-none disabled:opacity-60"
+                  className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:bg-white resize-none disabled:opacity-60"
                 />
               </div>
             </div>
@@ -476,12 +454,12 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
           {/* TAB 2: VERIFICATION TOOLS (FLEXIBLE 1-N) */}
           {activeTab === 'tools' && (
             <div className="space-y-4">
-              <div className="bg-amber-50/60 border border-amber-200 rounded-xl p-4 flex items-center justify-between gap-4">
+              <div className="bg-[var(--brand-soft)] border border-[var(--brand-border)] rounded-xl p-4 flex items-center justify-between gap-4">
                 <div>
-                  <h4 className="text-xs font-bold text-amber-900 mb-1">
+                  <h4 className="text-xs font-bold text-[var(--brand-text)] mb-1">
                     مرونة اختيار أدوات التحقق (Verification Tools)
                   </h4>
-                  <p className="text-xs text-amber-800/80 leading-relaxed">
+                  <p className="text-xs text-[var(--brand-text)] leading-relaxed">
                     يمكن تحديد أي عدد من الأدوات المعتمدة حسب طبيعة المؤشر، أو إضافة أدوات مخصصة جديدة وحفظها صراحة.
                   </p>
                 </div>
@@ -489,7 +467,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsToolsManagerOpen(true)}
-                    className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-800 hover:bg-amber-900 text-white rounded-lg text-xs font-bold shadow-xs transition-colors"
+                    className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white rounded-lg text-xs font-bold shadow-xs transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>إدارة الأدوات ({toolsList.length})</span>
@@ -506,11 +484,11 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
                       onClick={() => toggleTool(tool.label)}
                       className={`p-4 rounded-xl border-2 transition-all cursor-pointer flex items-start gap-3 ${
                         isChecked
-                          ? 'border-amber-600 bg-amber-50/50 shadow-sm'
+                          ? 'border-[var(--brand-primary)] bg-[var(--brand-soft)] shadow-sm'
                           : 'border-slate-200 bg-white hover:border-slate-300'
                       } ${!isDraft ? 'cursor-not-allowed opacity-75' : ''}`}
                     >
-                      <div className="mt-0.5 text-amber-600">
+                      <div className="mt-0.5 text-[var(--brand-primary)]">
                         {isChecked ? (
                           <CheckSquare className="w-5 h-5 fill-amber-100" />
                         ) : (
@@ -532,7 +510,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
 
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 flex items-center justify-between">
                 <span>الأدوات المحددة حالياً: <strong>{selectedTools.length}</strong> من أصل {toolsList.length} أداة</span>
-                <span className="font-mono text-xs text-amber-700 font-bold">
+                <span className="font-mono text-xs text-[var(--brand-text)] font-bold">
                   {selectedTools.length > 0 ? selectedTools.join(' • ') : 'لم يتم اختيار أي أداة بعد'}
                 </span>
               </div>
@@ -556,7 +534,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsDescriptorsModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-800 bg-amber-100 hover:bg-amber-200 border border-amber-300 rounded-lg transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[var(--brand-text)] bg-[var(--brand-soft)] hover:bg-[var(--brand-soft-hover)] border border-[var(--brand-border)] rounded-lg transition-colors cursor-pointer"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                     <span>تعديل نصوص الواصفات</span>
@@ -567,8 +545,8 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
               {/* Readonly preview of descriptors */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
-                  { level: 3, label: 'متميز (3)', color: 'emerald', border: 'border-emerald-200', bg: 'bg-emerald-50/50' },
-                  { level: 2, label: 'متحقق (2)', color: 'blue', border: 'border-blue-200', bg: 'bg-blue-50/50' },
+                  { level: 3, label: 'متميز (3)', color: 'emerald', border: 'border-[var(--sem-success-border)]', bg: 'bg-[var(--sem-success-bg)]/50' },
+                  { level: 2, label: 'متحقق (2)', color: 'blue', border: 'border-[var(--brand-border)]', bg: 'bg-[var(--brand-soft)]/50' },
                   { level: 1, label: 'متحقق جزئياً (1)', color: 'amber', border: 'border-amber-200', bg: 'bg-amber-50/50' },
                   { level: 0, label: 'غير متحقق (0)', color: 'rose', border: 'border-rose-200', bg: 'bg-rose-50/50' },
                 ].map((item) => {
@@ -622,7 +600,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
                       value={newReqTitle}
                       onChange={(e) => setNewReqTitle(e.target.value)}
                       placeholder="عنوان متطلب الشاهد الجديد (مثال: محضر اجتماع لجنة التوجيه الطلابي)..."
-                      className="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      className="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)]"
                     />
 
                     <label className="flex items-center gap-1.5 text-xs text-slate-700 font-semibold cursor-pointer select-none">
@@ -630,7 +608,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
                         type="checkbox"
                         checked={newReqRequired}
                         onChange={(e) => setNewReqRequired(e.target.checked)}
-                        className="rounded text-amber-600 focus:ring-amber-500"
+                        className="rounded text-[var(--brand-primary)] focus:ring-[var(--brand-ring)]"
                       />
                       <span>شاهد إلزامي</span>
                     </label>
@@ -638,7 +616,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
                     <button
                       type="submit"
                       disabled={isAddingReq || !newReqTitle.trim()}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
                     >
                       {isAddingReq ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
                       <span>إضافة</span>
@@ -668,7 +646,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
                               type="text"
                               value={editingReqTitle}
                               onChange={(e) => setEditingReqTitle(e.target.value)}
-                              className="flex-1 px-2.5 py-1 text-xs border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                              className="flex-1 px-2.5 py-1 text-xs border border-[var(--brand-border)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)]"
                             />
                             <label className="flex items-center gap-1 text-[11px] font-bold text-slate-700">
                               <input
@@ -681,7 +659,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
                             <button
                               type="button"
                               onClick={() => handleSaveEditReq(req.requirementId)}
-                              className="p-1 text-emerald-600 hover:bg-emerald-50 rounded"
+                              className="p-1 text-[var(--brand-text)] hover:bg-[var(--brand-soft-hover)] rounded"
                               title="حفظ"
                             >
                               <Check className="w-4 h-4" />
@@ -720,7 +698,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleStartEditReq(req)}
-                                  className="p-1 text-slate-500 hover:text-amber-700 hover:bg-amber-50 rounded"
+                                  className="p-1 text-slate-500 hover:text-[var(--brand-primary)] hover:bg-[var(--brand-soft-hover)] rounded"
                                   title="تعديل"
                                 >
                                   <Edit2 className="w-3.5 h-3.5" />
@@ -798,7 +776,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
                 type="button"
                 onClick={handleSave}
                 disabled={isSaving}
-                className="inline-flex items-center gap-2 px-6 py-2 text-xs font-bold text-white bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 rounded-xl shadow-md shadow-amber-600/20 transition-all cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-6 py-2 text-xs font-bold text-white bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-hover)] hover:from-[var(--brand-primary)] hover:to-[var(--brand-primary-hover)] rounded-xl shadow-md shadow-amber-600/20 transition-all cursor-pointer disabled:opacity-50"
               >
                 {isSaving ? (
                   <>
@@ -839,6 +817,19 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
           onToolsUpdated={fetchDynamicTools}
         />
       )}
+      <ConfirmationDialog
+        isOpen={showDiscardConfirm}
+        title="تجاهل التعديلات غير المحفوظة"
+        message={'لديك تعديلات غير محفوظة في بيانات المؤشر المعياري.\nهل تريد المتابعة دون حفظ وإغلاق النافذة؟'}
+        confirmLabel="إغلاق دون حفظ"
+        cancelLabel="البقاء للحفظ"
+        variant="warning"
+        onConfirm={() => {
+          setShowDiscardConfirm(false);
+          onClose();
+        }}
+        onCancel={() => setShowDiscardConfirm(false)}
+      />
     </div>
   );
 };

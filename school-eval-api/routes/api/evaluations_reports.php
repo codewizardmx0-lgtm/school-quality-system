@@ -14,13 +14,19 @@ use Illuminate\Support\Facades\Route;
 
 // إدارة دورات التقييم المركزية وتسجيل مشاركة المدارس (Evaluation Cycles - الشريحة 10)
 Route::prefix('evaluation-cycles')->group(function () {
-    Route::get('/', [EvaluationCycleController::class, 'index'])->name('api.v1.evaluation-cycles.index');
-    Route::post('/', [EvaluationCycleController::class, 'store'])->name('api.v1.evaluation-cycles.store');
-    Route::get('/{id}', [EvaluationCycleController::class, 'show'])->name('api.v1.evaluation-cycles.show');
-    Route::patch('/{id}', [EvaluationCycleController::class, 'update'])->name('api.v1.evaluation-cycles.update');
-    Route::delete('/{id}', [EvaluationCycleController::class, 'destroy'])->name('api.v1.evaluation-cycles.destroy');
-    Route::post('/{id}/participations', [EvaluationCycleController::class, 'enrollSchools'])->name('api.v1.evaluation-cycles.participations.store');
-    Route::get('/{id}/available-schools', [EvaluationCycleController::class, 'availableSchools'])->name('api.v1.evaluation-cycles.available-schools');
+    Route::get('/', [EvaluationCycleController::class, 'index'])
+        ->middleware('permission:cycles.launch,evaluations.view,standards.view')
+        ->name('api.v1.evaluation-cycles.index');
+    Route::get('/{id}', [EvaluationCycleController::class, 'show'])
+        ->middleware('permission:cycles.launch,evaluations.view,standards.view')
+        ->name('api.v1.evaluation-cycles.show');
+    Route::middleware('permission:cycles.launch')->group(function () {
+        Route::post('/', [EvaluationCycleController::class, 'store'])->name('api.v1.evaluation-cycles.store');
+        Route::patch('/{id}', [EvaluationCycleController::class, 'update'])->name('api.v1.evaluation-cycles.update');
+        Route::delete('/{id}', [EvaluationCycleController::class, 'destroy'])->name('api.v1.evaluation-cycles.destroy');
+        Route::post('/{id}/participations', [EvaluationCycleController::class, 'enrollSchools'])->name('api.v1.evaluation-cycles.participations.store');
+        Route::get('/{id}/available-schools', [EvaluationCycleController::class, 'availableSchools'])->name('api.v1.evaluation-cycles.available-schools');
+    });
 });
 
 // عمليات التقييم المدرسي مع العزل المؤسسي ورصد الدرجات (Evaluations)
@@ -70,6 +76,7 @@ Route::prefix('evaluations/{id}/indicators/{indicatorId}/evidence-links')->group
 
 Route::delete('/evidence-links/{linkId}', [EvidenceController::class, 'unlinkEvidence'])->name('api.v1.evidence-links.destroy');
 Route::get('/document-versions/{versionId}/download', [EvidenceController::class, 'downloadDocumentVersion'])->name('api.v1.document-versions.download');
+Route::get('/document-versions/{versionId}/preview-content', [EvidenceController::class, 'previewDocumentContent'])->name('api.v1.document-versions.preview-content');
 
 // مجالات التحسين المستخلصة من نتائج التقييم (Improvement Areas)
 Route::prefix('improvement-areas')->group(function () {

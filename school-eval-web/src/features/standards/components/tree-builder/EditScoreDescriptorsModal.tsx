@@ -17,8 +17,8 @@ interface EditScoreDescriptorsModalProps {
 }
 
 const defaultLevelTemplates = [
-  { scoreValue: 3, label: 'متحقق / مستوفٍ', color: '#059669', bg: '#ECFDF5', border: '#A7F3D0', range: '85% – 100%' },
-  { scoreValue: 2, label: 'متحقق بدرجة متوسطة', color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE', range: '65% – 84%' },
+  { scoreValue: 3, label: 'متحقق / مستوفٍ', color: 'var(--sem-success-icon)', bg: 'var(--sem-success-bg)', border: 'var(--sem-success-border)', range: '85% – 100%' },
+  { scoreValue: 2, label: 'متحقق بدرجة متوسطة', color: 'var(--brand-primary)', bg: 'var(--brand-soft)', border: 'var(--brand-border)', range: '65% – 84%' },
   { scoreValue: 1, label: 'متحقق بدرجة ضعيفة', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A', range: '40% – 64%' },
   { scoreValue: 0, label: 'غير متوفر', color: '#DC2626', bg: '#FEF2F2', border: '#FECACA', range: '0% – 39%' },
 ];
@@ -96,7 +96,7 @@ export const EditScoreDescriptorsModal: React.FC<EditScoreDescriptorsModalProps>
         inset: 0,
         zIndex: 50,
         backgroundColor: 'rgba(15, 23, 42, 0.65)',
-        backdropFilter: 'blur(4px)',
+        backdropFilter: 'blur(6px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -111,7 +111,8 @@ export const EditScoreDescriptorsModal: React.FC<EditScoreDescriptorsModalProps>
           boxShadow: '0 25px 30px -5px rgba(0, 0, 0, 0.15)',
           width: '100%',
           maxWidth: '820px',
-          maxHeight: '90vh',
+          height: '88vh',
+          maxHeight: '780px',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -121,6 +122,7 @@ export const EditScoreDescriptorsModal: React.FC<EditScoreDescriptorsModalProps>
         {/* Header */}
         <div
           style={{
+            flexShrink: 0,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -153,7 +155,7 @@ export const EditScoreDescriptorsModal: React.FC<EditScoreDescriptorsModalProps>
                     color: '#B45309',
                     backgroundColor: '#FEF3C7',
                     padding: '2px 8px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                   }}
                 >
                   سلم التقدير اللفظي
@@ -192,8 +194,8 @@ export const EditScoreDescriptorsModal: React.FC<EditScoreDescriptorsModalProps>
         </div>
 
         {/* Scrollable Form Body */}
-        <form onSubmit={handleSubmit} style={{ flex: '1 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-          <div style={{ flex: '1 1 auto', overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <form onSubmit={handleSubmit} style={{ flex: '1 1 0', minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <div style={{ flex: '1 1 0', minHeight: 0, overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {error && (
               <div
                 style={{
@@ -220,7 +222,7 @@ export const EditScoreDescriptorsModal: React.FC<EditScoreDescriptorsModalProps>
                   borderRadius: '12px',
                   border: `1px solid ${lvl.border}`,
                   backgroundColor: '#FFFFFF',
-                  overflow: 'hidden',
+                  overflow: 'visible',
                 }}
               >
                 <div
@@ -238,7 +240,7 @@ export const EditScoreDescriptorsModal: React.FC<EditScoreDescriptorsModalProps>
                       style={{
                         width: '22px',
                         height: '22px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         backgroundColor: lvl.color,
                         color: '#FFFFFF',
                         fontSize: '12px',

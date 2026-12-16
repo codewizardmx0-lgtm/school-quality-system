@@ -15,6 +15,9 @@ import { useAuth } from '../../../auth/AuthContext';
 import { ConfirmationDialog } from '../common/ConfirmationDialog';
 import { ProfileModal } from '../../../auth/ProfileModal';
 import { UniversalNotificationsDrawer } from '../../../../components/notifications/UniversalNotificationsDrawer';
+import { NOTIFICATIONS_UPDATED_EVENT } from '../../../../hooks/useNotifications';
+import { getPortalPath, syncBrowserPath } from '../../../../utils/portalRouting';
+import { ColorModeToggle } from '../../../../components/ui/ColorModeToggle';
 import { get } from '../../../../api/apiClient';
 import type { AdminScreen } from '../../types/admin.types';
 import { SYSTEM_SHORT_NAME } from '../../../../constants/systemConstants';
@@ -28,6 +31,7 @@ interface AdminTopBarProps {
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
   onOpenChangePassword?: () => void;
+  addToast?: (type: 'success' | 'error' | 'info' | 'warning', msg: string) => void;
   onLogout?: () => void;
 }
 
@@ -37,6 +41,7 @@ const SCREEN_TITLES: Record<AdminScreen, { title: string; breadcrumb: string }> 
   schools: { title: 'دليل المدارس والربط الإداري', breadcrumb: 'لوحة التحكم / المدارس والمديريات' },
   audit: { title: 'سجل الأمان والتدقيق الأمني ومراقبة النزاهة', breadcrumb: 'لوحة التحكم / الأمان والتدقيق' },
   backup: { title: 'النسخ الاحتياطي وتهيئة الخدمات المركزية', breadcrumb: 'لوحة التحكم / النسخ والتهيئة' },
+  notifications: { title: 'سجل الإشعارات والتنبيهات', breadcrumb: 'لوحة التحكم / سجل الإشعارات' },
 };
 
 export const AdminTopBar: React.FC<AdminTopBarProps> = ({
@@ -48,6 +53,7 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
   isCollapsed = false,
   onToggleCollapse,
   onOpenChangePassword,
+  addToast,
   onLogout,
 }) => {
   const [isConfirmMaintenanceOpen, setIsConfirmMaintenanceOpen] = useState(false);
@@ -69,7 +75,7 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Fetch unread notifications count
+  // Fetch and sync unread notifications count
   useEffect(() => {
     let isMounted = true;
     get<{ unreadCount: number }>('/notifications/unread-count')
@@ -79,10 +85,19 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
         }
       })
       .catch(() => {});
+
+    const handleSync = (e: Event) => {
+      const custom = e as CustomEvent<{ unreadCount?: number }>;
+      if (typeof custom.detail?.unreadCount === 'number') {
+        setUnreadCount(custom.detail.unreadCount);
+      }
+    };
+    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, handleSync);
     return () => {
       isMounted = false;
+      window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, handleSync);
     };
-  }, []);
+  }, [isNotificationsDrawerOpen]);
   const current = SCREEN_TITLES[activeScreen] || SCREEN_TITLES.dashboard;
 
   const { user: authUser } = useAuth();
@@ -112,8 +127,8 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
       <header
         style={{
           height: '68px',
-          backgroundColor: theme.colors.neutral.white,
-          borderBottom: `1px solid ${theme.colors.neutral[200]}`,
+          backgroundColor: 'var(--surface-card)',
+          borderBottom: '1px solid var(--surface-border-light)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -198,6 +213,8 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
 
         {/* User Profile & Actions Area */}
         <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '6px' : '10px', flexShrink: 0 }}>
+          <ColorModeToggle />
+
           {/* Notifications Bell (ADM-TOP-01) */}
           <button
             type="button"
@@ -206,24 +223,26 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
               position: 'relative',
               width: '38px',
               height: '38px',
-              borderRadius: '9px',
-              backgroundColor: '#F8FAFC',
-              border: '1px solid #E2E8F0',
+              borderRadius: '10px',
+              backgroundColor: 'var(--surface-subtle)',
+              border: '1px solid var(--surface-border-light)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              color: '#64748B',
+              color: 'var(--text-muted)',
               transition: 'all 0.15s ease',
             }}
             title={unreadCount > 0 ? `لديك ${unreadCount} إشعار جديد` : 'مركز التنبيهات والإشعارات'}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#EFF6FF';
-              e.currentTarget.style.color = '#2563EB';
+              e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
+              e.currentTarget.style.color = 'var(--brand-primary)';
+              e.currentTarget.style.borderColor = 'var(--brand-border)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#F8FAFC';
-              e.currentTarget.style.color = '#64748B';
+              e.currentTarget.style.backgroundColor = 'var(--surface-subtle)';
+              e.currentTarget.style.color = 'var(--text-muted)';
+              e.currentTarget.style.borderColor = 'var(--surface-border-light)';
             }}
           >
             <Bell size={18} />
@@ -278,7 +297,7 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
                   width: '32px',
                   height: '32px',
                   borderRadius: '8px',
-                  backgroundColor: '#4F46E5',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   display: 'flex',
                   alignItems: 'center',
@@ -286,7 +305,7 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
                   fontWeight: 700,
                   fontSize: '12px',
                   flexShrink: 0,
-                  boxShadow: '0 2px 6px rgba(79, 70, 229, 0.25)',
+                  boxShadow: 'var(--brand-glow)',
                 }}
               >
                 {userInitials}
@@ -345,9 +364,9 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
                   left: 0,
                   width: '210px',
                   backgroundColor: '#FFFFFF',
-                  borderRadius: '12px',
-                  boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05)',
-                  border: '1px solid #E2E8F0',
+                  borderRadius: 'var(--radius-dropdown)',
+                  boxShadow: 'var(--shadow-dropdown)',
+                  border: '1px solid rgba(15, 23, 42, 0.06)',
                   padding: '6px',
                   zIndex: 50,
                   direction: 'rtl',
@@ -378,7 +397,7 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
                   onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                 >
-                  <UserIcon size={15} color="#4F46E5" />
+                  <UserIcon size={15} color="var(--brand-primary)" />
                   <span>ملفي الشخصي</span>
                 </button>
 
@@ -516,7 +535,7 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
         <ProfileModal
           isOpen={isProfileOpen}
           onClose={() => setIsProfileOpen(false)}
-          addToast={() => {}}
+          addToast={addToast || (() => {})}
         />
       )}
 
@@ -524,6 +543,7 @@ export const AdminTopBar: React.FC<AdminTopBarProps> = ({
       <UniversalNotificationsDrawer
         isOpen={isNotificationsDrawerOpen}
         onClose={() => setIsNotificationsDrawerOpen(false)}
+        onNavigate={(screen) => syncBrowserPath(getPortalPath('admin', screen), 'push')}
       />
 
       {/* Prominent Confirmation Dialog for Maintenance Mode Toggle */}

@@ -391,27 +391,12 @@ export const standardsApi = {
   // 6. التصدير الرسمي
   // ==========================================
   async exportPdfReport(versionId: number | string): Promise<{ downloadUrl?: string; message?: string }> {
-    const baseURL =
-      (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_API_BASE_URL ||
-      '/api/v1';
-    const token =
-      sessionStorage.getItem('school_eval_auth_token') ||
-      localStorage.getItem('school_eval_auth_token');
-
     try {
-      const response = await fetch(`${baseURL}/standard-versions/${versionId}/export-pdf?download=1`, {
-        method: 'GET',
-        headers: {
-          Authorization: token ? `Bearer ${token}` : '',
-          Accept: 'application/pdf',
-        },
+      const response = await apiClient.get(`/standard-versions/${versionId}/export-pdf?download=1`, {
+        responseType: 'blob',
       });
 
-      if (!response.ok) {
-        throw new Error('فشل تحميل وثيقة الإقرار المعياري الرسمية بصيغة PDF.');
-      }
-
-      const blob = await response.blob();
+      const blob = new Blob([response as unknown as BlobPart], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;

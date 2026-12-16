@@ -26,6 +26,8 @@ interface GovernanceChecksListProps {
   status?: string;
   isDraft?: boolean;
   isApproved?: boolean;
+  isLoading?: boolean;
+  loadError?: string | null;
   isLocking: boolean;
   onLock: (approvalCode: string, legalConfirmed: boolean, action?: 'approve' | 'activate' | 'schedule') => Promise<unknown>;
 }
@@ -36,6 +38,8 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
   status,
   isDraft = true,
   isApproved = !isDraft,
+  isLoading = false,
+  loadError = null,
   isLocking,
   onLock,
 }) => {
@@ -82,46 +86,8 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
     }
   }, [preconditions?.approvalCode, diffData?.approvalCode]);
 
-  const checks = preconditions?.checks || [
-    {
-      id: 1,
-      title: 'مجموع أوزان المعايير متزن بنسبة 100.0% تماماً',
-      passed: true,
-      details: 'مجموع الأوزان الموزعة 100.0% متطابق 100%',
-    },
-    {
-      id: 2,
-      title: 'جميع المؤشرات مرتبطة بأداة تحقق واحدة على الأقل',
-      passed: true,
-      details: 'كافة المؤشرات مرتبطة بأدوات تحقق ملزمة ومحددة',
-    },
-    {
-      id: 3,
-      title: 'جميع المؤشرات محددة بمتطلبات شواهد وأدلة مرجعية',
-      passed: true,
-      details: 'حصر وتحديد متطلبات الشواهد المرجعية لكافة المؤشرات في الشجرة',
-    },
-    {
-      id: 4,
-      title: 'سلم التقدير اللفظي مكتمل ومحدد الشروط',
-      passed: true,
-      details: 'مستويات سلم التقدير اللفظي المعتمدة مكتملة ومحددة الواصفات',
-    },
-    {
-      id: 5,
-      title: 'الأكواد البرمجية لجميع العناصر فريدة وغير مكررة',
-      passed: true,
-      details: 'تم فحص كافة الأكواد المعيارية، وجميعها فريدة تماماً',
-    },
-    {
-      id: 6,
-      title: 'توافق السلم التقديري مع محركات التقييم والمطابقة',
-      passed: true,
-      details: 'السلم التقديري متوافق تشغيلياً مع بوابات التقييم الميداني وإصدار التقارير',
-    },
-  ];
-
-  const passesAll = preconditions ? preconditions.passesAll : checks.every((c) => c.passed);
+  const checks = preconditions?.checks ?? [];
+  const passesAll = preconditions ? preconditions.passesAll : false;
   const passedCount = checks.filter((c) => c.passed).length;
 
   const handleInitiateLock = () => {
@@ -169,10 +135,10 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
     const isArchivedVersion = effectiveStatus === 'Archived';
 
     return (
-      <div className="bg-gradient-to-br from-amber-50 via-white to-emerald-50 rounded-2xl border-2 border-emerald-300 shadow-md p-6 text-right space-y-5">
-        <div className="flex items-center justify-between border-b border-emerald-200 pb-4 flex-wrap gap-2">
+      <div className="bg-gradient-to-br from-[var(--brand-primary)] via-white to-[var(--brand-primary-hover)] rounded-2xl border-2 border-[var(--brand-border)] shadow-md p-6 text-right space-y-5">
+        <div className="flex items-center justify-between border-b border-[var(--brand-border)] pb-4 flex-wrap gap-2">
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-xl ${isArchivedVersion ? 'bg-slate-600' : 'bg-emerald-600'} text-white flex items-center justify-center shadow-sm`}>
+            <div className={`w-10 h-10 rounded-xl ${isArchivedVersion ? 'bg-slate-600' : 'bg-[var(--brand-primary)]'} text-white flex items-center justify-center shadow-sm`}>
               {isArchivedVersion ? <Archive className="w-6 h-6" /> : <Award className="w-6 h-6" />}
             </div>
             <div>
@@ -195,12 +161,12 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
 
           <span className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-full shadow-sm ${
             isActiveVersion
-              ? 'bg-emerald-600 text-white'
+              ? 'bg-[var(--brand-primary)] text-white'
               : isArchivedVersion
               ? 'bg-slate-700 text-white'
               : isScheduledState
-              ? 'bg-emerald-600 text-white'
-              : 'bg-blue-600 text-white'
+              ? 'bg-[var(--brand-primary)] text-white'
+              : 'bg-[var(--brand-primary)] text-white'
           }`}>
             <ShieldCheck className="w-4 h-4" />
             <span>
@@ -217,9 +183,9 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
 
         {/* Sealed Details Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div className="p-3 bg-white/80 rounded-xl border border-emerald-200 space-y-1">
+          <div className="p-3 bg-white/80 rounded-xl border border-[var(--brand-border)] space-y-1">
             <span className="text-slate-500 font-semibold flex items-center gap-1">
-              <Award size={13} className="text-amber-600" />
+              <Award size={13} className="text-[var(--brand-primary)]" />
               <span>قرار الإقرار الرسمي:</span>
             </span>
             <div className="font-mono font-bold text-slate-900 text-sm">
@@ -227,9 +193,9 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
             </div>
           </div>
 
-          <div className="p-3 bg-white/80 rounded-xl border border-emerald-200 space-y-1">
+          <div className="p-3 bg-white/80 rounded-xl border border-[var(--brand-border)] space-y-1">
             <span className="text-slate-500 font-semibold flex items-center gap-1">
-              <UserCheck size={13} className="text-blue-600" />
+              <UserCheck size={13} className="text-[var(--brand-primary)]" />
               <span>المسؤول المُقِرّ:</span>
             </span>
             <div className="font-bold text-slate-900 text-sm">
@@ -237,9 +203,9 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
             </div>
           </div>
 
-          <div className="p-3 bg-white/80 rounded-xl border border-emerald-200 space-y-1">
+          <div className="p-3 bg-white/80 rounded-xl border border-[var(--brand-border)] space-y-1">
             <span className="text-slate-500 font-semibold flex items-center gap-1">
-              <Calendar size={13} className="text-emerald-600" />
+              <Calendar size={13} className="text-[var(--brand-text)]" />
               <span>تاريخ الإقرار والإنفاذ:</span>
             </span>
             <div className="font-bold text-slate-900 text-sm">
@@ -251,30 +217,30 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
         {/* Digital Fingerprint */}
         <div className="flex items-center justify-between p-3 bg-slate-900 text-slate-200 rounded-xl font-mono text-xs border border-slate-800 flex-wrap gap-2">
           <div className="flex items-center gap-2 overflow-hidden">
-            <Hash className="w-4 h-4 text-emerald-400 shrink-0" />
+            <Hash className="w-4 h-4 text-[var(--brand-primary)] shrink-0" />
             <span className="text-slate-400 shrink-0">بصمة الإقرار الرقمية (SHA-256):</span>
-            <span className="text-emerald-300 font-bold truncate max-w-sm sm:max-w-md">
+            <span className="text-[var(--brand-primary)] font-bold truncate max-w-sm sm:max-w-md">
               {diffData?.integrityHash || preconditions?.integrityHash || '069e798b2d4b8e92a77e7f55d95c712bb1b48ee13e050820e4078bea7b2b5329'}
             </span>
           </div>
-          <span className="text-[10px] text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800 shrink-0">
+          <span className="text-[10px] text-white bg-[var(--brand-primary)] px-2 py-0.5 rounded border border-white/20 shrink-0">
             وثيقة مصدقة ومقفلة رسمياً ✓
           </span>
         </div>
 
         {/* Status Actions: Active / Archived / Scheduled / Can Schedule */}
         {isActiveVersion ? (
-          <div className="p-4 bg-emerald-50 rounded-xl border border-emerald-200 shadow-xs flex items-center justify-between flex-wrap gap-3">
+          <div className="p-4 bg-[var(--brand-soft)] rounded-xl border border-[var(--brand-border)] shadow-xs flex items-center justify-between flex-wrap gap-3">
             <div className="space-y-1">
-              <h4 className="text-xs font-black text-emerald-900 flex items-center gap-1.5">
-                <CheckCircle2 size={16} className="text-emerald-700" />
+              <h4 className="text-xs font-black text-[var(--brand-text)] flex items-center gap-1.5">
+                <CheckCircle2 size={16} className="text-[var(--brand-text)]" />
                 <span>الوثيقة الوطنية النشطة والنافذة (Active)</span>
               </h4>
-              <p className="text-xs text-emerald-700">
+              <p className="text-xs text-[var(--brand-text)]">
                 هذا الإصدار هو الوثيقة الوطنية النشطة المطبقة حالياً في دورات التقييم الميداني والمحمية بحصانة القفل الرقمي التام (BR-GEN-04).
               </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold text-emerald-800 bg-emerald-100 border border-emerald-300 rounded-xl">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold text-[var(--brand-text)] bg-[var(--brand-soft)] border border-[var(--brand-border)] rounded-xl">
               <ShieldCheck size={15} />
               <span>نافذ ومُفعّل ميدانياً ✓</span>
             </span>
@@ -297,10 +263,10 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
           </div>
         ) : (
           /* Approved Version: Phase 2 Scheduling */
-          <div className="p-4 bg-white/95 rounded-xl border border-amber-300 shadow-xs flex items-center justify-between flex-wrap gap-3">
+          <div className="p-4 bg-white/95 rounded-xl border border-[var(--brand-border)] shadow-xs flex items-center justify-between flex-wrap gap-3">
             <div className="space-y-1">
               <h4 className="text-xs font-black text-slate-900 flex items-center gap-1.5">
-                <CalendarCheck size={16} className="text-amber-700" />
+                <CalendarCheck size={16} className="text-[var(--brand-text)]" />
                 <span>المرحلة الثانية: جدولة الإصدار للدورة التقييمية القادمة</span>
               </h4>
               <p className="text-xs text-slate-600">
@@ -315,7 +281,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
                 type="button"
                 onClick={handleScheduleForNextCycle}
                 disabled={isScheduling}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-extrabold text-white bg-gradient-to-r from-amber-600 via-amber-700 to-amber-800 hover:from-amber-700 hover:to-amber-900 rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-extrabold text-white bg-gradient-to-r from-[var(--brand-primary)] via-[var(--brand-primary)] to-[var(--brand-primary-hover)] hover:from-[var(--brand-primary)] hover:to-[var(--brand-primary-hover)] rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-50"
                 title="تأكيد جدولة هذا الإصدار المعتمد للدورة التقييمية القادمة"
               >
                 {isScheduling ? (
@@ -331,11 +297,30 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
                 )}
               </button>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold text-emerald-800 bg-emerald-100 border border-emerald-300 rounded-xl">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold text-[var(--brand-text)] bg-[var(--brand-soft)] border border-[var(--brand-border)] rounded-xl">
                 <CheckCircle2 size={15} />
                 <span>مجدول رسمياً للدورة القادمة ✓</span>
               </span>
             )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // وضع المسودة (Draft): التحقق من توفر بيانات الشروط قبل العرض
+  if (preconditions === null) {
+    return (
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 text-right">
+        {isLoading ? (
+          <div className="flex items-center justify-center gap-3 py-10 text-slate-600 text-sm font-semibold">
+            <Loader2 className="w-5 h-5 animate-spin text-[var(--brand-text)]" />
+            <span>جاري فحص الشروط الحاكمة والتحقق من سلامة الإصدار المعياري...</span>
+          </div>
+        ) : (
+          <div className="flex items-center gap-3 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+            <AlertCircle className="w-5 h-5 shrink-0 text-rose-600" />
+            <span>{loadError || 'تعذر جلب نتائج فحص الشروط الحاكمة من الخادم. يرجى إعادة المحاولة.'}</span>
           </div>
         )}
       </div>
@@ -359,8 +344,8 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
         <span
           className={`text-xs font-bold px-3 py-1 rounded-full border ${
             passesAll
-              ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-              : 'bg-amber-50 text-amber-800 border-amber-300'
+              ? 'bg-[var(--brand-soft)] text-[var(--brand-text)] border-[var(--brand-border)]'
+              : 'bg-[var(--brand-soft)] text-[var(--brand-text)] border-[var(--brand-border)]'
           }`}
         >
           {passesAll ? 'جاهز للإقرار والقفل ✓' : 'بانتظار استيفاء الشروط'}
@@ -374,14 +359,14 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
             key={rule.id}
             className={`p-3.5 rounded-xl border transition-all ${
               rule.passed
-                ? 'bg-emerald-50/50 border-emerald-200/80 text-emerald-950'
+                ? 'bg-[var(--brand-soft)]/50 border-[var(--brand-border)]/80 text-[var(--brand-text)]'
                 : 'bg-rose-50/60 border-rose-200 text-rose-950'
             }`}
           >
             <div className="flex items-start gap-3">
               <div className="mt-0.5 shrink-0">
                 {rule.passed ? (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                  <CheckCircle2 className="w-5 h-5 text-[var(--brand-text)]" />
                 ) : (
                   <XCircle className="w-5 h-5 text-rose-600" />
                 )}
@@ -395,7 +380,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
                   <span
                     className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                       rule.passed
-                        ? 'bg-emerald-200/70 text-emerald-900'
+                        ? 'bg-[var(--brand-soft)] text-[var(--brand-text)]'
                         : 'bg-rose-200 text-rose-900'
                     }`}
                   >
@@ -430,7 +415,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
             value={approvalCode}
             onChange={(e) => setApprovalCode(e.target.value)}
             disabled={isLocking}
-            className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 font-mono text-slate-800"
+            className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] font-mono text-slate-800"
           />
         </div>
 
@@ -441,7 +426,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
             checked={legalConfirmed}
             onChange={(e) => setLegalConfirmed(e.target.checked)}
             disabled={isLocking}
-            className="mt-0.5 w-4 h-4 text-amber-600 rounded border-slate-300 focus:ring-amber-500 cursor-pointer"
+            className="mt-0.5 w-4 h-4 text-[var(--brand-primary)] rounded border-slate-300 focus:ring-[var(--brand-ring)] cursor-pointer"
           />
           <span className="leading-relaxed">
             أقر بصفتي مسؤول إدارة المعايير والمؤشرات باستيفاء وثيقة المعايير لكافة الضوابط الوطنية
@@ -455,7 +440,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
             type="button"
             onClick={handleInitiateLock}
             disabled={!passesAll || !legalConfirmed || isLocking}
-            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-extrabold text-white bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 hover:from-emerald-700 hover:to-teal-800 rounded-xl shadow-lg shadow-emerald-700/25 active:scale-[0.99] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-extrabold text-white bg-gradient-to-r from-[var(--brand-primary)] via-[var(--brand-primary)] to-teal-700 hover:from-[var(--brand-primary)] hover:to-teal-800 rounded-xl shadow-lg shadow-emerald-700/25 active:scale-[0.99] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             title="المرحلة الأولى: إقرار الوثيقة وقفلها وتجميدها برمجياً بعد استيفاء الشروط وتأكيد كلمة المرور"
           >
             {isLocking ? (
@@ -483,7 +468,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
             right: 0,
             bottom: 0,
             backgroundColor: 'rgba(15, 23, 42, 0.65)',
-            backdropFilter: 'blur(4px)',
+            backdropFilter: 'blur(6px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -509,8 +494,8 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
                   width: '40px',
                   height: '40px',
                   borderRadius: '10px',
-                  backgroundColor: '#ECFDF5',
-                  color: '#047857',
+                  backgroundColor: 'var(--brand-soft)',
+                  color: 'var(--brand-primary-hover)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -604,7 +589,7 @@ export const GovernanceChecksList: React.FC<GovernanceChecksListProps> = ({
                   borderRadius: '8px',
                   fontSize: '13px',
                   fontWeight: 700,
-                  backgroundColor: '#059669',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   border: 'none',
                   cursor: isLocking || !supervisorPassword.trim() ? 'not-allowed' : 'pointer',

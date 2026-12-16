@@ -49,6 +49,7 @@ const centralNavItems: NavItemConfig[] = [
   { key: 'dashboard', label: 'لوحة المتابعة', icon: LayoutDashboard },
   { key: 'cycles-list', label: 'إدارة الدورات التقييمية', icon: Calendar },
   { key: 'reports', label: 'التقارير والتحليل', icon: BarChart3 },
+  { key: 'completion-tracker', label: 'متابعة طلبات الاستكمال', icon: FileEdit },
 ];
 
 // القسم 2: ملفات المدارس الفردية (متابعة مدرسة محددة)
@@ -62,7 +63,7 @@ const schoolNavItems: NavItemConfig[] = [
 export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
   activeScreen,
   onSelectScreen,
-  selectedSchoolName = 'مدرسة الفاروق النموذجية',
+  selectedSchoolName = 'لم تُحدد مدرسة بعد',
   isCollapsed = false,
   onToggleCollapse,
   isMobile = false,
@@ -78,7 +79,8 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
         top: 0,
         right: 0,
         bottom: 0,
-        width: '280px',
+        width: 'min(280px, 85vw)',
+        maxWidth: '85vw',
         backgroundColor: '#0B0F19',
         borderLeft: '1px solid #1E293B',
         display: 'flex',
@@ -128,12 +130,12 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
               width: '40px',
               height: '40px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #2563EB, #1D4ED8)',
+              background: 'var(--brand-gradient)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
-              boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)',
+              boxShadow: 'var(--brand-glow)',
             }}
           >
             <Building2 size={20} color="#FFFFFF" />
@@ -157,7 +159,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
               <div
                 style={{
                   fontSize: '11px',
-                  color: '#93C5FD',
+                  color: 'var(--brand-on-dark)',
                   fontWeight: 600,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
@@ -179,7 +181,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
             style={{
               width: '32px',
               height: '32px',
-              borderRadius: '6px',
+              borderRadius: '8px',
               backgroundColor: '#1E293B',
               color: '#94A3B8',
               display: 'flex',
@@ -201,7 +203,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
               style={{
                 width: '28px',
                 height: '28px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#1E293B',
                 color: '#94A3B8',
                 display: 'flex',
@@ -265,13 +267,12 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
                 borderRadius: '8px',
                 fontSize: '13px',
                 fontWeight: isActive ? 700 : 500,
-                color: isActive ? '#FFFFFF' : '#94A3B8',
-                backgroundColor: isActive ? '#2563EB' : 'transparent',
+                color: isActive ? 'var(--brand-on-dark)' : '#94A3B8',
+                backgroundColor: isActive ? 'var(--brand-on-dark-bg)' : 'transparent',
                 cursor: 'pointer',
-                border: 'none',
+                border: isActive ? '1px solid var(--brand-on-dark-border)' : '1px solid transparent',
                 whiteSpace: 'nowrap',
                 transition: 'all 0.15s ease',
-                boxShadow: isActive ? '0 4px 12px rgba(37, 99, 235, 0.35)' : 'none',
               }}
               onMouseEnter={(e) => {
                 if (!isActive) {
@@ -287,7 +288,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                <Icon size={18} color={isActive ? '#FFFFFF' : '#94A3B8'} />
+                <Icon size={18} color={isActive ? 'var(--brand-on-dark)' : '#94A3B8'} />
                 {!isCollapsed && (
                   <span
                     style={{
@@ -309,7 +310,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
                     padding: '2px 7px',
                     borderRadius: '999px',
                     backgroundColor: isActive ? 'rgba(255, 255, 255, 0.2)' : '#1E293B',
-                    color: isActive ? '#FFFFFF' : '#38BDF8',
+                    color: isActive ? '#FFFFFF' : 'var(--brand-on-dark)',
                   }}
                 >
                   {item.badge}
@@ -334,14 +335,14 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
                 padding: '5px 8px',
                 backgroundColor: '#0F172A',
                 border: '1px solid #1E293B',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 fontSize: '11px',
-                color: '#93C5FD',
+                color: 'var(--brand-on-dark)',
                 overflow: 'hidden',
               }}
               title={`المدرسة النشطة حالياً: ${selectedSchoolName}`}
             >
-              <Building2 size={13} style={{ flexShrink: 0, color: '#38BDF8' }} />
+              <Building2 size={13} style={{ flexShrink: 0, color: 'var(--brand-on-dark)' }} />
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 700 }}>
                 {selectedSchoolName}
               </span>
@@ -376,13 +377,12 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
                 borderRadius: '8px',
                 fontSize: '13px',
                 fontWeight: isActive ? 700 : 500,
-                color: isActive ? '#FFFFFF' : '#94A3B8',
-                backgroundColor: isActive ? '#2563EB' : 'transparent',
+                color: isActive ? 'var(--brand-on-dark)' : '#94A3B8',
+                backgroundColor: isActive ? 'var(--brand-on-dark-bg)' : 'transparent',
                 cursor: 'pointer',
-                border: 'none',
+                border: isActive ? '1px solid var(--brand-on-dark-border)' : '1px solid transparent',
                 whiteSpace: 'nowrap',
                 transition: 'all 0.15s ease',
-                boxShadow: isActive ? '0 4px 12px rgba(37, 99, 235, 0.35)' : 'none',
               }}
               onMouseEnter={(e) => {
                 if (!isActive) {
@@ -398,7 +398,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                <Icon size={18} color={isActive ? '#FFFFFF' : '#94A3B8'} />
+                <Icon size={18} color={isActive ? 'var(--brand-on-dark)' : '#94A3B8'} />
                 {!isCollapsed && (
                   <span
                     style={{
@@ -420,7 +420,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
                     padding: '2px 7px',
                     borderRadius: '999px',
                     backgroundColor: isActive ? 'rgba(255, 255, 255, 0.2)' : '#1E293B',
-                    color: isActive ? '#FFFFFF' : '#38BDF8',
+                    color: isActive ? '#FFFFFF' : 'var(--brand-on-dark)',
                   }}
                 >
                   {item.badge}
@@ -468,7 +468,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
                 height: '100%',
                 width: '100%',
                 borderRadius: '50%',
-                backgroundColor: '#10B981',
+                backgroundColor: 'var(--brand-primary)',
                 opacity: 0.75,
                 animation: 'ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite',
               }}
@@ -480,7 +480,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
                 borderRadius: '50%',
                 height: '8px',
                 width: '8px',
-                backgroundColor: '#10B981',
+                backgroundColor: 'var(--brand-primary)',
               }}
             />
           </span>
@@ -490,7 +490,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
               style={{
                 fontSize: '11px',
                 fontWeight: 600,
-                color: '#10B981',
+                color: 'var(--brand-primary)',
                 whiteSpace: 'nowrap',
               }}
             >
@@ -509,7 +509,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
               justifyContent: 'space-between',
               padding: '6px 10px',
               backgroundColor: '#1E293B',
-              borderRadius: '6px',
+              borderRadius: '8px',
               border: '1px solid #334155',
             }}
           >
@@ -519,7 +519,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
                 style={{
                   fontSize: '11px',
                   fontWeight: 600,
-                  color: '#93C5FD',
+                  color: 'var(--brand-border)',
                   whiteSpace: 'nowrap',
                 }}
               >
@@ -531,7 +531,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
                 fontSize: '10px',
                 fontWeight: 800,
                 color: '#FFFFFF',
-                backgroundColor: '#2563EB',
+                backgroundColor: 'var(--brand-primary)',
                 padding: '1px 6px',
                 borderRadius: '4px',
               }}
@@ -551,7 +551,7 @@ export const SupervisionSidebar: React.FC<SupervisionSidebarProps> = ({
               style={{
                 fontSize: '10px',
                 fontWeight: 800,
-                color: '#93C5FD',
+                color: 'var(--brand-border)',
                 backgroundColor: '#1E293B',
                 padding: '2px 5px',
                 borderRadius: '4px',

@@ -281,4 +281,84 @@ class SupervisionHistoricalComparisonFeatureTest extends TestCase
         $pdfResponse->assertStatus(422);
         $this->assertStringContainsString('لا يمكن إجراء مقارنة تاريخية بين نفس الدورة التقييمية؛ يرجى اختيار دورتين مختلفتين', $pdfResponse->json('message'));
     }
+
+    /**
+     * 6. صلاحية وصول مقيّم ومدير المدرسة للمقارنة التاريخية لمدرستهما وتصدير PDF مع العزل المؤسسي الصارم (404 لمدرسة أخرى و403 للأدمن).
+     */
+    public function test_school_evaluator_and_principal_can_view_own_school_comparison_with_tenant_isolation(): void
+    {
+        $evaluatorRole = Role::firstOrCreate(['role_name' => 'school_evaluator'], ['description' => 'مقيّم مدرسة']);
+        $principalRole = Role::firstOrCreate(['role_name' => 'school_principal'], ['description' => 'مدير مدرسة']);
+        $adminRole = Role::firstOrCreate(['role_name' => 'admin'], ['description' => 'مسؤول النظام']);
+
+        $evaluator = User::create([
+            'username'      => 'test_eval_farouq_hist',
+            'full_name'     => 'مقيّم مدرسة الفاروق للاختبار',
+            'email'         => 'eval.farouq.hist@school.ye',
+            'password_hash' => bcrypt('password'),
+            'user_type'     => 'school',
+            'school_id'     => $this->schoolFarouq->school_id,
+            'status'        => 'Active',
+        ]);
+        $evaluator->roles()->syncWithoutDetaching([$evaluatorRole->role_id => ['assigned_at' => now(), 'active' => 1]]);
+
+        $principal = User::create([
+            'username'      => 'test_princ_farouq_hist',
+            'full_name'     => 'مدير مدرسة الفاروق للاختبار',
+            'email'         => 'princ.farouq.hist@school.ye',
+            'password_hash' => bcrypt('password'),
+            'user_type'     => 'school',
+            'school_id'     => $this->schoolFarouq->school_id,
+            'status'        => 'Active',
+        ]);
+        $principal->roles()->syncWithoutDetaching([$principalRole->role_id => ['assigned_at' => now(), 'active' => 1]]);
+
+        $admin = User::create([
+            'username'      => 'test_admin_hist',
+            'full_name'     => 'أدمن النظام للاختبار',
+            'email'         => 'admin.hist@moe.gov.ye',
+            'password_hash' => bcrypt('password'),
+            'user_type'     => 'system',
+            'status'        => 'Active',
+        ]);
+        $admin->roles()->syncWithoutDetaching([$adminRole->role_id => ['assigned_at' => now(), 'active' => 1]]);
+
+        // 1. مقيّم المدرسة يرى مقارنة مدرسته وبياناتها التفصيلية
+        Sanctum::actingAs($evaluator);
+        $evalRes = $this->getJson("/api/v1/schools/{$this->schoolFarouq->school_id}/historical-comparison?base_cycle=2025/2026&compare_cycle=2024/2025");
+        $evalRes->assertStatus(200)
+            ->assertJsonPath('data.school.schoolId', $this->schoolFarouq->school_id);
+
+        $firstStd = $evalRes->json('data.standardsDeltas.0');
+        $this->assertArrayHasKey('subStandards', $firstStd);
+        $this->assertNotEmpty($firstStd['subStandards']);
+        $this->assertArrayHasKey('currentPercentage', $firstStd);
+
+        $firstInd = $evalRes->json('data.allIndicatorsDeltas.0');
+        $this->assertArrayHasKey('previousDescriptor', $firstInd);
+        $this->assertArrayHasKey('currentDescriptor', $firstInd);
+        $this->assertArrayHasKey('verificationTools', $firstInd);
+        $this->assertArrayHasKey('currentEvidenceCount', $firstInd);
+        $this->assertArrayHasKey('cyclesTimeline', $evalRes->json('data'));
+        $this->assertArrayHasKey('evidenceAndPlanStats', $evalRes->json('data'));
+
+        // 2. تصدير PDF متاح لمقيّم المدرسة
+        $pdfRes = $this->get("/api/v1/schools/{$this->schoolFarouq->school_id}/historical-comparison/pdf?base_cycle=2025/2026&compare_cycle=2024/2025");
+        $pdfRes->assertStatus(200);
+        $this->assertStringStartsWith('%PDF', $pdfRes->getContent());
+
+        // 3. مدير المدرسة يرى مقارنة مدرسته أيضاً
+        Sanctum::actingAs($principal);
+        $princRes = $this->getJson("/api/v1/schools/{$this->schoolFarouq->school_id}/historical-comparison?base_cycle=2025/2026&compare_cycle=2024/2025");
+        $princRes->assertStatus(200);
+
+        // 4. العزل المؤسسي (Decision 9): طلب مقارنة مدرسة أخرى يُرجع 404
+        $crossRes = $this->getJson("/api/v1/schools/{$this->schoolAmana->school_id}/historical-comparison");
+        $crossRes->assertStatus(404);
+
+        // 5. فصل السلطات (BR-GEN-06): مسؤول النظام يُمنع بـ 403
+        Sanctum::actingAs($admin);
+        $adminRes = $this->getJson("/api/v1/schools/{$this->schoolFarouq->school_id}/historical-comparison");
+        $adminRes->assertStatus(403);
+    }
 }

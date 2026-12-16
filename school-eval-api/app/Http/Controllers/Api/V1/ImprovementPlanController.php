@@ -5,13 +5,17 @@ namespace App\Http\Controllers\Api\V1;
 use App\Enums\ProgressLevel;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
+use App\Models\DocumentVersion;
+use App\Models\Evaluation;
 use App\Models\EvaluationCycle;
 use App\Models\EvidenceLink;
 use App\Models\ImprovementAction;
 use App\Models\ImprovementArea;
 use App\Models\ImprovementPlan;
+use App\Models\Indicator;
 use App\Models\PlanImprovementArea;
 use App\Models\PlanReviewNote;
+use App\Models\SchoolDocument;
 use App\Services\ActionCatalogService;
 use App\Services\EvaluationLockChecker;
 use Carbon\Carbon;
@@ -20,6 +24,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 /**
  * متحكم خطط التحسين المدرسي وإجراءاتها وملاحظات المراجعة.
@@ -767,25 +772,18 @@ class ImprovementPlanController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
-            'evidenceLinkId'   => ['nullable', 'integer'],
-            'evidence_link_id' => ['nullable', 'integer'],
-            'evidenceId'       => ['nullable', 'integer'],
-            'evidence_id'      => ['nullable', 'integer'],
+            'evidenceLinkId'    => ['nullable', 'integer'],
+            'evidence_link_id'  => ['nullable', 'integer'],
+            'evidenceId'        => ['nullable', 'integer'],
+            'evidence_id'       => ['nullable', 'integer'],
+            'documentVersionId' => ['nullable', 'integer'],
+            'document_version_id' => ['nullable', 'integer'],
+            'file'              => ['nullable', 'file', 'max:10240', 'mimes:pdf,doc,docx,xls,xlsx,png,jpg,jpeg'],
+            'title'             => ['nullable', 'string', 'max:255'],
         ]);
 
         if ($validator->fails()) {
             return ApiResponse::validationError($validator->errors()->toArray());
-        }
-
-        $linkId = $request->input('evidenceLinkId')
-            ?? $request->input('evidence_link_id')
-            ?? $request->input('evidenceId')
-            ?? $request->input('evidence_id');
-
-        if (!$linkId) {
-            return ApiResponse::validationError([
-                'evidenceLinkId' => ['معرف رابط الشاهد إلزامي.'],
-            ], 'معرف رابط الشاهد إلزامي.');
         }
 
         // فحص قفل الخطة أو إغلاق الدورة
@@ -799,6 +797,153 @@ class ImprovementPlanController extends Controller
             return ApiResponse::validationError([
                 'cycle' => ['دورة التقييم مغلقة حالياً ولا يُسمح بربط الشواهد (FR-SCH-01).'],
             ], 'دورة التقييم مغلقة حالياً ولا يُسمح بربط الشواهد.');
+        }
+
+        // الحالة 1: رفع ملف شاهد تنفيذ مباشر للإجراء التنفيذي
+        if ($request->hasFile('file')) {
+            $uploadedFile = $request->file('file');
+            $originalName = $uploadedFile->getClientOriginalName();
+            $mimeType = $uploadedFile->getClientMimeType();
+            $fileSize = $uploadedFile->getSize();
+            $storageName = Str::uuid()->toString() . '.' . $uploadedFile->getClientOriginalExtension();
+            $storedPath = $uploadedFile->storeAs('evidences/' . $plan->school_id, $storageName, 'local');
+
+            $evaluation = Evaluation::where('school_id', $plan->school_id)
+                ->where('cycle_id', $plan->cycle_id)
+                ->latest('evaluation_id')
+                ->first()
+                ?? Evaluation::where('school_id', $plan->school_id)->latest('evaluation_id')->first();
+
+            $indicatorId = $action->area?->indicator_id ?? Indicator::query()->value('indicator_id');
+            if (!$evaluation || !$indicatorId) {
+                return ApiResponse::validationError([
+                    'evaluation' => ['تعذر تحديد التقييم أو المؤشر المرتبط لربط شاهد التنفيذ.'],
+                ], 'تعذر ربط شاهد التنفيذ لعدم توفر تقييم أو مؤشر مرتبط.');
+            }
+
+            if (EvaluationLockChecker::isEvaluationLocked($evaluation)) {
+                return ApiResponse::validationError([
+                    'evaluation' => ['ملف التقييم مقفل ولا يُسمح برفع شواهد جديدة عليه (BR-SCH-03).'],
+                ], 'ملف التقييم مقفل ولا يُسمح برفع شواهد جديدة عليه.');
+            }
+
+            $title = trim((string) $request->input('title')) ?: pathinfo($originalName, PATHINFO_FILENAME);
+
+            $link = DB::transaction(function () use ($plan, $user, $action, $evaluation, $indicatorId, $title, $storedPath, $originalName, $mimeType, $fileSize) {
+                $document = SchoolDocument::create([
+                    'school_id'          => $plan->school_id,
+                    'title'              => $title,
+                    'document_type'      => 'action_evidence',
+                    'description'        => "شاهد تنفيذ مرتبط بالإجراء: {$action->title}",
+                    'created_by_user_id' => $user?->user_id ?? 1,
+                ]);
+
+                $docVersion = DocumentVersion::create([
+                    'school_id'          => $plan->school_id,
+                    'school_document_id' => $document->id,
+                    'version_no'         => 1,
+                    'is_current'         => true,
+                    'storage_uri'        => $storedPath,
+                    'file_name'          => $originalName,
+                    'mime_type'          => $mimeType,
+                    'file_size'          => $fileSize,
+                    'notes'              => "شاهد تنفيذ لإجراء الخطة (#{$action->action_id})",
+                ]);
+
+                return EvidenceLink::create([
+                    'school_id'            => $plan->school_id,
+                    'evaluation_id'        => $evaluation->evaluation_id,
+                    'indicator_id'         => $indicatorId,
+                    'document_version_id'  => $docVersion->id,
+                    'action_id'            => $action->action_id,
+                    'justification'        => "توثيق تنفيذ الإجراء: {$action->title}",
+                    'covered_requirements' => [],
+                    'status'               => 'completed',
+                ]);
+            });
+
+            return ApiResponse::success(
+                data: [
+                    'evidenceLinkId' => (int) $link->id,
+                    'evidenceId'     => (int) $link->id,
+                    'actionId'       => (int) $action->action_id,
+                    'title'          => $title,
+                    'fileName'       => $originalName,
+                    'status'         => $link->status,
+                    'justification'  => $link->justification,
+                ],
+                message: 'تم رفع وربط شاهد التنفيذ بالإجراء بنجاح.'
+            );
+        }
+
+        // الحالة 2: ربط نسخة مستند من المستودع (documentVersionId)
+        $docVersionId = $request->input('documentVersionId') ?? $request->input('document_version_id');
+        if ($docVersionId && is_numeric($docVersionId)) {
+            $docVersion = DocumentVersion::with('document')
+                ->where('school_id', $plan->school_id)
+                ->where('id', (int) $docVersionId)
+                ->first();
+
+            if (!$docVersion) {
+                return ApiResponse::notFound('نسخة الشاهد المطلوبة غير موجودة.');
+            }
+
+            $existingLink = EvidenceLink::where('school_id', $plan->school_id)
+                ->where('document_version_id', $docVersion->id)
+                ->first();
+
+            if ($existingLink) {
+                $existingLink->action_id = $action->action_id;
+                $existingLink->save();
+                $link = $existingLink;
+            } else {
+                $evaluation = Evaluation::where('school_id', $plan->school_id)
+                    ->where('cycle_id', $plan->cycle_id)
+                    ->latest('evaluation_id')
+                    ->first()
+                    ?? Evaluation::where('school_id', $plan->school_id)->latest('evaluation_id')->first();
+                $indicatorId = $action->area?->indicator_id ?? Indicator::query()->value('indicator_id');
+                if (!$evaluation || !$indicatorId) {
+                    return ApiResponse::validationError([
+                        'evaluation' => ['تعذر تحديد التقييم أو المؤشر لربط الشاهد.'],
+                    ]);
+                }
+                $link = EvidenceLink::create([
+                    'school_id'            => $plan->school_id,
+                    'evaluation_id'        => $evaluation->evaluation_id,
+                    'indicator_id'         => $indicatorId,
+                    'document_version_id'  => $docVersion->id,
+                    'action_id'            => $action->action_id,
+                    'justification'        => "توثيق تنفيذ الإجراء: {$action->title}",
+                    'covered_requirements' => [],
+                    'status'               => 'completed',
+                ]);
+            }
+
+            return ApiResponse::success(
+                data: [
+                    'evidenceLinkId' => (int) $link->id,
+                    'evidenceId'     => (int) $link->id,
+                    'actionId'       => (int) $action->action_id,
+                    'title'          => $docVersion->document?->title ?? $docVersion->file_name,
+                    'fileName'       => $docVersion->file_name,
+                    'status'         => $link->status,
+                    'justification'  => $link->justification,
+                ],
+                message: 'تم ربط شاهد التنفيذ بالإجراء بنجاح.'
+            );
+        }
+
+        // الحالة 3: ربط رابط شاهد قائم (evidenceLinkId / evidenceId)
+        $linkId = $request->input('evidenceLinkId')
+            ?? $request->input('evidence_link_id')
+            ?? $request->input('evidenceId')
+            ?? $request->input('evidence_id');
+
+        if (!$linkId) {
+            return ApiResponse::validationError([
+                'evidenceLinkId' => ['يرجى اختيار شاهد من المستودع أو إرفاق ملف شاهد تنفيذ.'],
+            ], 'يرجى اختيار شاهد أو إرفاق ملف لربطه بالإجراء.');
         }
 
         // 1. البحث في المعمارية الجديدة (EvidenceLink)
@@ -987,6 +1132,22 @@ class ImprovementPlanController extends Controller
         ]);
 
         $note->load('author');
+
+        if ($reviewerRole === 'school_principal') {
+            $evaluation = Evaluation::where('school_id', $plan->school_id)
+                ->where('cycle_id', $plan->cycle_id)
+                ->latest('evaluation_id')
+                ->first()
+                ?? Evaluation::where('school_id', $plan->school_id)->latest('evaluation_id')->first();
+            if ($evaluation) {
+                app(\App\Services\NotificationService::class)->notifyInternalReviewNote(
+                    $evaluation,
+                    $user,
+                    "ملاحظة على خطة التحسين «{$plan->title}»",
+                    (string) $request->text
+                );
+            }
+        }
 
         return ApiResponse::success(
             data: [

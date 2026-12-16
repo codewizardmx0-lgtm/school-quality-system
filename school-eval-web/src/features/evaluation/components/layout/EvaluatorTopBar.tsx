@@ -2,22 +2,20 @@ import React, { useState, useEffect, useRef } from 'react';
 import type { EvaluatorSchoolInfo, EvaluatorScreen, EvaluationCycleArchiveItem } from '../../api/evaluationTypes';
 import {
   Bell,
-  CheckCircle2,
-  Lock,
   Menu,
   KeyRound,
   LogOut,
   ChevronLeft,
   ChevronDown,
   User as UserIcon,
-  BookOpen,
-  Calendar,
 } from 'lucide-react';
 import { SYSTEM_SHORT_NAME } from '../../../../constants/systemConstants';
 import { evaluatorApi } from '../../api/evaluatorApi';
 import { useAuth } from '../../../auth/AuthContext';
 import { ConfirmationDialog } from '../../../admin/components/common/ConfirmationDialog';
 import { UniversalNotificationsDrawer } from '../../../../components/notifications/UniversalNotificationsDrawer';
+import { NOTIFICATIONS_UPDATED_EVENT } from '../../../../hooks/useNotifications';
+import { ColorModeToggle } from '../../../../components/ui/ColorModeToggle';
 
 interface EvaluatorTopBarProps {
   activeScreen: EvaluatorScreen;
@@ -44,10 +42,10 @@ interface EvaluatorTopBarProps {
 export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
   activeScreen,
   schoolInfo,
-  hasOpenCompletionRequest = false,
+  hasOpenCompletionRequest: _hasOpenCompletionRequest = false,
   onOpenCompletionRequest: _onOpenCompletionRequest,
   onNavigate,
-  isLocked = false,
+  isLocked: _isLocked = false,
   isMobile = false,
   onOpenMobile,
   onOpenChangePassword,
@@ -55,9 +53,9 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
   onLogout,
   notifRefreshKey = 0,
   addToast: _addToast,
-  archiveEvaluations = [],
-  selectedArchiveEvalId = null,
-  onSelectArchiveEvaluation,
+  archiveEvaluations: _archiveEvaluations = [],
+  selectedArchiveEvalId: _selectedArchiveEvalId = null,
+  onSelectArchiveEvaluation: _onSelectArchiveEvaluation,
   isPrincipal = false,
 }) => {
   const [unreadNotificationsCount, setUnreadNotificationsCount] = useState<number>(0);
@@ -103,7 +101,16 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
     evaluatorApi.getUnreadNotificationsCount()
       .then((count) => setUnreadNotificationsCount(count))
       .catch(() => {});
-  }, [notifRefreshKey]);
+
+    const handleSync = (e: Event) => {
+      const custom = e as CustomEvent<{ unreadCount?: number }>;
+      if (typeof custom.detail?.unreadCount === 'number') {
+        setUnreadNotificationsCount(custom.detail.unreadCount);
+      }
+    };
+    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, handleSync);
+    return () => window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, handleSync);
+  }, [notifRefreshKey, isNotificationsDrawerOpen]);
 
   const getScreenTitle = (screen: EvaluatorScreen) => {
     switch (screen) {
@@ -136,35 +143,11 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
     }
   };
 
-  const statusLabel = isPrincipal
-    ? 'وضع الملاحظة والإقرار الإداري'
-    : isLocked
-    ? 'مرفوع ومقفل (للقراءة فقط)'
-    : hasOpenCompletionRequest
-    ? 'طلب استكمال من المشرف'
-    : schoolInfo?.statusArabic || 'مسودة قيد الإدخال';
-
-  const statusBg = isPrincipal
-    ? 'rgba(217, 119, 6, 0.12)'
-    : isLocked
-    ? 'rgba(16, 185, 129, 0.15)'
-    : hasOpenCompletionRequest
-    ? 'rgba(245, 158, 11, 0.15)'
-    : 'rgba(5, 150, 105, 0.12)';
-
-  const statusColor = isPrincipal
-    ? '#D97706'
-    : isLocked
-    ? '#059669'
-    : hasOpenCompletionRequest
-    ? '#D97706'
-    : '#059669';
-
   return (
     <header
       style={{
-        backgroundColor: '#FFFFFF',
-        borderBottom: '1px solid #E2E8F0',
+        backgroundColor: 'var(--surface-card)',
+        borderBottom: '1px solid var(--surface-border-light)',
         padding: '0 20px',
         position: 'sticky',
         top: 0,
@@ -182,7 +165,7 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
         }}
       >
         {/* Right (RTL Start): Mobile Hamburger + Breadcrumb & Title */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1, overflow: 'hidden' }}>
           {/* Mobile Hamburger Drawer Button */}
           {isMobile && onOpenMobile && (
             <button
@@ -212,131 +195,25 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
               <span>{isPrincipal ? 'بوابة مدير المدرسة' : 'بوابة التقييم'}</span>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '2px' }}>
-              <h1
-                style={{
-                  fontSize: '16px',
-                  fontWeight: 800,
-                  color: '#0F172A',
-                  margin: 0,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                {getScreenTitle(activeScreen)}
-              </h1>
-
-              {/* Status Pill (hide on very narrow screens) */}
-              <div
-                className="hidden sm:inline-flex"
-                style={{
-                  padding: '3px 9px',
-                  borderRadius: '14px',
-                  backgroundColor: statusBg,
-                  color: statusColor,
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  border: `1px solid ${statusColor}33`,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {isLocked ? <Lock size={11} /> : <CheckCircle2 size={11} />}
-                <span>{statusLabel}</span>
-              </div>
-
-              {/* Standard Version Badge (Separate & Isolated) */}
-              <div
-                className="hidden lg:inline-flex"
-                style={{
-                  padding: '3px 9px',
-                  borderRadius: '14px',
-                  backgroundColor: '#FEF3C7',
-                  color: '#92400E',
-                  border: '1px solid #FCD34D',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  whiteSpace: 'nowrap',
-                }}
-                title={`المرجعية المعيارية المعتمدة: ${schoolInfo?.standardVersion?.title || 'المعايير الوطنية'} (${schoolInfo?.standardVersion?.status || 'Active'})`}
-              >
-                <BookOpen size={11} color="#D97706" />
-                <span>المعايير: {schoolInfo?.standardVersion?.versionNumber || 'v2026.1'}</span>
-              </div>
-            </div>
+            <h1
+              style={{
+                fontSize: '16px',
+                fontWeight: 800,
+                color: '#0F172A',
+                margin: '2px 0 0 0',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {getScreenTitle(activeScreen)}
+            </h1>
           </div>
         </div>
 
-        {/* Left (RTL End): Actions & User Capsule */}
+        {/* Left (RTL End): Color Mode Toggle, Notifications Bell & User Capsule */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-          {/* Separate Evaluation Cycle Display / Switcher */}
-          {archiveEvaluations.length > 0 && onSelectArchiveEvaluation ? (
-            <div
-              className="hidden md:flex"
-              style={{
-                alignItems: 'center',
-                gap: '6px',
-                backgroundColor: selectedArchiveEvalId ? '#EFF6FF' : '#F0FDF4',
-                border: `1px solid ${selectedArchiveEvalId ? '#93C5FD' : '#BBF7D0'}`,
-                borderRadius: '8px',
-                padding: '4px 8px',
-              }}
-              title="استعراض أرشيف دورات التقييم السابقة للمدرسة (للقراءة فقط)"
-            >
-              <Calendar size={14} color={selectedArchiveEvalId ? '#2563EB' : '#16A34A'} />
-              <select
-                value={selectedArchiveEvalId ? String(selectedArchiveEvalId) : ''}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  onSelectArchiveEvaluation(val ? Number(val) : null);
-                }}
-                style={{
-                  border: 'none',
-                  background: 'transparent',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  color: selectedArchiveEvalId ? '#1E40AF' : '#166534',
-                  outline: 'none',
-                  cursor: 'pointer',
-                  paddingLeft: '4px',
-                }}
-              >
-                <option value="">
-                  الدورة الحالية ({archiveEvaluations[0]?.academicYear || schoolInfo?.academicYear || '2025/2026'})
-                </option>
-                {archiveEvaluations.slice(1).map((ev) => (
-                  <option key={ev.evaluationId} value={String(ev.evaluationId)}>
-                    أرشيف {ev.academicYear} ({ev.evaluationStatus} - قراءة فقط)
-                  </option>
-                ))}
-              </select>
-            </div>
-          ) : (
-            <div
-              className="hidden md:flex"
-              style={{
-                alignItems: 'center',
-                gap: '5px',
-                backgroundColor: '#F0FDF4',
-                border: '1px solid #BBF7D0',
-                borderRadius: '8px',
-                padding: '4px 8px',
-                fontSize: '11.5px',
-                fontWeight: 700,
-                color: '#166534',
-              }}
-              title="الدورة التقييمية الحالية للمدرسة"
-            >
-              <Calendar size={13} color="#16A34A" />
-              <span>الدورة التقييمية: {schoolInfo?.evaluationCycle?.academicYear || schoolInfo?.academicYear || '2025/2026'}</span>
-            </div>
-          )}
+          <ColorModeToggle />
 
           {/* Notifications Bell */}
           <button
@@ -346,24 +223,26 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
               position: 'relative',
               width: '38px',
               height: '38px',
-              borderRadius: '9px',
-              backgroundColor: '#F8FAFC',
-              border: '1px solid #E2E8F0',
+              borderRadius: '10px',
+              backgroundColor: 'var(--surface-subtle)',
+              border: '1px solid var(--surface-border-light)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              color: '#64748B',
+              color: 'var(--text-muted)',
               transition: 'all 0.15s ease',
             }}
             title="مركز التنبيهات والإشعارات"
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#EFF6FF';
-              e.currentTarget.style.color = '#2563EB';
+              e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
+              e.currentTarget.style.color = 'var(--brand-primary)';
+              e.currentTarget.style.borderColor = 'var(--brand-border)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#F8FAFC';
-              e.currentTarget.style.color = '#64748B';
+              e.currentTarget.style.backgroundColor = 'var(--surface-subtle)';
+              e.currentTarget.style.color = 'var(--text-muted)';
+              e.currentTarget.style.borderColor = 'var(--surface-border-light)';
             }}
           >
             <Bell size={18} />
@@ -417,7 +296,7 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
                   width: '32px',
                   height: '32px',
                   borderRadius: '8px',
-                  backgroundColor: isPrincipal ? '#0284C7' : '#059669',
+                  backgroundColor: 'var(--brand-primary)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -425,8 +304,8 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
                   fontWeight: 700,
                   fontSize: '12px',
                   boxShadow: isPrincipal
-                    ? '0 2px 6px rgba(2, 132, 199, 0.25)'
-                    : '0 2px 6px rgba(5, 150, 105, 0.25)',
+                    ? 'var(--brand-glow)'
+                    : 'var(--brand-glow)',
                   flexShrink: 0,
                 }}
               >
@@ -494,7 +373,7 @@ export const EvaluatorTopBar: React.FC<EvaluatorTopBarProps> = ({
                     onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                   >
-                    <UserIcon size={15} color={isPrincipal ? '#0284C7' : '#059669'} />
+                    <UserIcon size={15} color="var(--brand-primary)" />
                     <span>ملفي الشخصي</span>
                   </button>
                 )}

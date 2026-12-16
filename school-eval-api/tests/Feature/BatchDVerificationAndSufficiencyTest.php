@@ -141,6 +141,11 @@ class BatchDVerificationAndSufficiencyTest extends TestCase
             ->orderBy('evaluation_id', 'desc')
             ->firstOrFail();
 
+        // مدرسة الفاروق مزروعة في حالة NeedsCompletion؛ نُعيدها مؤقتاً إلى InProgress لاختبار التعديل الطبيعي ثم القفل
+        $evaluation->update(['status' => 'InProgress']);
+        \App\Models\EvaluationSubmission::whereHas('report', fn ($q) => $q->where('evaluation_id', $evaluation->evaluation_id))
+            ->update(['status' => 'InProgress']);
+
         $link = EvidenceLink::where('evaluation_id', $evaluation->evaluation_id)->firstOrFail();
         $reqIds = IndicatorEvidenceRequirement::where('indicator_id', $link->indicator_id)
             ->where('required', true)

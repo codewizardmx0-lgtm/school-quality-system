@@ -118,10 +118,10 @@ export const RubricLevelsGuide: React.FC<RubricLevelsGuideProps> = ({ levels }) 
       <div className="flex items-center justify-between border-b border-slate-200 pb-3">
         <div>
           <h3 className="text-sm font-extrabold text-slate-900">
-            سلم التقدير اللفظي المعتمد ({items.length} مستويات أداء)
+            سلم التقدير اللفظي المُقرّ ({items.length} مستويات أداء)
           </h3>
           <p className="text-xs text-slate-500">
-            المستويات القياسية الحاكمة لكافة استمارات التقييم الذاتي والاعتماد
+            المستويات القياسية الحاكمة لكافة استمارات التقييم الذاتي والمراجعة
           </p>
         </div>
         <span className="text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">

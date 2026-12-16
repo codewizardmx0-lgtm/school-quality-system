@@ -45,6 +45,7 @@ class AiAnalysis extends Model
         'requested_by_user_id',
         'analysis_date',
         'input_scope',
+        'ai_provider',
         'summary',
         'status',
     ];

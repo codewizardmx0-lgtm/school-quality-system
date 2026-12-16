@@ -46,6 +46,7 @@ class CompletionRequestItem extends Model
         'evidence_link_id',
         'missing_description',
         'allowed_actions',
+        'resolution_notes',
         'status',
     ];
 
@@ -100,18 +101,16 @@ class CompletionRequestItem extends Model
      */
     public function refreshResolutionStatus(): string
     {
+        if (strtolower((string) $this->status) === 'resolved') {
+            return $this->status;
+        }
+
         // 1. إذا كان البند محدداً برابط شاهد معين
         if ($this->evidence_link_id) {
             $link = EvidenceLink::find($this->evidence_link_id);
             if ($link && strtolower($link->status ?? '') === 'completed') {
-                if ($this->status !== 'resolved') {
-                    $this->update(['status' => 'resolved']);
-                }
-                return 'resolved';
-            }
-
-            if ($this->status === 'resolved') {
-                $this->update(['status' => 'pending']);
+                $this->update(['status' => 'Resolved']);
+                return 'Resolved';
             }
             return $this->status;
         }
@@ -129,10 +128,8 @@ class CompletionRequestItem extends Model
                 $evaluated = $sufficiencyService->evaluateIndicator($indicator, $result, $requirements);
 
                 if (!empty($evaluated['is_sufficient'])) {
-                    if ($this->status !== 'resolved') {
-                        $this->update(['status' => 'resolved']);
-                    }
-                    return 'resolved';
+                    $this->update(['status' => 'Resolved']);
+                    return 'Resolved';
                 }
             }
         }

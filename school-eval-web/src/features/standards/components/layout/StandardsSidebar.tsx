@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 
-export type StandardsScreenKey = 'versions' | 'workspace' | 'diff-log' | 'tree' | 'weights' | 'audit-lock';
+export type StandardsScreenKey = 'versions' | 'workspace' | 'diff-log' | 'tree' | 'weights' | 'audit-lock' | 'notifications';
 
 interface StandardsSidebarProps {
   activeScreen: StandardsScreenKey;
@@ -113,12 +113,12 @@ export const StandardsSidebar: React.FC<StandardsSidebarProps> = ({
               width: '40px',
               height: '40px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #F59E0B, #B45309)',
+              background: 'var(--brand-gradient)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
-              boxShadow: '0 4px 12px rgba(245, 158, 11, 0.25)',
+              boxShadow: 'var(--brand-glow)',
             }}
           >
             <Award size={20} color="#FFFFFF" />
@@ -143,7 +143,7 @@ export const StandardsSidebar: React.FC<StandardsSidebarProps> = ({
                 style={{
                   fontSize: '11px',
                   fontWeight: 600,
-                  color: '#FBBF24',
+                  color: 'var(--brand-on-dark)',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -253,9 +253,9 @@ export const StandardsSidebar: React.FC<StandardsSidebarProps> = ({
                 borderRadius: '12px',
                 fontSize: '13px',
                 fontWeight: isActive ? 700 : 500,
-                color: isActive ? '#F59E0B' : '#94A3B8',
-                backgroundColor: isActive ? 'rgba(245, 158, 11, 0.12)' : 'transparent',
-                border: isActive ? '1px solid rgba(245, 158, 11, 0.3)' : '1px solid transparent',
+                color: isActive ? 'var(--brand-on-dark)' : '#94A3B8',
+                backgroundColor: isActive ? 'var(--brand-on-dark-bg)' : 'transparent',
+                border: isActive ? '1px solid var(--brand-on-dark-border)' : '1px solid transparent',
                 cursor: 'pointer',
                 textAlign: 'right',
                 transition: 'all 0.15s ease',
@@ -263,7 +263,7 @@ export const StandardsSidebar: React.FC<StandardsSidebarProps> = ({
             >
               <Icon
                 size={18}
-                color={isActive ? '#F59E0B' : '#64748B'}
+                color={isActive ? 'var(--brand-on-dark)' : '#64748B'}
                 style={{ flexShrink: 0 }}
               />
 
@@ -287,7 +287,7 @@ export const StandardsSidebar: React.FC<StandardsSidebarProps> = ({
                         padding: '2px 7px',
                         borderRadius: '9999px',
                         fontWeight: 700,
-                        backgroundColor: isActive ? '#F59E0B' : '#1E293B',
+                        backgroundColor: isActive ? 'var(--brand-on-dark)' : '#1E293B',
                         color: isActive ? '#0B0F19' : '#94A3B8',
                       }}
                     >
@@ -334,8 +334,8 @@ export const StandardsSidebar: React.FC<StandardsSidebarProps> = ({
                   width: '7px',
                   height: '7px',
                   borderRadius: '50%',
-                  backgroundColor: '#10B981',
-                  boxShadow: '0 0 8px #10B981',
+                  backgroundColor: 'var(--brand-primary)',
+                  boxShadow: '0 0 8px var(--brand-primary)',
                   display: 'inline-block',
                 }}
               />
@@ -362,8 +362,8 @@ export const StandardsSidebar: React.FC<StandardsSidebarProps> = ({
                 width: '8px',
                 height: '8px',
                 borderRadius: '50%',
-                backgroundColor: '#10B981',
-                boxShadow: '0 0 8px #10B981',
+                backgroundColor: 'var(--brand-primary)',
+                boxShadow: '0 0 8px var(--brand-primary)',
               }}
               title="المنظومة متصلة ومستقرة v1.0"
             />

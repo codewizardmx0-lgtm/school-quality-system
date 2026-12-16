@@ -42,6 +42,14 @@ class AuditLogController extends Controller
             'school:school_id,school_name,identification_data',
         ]);
 
+        // حصر المشرف الإقليمي بسجلات المدارس الواقعة في محافظته فقط
+        if ($user->hasRole('ministry_supervisor') && !empty($user->governorate)) {
+            $gov = $user->governorate;
+            $query->whereHas('school', function ($q) use ($gov) {
+                $q->where('governorate', $gov);
+            });
+        }
+
         // فلترة بالمدرسة للمشرف ومدير النظام
         if ($request->filled('school_id')) {
             $query->where('school_id', (int) $request->input('school_id'));

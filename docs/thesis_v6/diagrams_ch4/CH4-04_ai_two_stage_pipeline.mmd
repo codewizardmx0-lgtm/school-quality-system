@@ -1,0 +1,40 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#f3f4f6', 'primaryTextColor': '#111827', 'primaryBorderColor': '#374151', 'lineColor': '#374151', 'secondaryColor': '#ffffff', 'tertiaryColor': '#e5e7eb', 'background': '#ffffff', 'mainBkg': '#ffffff', 'textColor': '#111827', 'clusterBkg': '#f9fafb', 'clusterBorder': '#4b5563'}}}%%
+flowchart TD
+    subgraph Stage1["المرحلة 1: الفحص الذكي للشواهد (EvidenceAiInspectorService — POST /ai/evidences/{versionId}/inspect)"]
+        direction TB
+        S1_In["إدخال نسخة وثيقة (DocumentVersion)<br/>نطاق القوالب الـ 5 فقط: STD-01-1, STD-02-2, STD-07-2, STD-05-3, STD-06-1"]
+        S1_Scope{"التحقق من النطاق والصيغة<br/>EvidenceTemplateResolver + AiTextExtractor"}
+        S1_Reject["رفض صريح 422 Unprocessable<br/>(الفحص متاح لقوالب .docx فقط / خارج النطاق)"]
+        S1_Zip["استخراج النص من word/document.xml<br/>عبر ZipArchive (حد أقصى 24,000 حرف)"]
+        S1_Clean["TemplateBoilerplateCleaner<br/>عزل الترويسة والإرشادات وصفوف [مثال]"]
+        S1_Guard{"حارس القالب الفارغ<br/>meaningfulCharCount < 35؟"}
+        S1_Empty["حفظ نتيجة non_compliant (score=5)<br/>عبر deterministic-fallback دون استدعاء خارجي"]
+        S1_PII["PiiSanitizer (BR-AI-02)<br/>حجب اسم المدرسة [المدرسة المرجعية #]، الكادر [عضو-كادر]،<br/>النطاق الجغرافي، البريد الإلكتروني، الهواتف والأرقام الطويلة"]
+        S1_GW{"AiGatewayService<br/>توفر مفتاح حي + استجابة JSON صالحة؟"}
+        S1_Cloud["استدعاء سحابي آمن<br/>Gemini / Vertex AI Express / OpenAI-Compatible"]
+        S1_FB["المسار الاحتياطي الحتمي<br/>deterministic-fallback"]
+        S1_Save["حفظ النتيجة في ai_evidence_inspections<br/>(compliance_status, compliance_score, matched/missing_elements)<br/>معزول عن التقديرات الرسمية (BR-AI-01)"]
+
+        S1_In --> S1_Scope
+        S1_Scope -->|"PDF / صور / خارج الـ 5 قوالب"| S1_Reject
+        S1_Scope -->|".docx معتمد + ضمن الـ 5 مؤشرات"| S1_Zip --> S1_Clean --> S1_Guard
+        S1_Guard -->|"نعم (فارغ)"| S1_Empty
+        S1_Guard -->|"لا (محتوى فعلي)"| S1_PII --> S1_GW
+        S1_GW -->|"نعم"| S1_Cloud --> S1_Save
+        S1_GW -->|"لا / خطأ شبكة / وضع fallback"| S1_FB --> S1_Save
+    end
+
+    subgraph Stage2["المرحلة 2: التحليل النوعي واقتراح المبادرات (GapAnalysisService — POST /ai/analyses)"]
+        direction TB
+        S2_In["مدخلات التقييم الفعلي (EvaluationResult)<br/>+ أحدث فحوصات المرحلة 1 (ai_evidence_inspections)<br/>+ واصفات المستوى 3 المستهدف"]
+        S2_Disc["كشف التعارض والتباين<br/>مؤشر بدرجة >= 2 مقابل شاهد < 60%<br/>(partial / non_compliant)"]
+        S2_San["PiiSanitizer + تلخيص الفجوات<br/>تجريد ملخصات الشواهد قبل أي إثراء نوعي"]
+        S2_GW["AiGatewayService<br/>إثراء الخلاصة الاستشارية أو الحفاظ على الملخص الحتمي"]
+        S2_Save["توليد ai_analysis + ai_recommendations<br/>(strength | improvement | draft) بحالة PendingReview"]
+        S2_Review{"المراجعة البشرية الإلزامية<br/>PATCH /ai/recommendations/{id}"}
+        S2_Act["قبول أو تعديل المقترح ضمن خطة التحسين الرسمية<br/>(Accepted / Modified -> improvement_actions)<br/>أو تجاهله (Ignored)"]
+
+        S2_In --> S2_Disc --> S2_San --> S2_GW --> S2_Save --> S2_Review --> S2_Act
+    end
+
+    S1_Save -.->|"تغذية نتائج جودة الشواهد للمرحلة 2"| S2_In

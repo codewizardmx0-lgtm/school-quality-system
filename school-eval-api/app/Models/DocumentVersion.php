@@ -95,4 +95,14 @@ class DocumentVersion extends Model
     {
         return $this->hasMany(EvidenceLink::class, 'document_version_id', 'id');
     }
+
+    /**
+     * نتائج فحص الشاهد بالذكاء الاصطناعي الاستشاري لهذه النسخة (الشريحة 12).
+     *
+     * @return HasMany
+     */
+    public function aiInspections(): HasMany
+    {
+        return $this->hasMany(AiEvidenceInspection::class, 'document_version_id', 'id');
+    }
 }

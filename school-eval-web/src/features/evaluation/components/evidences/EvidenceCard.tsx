@@ -1,6 +1,6 @@
 import React from 'react';
 import type { EvidenceItem, EvaluatorScreen } from '../../api/evaluationTypes';
-import { File, Download, RefreshCw, Clock, Link2, Pencil, ExternalLink, History, Trash2 } from 'lucide-react';
+import { File, Download, RefreshCw, Clock, Link2, Pencil, ExternalLink, History, Trash2, Sparkles } from 'lucide-react';
 
 interface EvidenceCardProps {
   evidence: EvidenceItem;
@@ -10,6 +10,7 @@ interface EvidenceCardProps {
   onEditMetadata?: (evidence: EvidenceItem) => void;
   onViewVersions?: (evidence: EvidenceItem) => void;
   onDeleteUnlinked?: (evidence: EvidenceItem) => void;
+  onInspectAi?: (evidence: EvidenceItem) => void;
   onNavigate?: (screen: EvaluatorScreen, param?: number) => void;
   readOnly?: boolean;
 }
@@ -22,16 +23,17 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
   onEditMetadata,
   onViewVersions,
   onDeleteUnlinked,
+  onInspectAi,
   onNavigate,
   readOnly = false,
 }) => {
   const docTypeLabels: Record<string, { label: string; bg: string; text: string; border: string }> = {
-    minutes: { label: 'محضر اجتماع', bg: '#EFF6FF', text: '#1D4ED8', border: '#BFDBFE' },
-    plan: { label: 'خطة عمل', bg: '#ECFDF5', text: '#047857', border: '#A7F3D0' },
-    record: { label: 'سجل رسمي', bg: '#F5F3FF', text: '#6D28D9', border: '#DDD6FE' },
+    minutes: { label: 'محضر اجتماع', bg: 'var(--brand-soft)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)' },
+    plan: { label: 'خطة عمل', bg: 'var(--brand-soft)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)' },
+    record: { label: 'سجل رسمي', bg: 'var(--brand-soft)', text: 'var(--brand-text)', border: 'var(--brand-border)' },
     report: { label: 'تقرير وإحصائية', bg: '#FFFBEB', text: '#B45309', border: '#FDE68A' },
     board: { label: 'لوحة إعلانات', bg: '#FDF2F8', text: '#BE185D', border: '#FBCFE8' },
-    image: { label: 'صورة فوتوغرافية', bg: '#F0FDFA', text: '#0F766E', border: '#99F6E4' },
+    image: { label: 'صورة فوتوغرافية', bg: 'var(--brand-soft)', text: 'var(--brand-primary)', border: 'var(--brand-border)' },
     evidence: { label: 'شاهد توثيقي', bg: '#F8FAFC', text: '#334155', border: '#CBD5E1' },
     cover: { label: 'غلاف سجل (تمهيدي)', bg: '#FFFBEB', text: '#B45309', border: '#FDE68A' },
     other: { label: 'أخرى / عام', bg: '#F8FAFC', text: '#475569', border: '#E2E8F0' },
@@ -77,7 +79,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                 fontSize: '11px',
                 fontWeight: 700,
                 padding: '3px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: typeConf.bg,
                 color: typeConf.text,
                 border: `1px solid ${typeConf.border}`,
@@ -88,6 +90,30 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
             >
               {typeConf.label}
             </span>
+            {evidence.latestAiInspection && (
+              <span
+                style={{
+                  fontSize: '10.5px',
+                  fontWeight: 800,
+                  padding: '2px 7px',
+                  borderRadius: '999px',
+                  backgroundColor:
+                    evidence.latestAiInspection.complianceStatus === 'compliant'
+                      ? '#DCFCE7'
+                      : evidence.latestAiInspection.complianceStatus === 'partial'
+                        ? '#FEF3C7'
+                        : '#FEE2E2',
+                  color:
+                    evidence.latestAiInspection.complianceStatus === 'compliant'
+                      ? '#166534'
+                      : evidence.latestAiInspection.complianceStatus === 'partial'
+                        ? '#92400E'
+                        : '#991B1B',
+                }}
+              >
+                AI {evidence.latestAiInspection.complianceScore}%
+              </span>
+            )}
           </div>
 
           <span
@@ -112,8 +138,8 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
               width: '36px',
               height: '36px',
               borderRadius: '8px',
-              backgroundColor: '#EFF6FF',
-              color: '#2563EB',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -187,14 +213,14 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
         {/* Linked standard & indicators */}
         <div style={{ marginTop: '12px', fontSize: '12px', color: '#475569', display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 }}>
           {evidence.isUnlinked || (!evidence.indicatorId && (!evidence.linkedIndicators || evidence.linkedIndicators.length === 0)) ? (
-            <span style={{ fontSize: '11.5px', fontWeight: 700, padding: '4px 10px', borderRadius: '6px', backgroundColor: '#FFFBEB', color: '#B45309', border: '1px solid #FDE68A', width: 'fit-content' }}>
+            <span style={{ fontSize: '11.5px', fontWeight: 700, padding: '4px 10px', borderRadius: '8px', backgroundColor: '#FFFBEB', color: '#B45309', border: '1px solid #FDE68A', width: 'fit-content' }}>
               غير مرتبط بأي مؤشر (في المستودع)
             </span>
           ) : (
             <>
               {evidence.standardName && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
-                  <span style={{ fontWeight: 700, color: '#059669', flexShrink: 0 }}>{evidence.standardCode}:</span>
+                  <span style={{ fontWeight: 700, color: 'var(--brand-primary)', flexShrink: 0 }}>{evidence.standardCode}:</span>
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{evidence.standardName}</span>
                 </div>
               )}
@@ -214,9 +240,9 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                           gap: '3px',
                           padding: '1px 6px',
                           borderRadius: '4px',
-                          backgroundColor: '#EFF6FF',
-                          border: '1px solid #BFDBFE',
-                          color: '#1D4ED8',
+                          backgroundColor: 'var(--brand-soft)',
+                          border: '1px solid var(--brand-border)',
+                          color: 'var(--brand-primary-hover)',
                           fontSize: '11px',
                           fontWeight: 800,
                           cursor: 'pointer',
@@ -229,7 +255,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                         <ExternalLink size={9} />
                       </button>
                     ) : (
-                      <span style={{ fontWeight: 800, color: '#2563EB', backgroundColor: '#EFF6FF', padding: '1px 6px', borderRadius: '4px', flexShrink: 0 }}>
+                      <span style={{ fontWeight: 800, color: 'var(--brand-primary)', backgroundColor: 'var(--brand-soft)', padding: '1px 6px', borderRadius: '4px', flexShrink: 0 }}>
                         {li.indicatorCode}
                       </span>
                     )}
@@ -271,10 +297,10 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
               justifyContent: 'center',
               width: '30px',
               height: '30px',
-              borderRadius: '6px',
-              backgroundColor: '#ECFDF5',
-              border: '1px solid #A7F3D0',
-              color: '#059669',
+              borderRadius: '8px',
+              backgroundColor: 'var(--brand-soft)',
+              border: '1px solid var(--brand-border)',
+              color: 'var(--brand-primary)',
               cursor: 'pointer',
             }}
             title="تحميل الشاهد"
@@ -292,10 +318,10 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                 justifyContent: 'center',
                 width: '30px',
                 height: '30px',
-                borderRadius: '6px',
-                backgroundColor: '#EFF6FF',
-                border: '1px solid #BFDBFE',
-                color: '#1D4ED8',
+                borderRadius: '8px',
+                backgroundColor: 'var(--brand-soft)',
+                border: '1px solid var(--brand-border)',
+                color: 'var(--brand-primary-hover)',
                 cursor: 'pointer',
               }}
               title="إدارة علاقات الشاهد وربطه بالمؤشرات"
@@ -314,7 +340,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                 justifyContent: 'center',
                 width: '30px',
                 height: '30px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#F8FAFC',
                 border: '1px solid #CBD5E1',
                 color: '#475569',
@@ -336,7 +362,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                 justifyContent: 'center',
                 width: '30px',
                 height: '30px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#F8FAFC',
                 border: '1px solid #CBD5E1',
                 color: '#D97706',
@@ -358,10 +384,10 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                 justifyContent: 'center',
                 width: '30px',
                 height: '30px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#F8FAFC',
                 border: '1px solid #CBD5E1',
-                color: '#4F46E5',
+                color: 'var(--brand-primary)',
                 cursor: 'pointer',
               }}
               title="استعراض سجل الإصدارات التاريخية للشاهد"
@@ -369,6 +395,36 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
               <History size={13} />
             </button>
           )}
+
+          {/* AI Quick Inspect (5 Official .docx Templates) */}
+          {onInspectAi &&
+            ((!readOnly && (evidence.isAiPilotEligible || evidence.isWordExtractable)) ||
+              Boolean(evidence.latestAiInspection)) && (
+              <button
+                onClick={() => onInspectAi(evidence)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '30px',
+                  height: '30px',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--brand-soft)',
+                  border: '1px solid var(--brand-border)',
+                  color: 'var(--brand-primary)',
+                  cursor: 'pointer',
+                }}
+                title={
+                  readOnly
+                    ? 'عرض نتيجة فحص AI'
+                    : evidence.suggestedTemplateId
+                      ? `فحص AI مقابل القالب (${evidence.suggestedTemplateId})`
+                      : 'فحص AI لقوالب Word (.docx)'
+                }
+              >
+                <Sparkles size={13} />
+              </button>
+            )}
 
           {/* Delete Unlinked */}
           {!readOnly && onDeleteUnlinked && (evidence.isUnlinked || !evidence.linkedIndicators || evidence.linkedIndicators.length === 0) && (
@@ -380,7 +436,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                 justifyContent: 'center',
                 width: '30px',
                 height: '30px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#FEF2F2',
                 border: '1px solid #FECACA',
                 color: '#DC2626',

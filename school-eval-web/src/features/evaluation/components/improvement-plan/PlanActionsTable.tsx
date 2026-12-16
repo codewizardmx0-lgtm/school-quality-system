@@ -6,6 +6,7 @@ import {
   Clock,
   Edit2,
   ExternalLink,
+  Paperclip,
   Plus,
   User,
 } from 'lucide-react';
@@ -36,6 +37,7 @@ interface PlanActionsTableProps {
   renderSortIcon: (columnKey: string) => React.ReactNode;
   onSelectFirstAreaForAction: (areaId: number | null) => void;
   onEditAction: (action: ImprovementPlanAction) => void;
+  onAttachEvidence?: (action: ImprovementPlanAction) => void;
   onNavigate?: (screen: EvaluatorScreen, param?: number) => void;
 }
 
@@ -55,6 +57,7 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
   renderSortIcon,
   onSelectFirstAreaForAction,
   onEditAction,
+  onAttachEvidence,
   onNavigate,
 }) => {
   return (
@@ -175,7 +178,7 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                         style={{
                           padding: '8px 18px',
                           borderRadius: '8px',
-                          backgroundColor: '#059669',
+                          backgroundColor: 'var(--brand-primary)',
                           color: '#FFFFFF',
                           border: 'none',
                           fontSize: '12.5px',
@@ -252,19 +255,19 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                                 gap: '4px',
                                 padding: '2px 7px',
                                 borderRadius: '5px',
-                                border: '1px solid #BFDBFE',
-                                backgroundColor: '#EFF6FF',
-                                color: '#1D4ED8',
+                                border: '1px solid var(--brand-border)',
+                                backgroundColor: 'var(--brand-soft)',
+                                color: 'var(--brand-primary-hover)',
                                 fontSize: '11px',
                                 fontWeight: 700,
                                 cursor: 'pointer',
                                 transition: 'all 0.15s ease',
                               }}
                               onMouseEnter={(e) => {
-                                e.currentTarget.style.backgroundColor = '#DBEAFE';
+                                e.currentTarget.style.backgroundColor = 'var(--brand-soft-hover)';
                               }}
                               onMouseLeave={(e) => {
-                                e.currentTarget.style.backgroundColor = '#EFF6FF';
+                                e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
                               }}
                             >
                               <ExternalLink size={11} />
@@ -276,11 +279,11 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                               fontFamily: 'monospace',
                               fontWeight: 800,
                               fontSize: '11px',
-                              backgroundColor: '#EFF6FF',
-                              color: '#1D4ED8',
+                              backgroundColor: 'var(--brand-soft)',
+                              color: 'var(--brand-primary-hover)',
                               padding: '1px 6px',
                               borderRadius: '4px',
-                              border: '1px solid #BFDBFE',
+                              border: '1px solid var(--brand-border)',
                             }}
                           >
                             {action.indicatorCode}
@@ -295,7 +298,7 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                           {action.indicatorName || action.areaName}
                         </div>
                         {action.standardName && (
-                          <div style={{ fontSize: '11px', color: '#059669', fontWeight: 600 }}>
+                          <div style={{ fontSize: '11px', color: 'var(--brand-primary)', fontWeight: 600 }}>
                             {action.standardName}
                           </div>
                         )}
@@ -320,7 +323,7 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                             alignItems: 'center',
                             gap: '3px',
                             padding: '2px 7px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             backgroundColor: '#FEF3C7',
                             color: '#92400E',
                             border: '1px solid #FDE68A',
@@ -346,7 +349,7 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                       style={{
                         display: 'inline-block',
                         padding: '3px 8px',
-                        borderRadius: '6px',
+                        borderRadius: '8px',
                         fontSize: '11px',
                         fontWeight: 800,
                         backgroundColor: isHigh ? '#FEE2E2' : isMedium ? '#FEF3C7' : '#F1F5F9',
@@ -367,7 +370,7 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                           {action.score !== undefined && action.score !== null ? `${action.score}★` : '-'}
                         </span>
                         <span style={{ margin: '0 3px', color: '#94A3B8' }}>←</span>
-                        <span style={{ color: '#059669', fontWeight: 800 }} title="الدرجة المستهدفة">
+                        <span style={{ color: 'var(--brand-primary)', fontWeight: 800 }} title="الدرجة المستهدفة">
                           {action.targetScore ? `${action.targetScore}★` : '3★'}
                         </span>
                       </div>
@@ -378,7 +381,7 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                           <span>الأساس: </span>
                           <strong style={{ color: '#475569' }}>{action.baselineScore}★</strong>
                           {action.score > action.baselineScore && (
-                            <span style={{ color: '#059669', fontWeight: 800, marginRight: '3px' }}>
+                            <span style={{ color: 'var(--brand-primary)', fontWeight: 800, marginRight: '3px' }}>
                               (+{action.score - action.baselineScore}★)
                             </span>
                           )}
@@ -392,11 +395,11 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                             display: 'inline-block',
                             padding: '1px 6px',
                             borderRadius: '4px',
-                            backgroundColor: isGapZero ? '#ECFDF5' : '#FFFBEB',
-                            color: isGapZero ? '#059669' : '#D97706',
+                            backgroundColor: isGapZero ? 'var(--brand-soft)' : '#FFFBEB',
+                            color: isGapZero ? 'var(--brand-primary)' : '#D97706',
                             fontSize: '10.5px',
                             fontWeight: 700,
-                            border: isGapZero ? '1px solid #A7F3D0' : '1px solid #FDE68A',
+                            border: isGapZero ? '1px solid var(--brand-border)' : '1px solid #FDE68A',
                           }}
                         >
                           {isGapZero ? 'فجوة: 0 (تم سد الفجوة)' : `فجوة: ${action.gap}`}
@@ -416,7 +419,7 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                   {/* 7. تاريخ البدء (مع اسم اليوم) */}
                   <td style={{ padding: '14px 12px', fontSize: '12px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#334155' }}>
-                      <Calendar size={13} style={{ color: '#0284C7', flexShrink: 0 }} />
+                      <Calendar size={13} style={{ color: 'var(--brand-primary)', flexShrink: 0 }} />
                       <span style={{ fontWeight: 600 }}>{formatArabicDateWithDay(action.startDate)}</span>
                     </div>
                   </td>
@@ -433,16 +436,16 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                             gap: '3px',
                             padding: '2px 7px',
                             borderRadius: '5px',
-                            backgroundColor: '#ECFDF5',
-                            color: '#047857',
-                            border: '1px solid #A7F3D0',
+                            backgroundColor: 'var(--brand-soft)',
+                            color: 'var(--brand-primary-hover)',
+                            border: '1px solid var(--brand-border)',
                             fontSize: '10.5px',
                             fontWeight: 800,
                             width: 'fit-content',
                           }}
                           title="الدرجة المستهدفة للمؤشر محققة بالكامل في التقييم الذاتي (الفجوة = 0) — إشعار إنجاز للمعلومة دون تغيير حالة التنفيذ الميداني للإجراء"
                         >
-                          <CheckCircle2 size={11} style={{ color: '#059669' }} />
+                          <CheckCircle2 size={11} style={{ color: 'var(--brand-primary)' }} />
                           <span>مكتمل (الفجوة 0)</span>
                         </span>
                       )}
@@ -481,7 +484,7 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                           style={{
                             height: '100%',
                             width: `${action.completionPercentage}%`,
-                            backgroundColor: action.status === 'Done' ? '#059669' : '#2563EB',
+                            backgroundColor: action.status === 'Done' ? 'var(--brand-primary)' : 'var(--brand-primary)',
                             borderRadius: '4px',
                           }}
                         />
@@ -505,21 +508,21 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
                         fontWeight: 700,
                         backgroundColor:
                           action.status === 'Done'
-                            ? '#ECFDF5'
+                            ? 'var(--brand-soft)'
                             : action.status === 'InProgress'
-                            ? '#EFF6FF'
+                            ? 'var(--brand-soft)'
                             : '#FFFBEB',
                         color:
                           action.status === 'Done'
-                            ? '#059669'
+                            ? 'var(--brand-primary)'
                             : action.status === 'InProgress'
-                            ? '#2563EB'
+                            ? 'var(--brand-primary)'
                             : '#D97706',
                         border:
                           action.status === 'Done'
-                            ? '1px solid #A7F3D0'
+                            ? '1px solid var(--brand-border)'
                             : action.status === 'InProgress'
-                            ? '1px solid #BFDBFE'
+                            ? '1px solid var(--brand-border)'
                             : '1px solid #FDE68A',
                       }}
                     >
@@ -544,27 +547,53 @@ export const PlanActionsTable: React.FC<PlanActionsTableProps> = ({
 
                   {/* 11. الإجراءات */}
                   <td style={{ padding: '14px 14px', textAlign: 'center', whiteSpace: 'nowrap' }}>
-                    <button
-                      onClick={() => onEditAction(action)}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        padding: '5px 12px',
-                        borderRadius: '6px',
-                        backgroundColor: '#F1F5F9',
-                        color: '#334155',
-                        border: '1px solid #CBD5E1',
-                        fontSize: '11px',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        transition: 'all 0.15s ease',
-                      }}
-                      title={isPlanReadOnly ? 'استعراض تفاصيل الإجراء (للقراءة فقط)' : 'تعديل كافة بيانات الإجراء والمتابعة الميدانية'}
-                    >
-                      <Edit2 size={12} />
-                      {isPlanReadOnly ? 'استعراض' : 'تعديل'}
-                    </button>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <button
+                        type="button"
+                        onClick={() => onEditAction(action)}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          padding: '5px 12px',
+                          borderRadius: '8px',
+                          backgroundColor: '#F1F5F9',
+                          color: '#334155',
+                          border: '1px solid #CBD5E1',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          transition: 'all 0.15s ease',
+                        }}
+                        title={isPlanReadOnly ? 'استعراض تفاصيل الإجراء (للقراءة فقط)' : 'تعديل كافة بيانات الإجراء والمتابعة الميدانية'}
+                      >
+                        <Edit2 size={12} />
+                        {isPlanReadOnly ? 'استعراض' : 'تعديل'}
+                      </button>
+                      {onAttachEvidence && (
+                        <button
+                          type="button"
+                          onClick={() => onAttachEvidence(action)}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            padding: '5px 10px',
+                            borderRadius: '8px',
+                            backgroundColor: (action.evidences?.length ?? 0) > 0 ? 'var(--brand-soft)' : '#FFFFFF',
+                            color: (action.evidences?.length ?? 0) > 0 ? 'var(--brand-primary)' : '#475569',
+                            border: '1px solid var(--brand-border)',
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                          title="ربط أو رفع شاهد تنفيذ لهذا الإجراء"
+                        >
+                          <Paperclip size={12} />
+                          <span>شاهد ({action.evidences?.length ?? 0})</span>
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               );

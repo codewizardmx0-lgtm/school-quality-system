@@ -115,38 +115,38 @@ export const MilestoneTimelineView: React.FC<MilestoneTimelineViewProps> = ({
   const getEventIcon = (type: string) => {
     switch (type) {
       case 'submission':
-        return <FileCheck size={18} color="#2563EB" />;
+        return <FileCheck size={18} color="var(--brand-primary)" />;
       case 'automated_check':
-        return <Cpu size={18} color="#059669" />;
+        return <Cpu size={18} color="var(--brand-primary)" />;
       case 'completion_request':
         return <AlertTriangle size={18} color="#D97706" />;
       case 'field_visit':
-        return <MapPin size={18} color="#7C3AED" />;
+        return <MapPin size={18} color="var(--brand-primary)" />;
       case 'phone_call':
-        return <PhoneCall size={18} color="#0284C7" />;
+        return <PhoneCall size={18} color="var(--brand-primary)" />;
       case 'corrective_memo':
         return <RotateCcw size={18} color="#DC2626" />;
       case 'supervisor_memo':
       default:
-        return <FileText size={18} color="#4F46E5" />;
+        return <FileText size={18} color="var(--brand-primary)" />;
     }
   };
 
   const getBadgeStyle = (badgeColor?: string) => {
     switch (badgeColor) {
       case 'emerald':
-        return { bg: '#ECFDF5', text: '#065F46', border: '#A7F3D0' };
+        return { bg: 'var(--brand-soft)', text: 'var(--brand-text)', border: 'var(--brand-border)' };
       case 'amber':
         return { bg: '#FEF3C7', text: '#92400E', border: '#FDE68A' };
       case 'purple':
-        return { bg: '#F5F3FF', text: '#5B21B6', border: '#DDD6FE' };
+        return { bg: 'var(--brand-soft)', text: '#5B21B6', border: 'var(--brand-border)' };
       case 'indigo':
-        return { bg: '#EEF2FF', text: '#3730A3', border: '#C7D2FE' };
+        return { bg: 'var(--brand-soft)', text: 'var(--brand-text)', border: 'var(--brand-border)' };
       case 'crimson':
         return { bg: '#FEF2F2', text: '#991B1B', border: '#FECACA' };
       case 'blue':
       default:
-        return { bg: '#EFF6FF', text: '#1E40AF', border: '#BFDBFE' };
+        return { bg: 'var(--brand-soft)', text: 'var(--brand-text)', border: 'var(--brand-border)' };
     }
   };
 
@@ -256,9 +256,9 @@ export const MilestoneTimelineView: React.FC<MilestoneTimelineViewProps> = ({
               gap: '6px',
               padding: '7px 12px',
               borderRadius: '8px',
-              border: showAdvancedFilters ? '1px solid #2563EB' : '1px solid #CBD5E1',
-              backgroundColor: showAdvancedFilters ? '#EFF6FF' : '#FFFFFF',
-              color: showAdvancedFilters ? '#1D4ED8' : '#334155',
+              border: showAdvancedFilters ? '1px solid var(--brand-primary)' : '1px solid #CBD5E1',
+              backgroundColor: showAdvancedFilters ? 'var(--brand-soft)' : '#FFFFFF',
+              color: showAdvancedFilters ? 'var(--brand-primary-hover)' : '#334155',
               fontSize: '12.5px',
               fontWeight: 700,
               cursor: 'pointer',
@@ -273,7 +273,7 @@ export const MilestoneTimelineView: React.FC<MilestoneTimelineViewProps> = ({
                   width: '7px',
                   height: '7px',
                   borderRadius: '50%',
-                  backgroundColor: '#2563EB',
+                  backgroundColor: 'var(--brand-primary)',
                 }}
               />
             )}
@@ -299,9 +299,9 @@ export const MilestoneTimelineView: React.FC<MilestoneTimelineViewProps> = ({
             }}
           >
             {sortOrder === 'desc' ? (
-              <ArrowDown size={14} color="#2563EB" />
+              <ArrowDown size={14} color="var(--brand-primary)" />
             ) : (
-              <ArrowUp size={14} color="#2563EB" />
+              <ArrowUp size={14} color="var(--brand-primary)" />
             )}
             <span>{sortOrder === 'desc' ? 'الأحدث أولاً' : 'الأقدم أولاً'}</span>
           </button>
@@ -331,7 +331,7 @@ export const MilestoneTimelineView: React.FC<MilestoneTimelineViewProps> = ({
               onChange={(e) => setSelectedActor(e.target.value)}
               style={{
                 padding: '5px 10px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 border: '1px solid #CBD5E1',
                 fontSize: '12px',
                 backgroundColor: '#FFFFFF',
@@ -355,7 +355,7 @@ export const MilestoneTimelineView: React.FC<MilestoneTimelineViewProps> = ({
                 onChange={(e) => setSelectedCycle(e.target.value)}
                 style={{
                   padding: '5px 10px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   border: '1px solid #CBD5E1',
                   fontSize: '12px',
                   backgroundColor: '#FFFFFF',
@@ -382,7 +382,7 @@ export const MilestoneTimelineView: React.FC<MilestoneTimelineViewProps> = ({
               onChange={(e) => setFromDate(e.target.value)}
               style={{
                 padding: '4px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 border: '1px solid #CBD5E1',
                 fontSize: '11.5px',
                 backgroundColor: '#FFFFFF',
@@ -397,7 +397,7 @@ export const MilestoneTimelineView: React.FC<MilestoneTimelineViewProps> = ({
               onChange={(e) => setToDate(e.target.value)}
               style={{
                 padding: '4px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 border: '1px solid #CBD5E1',
                 fontSize: '11.5px',
                 backgroundColor: '#FFFFFF',
@@ -471,8 +471,8 @@ export const MilestoneTimelineView: React.FC<MilestoneTimelineViewProps> = ({
                 fontSize: '11.5px',
                 fontWeight: isSelected ? 800 : 600,
                 cursor: 'pointer',
-                border: isSelected ? '1px solid #2563EB' : '1px solid #CBD5E1',
-                backgroundColor: isSelected ? '#2563EB' : '#FFFFFF',
+                border: isSelected ? '1px solid var(--brand-primary)' : '1px solid #CBD5E1',
+                backgroundColor: isSelected ? 'var(--brand-primary)' : '#FFFFFF',
                 color: isSelected ? '#FFFFFF' : '#475569',
                 transition: 'all 0.15s ease',
               }}
@@ -508,7 +508,7 @@ export const MilestoneTimelineView: React.FC<MilestoneTimelineViewProps> = ({
               marginTop: '12px',
               fontSize: '13px',
               fontWeight: 800,
-              color: '#2563EB',
+              color: 'var(--brand-primary)',
               background: 'none',
               border: 'none',
               cursor: 'pointer',
@@ -550,7 +550,7 @@ export const MilestoneTimelineView: React.FC<MilestoneTimelineViewProps> = ({
                       height: '24px',
                       borderRadius: '50%',
                       backgroundColor: '#FFFFFF',
-                      border: isCorrective ? '2px solid #DC2626' : '2px solid #2563EB',
+                      border: isCorrective ? '2px solid #DC2626' : '2px solid var(--brand-primary)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -565,7 +565,7 @@ export const MilestoneTimelineView: React.FC<MilestoneTimelineViewProps> = ({
                         width: '8px',
                         height: '8px',
                         borderRadius: '50%',
-                        backgroundColor: isCorrective ? '#DC2626' : '#2563EB',
+                        backgroundColor: isCorrective ? '#DC2626' : 'var(--brand-primary)',
                       }}
                     />
                   </div>
@@ -629,7 +629,7 @@ export const MilestoneTimelineView: React.FC<MilestoneTimelineViewProps> = ({
                               fontSize: '11px',
                               fontWeight: 700,
                               padding: '2px 8px',
-                              borderRadius: '6px',
+                              borderRadius: '8px',
                               backgroundColor: '#F1F5F9',
                               color: '#475569',
                               border: '1px solid #CBD5E1',
@@ -664,20 +664,20 @@ export const MilestoneTimelineView: React.FC<MilestoneTimelineViewProps> = ({
                           gap: '8px',
                           padding: '4px 12px',
                           borderRadius: '8px',
-                          backgroundColor: '#EFF6FF',
-                          border: '1px solid #BFDBFE',
+                          backgroundColor: 'var(--brand-soft)',
+                          border: '1px solid var(--brand-border)',
                           marginBottom: '10px',
                           fontSize: '12px',
                           fontWeight: 700,
-                          color: '#1E40AF',
+                          color: 'var(--brand-text)',
                         }}
                       >
                         <span style={{ color: '#64748B' }}>انتقال الحالة:</span>
-                        <span style={{ backgroundColor: '#DBEAFE', padding: '1px 6px', borderRadius: '4px' }}>
+                        <span style={{ backgroundColor: 'var(--brand-soft-hover)', padding: '1px 6px', borderRadius: '4px' }}>
                           {milestone.stateTransition.from}
                         </span>
-                        <ArrowLeft size={13} color="#2563EB" />
-                        <span style={{ backgroundColor: '#2563EB', color: '#FFFFFF', padding: '1px 6px', borderRadius: '4px' }}>
+                        <ArrowLeft size={13} color="var(--brand-primary)" />
+                        <span style={{ backgroundColor: 'var(--brand-primary)', color: '#FFFFFF', padding: '1px 6px', borderRadius: '4px' }}>
                           {milestone.stateTransition.to}
                         </span>
                       </div>

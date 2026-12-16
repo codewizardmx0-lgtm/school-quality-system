@@ -120,7 +120,7 @@ class CompletionRequestController extends Controller
         // 4.ب التحقق من قيد نهاية الدورة التقييمية وقيد سقف مهلة الاستكمال للدورة (FR-SUP-09, BR-MIN-02)
         $cycle = $evaluation->cycle;
         if ($cycle) {
-            if ($cycle->end_date && Carbon::parse($request->input('completion_deadline'))->gt(Carbon::parse($cycle->end_date))) {
+            if ($cycle->end_date && Carbon::parse($request->input('completion_deadline'))->gt(Carbon::parse($cycle->end_date)->endOfDay())) {
                 return ApiResponse::validationError([
                     'completion_deadline' => [
                         'مهلة الاستكمال لا يمكن أن تتجاوز تاريخ نهاية الدورة التقييمية (' . Carbon::parse($cycle->end_date)->format('Y/m/d') . '). يرجى تمديد الدورة أولاً أو تحديد مهلة تنتهي قبل إغلاقها.'
@@ -171,6 +171,7 @@ class CompletionRequestController extends Controller
                 'issued_by_user_id' => $user->user_id,
                 'status' => 'Open',
                 'completion_deadline' => $request->input('completion_deadline'),
+                'notes' => $request->input('notes'),
                 'deadline_extensions_count' => 0,
             ]);
 
@@ -206,6 +207,14 @@ class CompletionRequestController extends Controller
             ],
             userId: $user->user_id,
             schoolId: $evaluation->school_id
+        );
+
+        // إشعار مقيّم المدرسة ومدير المدرسة بطلب الاستكمال الجديد (FR-GEN-05 / TC-REV-02)
+        $evaluation->loadMissing('school');
+        app(\App\Services\NotificationService::class)->notifyCompletionRequestIssued(
+            $createdRequest,
+            $evaluation,
+            count($request->input('items'))
         );
 
         $createdRequest->load(['items.indicator', 'items.evidenceLink', 'requestedBy', 'submission']);
@@ -366,7 +375,7 @@ class CompletionRequestController extends Controller
 
         // التحقق من قيد نهاية الدورة التقييمية (FR-SUP-09)
         $cycle = $completionRequest->submission?->report?->evaluation?->cycle ?? $completionRequest->evaluation?->cycle;
-        if ($cycle && $cycle->end_date && $newDeadline->gt(Carbon::parse($cycle->end_date))) {
+        if ($cycle && $cycle->end_date && $newDeadline->gt(Carbon::parse($cycle->end_date)->endOfDay())) {
             return ApiResponse::validationError([
                 'new_deadline' => [
                     'مهلة التمديد لا يمكن أن تتجاوز تاريخ نهاية الدورة التقييمية (' . Carbon::parse($cycle->end_date)->format('Y/m/d') . '). يرجى تمديد الدورة أولاً أو تحديد مهلة تقع ضمن الدورة.'
@@ -447,6 +456,17 @@ class CompletionRequestController extends Controller
             ], 'انتهت مهلة استكمال الملاحظات المحددة من المشرف الوزاري دون تمديد، ولا يمكن إعادة تقديم التقييم (422).');
         }
 
+        // 3.ب التحقق من سقف محاولات التسليم (attempt_no <= 3)
+        $reportForCap = $completionRequest->submission?->report;
+        if ($reportForCap) {
+            $currentMaxAttempt = (int) (EvaluationSubmission::where('report_id', $reportForCap->report_id)->max('attempt_no') ?? 1);
+            if ($currentMaxAttempt >= 3) {
+                return ApiResponse::validationError([
+                    'attempt_no' => ['تم بلوغ الحد الأقصى لمحاولات التسليم والاستكمال (3 محاولات). لا يمكن إعادة التقديم مجدداً.'],
+                ], 'تم بلوغ الحد الأقصى لمحاولات التسليم المسموح بها (3 محاولات).');
+            }
+        }
+
         // 4. التحقق الصارم من معالجة كافة البنود (عدم وجود أي بند Pending أو Rejected)
         $unresolvedItems = [];
         foreach ($completionRequest->items as $item) {
@@ -467,9 +487,14 @@ class CompletionRequestController extends Controller
             ], 'لا يمكن إعادة تقديم التقييم لوجود بنود استكمال لم يتم معالجتها واستيفاؤها بالكامل.');
         }
 
-        // 5. التنفيذ داخل Transaction: إنشاء محاولة جديدة ونقل الحالة إلى UnderReview و Submitted
+        // 5. التنفيذ داخل Transaction: تحديث لقطة التقرير وإنشاء محاولة جديدة ونقل الحالة إلى UnderReview و Submitted
         $resubmitResult = DB::transaction(function () use ($completionRequest, $evaluation, $user) {
             $report = $completionRequest->submission->report;
+            if ($report) {
+                $report->generated_at = now();
+                $report->updated_at = now();
+                $report->save();
+            }
             $maxAttempt = EvaluationSubmission::where('report_id', $report->report_id)->max('attempt_no') ?? 1;
             $newAttemptNo = $maxAttempt + 1;
 
@@ -528,6 +553,12 @@ class CompletionRequestController extends Controller
             schoolId: $evaluation->school_id
         );
 
+        app(\App\Services\NotificationService::class)->notifyCompletionResubmitted(
+            $evaluation,
+            $completionRequest,
+            $resubmitResult['trackingCode']
+        );
+
         return ApiResponse::success(
             data: [
                 'requestId' => $completionRequest->request_id,
@@ -546,7 +577,7 @@ class CompletionRequestController extends Controller
     }
 
     /**
-     * الإغلاق النهائي لطلب الاستكمال واعتماد التقييم مكتملاً (المشرف الوزاري حصراً).
+     * الإغلاق النهائي لطلب الاستكمال وإتمام التقييم بحالة مكتمل (المشرف الوزاري حصراً).
      *
      * POST /api/v1/completion-requests/{id}/close
      */
@@ -559,9 +590,16 @@ class CompletionRequestController extends Controller
             return ApiResponse::forbidden('غير مصرح لك بإغلاق طلب الاستكمال. هذه العملية مخصصة للمشرف الوزاري فقط.');
         }
 
-        $completionRequest = CompletionRequest::with(['submission.report.evaluation'])->find($id);
+        $completionRequest = CompletionRequest::with(['submission.report.evaluation.school'])->find($id);
         if (!$completionRequest) {
             return ApiResponse::notFound('طلب الاستكمال المطلوب غير موجود.');
+        }
+
+        $evalSchool = $completionRequest->submission?->report?->evaluation?->school;
+        if ($user->hasRole('ministry_supervisor') && !empty($user->governorate)) {
+            if (!$evalSchool || $evalSchool->governorate !== $user->governorate) {
+                return ApiResponse::forbidden('غير مصرح: المدرسة تقع خارج النطاق الجغرافي المسند إليك (' . $user->governorate . ').');
+            }
         }
 
         if ($completionRequest->status === 'Resolved') {
@@ -570,10 +608,18 @@ class CompletionRequestController extends Controller
             ], 'طلب الاستكمال مغلق ومحلول نهائياً مسبقاً.');
         }
 
-        DB::transaction(function () use ($completionRequest, $user) {
+        $supervisorNotes = trim((string) ($request->input('supervisor_notes') ?? $request->input('notes') ?? ''));
+
+        DB::transaction(function () use ($completionRequest, $supervisorNotes) {
             // تحديث طلب الاستكمال إلى Resolved
             $completionRequest->status = 'Resolved';
             $completionRequest->resolved_at = now();
+            if ($supervisorNotes !== '') {
+                $existing = trim((string) ($completionRequest->notes ?? ''));
+                $completionRequest->notes = $existing !== ''
+                    ? $existing . "\n[ملاحظة الإغلاق]: " . $supervisorNotes
+                    : $supervisorNotes;
+            }
             $completionRequest->save();
 
             // تحديث التقييم إلى Completed
@@ -614,6 +660,14 @@ class CompletionRequestController extends Controller
             schoolId: $completionRequest->evaluation?->school_id
         );
 
+        if ($completionRequest->evaluation) {
+            app(\App\Services\NotificationService::class)->notifySubmissionStatusChanged(
+                $completionRequest->evaluation,
+                'Completed',
+                $user
+            );
+        }
+
         return ApiResponse::success(
             data: [
                 'requestId' => $completionRequest->request_id,
@@ -625,7 +679,7 @@ class CompletionRequestController extends Controller
                 ],
                 'evaluationStatus' => 'Completed',
             ],
-            message: 'تم إغلاق طلب الاستكمال بنجاح واعتماد ملف التقييم نهائياً (Completed).'
+            message: 'تم إغلاق طلب الاستكمال بنجاح وإتمام المراجعة لملف التقييم بحالة مكتمل (Completed).'
         );
     }
 }

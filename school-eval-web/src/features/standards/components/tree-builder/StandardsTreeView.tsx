@@ -8,6 +8,7 @@
  */
 
 import React, { useState, useMemo } from 'react';
+import { ConfirmationDialog } from '../../../../components/ui/ConfirmationDialog';
 import {
   ChevronDown,
   ChevronLeft,
@@ -73,6 +74,11 @@ export const StandardsTreeView: React.FC<StandardsTreeViewProps> = ({
   onEditSubStandard,
   onDeleteSubStandard,
 }) => {
+  const [pendingDelete, setPendingDelete] = useState<
+    | { type: 'standard'; item: StandardNode }
+    | { type: 'subStandard'; item: SubStandardNode }
+    | null
+  >(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedDescriptions, setExpandedDescriptions] = useState<Record<number, boolean>>({});
 
@@ -424,7 +430,7 @@ export const StandardsTreeView: React.FC<StandardsTreeViewProps> = ({
                         fontWeight: 800,
                         fontSize: '14px',
                         flexShrink: 0,
-                        boxShadow: '0 2px 6px rgba(217, 119, 6, 0.25)',
+                        boxShadow: 'var(--brand-glow)',
                       }}
                     >
                       {idx + 1}
@@ -442,7 +448,7 @@ export const StandardsTreeView: React.FC<StandardsTreeViewProps> = ({
                             color: '#64748B',
                             backgroundColor: '#F1F5F9',
                             padding: '2px 7px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             fontWeight: 600,
                           }}
                         >
@@ -557,11 +563,7 @@ export const StandardsTreeView: React.FC<StandardsTreeViewProps> = ({
                         {onDeleteStandard && (
                           <button
                             type="button"
-                            onClick={() => {
-                              if (window.confirm(`هل أنت متأكد من رغبتك في حذف المعيار الرئيسي (${std.name}) وكافة معاييره الفرعية ومؤشراته؟`)) {
-                                onDeleteStandard(std);
-                              }
-                            }}
+                            onClick={() => setPendingDelete({ type: 'standard', item: std })}
                             style={{
                               display: 'inline-flex',
                               alignItems: 'center',
@@ -681,7 +683,7 @@ export const StandardsTreeView: React.FC<StandardsTreeViewProps> = ({
                                         onClick={() => onEditSubStandard(sub, std)}
                                         style={{
                                           padding: '4px 8px',
-                                          borderRadius: '6px',
+                                          borderRadius: '8px',
                                           backgroundColor: '#F8FAFC',
                                           border: '1px solid #CBD5E1',
                                           color: '#475569',
@@ -702,14 +704,10 @@ export const StandardsTreeView: React.FC<StandardsTreeViewProps> = ({
                                     {onDeleteSubStandard && (
                                       <button
                                         type="button"
-                                        onClick={() => {
-                                          if (window.confirm(`هل أنت متأكد من رغبتك في حذف المعيار الفرعي (${sub.name}) ومؤشراته؟`)) {
-                                            onDeleteSubStandard(sub);
-                                          }
-                                        }}
+                                        onClick={() => setPendingDelete({ type: 'subStandard', item: sub })}
                                         style={{
                                           padding: '4px 8px',
-                                          borderRadius: '6px',
+                                          borderRadius: '8px',
                                           backgroundColor: '#FFF1F2',
                                           border: '1px solid #FECDD3',
                                           color: '#BE123C',
@@ -732,10 +730,10 @@ export const StandardsTreeView: React.FC<StandardsTreeViewProps> = ({
                                       onClick={() => onAddIndicator(sub, std)}
                                       style={{
                                         padding: '5px 12px',
-                                        borderRadius: '6px',
-                                        backgroundColor: '#ECFDF5',
-                                        border: '1px solid #A7F3D0',
-                                        color: '#047857',
+                                        borderRadius: '8px',
+                                        backgroundColor: 'var(--brand-soft)',
+                                        border: '1px solid var(--brand-border)',
+                                        color: 'var(--brand-primary-hover)',
                                         fontSize: '11px',
                                         fontWeight: 700,
                                         cursor: 'pointer',
@@ -773,7 +771,7 @@ export const StandardsTreeView: React.FC<StandardsTreeViewProps> = ({
                                           borderRadius: '12px',
                                           border: isSelected ? '2px solid #D97706' : '1px solid #E2E8F0',
                                           backgroundColor: isSelected ? '#FFFBEB' : '#FFFFFF',
-                                          boxShadow: isSelected ? '0 4px 14px rgba(217, 119, 6, 0.16)' : '0 1px 2px rgba(0,0,0,0.02)',
+                                          boxShadow: isSelected ? 'var(--brand-glow)' : '0 1px 2px rgba(0,0,0,0.02)',
                                           cursor: 'pointer',
                                           transition: 'all 0.15s ease',
                                           display: 'flex',
@@ -790,7 +788,7 @@ export const StandardsTreeView: React.FC<StandardsTreeViewProps> = ({
                                                 fontFamily: 'monospace',
                                                 fontWeight: 800,
                                                 padding: '2px 8px',
-                                                borderRadius: '6px',
+                                                borderRadius: '8px',
                                                 backgroundColor: isSelected ? '#D97706' : '#F1F5F9',
                                                 color: isSelected ? '#FFFFFF' : '#334155',
                                               }}
@@ -831,7 +829,7 @@ export const StandardsTreeView: React.FC<StandardsTreeViewProps> = ({
                                         {/* Indicator Footer Badges */}
                                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #F1F5F9', paddingTop: '8px', marginTop: 'auto' }}>
                                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: '#64748B' }}>
-                                            <FileCheck2 size={12} color="#059669" />
+                                            <FileCheck2 size={12} color="var(--brand-primary)" />
                                             <span>
                                               {ind.evidenceRequirements?.length || 0} شواهد معتمدة
                                             </span>
@@ -887,6 +885,29 @@ export const StandardsTreeView: React.FC<StandardsTreeViewProps> = ({
           })
         )}
       </div>
+      <ConfirmationDialog
+        isOpen={pendingDelete !== null}
+        title={pendingDelete?.type === 'standard' ? 'حذف المعيار الرئيسي' : 'حذف المعيار الفرعي'}
+        message={
+          pendingDelete?.type === 'standard'
+            ? `هل أنت متأكد من رغبتك في حذف المعيار الرئيسي (${pendingDelete.item.name}) وكافة معاييره الفرعية ومؤشراته؟`
+            : pendingDelete
+            ? `هل أنت متأكد من رغبتك في حذف المعيار الفرعي (${pendingDelete.item.name}) ومؤشراته؟`
+            : ''
+        }
+        confirmLabel="تأكيد الحذف"
+        variant="danger"
+        onConfirm={() => {
+          if (!pendingDelete) return;
+          if (pendingDelete.type === 'standard') {
+            onDeleteStandard?.(pendingDelete.item);
+          } else {
+            onDeleteSubStandard?.(pendingDelete.item);
+          }
+          setPendingDelete(null);
+        }}
+        onCancel={() => setPendingDelete(null)}
+      />
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo } from 'react';
 import {
   School as SchoolIcon,
   Users,
@@ -18,6 +18,7 @@ import type { AdminScreen, School, BackupRecord } from '../../types/admin.types'
 import { AdminUrgentSchoolsWidget } from './AdminUrgentSchoolsWidget';
 import { AdminSystemHealthWidget } from './AdminSystemHealthWidget';
 import { AdminAuditStreamCard } from './AdminAuditStreamCard';
+import { UnifiedCycleLifecycleTracker } from '../../../../components/ui/UnifiedCycleLifecycleTracker';
 
 // Modals for Zero Dead Buttons
 import { TriggerBackupModal } from '../backup/TriggerBackupModal';
@@ -57,8 +58,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
   const [isAddDirectorateModalOpen, setIsAddDirectorateModalOpen] = useState(false);
 
   const refreshData = () => {
-    void fetchData().then(() => {
-      addToast('info', 'تم تحديث مؤشرات لوحة التحكم بنجاح');
+    void fetchData().then((ok) => {
+      if (ok) {
+        addToast('info', 'تم تحديث مؤشرات لوحة التحكم بنجاح');
+      }
     });
   };
 
@@ -131,7 +134,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
   };
 
   return (
-    <div style={{ padding: '24px 20px', maxWidth: '1600px', margin: '0 auto', boxSizing: 'border-box' }}>
+    <div style={{ padding: '24px 20px', width: '100%', boxSizing: 'border-box' }}>
       {/* 1. Dashboard Header */}
       <div
         style={{
@@ -165,9 +168,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
                 borderRadius: '9999px',
                 fontSize: '0.75rem',
                 fontWeight: 700,
-                backgroundColor: '#ECFDF5',
-                color: '#059669',
-                border: '1px solid #A7F3D0',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
+                border: '1px solid var(--brand-border)',
               }}
             >
               <span
@@ -175,8 +178,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
                   width: '8px',
                   height: '8px',
                   borderRadius: '50%',
-                  backgroundColor: '#10B981',
-                  boxShadow: '0 0 0 2px rgba(16, 185, 129, 0.2)',
+                  backgroundColor: 'var(--brand-primary)',
+                  boxShadow: '0 0 0 2px var(--brand-soft)',
                 }}
               />
               المنظومة متصلة ومستقرة
@@ -227,7 +230,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
               transition: 'all 0.15s ease',
             }}
           >
-            <FileDown size={16} color="#4F46E5" />
+            <FileDown size={16} color="var(--brand-primary)" />
             <span>تصدير التقرير العام (PDF) ↗</span>
           </button>
 
@@ -239,13 +242,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
               gap: '8px',
               padding: '10px 18px',
               borderRadius: '10px',
-              backgroundColor: '#4F46E5',
+              backgroundColor: 'var(--brand-primary)',
               border: 'none',
               color: '#fff',
               fontSize: '0.875rem',
               fontWeight: 700,
               cursor: 'pointer',
-              boxShadow: '0 2px 8px rgba(79, 70, 229, 0.3)',
+              boxShadow: 'var(--brand-glow)',
               transition: 'all 0.15s ease',
             }}
           >
@@ -254,6 +257,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
           </button>
         </div>
       </div>
+
+      {/* 1.5 رحلة دورة الجودة الوطنية — موقع إدارة النظام (المحطة 2: تهيئة المدارس والكوادر) */}
+      <UnifiedCycleLifecycleTracker
+        mode="compact"
+        portalRole="admin"
+        title="موقع إدارة النظام في دورة الجودة الوطنية"
+        steps={[
+          { id: 1, label: 'إقرار المعايير', status: 'completed', date: 'مُقرّة' },
+          { id: 2, label: 'تهيئة المدارس والكوادر', status: incompleteSchools.length === 0 ? 'completed' : 'current', date: `${schools.length - incompleteSchools.length}/${schools.length} جاهزة`, targetScreen: 'schools' },
+          { id: 3, label: 'إطلاق الدورة', status: 'pending', date: 'بوابة الإشراف' },
+          { id: 4, label: 'التقييم والشواهد (109)', status: 'pending', date: 'بوابة المقيّم' },
+          { id: 5, label: 'الفجوات والتحسين', status: 'pending', date: 'بوابة المقيّم' },
+          { id: 6, label: 'الرفع للوزارة', status: 'pending', date: 'المدير اختياري' },
+          { id: 7, label: 'التدقيق والاستكمال', status: 'pending', date: 'بوابة الإشراف' },
+          { id: 8, label: 'إتمام المراجعة والتقارير الختامية', status: 'pending', date: 'ختامي' },
+        ]}
+        onStepClick={(step) => {
+          if (step.targetScreen === 'schools') onNavigate('schools');
+        }}
+      />
 
       {/* Error Fallback Prompt */}
       {error && (
@@ -332,11 +355,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
                 width: '42px',
                 height: '42px',
                 borderRadius: '10px',
-                backgroundColor: '#EEF2FF',
+                backgroundColor: 'var(--brand-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#4F46E5',
+                color: 'var(--brand-primary)',
               }}
             >
               <SchoolIcon size={20} />
@@ -350,17 +373,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
               style={{
                 fontSize: '0.75rem',
                 fontWeight: 700,
-                color: '#059669',
-                backgroundColor: '#ECFDF5',
+                color: 'var(--brand-primary)',
+                backgroundColor: 'var(--brand-soft)',
                 padding: '2px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
               }}
             >
               جاهزة {loading ? '...' : `${schools.length > 0 ? Math.round((schools.filter(isCompleteSchool).length / schools.length) * 100) : 0}%`}
             </span>
           </div>
           <div style={{ fontSize: '0.8rem', color: '#64748B', display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ color: '#059669', fontWeight: 600 }}>{loading ? '...' : schools.filter(isCompleteSchool).length} مدرسة مكتملة</span><span>•</span><span style={{ color: '#D97706', fontWeight: 600 }}>{loading ? '...' : incompleteSchools.length} بحاجة لإجراءات</span>
+            <span style={{ color: 'var(--sem-success-icon)', fontWeight: 600 }}>{loading ? '...' : schools.filter(isCompleteSchool).length} مدرسة مكتملة</span><span>•</span><span style={{ color: '#D97706', fontWeight: 600 }}>{loading ? '...' : incompleteSchools.length} بحاجة لإجراءات</span>
           </div>
         </div>
 
@@ -394,11 +417,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
                 width: '42px',
                 height: '42px',
                 borderRadius: '10px',
-                backgroundColor: '#ECFDF5',
+                backgroundColor: 'var(--brand-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#059669',
+                color: 'var(--brand-primary)',
               }}
             >
               <Users size={20} />
@@ -412,10 +435,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
               style={{
                 fontSize: '0.75rem',
                 fontWeight: 700,
-                color: '#4F46E5',
-                backgroundColor: '#EEF2FF',
+                color: 'var(--brand-primary)',
+                backgroundColor: 'var(--brand-soft)',
                 padding: '2px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
               }}
             >
               {loading ? '...' : (stats?.activeUsers ?? 0)} مفعّل
@@ -441,7 +464,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
           onMouseEnter={(e) => {
             e.currentTarget.style.transform = 'translateY(-2px)';
             e.currentTarget.style.boxShadow = '0 8px 20px rgba(0,0,0,0.06)';
-            e.currentTarget.style.borderColor = '#A7F3D0';
+            e.currentTarget.style.borderColor = 'var(--brand-border)';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'translateY(0)';
@@ -458,11 +481,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
                 width: '42px',
                 height: '42px',
                 borderRadius: '10px',
-                backgroundColor: '#ECFDF5',
+                backgroundColor: 'var(--brand-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#10B981',
+                color: 'var(--brand-primary)',
               }}
             >
               <ShieldCheck size={20} />
@@ -480,7 +503,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
                 backgroundColor: '#FEF2F2',
                 border: '1px solid #FECACA',
                 padding: '2px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
               }}
             >
               غير مفعلة حالياً
@@ -541,11 +564,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
               style={{
                 fontSize: '0.75rem',
                 fontWeight: 700,
-                color: stats?.infrastructureStatus === 'operational' ? '#059669' : '#DC2626',
-                backgroundColor: stats?.infrastructureStatus === 'operational' ? '#ECFDF5' : '#FEF2F2',
-                border: stats?.infrastructureStatus === 'operational' ? '1px solid #A7F3D0' : '1px solid #FECACA',
+                color: stats?.infrastructureStatus === 'operational' ? 'var(--brand-primary)' : '#DC2626',
+                backgroundColor: stats?.infrastructureStatus === 'operational' ? 'var(--brand-soft)' : '#FEF2F2',
+                border: stats?.infrastructureStatus === 'operational' ? '1px solid var(--brand-border)' : '1px solid #FECACA',
                 padding: '2px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
               }}
             >
               {stats?.systemHealthDetails ? `${stats.systemHealthDetails.databaseLatencyMs} ms` : 'فحص حي'}
@@ -591,7 +614,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
               transition: 'all 0.15s ease',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = '#4F46E5';
+              e.currentTarget.style.borderColor = 'var(--brand-primary)';
               e.currentTarget.style.backgroundColor = '#F8FAFC';
             }}
             onMouseLeave={(e) => {
@@ -604,8 +627,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
                 width: '40px',
                 height: '40px',
                 borderRadius: '10px',
-                backgroundColor: '#EEF2FF',
-                color: '#4F46E5',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -638,7 +661,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
               transition: 'all 0.15s ease',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = '#10B981';
+              e.currentTarget.style.borderColor = 'var(--brand-primary)';
               e.currentTarget.style.backgroundColor = '#F8FAFC';
             }}
             onMouseLeave={(e) => {
@@ -651,8 +674,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, addT
                 width: '40px',
                 height: '40px',
                 borderRadius: '10px',
-                backgroundColor: '#ECFDF5',
-                color: '#059669',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',

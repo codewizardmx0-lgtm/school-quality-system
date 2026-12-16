@@ -68,7 +68,7 @@ export const AddStandardModal: React.FC<AddStandardModalProps> = ({
         inset: 0,
         zIndex: 50,
         backgroundColor: 'rgba(15, 23, 42, 0.65)',
-        backdropFilter: 'blur(4px)',
+        backdropFilter: 'blur(6px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',

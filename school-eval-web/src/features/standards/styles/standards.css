@@ -13,14 +13,14 @@
   height: 100vh !important;
   max-height: 100vh !important;
   overflow: hidden !important;
-  background-color: #F8FAFC !important;
+  background-color: var(--surface-page) !important;
   direction: rtl !important;
   text-align: right !important;
   font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif !important;
-  color: #1E293B !important;
+  color: var(--text-heading) !important;
 }
 
-/* 2. Fixed Sidebar (ثابت 100% على اليمين بكامل الارتفاع) */
+/* 2. Fixed Sidebar (ثابت 100% على اليمين بكامل الارتفاع على الشاشات الكبيرة، ودرج منزلق على الجوال) */
 .std-sidebar-fixed {
   width: 260px !important;
   min-width: 260px !important;
@@ -34,7 +34,7 @@
   flex-shrink: 0 !important;
   z-index: 50 !important;
   position: relative !important;
-  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), min-width 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), min-width 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
   user-select: none !important;
 }
 
@@ -42,6 +42,27 @@
   width: 76px !important;
   min-width: 76px !important;
   max-width: 76px !important;
+}
+
+@media (max-width: 1023px) {
+  .std-sidebar-fixed {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: min(280px, 85vw) !important;
+    min-width: min(280px, 85vw) !important;
+    max-width: min(280px, 85vw) !important;
+    z-index: 9999 !important;
+  }
+
+  .std-topbar-fixed {
+    padding: 0 12px !important;
+  }
+
+  .std-scrollable-content {
+    padding: 16px 14px 48px !important;
+  }
 }
 
 /* 3. Main Workspace Area (مستقل التمرير) */
@@ -53,7 +74,7 @@
   height: 100vh !important;
   max-height: 100vh !important;
   overflow: hidden !important;
-  background-color: #F8FAFC !important;
+  background-color: var(--surface-page) !important;
   position: relative !important;
 }
 
@@ -66,11 +87,11 @@
   align-items: center !important;
   justify-content: space-between !important;
   padding: 0 28px !important;
-  background-color: #FFFFFF !important;
-  border-bottom: 1px solid #E2E8F0 !important;
+  background-color: var(--surface-card) !important;
+  border-bottom: 1px solid var(--surface-border-light) !important;
   flex-shrink: 0 !important;
   z-index: 40 !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+  box-shadow: var(--shadow-card) !important;
 }
 
 /* 5. Scrollable Screen Content Container */
@@ -97,19 +118,20 @@
 }
 
 .std-kpi-card {
-  background-color: #FFFFFF !important;
-  border: 1px solid #E2E8F0 !important;
-  border-radius: 16px !important;
+  background-color: var(--surface-card) !important;
+  border: 1px solid var(--surface-border) !important;
+  border-radius: var(--radius-card) !important;
   padding: 20px 24px !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02) !important;
+  box-shadow: var(--shadow-card) !important;
   position: relative !important;
   overflow: hidden !important;
-  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
 }
 
 .std-kpi-card:hover {
   transform: translateY(-2px) !important;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06) !important;
+  box-shadow: var(--shadow-card-hover) !important;
+  border-color: var(--brand-border) !important;
 }
 
 .std-kpi-card-stripe {
@@ -132,10 +154,10 @@
 
 /* 8. Table Styling & Horizontal Containment (§4 UI_STANDARDS) */
 .std-table-card {
-  background-color: #FFFFFF !important;
-  border: 1px solid #E2E8F0 !important;
-  border-radius: 16px !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+  background-color: var(--surface-card) !important;
+  border: 1px solid var(--surface-border) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-card) !important;
   overflow: hidden !important;
   margin-bottom: 28px !important;
 }
@@ -145,8 +167,8 @@
   align-items: center !important;
   justify-content: space-between !important;
   padding: 16px 24px !important;
-  background-color: #F8FAFC !important;
-  border-bottom: 1px solid #E2E8F0 !important;
+  background-color: var(--surface-subtle) !important;
+  border-bottom: 1px solid var(--surface-border-light) !important;
   flex-wrap: wrap !important;
   gap: 12px !important;
 }
@@ -166,23 +188,23 @@
 }
 
 .std-data-table th {
-  background-color: #F1F5F9 !important;
-  color: #475569 !important;
+  background-color: var(--surface-muted) !important;
+  color: var(--text-secondary) !important;
   font-weight: 700 !important;
   padding: 14px 18px !important;
-  border-bottom: 1px solid #CBD5E1 !important;
+  border-bottom: 1px solid var(--surface-border-strong) !important;
   white-space: nowrap !important;
 }
 
 .std-data-table td {
   padding: 16px 18px !important;
-  border-bottom: 1px solid #E2E8F0 !important;
+  border-bottom: 1px solid var(--surface-border-light) !important;
   vertical-align: middle !important;
-  color: #334155 !important;
+  color: var(--text-body) !important;
 }
 
 .std-data-table tr:hover td {
-  background-color: #F8FAFC !important;
+  background-color: var(--surface-subtle) !important;
 }
 
 /* 9. Interactive Split-View (Tree Builder Screen) */
@@ -212,23 +234,23 @@
 }
 
 .std-balance-banner-valid {
-  background-color: #ECFDF5 !important;
-  border: 1px solid #A7F3D0 !important;
-  color: #065F46 !important;
+  background-color: var(--brand-soft) !important;
+  border: 1px solid var(--brand-border) !important;
+  color: var(--brand-text) !important;
 }
 
 .std-balance-banner-invalid {
-  background-color: #FEF2F2 !important;
-  border: 1px solid #FECACA !important;
-  color: #991B1B !important;
+  background-color: var(--sem-danger-bg) !important;
+  border: 1px solid var(--sem-danger-border) !important;
+  color: var(--sem-danger-text) !important;
 }
 
 /* 11. Modal Backdrop & Dialog */
 .std-modal-backdrop {
   position: fixed !important;
   inset: 0 !important;
-  background-color: rgba(15, 23, 42, 0.6) !important;
-  backdrop-filter: blur(4px) !important;
+  background-color: rgba(15, 23, 42, 0.55) !important;
+  backdrop-filter: blur(6px) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -237,13 +259,13 @@
 }
 
 .std-modal-dialog {
-  background-color: #FFFFFF !important;
-  border-radius: 20px !important;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2) !important;
+  background-color: var(--surface-elevated) !important;
+  border-radius: var(--radius-modal) !important;
+  box-shadow: var(--shadow-modal) !important;
   width: 100% !important;
   max-width: 600px !important;
   overflow: hidden !important;
-  border: 1px solid #E2E8F0 !important;
+  border: 1px solid rgba(15, 23, 42, 0.06) !important;
   animation: stdModalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
 }
 
@@ -265,21 +287,21 @@
 }
 
 .std-badge-emerald {
-  background-color: #ECFDF5 !important;
-  color: #047857 !important;
-  border: 1px solid #A7F3D0 !important;
+  background-color: var(--brand-soft) !important;
+  color: var(--brand-primary-hover) !important;
+  border: 1px solid var(--brand-border) !important;
 }
 
 .std-badge-amber {
-  background-color: #FFFBEB !important;
-  color: #B45309 !important;
-  border: 1px solid #FDE68A !important;
+  background-color: var(--sem-warning-bg) !important;
+  color: var(--sem-warning-text) !important;
+  border: 1px solid var(--sem-warning-border) !important;
 }
 
 .std-badge-slate {
-  background-color: #F1F5F9 !important;
-  color: #475569 !important;
-  border: 1px solid #CBD5E1 !important;
+  background-color: var(--surface-muted) !important;
+  color: var(--text-secondary) !important;
+  border: 1px solid var(--surface-border-strong) !important;
 }
 
 /* 13. Primary & Secondary Buttons */
@@ -288,20 +310,20 @@
   align-items: center !important;
   gap: 8px !important;
   padding: 10px 20px !important;
-  background: linear-gradient(135deg, #D97706, #B45309) !important;
-  color: #FFFFFF !important;
-  border-radius: 12px !important;
+  background: var(--brand-gradient) !important;
+  color: var(--brand-text-on-primary) !important;
+  border-radius: var(--radius-control) !important;
   font-size: 13px !important;
   font-weight: 700 !important;
   border: none !important;
   cursor: pointer !important;
-  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25) !important;
+  box-shadow: var(--brand-glow) !important;
   transition: all 0.15s ease !important;
 }
 
 .std-btn-primary:hover {
-  background: linear-gradient(135deg, #B45309, #92400E) !important;
-  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35) !important;
+  background: var(--brand-primary-hover) !important;
+  box-shadow: var(--brand-glow) !important;
   transform: translateY(-1px) !important;
 }
 
@@ -310,10 +332,10 @@
   align-items: center !important;
   gap: 8px !important;
   padding: 9px 18px !important;
-  background-color: #FFFFFF !important;
-  color: #475569 !important;
-  border: 1px solid #CBD5E1 !important;
-  border-radius: 12px !important;
+  background-color: var(--surface-card) !important;
+  color: var(--text-secondary) !important;
+  border: 1px solid var(--surface-border-strong) !important;
+  border-radius: var(--radius-control) !important;
   font-size: 13px !important;
   font-weight: 600 !important;
   cursor: pointer !important;
@@ -321,7 +343,7 @@
 }
 
 .std-btn-secondary:hover {
-  background-color: #F8FAFC !important;
-  border-color: #94A3B8 !important;
-  color: #1E293B !important;
+  background-color: var(--surface-subtle) !important;
+  border-color: var(--text-subtle) !important;
+  color: var(--text-heading) !important;
 }

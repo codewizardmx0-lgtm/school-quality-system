@@ -35,6 +35,11 @@ class BatchFPlanCreationAndReviewNotesTest extends TestCase
         $evaluator = User::where('username', 'quality_farouq')->firstOrFail();
         $school = School::where('identification_data', 'SCH-TAIZ-2026-001')->firstOrFail();
 
+        $evalFarouq = Evaluation::where('school_id', $school->school_id)->orderBy('evaluation_id', 'desc')->firstOrFail();
+        $evalFarouq->update(['status' => 'InProgress']);
+        \App\Models\EvaluationSubmission::whereHas('report', fn ($q) => $q->where('evaluation_id', $evalFarouq->evaluation_id))
+            ->update(['status' => 'InProgress']);
+
         // تنظيف أي خطة سابقة من نفس النوع للمدرسة حتى يسمح النظام بإنشاء خطة جديدة وفق القيد الوزاري (خطة نشطة واحدة لكل نوع)
         \App\Models\ImprovementPlan::where('school_id', $school->school_id)
             ->where('plan_type', 'StaffProfessionalDevelopment')
@@ -118,6 +123,11 @@ class BatchFPlanCreationAndReviewNotesTest extends TestCase
     {
         $evaluator = User::where('username', 'quality_farouq')->firstOrFail();
         $school = School::where('identification_data', 'SCH-TAIZ-2026-001')->firstOrFail();
+
+        $evalFarouq = Evaluation::where('school_id', $school->school_id)->orderBy('evaluation_id', 'desc')->firstOrFail();
+        $evalFarouq->update(['status' => 'InProgress']);
+        \App\Models\EvaluationSubmission::whereHas('report', fn ($q) => $q->where('evaluation_id', $evalFarouq->evaluation_id))
+            ->update(['status' => 'InProgress']);
         $evaluation = Evaluation::where('school_id', $school->school_id)->firstOrFail();
 
         // 1. استدعاء السياق الاسترشادي للمدرسة

@@ -126,7 +126,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: 'rgba(15, 23, 42, 0.65)',
-        backdropFilter: 'blur(4px)',
+        backdropFilter: 'blur(6px)',
         padding: '16px',
         direction: 'rtl',
       }}
@@ -161,11 +161,11 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
                 width: '36px',
                 height: '36px',
                 borderRadius: theme.radii.lg,
-                backgroundColor: '#EEF2FF',
+                backgroundColor: 'var(--brand-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#4F46E5',
+                color: 'var(--brand-primary)',
               }}
             >
               <KeyRound size={20} />
@@ -198,7 +198,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
         <form onSubmit={handleSubmit} style={{ padding: '22px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {/* Policy Info */}
           <div style={{ backgroundColor: '#F0FDF4', padding: '10px 14px', borderRadius: theme.radii.md, border: '1px solid #BBF7D0', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <ShieldCheck size={18} color="#059669" style={{ flexShrink: 0 }} />
+            <ShieldCheck size={18} color="var(--brand-primary)" style={{ flexShrink: 0 }} />
             <span style={{ fontSize: '0.75rem', color: '#166534', lineHeight: 1.4 }}>
               يجب ألا تقل كلمة المرور عن 8 خانات، وتحتوي على مزيج من أحرف وأرقام.
             </span>
@@ -368,7 +368,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
                 padding: '9px 22px',
                 borderRadius: theme.radii.lg,
                 border: 'none',
-                background: 'linear-gradient(90deg, #4F46E5, #6366F1)',
+                background: 'var(--brand-gradient)',
                 color: '#fff',
                 fontSize: theme.typography.fontSizes.sm,
                 fontWeight: 600,

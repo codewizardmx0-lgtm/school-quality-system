@@ -16,9 +16,9 @@
 
 import React, { useState, useEffect } from 'react';
 import type { PreloadedCompletionItem } from '../../api/supervisionTypes';
+import { useToast } from '../../../admin/components/common/useToast';
+import { ToastNotification } from '../../../admin/components/common/ToastNotification';
 import {
-  Building2,
-  ChevronRight,
   RefreshCw,
   FileText,
   FileSpreadsheet,
@@ -36,16 +36,18 @@ import { SupervisionEvidenceVaultTab } from './SupervisionEvidenceVaultTab';
 import { SupervisionImprovementPlanTab } from './SupervisionImprovementPlanTab';
 import { SupervisionDecisionTab } from './SupervisionDecisionTab';
 import { EmptySupervisionState } from '../common/EmptySupervisionState';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
 import type { SupervisionScreenKey } from '../../api/supervisionTypes';
 
 interface ReviewSubmissionPageProps {
   submissionId?: number;
   schoolId?: number;
   initialTab?: 'standards' | 'vault' | 'plan' | 'decision';
+  initialTargetIndicatorId?: number;
   onSelectSchool?: (schoolId: number, schoolName: string) => void;
   onNavigate: (
     screen: SupervisionScreenKey,
-    params?: { submissionId?: number; schoolId?: number; preloadedItems?: PreloadedCompletionItem[]; targetTab?: string }
+    params?: { submissionId?: number; schoolId?: number; preloadedItems?: PreloadedCompletionItem[]; targetTab?: string; targetIndicatorId?: number }
   ) => void;
 }
 
@@ -53,6 +55,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
   submissionId,
   schoolId: _schoolId,
   initialTab = 'standards',
+  initialTargetIndicatorId,
   onSelectSchool,
   onNavigate,
 }) => {
@@ -61,10 +64,8 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
     isLoading,
     error,
     refetch,
-    activeSubmissionId,
     availableSubmissions,
     isLoadingAvailable,
-    selectSubmission,
   } = useSubmissionsReview(submissionId);
 
   // التبويب النشط (افتراضياً: شجرة المعايير)
@@ -75,9 +76,16 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
       void Promise.resolve().then(() => setActiveTab(initialTab));
     }
   }, [initialTab]);
-  const [targetIndicatorId, setTargetIndicatorId] = useState<number | null>(null);
+  const [targetIndicatorId, setTargetIndicatorId] = useState<number | null>(initialTargetIndicatorId ?? null);
+
+  useEffect(() => {
+    if (initialTargetIndicatorId) {
+      void Promise.resolve().then(() => setTargetIndicatorId(initialTargetIndicatorId));
+    }
+  }, [initialTargetIndicatorId]);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [isExportingExcel, setIsExportingExcel] = useState(false);
+  const { toasts, addToast, dismissToast } = useToast();
 
   // الانتقال المباشر للمؤشر في شجرة المعايير
   const handleNavigateToIndicator = (indicatorId: number) => {
@@ -92,7 +100,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
     try {
       await supervisionApi.exportEvaluationPdf(reviewData.evaluationId, reviewData.school?.schoolName);
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : 'تعذر تصدير تقرير التقييم PDF.');
+      addToast('error', e instanceof Error ? e.message : 'تعذر تصدير تقرير التقييم PDF.');
     } finally {
       setIsExportingPdf(false);
     }
@@ -105,7 +113,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
     try {
       await supervisionApi.exportEvaluationExcel(reviewData.evaluationId, reviewData.school?.schoolName);
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : 'تعذر تصدير سجل التقييم Excel.');
+      addToast('error', e instanceof Error ? e.message : 'تعذر تصدير سجل التقييم Excel.');
     } finally {
       setIsExportingExcel(false);
     }
@@ -125,7 +133,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
   // حالة عدم وجود أي مخرجات متاحة للمراجعة
   if (!isLoadingAvailable && availableSubmissions.length === 0 && !reviewData && !isLoading) {
     return (
-      <div style={{ padding: '32px', maxWidth: '1440px', margin: '0 auto' }}>
+      <div style={{ padding: '32px', width: '100%', boxSizing: 'border-box' }}>
         <EmptySupervisionState
           title="لا توجد مخرجات تقييم مرفوعة حالياً للمراجعة"
           description="لم تقم أي مدرسة برفع مخرج تقييمها الذاتي في نطاقك الجغرافي حتى الآن، أو أن كافة المدارس ما زالت في مرحلة المسودة والإعداد الميداني."
@@ -139,7 +147,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
   // حالة التحميل الأولي
   if (isLoading && !reviewData) {
     return (
-      <div style={{ padding: '32px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <div style={{ padding: '32px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '20px' }}>
         <div style={{ height: '70px', borderRadius: '12px', backgroundColor: '#E2E8F0' }} className="animate-pulse" />
         <div style={{ height: '54px', borderRadius: '10px', backgroundColor: '#E2E8F0' }} className="animate-pulse" />
         <div style={{ height: '360px', borderRadius: '12px', backgroundColor: '#E2E8F0' }} className="animate-pulse" />
@@ -150,7 +158,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
   // حالة حدوث خطأ
   if (error && !reviewData) {
     return (
-      <div style={{ padding: '32px', maxWidth: '1440px', margin: '0 auto' }}>
+      <div style={{ padding: '32px', width: '100%', boxSizing: 'border-box' }}>
         <div
           style={{
             padding: '24px',
@@ -174,7 +182,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
             style={{
               alignSelf: 'flex-start',
               padding: '8px 16px',
-              borderRadius: '6px',
+              borderRadius: '8px',
               backgroundColor: '#DC2626',
               color: '#FFFFFF',
               border: 'none',
@@ -194,22 +202,11 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
 
   const school = reviewData.school;
   const status = reviewData.status;
-  const isReReview = reviewData.isReReview || reviewData.attemptNo > 1;
-  const attemptNo = reviewData.attemptNo || 1;
   const deficienciesCount = reviewData.deficienciesCount || 0;
 
-  // شارة حالة المخرج
-  const statusConfig = {
-    Completed: { label: 'مكتمل المراجعة', bg: '#DCFCE7', text: '#15803D', border: '#86EFAC' },
-    NeedsCompletion: { label: 'يحتاج استكمال', bg: '#FEF3C7', text: '#B45309', border: '#FCD34D' },
-    Submitted: { label: 'مرفوع جديد', bg: '#EFF6FF', text: '#1D4ED8', border: '#93C5FD' },
-    UnderReview: { label: 'قيد التدقيق الإشرافي', bg: '#F5F3FF', text: '#6D28D9', border: '#C4B5FD' },
-    Draft: { label: 'مسودة', bg: '#F1F5F9', text: '#475569', border: '#CBD5E1' },
-  }[status] || { label: status, bg: '#F1F5F9', text: '#475569', border: '#CBD5E1' };
-
   return (
-    <div style={{ padding: '24px 32px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {/* 1. مسار التصفح (Breadcrumb) وأدوات التصدير */}
+    <div style={{ padding: '24px 28px', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      {/* 1. ترويسة مراجعة المخرج الموحدة + تنبيه النواقص + أزرار التحديث والتصدير */}
       <div
         style={{
           display: 'flex',
@@ -219,25 +216,29 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
           gap: '12px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#64748B' }}>
-          <button
-            type="button"
-            onClick={() => onNavigate('dashboard')}
-            style={{
-              background: 'none',
-              border: 'none',
-              padding: 0,
-              color: '#2563EB',
-              cursor: 'pointer',
-              fontWeight: 600,
-            }}
-          >
-            لوحة المتابعة المركزية
-          </button>
-          <ChevronRight size={14} />
-          <span style={{ color: '#1E293B', fontWeight: 700 }}>
-            مركز استلام ومراجعة المخرجات
-          </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <h1 style={{ margin: 0, fontSize: '18px', fontWeight: 900, color: '#0F172A' }}>
+            استلام ومراجعة مخرج التقييم{school?.schoolName ? ` — ${school.schoolName}` : ''}
+          </h1>
+          {deficienciesCount > 0 && (
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                padding: '3px 10px',
+                borderRadius: '999px',
+                fontSize: '11.5px',
+                fontWeight: 800,
+                backgroundColor: '#FEF2F2',
+                color: '#DC2626',
+                border: '1px solid #FECACA',
+              }}
+            >
+              <AlertTriangle size={12} />
+              {deficienciesCount} نقص مرصود
+            </span>
+          )}
         </div>
 
         {/* أزرار التصدير وتحديث البيانات */}
@@ -320,316 +321,44 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
         </div>
       </div>
 
-      {/* 2. الشريط العلوي المدمج: اختيار المدرسة والبيانات التعريفية والشارات */}
-      <div
-        style={{
-          padding: '18px 24px',
-          borderRadius: '14px',
-          backgroundColor: '#FFFFFF',
-          border: '1px solid #E2E8F0',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '16px',
+      {/* 3. شريط التبويبات الأربعة الرئيسية الموحد مباشرة تحت الترويسة */}
+      <UnifiedTabs
+        fullWidth
+        activeId={activeTab}
+        onChange={(tab) => {
+          setActiveTab(tab);
+          if (tab !== 'standards') {
+            setTargetIndicatorId(null);
+          }
         }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: 1, minWidth: '320px' }}>
-          {/* القائمة المنسدلة لاختيار المدرسة من المخرجات المتاحة */}
-          {availableSubmissions.length > 1 ? (
-            <div style={{ position: 'relative', minWidth: '280px' }}>
-              <label
-                style={{
-                  display: 'block',
-                  fontSize: '10px',
-                  fontWeight: 800,
-                  color: '#64748B',
-                  marginBottom: '3px',
-                }}
-              >
-                المدرسة المعروضة حالياً للمراجعة:
-              </label>
-              <select
-                value={activeSubmissionId ?? ''}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  if (val) {
-                    selectSubmission(val);
-                    const found = availableSubmissions.find((s) => s.submissionId === val);
-                    if (found && onSelectSchool) {
-                      onSelectSchool(found.schoolId, found.schoolName);
-                    }
-                  }
-                }}
-                style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  borderRadius: '8px',
-                  border: '1.5px solid #2563EB',
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  color: '#0F172A',
-                  backgroundColor: '#EFF6FF',
-                  cursor: 'pointer',
-                  outline: 'none',
-                }}
-              >
-                {availableSubmissions.map((sub) => (
-                  <option key={sub.submissionId} value={sub.submissionId}>
-                    {sub.schoolName} ({sub.schoolCode}) — [{sub.statusArabic}]
-                  </option>
-                ))}
-              </select>
-            </div>
-          ) : (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div
-                style={{
-                  width: '44px',
-                  height: '44px',
-                  borderRadius: '10px',
-                  backgroundColor: '#EFF6FF',
-                  color: '#2563EB',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Building2 size={24} />
-              </div>
-              <div>
-                <h1 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#0F172A' }}>
-                  {school.schoolName}
-                </h1>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '3px', fontSize: '12px', color: '#64748B' }}>
-                  <span>رمز المدرسة: <strong>{school.schoolCode}</strong></span>
-                  <span>المرحلة: <strong>{school.educationalStage}</strong></span>
-                  <span>المحافظة: <strong>{school.governorate}</strong></span>
-                  <span>المديرية: <strong>{school.directorate}</strong></span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* تفاصيل المدرسة إن كانت القائمة المنسدلة ظاهرة */}
-          {availableSubmissions.length > 1 && (
-            <div style={{ borderRight: '1px solid #E2E8F0', paddingRight: '16px' }}>
-              <div style={{ fontSize: '14px', fontWeight: 800, color: '#1E293B' }}>
-                {school.schoolName}
-              </div>
-              <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>
-                {school.educationalStage} · {school.directorate} ({school.governorate}) · المدير: {school.principalName}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* الشارات والحالة */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          {/* شارة إعادة المراجعة إن كانت المحاولة > 1 */}
-          {isReReview && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '5px 12px',
-                borderRadius: '8px',
-                fontSize: '12px',
-                fontWeight: 800,
-                backgroundColor: '#EFF6FF',
-                color: '#1D4ED8',
-                border: '1.5px solid #93C5FD',
-              }}
-            >
-              <RefreshCw size={13} />
-              إعادة مراجعة (المحاولة {attemptNo})
-            </span>
-          )}
-
-          {/* شارة الحالة الرسمية للمخرج */}
-          <span
-            style={{
-              padding: '6px 14px',
-              borderRadius: '8px',
-              fontSize: '13px',
-              fontWeight: 800,
-              backgroundColor: statusConfig.bg,
-              color: statusConfig.text,
-              border: `1px solid ${statusConfig.border}`,
-            }}
-          >
-            {statusConfig.label}
-          </span>
-        </div>
-      </div>
-
-      {/* 3. شريط التبويبات الأربعة الرئيسية (عرض 100%) */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
-          backgroundColor: '#F1F5F9',
-          padding: '4px',
-          borderRadius: '12px',
-          gap: '4px',
-        }}
-      >
-        {/* التبويب 1 */}
-        <button
-          type="button"
-          onClick={() => setActiveTab('standards')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            padding: '12px 16px',
-            borderRadius: '9px',
-            fontSize: '13px',
-            fontWeight: 700,
-            color: activeTab === 'standards' ? '#1D4ED8' : '#475569',
-            backgroundColor: activeTab === 'standards' ? '#FFFFFF' : 'transparent',
-            boxShadow: activeTab === 'standards' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
-            border: 'none',
-            cursor: 'pointer',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <Layers size={16} color={activeTab === 'standards' ? '#2563EB' : '#64748B'} />
-          <span>شجرة المعايير والتقييم الذاتي</span>
-          <span
-            style={{
-              fontSize: '11px',
-              padding: '2px 6px',
-              borderRadius: '10px',
-              backgroundColor: activeTab === 'standards' ? '#DBEAFE' : '#E2E8F0',
-              color: activeTab === 'standards' ? '#1E40AF' : '#64748B',
-              fontWeight: 700,
-            }}
-          >
-            109
-          </span>
-        </button>
-
-        {/* التبويب 2 */}
-        <button
-          type="button"
-          onClick={() => setActiveTab('vault')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            padding: '12px 16px',
-            borderRadius: '9px',
-            fontSize: '13px',
-            fontWeight: 700,
-            color: activeTab === 'vault' ? '#1D4ED8' : '#475569',
-            backgroundColor: activeTab === 'vault' ? '#FFFFFF' : 'transparent',
-            boxShadow: activeTab === 'vault' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
-            border: 'none',
-            cursor: 'pointer',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <FolderGit2 size={16} color={activeTab === 'vault' ? '#2563EB' : '#64748B'} />
-          <span>مستودع وجرد الشواهد الميدانية</span>
-          {reviewData.vault?.stats?.totalDocuments !== undefined && (
-            <span
-              style={{
-                fontSize: '11px',
-                padding: '2px 6px',
-                borderRadius: '10px',
-                backgroundColor: activeTab === 'vault' ? '#DBEAFE' : '#E2E8F0',
-                color: activeTab === 'vault' ? '#1E40AF' : '#64748B',
-                fontWeight: 700,
-              }}
-            >
-              {reviewData.vault.stats.totalDocuments}
-            </span>
-          )}
-        </button>
-
-        {/* التبويب 3 */}
-        <button
-          type="button"
-          onClick={() => setActiveTab('plan')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            padding: '12px 16px',
-            borderRadius: '9px',
-            fontSize: '13px',
-            fontWeight: 700,
-            color: activeTab === 'plan' ? '#1D4ED8' : '#475569',
-            backgroundColor: activeTab === 'plan' ? '#FFFFFF' : 'transparent',
-            boxShadow: activeTab === 'plan' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
-            border: 'none',
-            cursor: 'pointer',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <TrendingUp size={16} color={activeTab === 'plan' ? '#2563EB' : '#64748B'} />
-          <span>خطة تحسين الأداء المدرسية</span>
-          {(reviewData.planDetails?.stats?.totalActions ?? reviewData.improvementPlan?.actionsCount) !== undefined && (
-            <span
-              style={{
-                fontSize: '11px',
-                padding: '2px 6px',
-                borderRadius: '10px',
-                backgroundColor: activeTab === 'plan' ? '#DBEAFE' : '#E2E8F0',
-                color: activeTab === 'plan' ? '#1E40AF' : '#64748B',
-                fontWeight: 700,
-              }}
-            >
-              {reviewData.planDetails?.stats?.totalActions ?? reviewData.improvementPlan?.actionsCount}
-            </span>
-          )}
-        </button>
-
-        {/* التبويب 4 */}
-        <button
-          type="button"
-          onClick={() => setActiveTab('decision')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            padding: '12px 16px',
-            borderRadius: '9px',
-            fontSize: '13px',
-            fontWeight: 700,
-            color: activeTab === 'decision' ? '#1D4ED8' : '#475569',
-            backgroundColor: activeTab === 'decision' ? '#FFFFFF' : 'transparent',
-            boxShadow: activeTab === 'decision' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
-            border: 'none',
-            cursor: 'pointer',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <ShieldCheck size={16} color={activeTab === 'decision' ? '#2563EB' : '#64748B'} />
-          <span>نتائج الفحص والقرار الإشرافي</span>
-          {deficienciesCount > 0 && (
-            <span
-              style={{
-                fontSize: '11px',
-                padding: '2px 6px',
-                borderRadius: '10px',
-                backgroundColor: '#FEE2E2',
-                color: '#DC2626',
-                fontWeight: 800,
-              }}
-            >
-              {deficienciesCount} نقص
-            </span>
-          )}
-        </button>
-      </div>
+        items={[
+          {
+            id: 'standards',
+            label: 'شجرة المعايير',
+            icon: <Layers size={15} />,
+            badge: 109,
+          },
+          {
+            id: 'vault',
+            label: 'الشواهد والوثائق',
+            icon: <FolderGit2 size={15} />,
+            badge: reviewData.vault?.stats?.totalDocuments,
+          },
+          {
+            id: 'plan',
+            label: 'خطة التحسين',
+            icon: <TrendingUp size={15} />,
+            badge: reviewData.planDetails?.stats?.totalActions ?? reviewData.improvementPlan?.actionsCount,
+          },
+          {
+            id: 'decision',
+            label: 'الفحص والقرار',
+            icon: <ShieldCheck size={15} />,
+            badge: deficienciesCount > 0 ? `${deficienciesCount} نقص` : undefined,
+            badgeVariant: 'danger',
+          },
+        ]}
+      />
 
       {/* 4. محتوى التبويب المختار */}
       <div>
@@ -667,13 +396,23 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
             data={reviewData}
             evaluationId={reviewData.evaluationId}
             submissionId={reviewData.submissionId}
+            onNavigateToIndicator={handleNavigateToIndicator}
             onDecisionSuccess={() => {
               refetch();
             }}
             onNavigateToCompletionRequest={() => {
+              if (reviewData.status === 'NeedsCompletion') {
+                onNavigate('completion-requests', {
+                  submissionId: reviewData.submissionId,
+                  schoolId: reviewData.school.schoolId,
+                  targetTab: 'tracker',
+                });
+                return;
+              }
               onNavigate('completion-requests', {
                 submissionId: reviewData.submissionId,
                 schoolId: reviewData.school.schoolId,
+                targetTab: 'composer',
                 preloadedItems: reviewData.deficienciesList?.map((d) => ({
                   indicatorId: d.indicatorId,
                   code: d.indicatorCode,
@@ -687,6 +426,7 @@ export const ReviewSubmissionPage: React.FC<ReviewSubmissionPageProps> = ({
           />
         )}
       </div>
+      <ToastNotification toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import React from 'react';
-import type { EvaluatorScreen } from '../../api/evaluationTypes';
+import type { EvaluatorScreen, EvaluationCycleArchiveItem } from '../../api/evaluationTypes';
 import {
   LayoutDashboard,
   ClipboardList,
@@ -17,6 +17,7 @@ import {
   Archive,
   BarChart3,
   ClipboardCheck,
+  Calendar,
 } from 'lucide-react';
 import { SYSTEM_SHORT_NAME } from '../../../../constants/systemConstants';
 import { useAuth } from '../../../auth/AuthContext';
@@ -34,6 +35,10 @@ interface EvaluatorSidebarProps {
   isMobileOpen?: boolean;
   onCloseMobile?: () => void;
   isPrincipal?: boolean;
+  archiveEvaluations?: EvaluationCycleArchiveItem[];
+  selectedArchiveEvalId?: number | null;
+  onSelectArchiveEvaluation?: (evalId: number | null) => void;
+  standardVersionNumber?: string | null;
 }
 
 export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
@@ -47,11 +52,16 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
   isMobileOpen = false,
   onCloseMobile,
   isPrincipal: isPrincipalProp,
+  archiveEvaluations = [],
+  selectedArchiveEvalId = null,
+  onSelectArchiveEvaluation,
+  standardVersionNumber = null,
 }) => {
   const { user, hasPermission } = useAuth();
   const isPrincipal = isPrincipalProp !== undefined
     ? isPrincipalProp
     : (user?.roles?.some((r) => r.roleName === 'school_principal') || (!hasPermission('evaluations.edit') && user?.userType === 'school'));
+  const isArchiveMode = selectedArchiveEvalId !== null;
 
   interface NavItem {
     id: EvaluatorScreen;
@@ -66,7 +76,7 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
     items: NavItem[];
   }
 
-  const navSections: NavSection[] = [
+  const allNavSections: NavSection[] = [
     {
       title: isPrincipal ? 'الملاحظة الإدارية والمعايير' : '1. الرصد والتقييم الذاتي',
       items: [
@@ -77,12 +87,16 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
         },
         {
           id: 'standards-tree',
-          label: isPrincipal ? 'دليل واستعراض المعايير' : 'دليل وتقييم المعايير',
+          label: isArchiveMode
+            ? 'أرشيف المعايير والنتائج'
+            : isPrincipal
+            ? 'دليل واستعراض المعايير'
+            : 'دليل وتقييم المعايير',
           icon: <ClipboardList size={19} />,
         },
         {
           id: 'evidences',
-          label: 'مستودع الشواهد',
+          label: isArchiveMode ? 'أرشيف الشواهد' : 'مستودع الشواهد',
           icon: <FolderLock size={19} />,
         },
       ],
@@ -112,10 +126,14 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
         },
         {
           id: 'final-review',
-          label: isPrincipal ? 'المراجعة والإقرار الداخلي' : 'المراجعة والختم',
+          label: isArchiveMode
+            ? 'ملخص الختم والنتائج'
+            : isPrincipal
+            ? 'المراجعة الداخلية (اختياري)'
+            : 'المراجعة والختم',
           icon: <FileCheck2 size={19} />,
-          badge: isLocked ? 'مختوم' : isPrincipal ? 'مطلوب إقرارك' : undefined,
-          badgeColor: isLocked ? '#10B981' : '#D97706',
+          badge: !isArchiveMode ? (isLocked ? 'مختوم' : isPrincipal ? 'اختياري' : undefined) : undefined,
+          badgeColor: isLocked ? 'var(--brand-primary)' : '#D97706',
         },
         {
           id: 'completion-request',
@@ -147,6 +165,22 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
       ],
     },
   ];
+
+  const archiveHiddenIds: EvaluatorScreen[] = [
+    'ai-assistant',
+    'improvement-plan',
+    'audit-hub',
+    'completion-request',
+  ];
+
+  const navSections = isArchiveMode
+    ? allNavSections
+        .map((sec) => ({
+          ...sec,
+          items: sec.items.filter((it) => !archiveHiddenIds.includes(it.id)),
+        }))
+        .filter((sec) => sec.items.length > 0)
+    : allNavSections;
 
   const sidebarWidth = isMobile ? '280px' : isCollapsed ? '76px' : '260px';
 
@@ -194,8 +228,8 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
-            backdropFilter: 'blur(4px)',
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
+            backdropFilter: 'blur(6px)',
             zIndex: 9998,
             transition: 'opacity 0.3s ease',
           }}
@@ -222,11 +256,11 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                 width: '38px',
                 height: '38px',
                 borderRadius: '10px',
-                background: 'linear-gradient(135deg, #059669 0%, #10B981 100%)',
+                background: 'var(--brand-gradient)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 4px 14px rgba(16, 185, 129, 0.35)',
+                boxShadow: 'var(--brand-glow)',
                 flexShrink: 0,
               }}
             >
@@ -238,7 +272,7 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                 <div style={{ fontSize: '15px', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.3px', whiteSpace: 'nowrap' }}>
                   {SYSTEM_SHORT_NAME}
                 </div>
-                <div style={{ fontSize: '11px', color: isPrincipal ? '#F59E0B' : '#10B981', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                <div style={{ fontSize: '11px', color: 'var(--brand-on-dark)', fontWeight: 700, whiteSpace: 'nowrap' }}>
                   {isPrincipal ? 'بوابة مدير المدرسة' : 'بوابة التقييم والتحسين'}
                 </div>
               </div>
@@ -258,7 +292,7 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderRadius: '6px',
+                borderRadius: '8px',
               }}
             >
               <X size={20} />
@@ -279,13 +313,106 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderRadius: '6px',
+                borderRadius: '8px',
               }}
             >
               <ChevronRight size={16} />
             </button>
           )}
         </div>
+
+        {/* Cycle Switcher directly below Portal Header */}
+        {(!isCollapsed || isMobile) ? (
+          <div
+            style={{
+              margin: '12px 12px 2px',
+              padding: '10px 12px',
+              borderRadius: '10px',
+              backgroundColor: isArchiveMode ? 'var(--brand-on-dark-bg)' : '#0F172A',
+              border: isArchiveMode ? '1px solid var(--brand-on-dark-border)' : '1px solid #1E293B',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: 700, color: '#94A3B8' }}>
+                <Calendar size={13} color={isArchiveMode ? 'var(--brand-on-dark)' : '#94A3B8'} />
+                <span>الدورة التقييمية</span>
+              </span>
+              <span
+                style={{
+                  fontSize: '10px',
+                  fontWeight: 800,
+                  padding: '1px 7px',
+                  borderRadius: '999px',
+                  backgroundColor: isArchiveMode ? 'rgba(245, 158, 11, 0.2)' : 'rgba(16, 185, 129, 0.16)',
+                  color: isArchiveMode ? '#FBBF24' : '#34D399',
+                }}
+              >
+                {isArchiveMode ? 'أرشيف' : 'نشطة'}
+              </span>
+            </div>
+
+            {archiveEvaluations.length > 0 && onSelectArchiveEvaluation ? (
+              <select
+                aria-label="اختيار الدورة التقييمية"
+                value={selectedArchiveEvalId ? String(selectedArchiveEvalId) : ''}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  onSelectArchiveEvaluation(val ? Number(val) : null);
+                }}
+                style={{
+                  width: '100%',
+                  backgroundColor: '#0B0F19',
+                  color: '#F8FAFC',
+                  border: '1px solid #334155',
+                  borderRadius: '8px',
+                  padding: '6px 8px',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  outline: 'none',
+                }}
+              >
+                <option value="">
+                  الدورة الحالية ({archiveEvaluations[0]?.academicYear || 'النشطة'})
+                </option>
+                {archiveEvaluations.slice(1).map((ev) => (
+                  <option key={ev.evaluationId} value={String(ev.evaluationId)}>
+                    أرشيف {ev.academicYear} ({ev.evaluationStatus})
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <div style={{ fontSize: '12px', fontWeight: 700, color: '#E2E8F0' }}>
+                الدورة التقييمية الحالية
+              </div>
+            )}
+          </div>
+        ) : (
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: '10px' }}>
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              title={isArchiveMode ? 'استعراض أرشيف دورة سابقة — اضغط للتوسيع' : 'الدورة التقييمية الحالية — اضغط للتوسيع'}
+              style={{
+                width: '40px',
+                height: '36px',
+                borderRadius: '8px',
+                border: isArchiveMode ? '1px solid var(--brand-on-dark-border)' : '1px solid #1E293B',
+                backgroundColor: isArchiveMode ? 'var(--brand-on-dark-bg)' : '#0F172A',
+                color: isArchiveMode ? 'var(--brand-on-dark)' : '#94A3B8',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <Calendar size={16} />
+            </button>
+          </div>
+        )}
 
         {/* Lock indicator if applicable */}
         {isLocked && (
@@ -368,9 +495,9 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                       width: '100%',
                       padding: isCollapsed && !isMobile ? '10px 0' : '9px 12px',
                       borderRadius: '10px',
-                      backgroundColor: isActive ? 'rgba(5, 150, 105, 0.18)' : 'transparent',
-                      color: isActive ? '#34D399' : '#94A3B8',
-                      border: isActive ? '1px solid rgba(16, 185, 129, 0.35)' : '1px solid transparent',
+                      backgroundColor: isActive ? 'var(--brand-on-dark-bg)' : 'transparent',
+                      color: isActive ? 'var(--brand-on-dark)' : '#94A3B8',
+                      border: isActive ? '1px solid var(--brand-on-dark-border)' : '1px solid transparent',
                       cursor: 'pointer',
                       transition: 'all 0.18s ease',
                       textAlign: 'right',
@@ -390,7 +517,7 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                      <span style={{ color: isActive ? '#10B981' : '#64748B', flexShrink: 0 }}>{item.icon}</span>
+                      <span style={{ color: isActive ? 'var(--brand-primary)' : '#64748B', flexShrink: 0 }}>{item.icon}</span>
                       {(!isCollapsed || isMobile) && (
                         <span
                           style={{
@@ -415,14 +542,14 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                               fontWeight: 700,
                               padding: '1px 6px',
                               borderRadius: '12px',
-                              backgroundColor: item.badgeColor || '#059669',
+                              backgroundColor: item.badgeColor || 'var(--brand-primary)',
                               color: '#FFFFFF',
                             }}
                           >
                             {item.badge}
                           </span>
                         )}
-                        {isActive && <ChevronLeft size={15} color="#10B981" />}
+                        {isActive && <ChevronLeft size={15} color="var(--brand-primary)" />}
                       </div>
                     )}
                   </button>
@@ -481,8 +608,8 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                   width: '9px',
                   height: '9px',
                   borderRadius: '50%',
-                  backgroundColor: '#10B981',
-                  boxShadow: '0 0 8px rgba(16, 185, 129, 0.7)',
+                  backgroundColor: 'var(--brand-primary)',
+                  boxShadow: '0 0 8px var(--brand-soft)',
                 }}
               />
               <span style={{ fontSize: '0.62rem', color: '#64748B', fontWeight: 700 }}>v1.0</span>
@@ -493,6 +620,7 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                 style={{
                   display: 'flex',
                   alignItems: 'center',
+                  justifyContent: 'space-between',
                   gap: '6px',
                   padding: '4px 6px',
                   marginBottom: '8px',
@@ -505,10 +633,25 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                 }}
                 title={user?.school?.schoolName || 'المدرسة'}
               >
-                <span>🏫</span>
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {user?.school?.schoolName || 'المدرسة المسجلة'}
+                  🏫 {user?.school?.schoolName || 'المدرسة المسجلة'}
                 </span>
+                {standardVersionNumber && (
+                  <span
+                    style={{
+                      fontSize: '10px',
+                      padding: '1px 6px',
+                      borderRadius: '999px',
+                      backgroundColor: '#1E293B',
+                      color: '#CBD5E1',
+                      fontWeight: 700,
+                      flexShrink: 0,
+                    }}
+                    title={`وثيقة المعايير المعتمدة: v${standardVersionNumber}`}
+                  >
+                    v{standardVersionNumber}
+                  </span>
+                )}
               </div>
 
               {/* Glowing System Status Indicator */}
@@ -518,7 +661,7 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                   alignItems: 'center',
                   gap: '8px',
                   padding: '6px 10px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   backgroundColor: 'rgba(30, 41, 59, 0.5)',
                   fontSize: '11px',
                   fontWeight: 600,
@@ -530,8 +673,8 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                     width: '7px',
                     height: '7px',
                     borderRadius: '50%',
-                    backgroundColor: '#10B981',
-                    boxShadow: '0 0 8px #10B981',
+                    backgroundColor: 'var(--brand-primary)',
+                    boxShadow: '0 0 8px var(--brand-primary)',
                     display: 'inline-block',
                   }}
                 />

@@ -13,7 +13,6 @@ export const apiClient = axios.create({
 apiClient.interceptors.request.use(
   (config) => {
     const token =
-      localStorage.getItem('auth_token') ||
       sessionStorage.getItem('school_eval_auth_token') ||
       localStorage.getItem('school_eval_auth_token');
 
@@ -37,9 +36,22 @@ apiClient.interceptors.response.use(
     // Unwraps the Axios HTTP wrapper to return the backend { data, message, errors, meta } envelope
     return response.data;
   },
-  (error) => {
+  async (error) => {
     const status = error.response?.status;
-    const responseData = error.response?.data as ApiResponse<unknown> | undefined;
+    let responseData = error.response?.data as ApiResponse<unknown> | Blob | undefined;
+
+    if (typeof Blob !== 'undefined' && responseData instanceof Blob) {
+      try {
+        const text = await responseData.text();
+        responseData = text ? (JSON.parse(text) as ApiResponse<unknown>) : undefined;
+      } catch {
+        responseData = undefined;
+      }
+    }
+
+    const parsedData = (responseData && !(responseData instanceof Blob))
+      ? responseData
+      : undefined;
 
     // 401 Unauthorized (§4): مسح الرموز والتحويل لشاشة الدخول
     if (status === 401) {
@@ -48,21 +60,21 @@ apiClient.interceptors.response.use(
       sessionStorage.removeItem('school_eval_auth_token');
       window.dispatchEvent(
         new CustomEvent('auth:unauthorized', {
-          detail: { message: responseData?.message || 'انتهت الجلسة. يرجى تسجيل الدخول مجددًا.' },
+          detail: { message: parsedData?.message || 'انتهت الجلسة. يرجى تسجيل الدخول مجددًا.' },
         })
       );
       if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
         window.location.href = '/login';
       }
       return Promise.reject(
-        new ApiError(responseData?.message || 'يجب تسجيل الدخول للمتابعة.', 401, null, responseData)
+        new ApiError(parsedData?.message || 'يجب تسجيل الدخول للمتابعة.', 401, null, parsedData)
       );
     }
 
     // 403 Forbidden (§4 & NFR-SEC-03): نص قياسي «غير مصرح»
     if (status === 403) {
       return Promise.reject(
-        new ApiError('غير مصرح', 403, null, responseData)
+        new ApiError(parsedData?.message || 'غير مصرح', 403, null, parsedData)
       );
     }
 
@@ -70,10 +82,10 @@ apiClient.interceptors.response.use(
     if (status === 422) {
       return Promise.reject(
         new ApiError(
-          responseData?.message || 'البيانات المُدخلة غير صحيحة.',
+          parsedData?.message || 'البيانات المُدخلة غير صحيحة.',
           422,
-          responseData?.errors || null,
-          responseData
+          parsedData?.errors || null,
+          parsedData
         )
       );
     }
@@ -82,15 +94,15 @@ apiClient.interceptors.response.use(
     if (status === 503) {
       window.dispatchEvent(
         new CustomEvent('app:maintenance', {
-          detail: { message: responseData?.message || 'النظام في وضع الصيانة المجدولة حاليًا، يرجى المحاولة لاحقًا.' },
+          detail: { message: parsedData?.message || 'النظام في وضع الصيانة المجدولة حاليًا، يرجى المحاولة لاحقًا.' },
         })
       );
       return Promise.reject(
         new ApiError(
-          responseData?.message || 'النظام في وضع الصيانة المجدولة حاليًا، يرجى المحاولة لاحقًا.',
+          parsedData?.message || 'النظام في وضع الصيانة المجدولة حاليًا، يرجى المحاولة لاحقًا.',
           503,
           null,
-          responseData
+          parsedData
         )
       );
     }
@@ -99,22 +111,22 @@ apiClient.interceptors.response.use(
     if (status === 500) {
       return Promise.reject(
         new ApiError(
-          responseData?.message || 'حدث خطأ غير متوقع. حاول مرة أخرى لاحقًا.',
+          parsedData?.message || 'حدث خطأ غير متوقع. حاول مرة أخرى لاحقًا.',
           500,
           null,
-          responseData
+          parsedData
         )
       );
     }
 
     // أخطاء الشبكة أو انقطاع الاتصال
     const message =
-      responseData?.message ||
+      parsedData?.message ||
       error.message ||
       'حدث خطأ غير متوقع. حاول مرة أخرى لاحقًا.';
 
     return Promise.reject(
-      new ApiError(message, status || 0, responseData?.errors || null, responseData)
+      new ApiError(message, status || 0, parsedData?.errors || null, parsedData)
     );
   }
 );

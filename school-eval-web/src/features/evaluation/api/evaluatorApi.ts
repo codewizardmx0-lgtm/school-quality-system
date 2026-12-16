@@ -16,6 +16,8 @@ import type {
   AiAnalysisData,
   AiRecommendationsResponse,
   AiRecommendationStatus,
+  AiRecommendationUpdatePayload,
+  AiEvidenceReadiness,
   ImprovementPlanData,
   ImprovementPlanListItem,
   ImprovementPlanAction,
@@ -25,6 +27,7 @@ import type {
   UpdateImprovementActionPayload,
   PreflightCheckData,
   FinalSubmissionResponse,
+  CompletionHistoryRequest,
   CompletionRequestData,
   ResubmitCompletionResponse,
   EvidenceInventoryData,
@@ -39,6 +42,9 @@ import type {
   DiscrepancyAuditResponse,
   HistoricalTrendData,
   AuditHubData,
+  AiMvpScopeResponse,
+  AiEvidenceInspectionResult,
+  DocumentPreviewContentResponse,
 } from './evaluationTypes';
 
 export const evaluatorApi = {
@@ -275,9 +281,10 @@ export const evaluatorApi = {
    * 7. POST /api/v1/ai/analyses
    * Trigger automated gap analysis on scores
    */
-  async triggerAiAnalysis(evaluationId?: number): Promise<AiAnalysisData> {
+  async triggerAiAnalysis(evaluationId?: number, force = false): Promise<AiAnalysisData> {
     const response = await post<AiAnalysisData>('/ai/analyses', {
       evaluation_id: evaluationId,
+      ...(force ? { force: true } : {}),
     });
     return response.data!;
   },
@@ -293,17 +300,39 @@ export const evaluatorApi = {
 
   /**
    * 9. PATCH /api/v1/ai/recommendations/{id}
-   * Update recommendation status (Accepted, Modified, Ignored)
+   * Update recommendation status and optional full fields (FR-AI-03 / BR-AI-02)
    */
   async updateAiRecommendationStatus(
     recommendationId: number,
     status: AiRecommendationStatus,
-    humanModifications?: string
-  ): Promise<void> {
-    await patch(`/ai/recommendations/${recommendationId}`, {
-      status,
-      human_modifications: humanModifications,
-    });
+    modificationsOrPayload?: string | AiRecommendationUpdatePayload
+  ): Promise<{
+    id: number;
+    title?: string;
+    description?: string;
+    priority?: 'High' | 'Medium' | 'Low';
+    status: AiRecommendationStatus;
+    humanModifications?: string | null;
+  } | undefined> {
+    const payload =
+      typeof modificationsOrPayload === 'string' || modificationsOrPayload === undefined
+        ? {
+            status,
+            ...(modificationsOrPayload !== undefined ? { humanModifications: modificationsOrPayload } : {}),
+          }
+        : {
+            status,
+            ...modificationsOrPayload,
+          };
+    const response = await patch<{
+      id: number;
+      title?: string;
+      description?: string;
+      priority?: 'High' | 'Medium' | 'Low';
+      status: AiRecommendationStatus;
+      humanModifications?: string | null;
+    }>(`/ai/recommendations/${recommendationId}`, payload);
+    return response.data ?? undefined;
   },
 
   /**
@@ -419,6 +448,15 @@ export const evaluatorApi = {
   },
 
   /**
+   * 15.ب. GET /api/v1/completion-requests/history
+   * استرجاع سجل طلبات الاستكمال السابقة للمدرسة عبر الدورات
+   */
+  async getCompletionRequestHistory(): Promise<CompletionHistoryRequest[]> {
+    const response = await get<{ requests: CompletionHistoryRequest[] }>('/completion-requests/history');
+    return response?.data?.requests || [];
+  },
+
+  /**
    * 16. POST /api/v1/completion-request-items/{id}/resolve
    * Mark a single completion item as resolved
    */
@@ -428,7 +466,9 @@ export const evaluatorApi = {
     evidenceVersionId?: number
   ): Promise<void> {
     await post(`/completion-request-items/${itemId}/resolve`, {
+      resolutionNotes,
       resolution_notes: resolutionNotes,
+      evidenceVersionId,
       evidence_version_id: evidenceVersionId,
     });
   },
@@ -447,8 +487,9 @@ export const evaluatorApi = {
   /**
    * 18. Export Official Report PDF via dedicated evaluator route
    */
-  async exportReportPdf(): Promise<void> {
+  async exportReportPdf(context?: { evaluationId?: number; cycleId?: number }): Promise<void> {
     const response = await apiClient.get('/evaluator/export-report-pdf', {
+      params: context,
       responseType: 'blob',
     });
 
@@ -459,7 +500,7 @@ export const evaluatorApi = {
     const now = new Date();
     const dateStr = now.toISOString().split('T')[0];
     const timeStr = `${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}`;
-    link.download = `تقرير_التقييم_الذاتي_المعتمد_${dateStr}_${timeStr}.pdf`;
+    link.download = `تقرير_التقييم_الذاتي_الموثق_${dateStr}_${timeStr}.pdf`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -469,8 +510,9 @@ export const evaluatorApi = {
   /**
    * 18.b Export Detailed Dossier Report PDF (Batch 5 - FE-GAP-08 / BE-GAP-07 / U-44)
    */
-  async exportDetailedReportPdf(): Promise<void> {
+  async exportDetailedReportPdf(context?: { evaluationId?: number; cycleId?: number }): Promise<void> {
     const response = await apiClient.get('/evaluator/export-detailed-pdf', {
+      params: context,
       responseType: 'blob',
     });
 
@@ -491,8 +533,9 @@ export const evaluatorApi = {
   /**
    * 18.c Export Detailed Matrix Excel Workbook (Batch 5 - FE-GAP-08 / BE-GAP-07 / U-44)
    */
-  async exportDetailedReportExcel(): Promise<void> {
+  async exportDetailedReportExcel(context?: { evaluationId?: number; cycleId?: number }): Promise<void> {
     const response = await apiClient.get('/evaluator/export-detailed-excel', {
+      params: context,
       responseType: 'blob',
     });
 
@@ -515,8 +558,9 @@ export const evaluatorApi = {
   /**
    * 18.d Export Unified Improvement Workbook (Suggestions, Plans, Actions) Excel
    */
-  async exportImprovementWorkbook(): Promise<void> {
+  async exportImprovementWorkbook(context?: { evaluationId?: number; cycleId?: number }): Promise<void> {
     const response = await apiClient.get('/evaluator/export-improvement-workbook', {
+      params: context,
       responseType: 'blob',
     });
 
@@ -538,9 +582,12 @@ export const evaluatorApi = {
   /**
    * 18.e Export Evidences Archive ZIP package (mode: 'latest' or 'all')
    */
-  async exportEvidenceZip(mode: 'latest' | 'all' = 'latest'): Promise<void> {
+  async exportEvidenceZip(
+    mode: 'latest' | 'all' = 'latest',
+    context?: { evaluationId?: number; cycleId?: number }
+  ): Promise<void> {
     const response = await apiClient.get('/evaluator/export-evidences-zip', {
-      params: { mode },
+      params: { mode, ...context },
       responseType: 'blob',
     });
 
@@ -552,7 +599,7 @@ export const evaluatorApi = {
     link.href = url;
     const now = new Date();
     const dateStr = now.toISOString().split('T')[0];
-    const modeName = mode === 'all' ? 'كافة_الإصدارات_التاريخية' : 'الإصدار_الأخير_المعتمد';
+    const modeName = mode === 'all' ? 'كافة_الإصدارات_التاريخية' : 'الإصدار_الأخير_الموثق';
     link.download = `حزمة_وثائق_الشواهد_${modeName}_${dateStr}.zip`;
     document.body.appendChild(link);
     link.click();
@@ -563,8 +610,9 @@ export const evaluatorApi = {
   /**
    * 18.e2 Export Evidence Inventory & Compliance Registry Excel (XLSX)
    */
-  async exportEvidenceInventoryExcel(): Promise<void> {
+  async exportEvidenceInventoryExcel(context?: { evaluationId?: number; cycleId?: number }): Promise<void> {
     const response = await apiClient.get('/evaluator/export-evidence-inventory-excel', {
+      params: context,
       responseType: 'blob',
     });
 
@@ -576,7 +624,7 @@ export const evaluatorApi = {
     link.href = url;
     const now = new Date();
     const dateStr = now.toISOString().split('T')[0];
-    link.download = `سجل_جرد_ومطابقة_الشواهد_المعتمدة_${dateStr}.xlsx`;
+    link.download = `سجل_جرد_ومطابقة_الشواهد_الموثقة_${dateStr}.xlsx`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -586,8 +634,9 @@ export const evaluatorApi = {
   /**
    * 18.f Export Digital Seal Certificate PDF with QR
    */
-  async exportSealCertificatePdf(): Promise<void> {
+  async exportSealCertificatePdf(context?: { evaluationId?: number; cycleId?: number }): Promise<void> {
     const response = await apiClient.get('/evaluator/export-seal-certificate-pdf', {
+      params: context,
       responseType: 'blob',
     });
 
@@ -597,7 +646,7 @@ export const evaluatorApi = {
     link.href = url;
     const now = new Date();
     const dateStr = now.toISOString().split('T')[0];
-    link.download = `شهادة_الختم_الرقمي_المعتمد_${dateStr}.pdf`;
+    link.download = `شهادة_الختم_الرقمي_الموثق_${dateStr}.pdf`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -893,11 +942,14 @@ export const evaluatorApi = {
    */
   async attachActionEvidence(actionId: number, payload: number | {
     evidenceId?: number;
+    evidenceLinkId?: number;
+    documentVersionId?: number;
     file?: File;
     title?: string;
   }): Promise<void> {
     if (typeof payload === 'number') {
       await post(`/improvement-actions/${actionId}/evidences`, {
+        evidenceLinkId: payload,
         evidenceId: payload,
       });
       return;
@@ -912,7 +964,9 @@ export const evaluatorApi = {
       });
     } else {
       await post(`/improvement-actions/${actionId}/evidences`, {
-        evidenceId: payload.evidenceId,
+        evidenceLinkId: payload.evidenceLinkId ?? payload.evidenceId,
+        evidenceId: payload.evidenceId ?? payload.evidenceLinkId,
+        documentVersionId: payload.documentVersionId,
       });
     }
   },
@@ -973,6 +1027,32 @@ export const evaluatorApi = {
     link.click();
     document.body.removeChild(link);
     window.URL.revokeObjectURL(url);
+  },
+
+  /**
+   * 30.b GET /api/v1/document-versions/{versionId}/preview-content
+   * Extract structured .docx/text preview content for in-app quick modal
+   */
+  async previewDocumentContent(versionId: number): Promise<DocumentPreviewContentResponse> {
+    const response = await get<DocumentPreviewContentResponse>(`/document-versions/${versionId}/preview-content`);
+    return response.data!;
+  },
+
+  /**
+   * 30.c Fetch raw document Blob (for PDF/image inline preview)
+   */
+  async fetchDocumentBlob(versionId: number, defaultMimeType?: string): Promise<Blob> {
+    const response = await apiClient.get(`/document-versions/${versionId}/download`, {
+      responseType: 'blob',
+    });
+    const raw =
+      response && typeof response === 'object' && 'data' in response && (response as { data: unknown }).data instanceof Blob
+        ? (response as { data: Blob }).data
+        : response;
+    if (raw instanceof Blob) {
+      return defaultMimeType ? new Blob([raw], { type: raw.type || defaultMimeType }) : raw;
+    }
+    return new Blob([raw as unknown as BlobPart], defaultMimeType ? { type: defaultMimeType } : undefined);
   },
 
   /**
@@ -1063,5 +1143,69 @@ export const evaluatorApi = {
   async addAuditIndicatorReviewNote(indicatorId: number, text: string): Promise<JsonRecord> {
     const response = await post<JsonRecord>(`/evaluator/audit-hub/indicators/${indicatorId}/review-note`, { text });
     return response.data!;
+  },
+
+  /**
+   * 37. GET /api/v1/ai/mvp-scope
+   * Fetch Slice 12 Phase 1 MVP scope & active AI provider summary
+   */
+  async getAiMvpScope(): Promise<AiMvpScopeResponse> {
+    const response = await get<AiMvpScopeResponse>('/ai/mvp-scope');
+    return response.data!;
+  },
+
+  /**
+   * 38. POST /api/v1/ai/evidences/{versionId}/inspect
+   * Run Stage 1 AI compliance inspection for an evidence version
+   */
+  async inspectEvidenceAi(
+    versionId: number,
+    payload?: { indicatorId?: number; templateId?: string; force?: boolean }
+  ): Promise<AiEvidenceInspectionResult> {
+    const response = await post<AiEvidenceInspectionResult>(`/ai/evidences/${versionId}/inspect`, payload || {});
+    return response.data!;
+  },
+
+  /**
+   * 39. GET /api/v1/ai/evidences/{versionId}/inspection
+   * Fetch latest Stage 1 AI inspection result for an evidence version
+   */
+  async getEvidenceAiInspection(versionId: number): Promise<AiEvidenceInspectionResult | null> {
+    const response = await get<AiEvidenceInspectionResult | null>(`/ai/evidences/${versionId}/inspection`);
+    return response.data ?? null;
+  },
+
+  /**
+   * 39b. GET /api/v1/ai/evidences/{versionId}/readiness
+   * Pre-check whether an evidence version will trigger Gemini, Empty Guard, or Out-of-Scope
+   */
+  async checkEvidenceAiReadiness(versionId: number, templateId?: string): Promise<AiEvidenceReadiness> {
+    const response = await get<AiEvidenceReadiness>(`/ai/evidences/${versionId}/readiness`, {
+      params: templateId ? { templateId } : undefined,
+    });
+    return response.data!;
+  },
+
+  /**
+   * 40. GET /api/v1/evidences/templates/{templateCode}/download
+   * Download official evidence template (.docx for the 5 core templates, or .zip/.md otherwise) via authenticated Blob
+   */
+  async downloadEvidenceTemplate(templateCode: string, fileName?: string): Promise<void> {
+    const cleanCode = templateCode.trim().toUpperCase();
+    const response = await apiClient.get(`/evidences/templates/${encodeURIComponent(cleanCode)}/download`, {
+      responseType: 'blob',
+    });
+
+    const blob = new Blob([response as unknown as BlobPart], {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName || `${cleanCode}_template.docx`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
   },
 };

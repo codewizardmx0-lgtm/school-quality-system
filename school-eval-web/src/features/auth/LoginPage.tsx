@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from './AuthContext';
 import { ForgotPasswordModal } from './ForgotPasswordModal';
+import { ColorModeToggle } from '../../components/ui/ColorModeToggle';
 import { theme } from '../../styles/theme';
 import { SYSTEM_FULL_NAME, SYSTEM_TAGLINE, SYSTEM_DESCRIPTION } from '../../constants/systemConstants';
 import {
@@ -110,11 +111,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
           justifyContent: 'center',
           alignItems: 'center',
           padding: isMobile ? '32px 16px' : '40px 24px',
-          backgroundColor: theme.colors.neutral.white,
+          backgroundColor: 'var(--surface-card)',
           boxShadow: '0 0 30px rgba(0, 0, 0, 0.03)',
           zIndex: 10,
+          position: 'relative',
         }}
       >
+        <div style={{ position: 'absolute', top: '18px', left: '18px', zIndex: 20 }}>
+          <ColorModeToggle compact />
+        </div>
         <div style={{ width: '100%', maxWidth: '440px' }}>
           {/* الشعار المعتمد وعنوان المنصة البارز */}
           <div style={{ marginBottom: '28px', textAlign: 'right' }}>
@@ -124,17 +129,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
                   width: '54px',
                   height: '54px',
                   borderRadius: '14px',
-                  background: 'linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)',
-                  border: '1.5px solid #10B981',
+                  background: 'var(--brand-soft)',
+                  border: '1.5px solid var(--brand-border)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: '0 4px 12px rgba(16, 185, 129, 0.15)',
+                  boxShadow: 'var(--shadow-card)',
                   flexShrink: 0,
                 }}
               >
                 {/* موضع اللوجو الرسمي لمنصة ارتقاء */}
-                <Building2 size={32} color="#059669" />
+                <Building2 size={32} color="var(--brand-primary)" />
               </div>
               <div>
                 <h1
@@ -152,12 +157,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
                 <div
                   style={{
                     fontSize: '12.5px',
-                    color: '#059669',
+                    color: 'var(--brand-text)',
                     fontWeight: 700,
                     marginTop: '2px',
                   }}
                 >
-                  نظام التقييم الذاتي والتحسين والاعتماد المدرسي
+                  نظام التقييم الذاتي والتحسين وضبط الجودة المدرسية
                 </div>
               </div>
             </div>
@@ -203,7 +208,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
                 margin: 0,
               }}
             >
-              يرجى إدخال بيانات الاعتماد المعتمدة للمتابعة
+              يرجى إدخال بيانات الدخول المعتمدة للمتابعة
             </p>
           </div>
 
@@ -251,7 +256,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="أدخل اسم المستخدم (مثال: quality_belqees)"
+                  placeholder="أدخل اسم المستخدم (مثال: evaluator_school_1 أو supervisor_ministry)"
                   disabled={isSubmitting}
                   style={{
                     width: '100%',
@@ -435,7 +440,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
                   userSelect: 'none',
                 }}
               >
-                تذكر بيانات الاعتماد على هذا المتصفح
+                تذكر بيانات الدخول على هذا المتصفح
               </label>
             </div>
 
@@ -535,7 +540,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
             width: '340px',
             height: '340px',
             borderRadius: '50%',
-            backgroundColor: '#0284C7',
+            backgroundColor: 'var(--brand-primary)',
             opacity: 0.1,
             filter: 'blur(70px)',
             pointerEvents: 'none',
@@ -562,7 +567,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
                 height: '8px',
                 borderRadius: '50%',
                 backgroundColor: theme.colors.primary[400],
-                boxShadow: '0 0 8px #34D399',
+                boxShadow: '0 0 8px var(--brand-on-dark)',
               }}
             />
             <span
@@ -587,7 +592,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
           >
             نحو بيئة تعليمية يمنية <br />
             <span style={{ color: theme.colors.primary[400] }}>
-              تحقق أعلى معايير الجودة والاعتماد
+              تحقق أعلى معايير الجودة والتميز المدرسي
             </span>
           </h2>
           <p
@@ -646,7 +651,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
                   color: theme.colors.neutral.white,
                 }}
               >
-                ركائز دورة التقييم والاعتماد
+                ركائز دورة التقييم والتحسين المستمر
               </div>
               <div
                 style={{

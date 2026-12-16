@@ -17,6 +17,9 @@ import {
 } from 'lucide-react';
 import { useAuth } from './AuthContext';
 import { usersApi } from '../admin/api/usersApi';
+import { ThemeSwitcher } from '../../components/ui/ThemeSwitcher';
+import { UnifiedTabs } from '../../components/ui/UnifiedTabs';
+import { useColorMode } from '../../contexts/ThemeContext';
 
 interface ProfileModalProps {
   isOpen: boolean;
@@ -47,10 +50,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Preferences State (Persisted in localStorage)
-  const [themeMode, setThemeMode] = useState<'light' | 'dark'>(() => {
-    return (localStorage.getItem('app_theme') as 'light' | 'dark') || 'light';
-  });
+  // Preferences State (Persisted in localStorage & synchronized with ThemeContext)
+  const { colorMode: themeMode, setColorMode: handleToggleTheme } = useColorMode();
   const [fontSize, setFontSize] = useState<'normal' | 'large'>(() => {
     return (localStorage.getItem('app_font_size') as 'normal' | 'large') || 'normal';
   });
@@ -81,13 +82,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const handleTabChange = (tab: TabType) => {
     setActiveTab(tab);
     setErrors({});
-  };
-
-  // Theme Toggle
-  const handleToggleTheme = (mode: 'light' | 'dark') => {
-    setThemeMode(mode);
-    localStorage.setItem('app_theme', mode);
-    document.documentElement.setAttribute('data-theme', mode);
   };
 
   // Font Size Toggle
@@ -208,7 +202,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         position: 'fixed',
         inset: 0,
         backgroundColor: 'rgba(15, 23, 42, 0.55)',
-        backdropFilter: 'blur(4px)',
+        backdropFilter: 'blur(6px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -251,7 +245,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 width: '42px',
                 height: '42px',
                 borderRadius: '10px',
-                backgroundColor: '#059669',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#FFFFFF',
                 display: 'flex',
                 alignItems: 'center',
@@ -292,88 +286,30 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
 
         {/* Tab Switcher */}
-        <div
-          style={{
-            display: 'flex',
-            borderBottom: '1px solid #E2E8F0',
-            backgroundColor: '#FFFFFF',
-            padding: '0 16px',
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => handleTabChange('info')}
-            style={{
-              flex: 1,
-              padding: '12px 14px',
-              fontSize: '13px',
-              fontWeight: 800,
-              color: activeTab === 'info' ? '#059669' : '#64748B',
-              borderBottom: activeTab === 'info' ? '2.5px solid #059669' : '2.5px solid transparent',
-              background: 'transparent',
-              borderTop: 'none',
-              borderLeft: 'none',
-              borderRight: 'none',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-            }}
-          >
-            <UserIcon size={16} />
-            البيانات الشخصية
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('password')}
-            style={{
-              flex: 1,
-              padding: '12px 14px',
-              fontSize: '13px',
-              fontWeight: 800,
-              color: activeTab === 'password' ? '#059669' : '#64748B',
-              borderBottom: activeTab === 'password' ? '2.5px solid #059669' : '2.5px solid transparent',
-              background: 'transparent',
-              borderTop: 'none',
-              borderLeft: 'none',
-              borderRight: 'none',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-            }}
-          >
-            <KeyRound size={16} />
-            كلمة المرور والأمان
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('preferences')}
-            style={{
-              flex: 1,
-              padding: '12px 14px',
-              fontSize: '13px',
-              fontWeight: 800,
-              color: activeTab === 'preferences' ? '#059669' : '#64748B',
-              borderBottom: activeTab === 'preferences' ? '2.5px solid #059669' : '2.5px solid transparent',
-              background: 'transparent',
-              borderTop: 'none',
-              borderLeft: 'none',
-              borderRight: 'none',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-            }}
-          >
-            <Sliders size={16} />
-            تفضيلات الواجهة
-          </button>
+        <div style={{ padding: '12px 16px 0', backgroundColor: '#FFFFFF' }}>
+          <UnifiedTabs
+            fullWidth
+            size="sm"
+            activeId={activeTab}
+            onChange={handleTabChange}
+            items={[
+              {
+                id: 'info',
+                label: 'البيانات الشخصية',
+                icon: <UserIcon size={15} />,
+              },
+              {
+                id: 'password',
+                label: 'كلمة المرور والأمان',
+                icon: <KeyRound size={15} />,
+              },
+              {
+                id: 'preferences',
+                label: 'تفضيلات الواجهة',
+                icon: <Sliders size={15} />,
+              },
+            ]}
+          />
         </div>
 
         {/* Content Body */}
@@ -474,7 +410,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   gap: '12px',
                 }}
               >
-                <Building size={22} color="#059669" />
+                <Building size={22} color="var(--brand-primary)" />
                 <div>
                   <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 700 }}>المؤسسة التابع لها</div>
                   <div style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A' }}>
@@ -500,7 +436,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   gap: '8px',
                 }}
               >
-                <ShieldCheck size={18} color="#059669" />
+                <ShieldCheck size={18} color="var(--brand-primary)" />
                 <span>تغيير كلمة المرور يؤدي إلى إنهاء الجلسات الأخرى للمستخدم لأمان الحساب.</span>
               </div>
 
@@ -635,10 +571,21 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
           {activeTab === 'preferences' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              {/* Theme Mode */}
+              {/* Brand Theme Selector */}
               <div>
                 <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 800, color: '#334155', marginBottom: '8px' }}>
-                  مظهر الواجهة (الثيم)
+                  الهوية اللونية للمنصة (الثيم)
+                </label>
+                <ThemeSwitcher variant="cards" />
+                <div style={{ fontSize: '11px', color: '#64748B', marginTop: '6px' }}>
+                  يُطبّق التغيير فوراً ويُحفظ تلقائياً في حسابك عبر جميع الجلسات.
+                </div>
+              </div>
+
+              {/* Theme Mode (Light / Dark) */}
+              <div>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 800, color: '#334155', marginBottom: '8px' }}>
+                  وضع السطوع (فاتح / داكن)
                 </label>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                   <button
@@ -647,18 +594,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     style={{
                       padding: '12px',
                       borderRadius: '10px',
-                      border: `2px solid ${themeMode === 'light' ? '#059669' : '#E2E8F0'}`,
-                      backgroundColor: themeMode === 'light' ? '#F0FDF4' : '#FFFFFF',
+                      border: `2px solid ${themeMode === 'light' ? 'var(--brand-primary)' : '#E2E8F0'}`,
+                      backgroundColor: themeMode === 'light' ? 'var(--brand-soft)' : '#FFFFFF',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '8px',
                       cursor: 'pointer',
                       fontWeight: 800,
-                      color: themeMode === 'light' ? '#065F46' : '#64748B',
+                      color: themeMode === 'light' ? 'var(--brand-text)' : '#64748B',
                     }}
                   >
-                    <Sun size={18} color={themeMode === 'light' ? '#059669' : '#64748B'} />
+                    <Sun size={18} color={themeMode === 'light' ? 'var(--brand-primary)' : '#64748B'} />
                     الوضع الفاتح
                   </button>
 
@@ -668,18 +615,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     style={{
                       padding: '12px',
                       borderRadius: '10px',
-                      border: `2px solid ${themeMode === 'dark' ? '#059669' : '#E2E8F0'}`,
-                      backgroundColor: themeMode === 'dark' ? '#F0FDF4' : '#FFFFFF',
+                      border: `2px solid ${themeMode === 'dark' ? 'var(--brand-primary)' : '#E2E8F0'}`,
+                      backgroundColor: themeMode === 'dark' ? 'var(--brand-soft)' : '#FFFFFF',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '8px',
                       cursor: 'pointer',
                       fontWeight: 800,
-                      color: themeMode === 'dark' ? '#065F46' : '#64748B',
+                      color: themeMode === 'dark' ? 'var(--brand-text)' : '#64748B',
                     }}
                   >
-                    <Moon size={18} color={themeMode === 'dark' ? '#059669' : '#64748B'} />
+                    <Moon size={18} color={themeMode === 'dark' ? 'var(--brand-primary)' : '#64748B'} />
                     الوضع الداكن
                   </button>
                 </div>
@@ -696,13 +643,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     onClick={() => handleToggleFontSize('normal')}
                     style={{
                       padding: '10px',
-                      borderRadius: '8px',
-                      border: `1.5px solid ${fontSize === 'normal' ? '#059669' : '#CBD5E1'}`,
-                      backgroundColor: fontSize === 'normal' ? '#ECFDF5' : '#FFFFFF',
+                      borderRadius: '10px',
+                      border: `1.5px solid ${fontSize === 'normal' ? 'var(--brand-primary)' : '#CBD5E1'}`,
+                      backgroundColor: fontSize === 'normal' ? 'var(--brand-soft)' : '#FFFFFF',
                       cursor: 'pointer',
                       fontSize: '13px',
                       fontWeight: 700,
-                      color: fontSize === 'normal' ? '#059669' : '#334155',
+                      color: fontSize === 'normal' ? 'var(--brand-text)' : '#334155',
                     }}
                   >
                     قياسي (100%)
@@ -712,13 +659,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     onClick={() => handleToggleFontSize('large')}
                     style={{
                       padding: '10px',
-                      borderRadius: '8px',
-                      border: `1.5px solid ${fontSize === 'large' ? '#059669' : '#CBD5E1'}`,
-                      backgroundColor: fontSize === 'large' ? '#ECFDF5' : '#FFFFFF',
+                      borderRadius: '10px',
+                      border: `1.5px solid ${fontSize === 'large' ? 'var(--brand-primary)' : '#CBD5E1'}`,
+                      backgroundColor: fontSize === 'large' ? 'var(--brand-soft)' : '#FFFFFF',
                       cursor: 'pointer',
                       fontSize: '14.5px',
                       fontWeight: 800,
-                      color: fontSize === 'large' ? '#059669' : '#334155',
+                      color: fontSize === 'large' ? 'var(--brand-text)' : '#334155',
                     }}
                   >
                     مكبر (115%)
@@ -739,7 +686,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  {audioAlerts ? <Volume2 size={20} color="#059669" /> : <VolumeX size={20} color="#94A3B8" />}
+                  {audioAlerts ? <Volume2 size={20} color="var(--brand-primary)" /> : <VolumeX size={20} color="#94A3B8" />}
                   <div>
                     <div style={{ fontSize: '13px', fontWeight: 800, color: '#1E293B' }}>التنبيهات الصوتية</div>
                     <div style={{ fontSize: '11px', color: '#64748B' }}>تشغيل أصوات خفيفة عند اكتمال الرصد والتنبيهات</div>
@@ -751,12 +698,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   onClick={handleToggleAudio}
                   style={{
                     padding: '6px 14px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                     fontSize: '12px',
                     fontWeight: 700,
                     border: 'none',
                     cursor: 'pointer',
-                    backgroundColor: audioAlerts ? '#059669' : '#CBD5E1',
+                    backgroundColor: audioAlerts ? 'var(--brand-primary)' : '#CBD5E1',
                     color: '#FFFFFF',
                   }}
                 >
@@ -805,7 +752,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 gap: '6px',
                 padding: '9px 22px',
                 borderRadius: '8px',
-                backgroundColor: '#059669',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#FFFFFF',
                 fontSize: '13px',
                 fontWeight: 800,

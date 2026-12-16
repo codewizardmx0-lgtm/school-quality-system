@@ -1,0 +1,88 @@
+%%{init: {'theme': 'default', 'flowchart': {'curve': 'orthogonal', 'padding': 16}}}%%
+flowchart TB
+    subgraph PKG1["الهوية والجهات والصلاحيات — CD-01"]
+        direction TB
+        C_Gov["المحافظة<br/>(Governorate)"]
+        C_Dir["المديرية<br/>(Directorate)"]
+        C_Sch["المدرسة<br/>(School)"]
+        C_Min["الوزارة<br/>(Ministry)"]
+        C_User["المستخدم<br/>(User)"]
+        C_Role["الدور<br/>(Role)"]
+        C_Perm["الصلاحية<br/>(Permission)"]
+        C_URole["دور المستخدم<br/>(UserRole)"]
+        C_RPerm["صلاحية الدور<br/>(RolePermission)"]
+        C_Sess["الجلسة<br/>(Session)"]
+        C_Staff["إحصاءات الكادر<br/>(SchoolStaffMetric)"]
+        C_Enroll["إحصاءات الطلبة<br/>(SchoolEnrollmentMetric)"]
+        C_Fac["مرافق المدرسة<br/>(SchoolFacility)"]
+    end
+
+    subgraph PKG2["الإطار المرجعي والإصدارات — CD-02"]
+        direction TB
+        C_SV["إصدار المعيار<br/>(StandardVersion)"]
+        C_Std["المعيار الرئيسي<br/>(Standard)"]
+        C_Sub["المعيار الفرعي<br/>(SubStandard)"]
+        C_Ind["المؤشر<br/>(Indicator)"]
+        C_SL["مستوى التقدير<br/>(ScoreLevel)"]
+        C_ISD["وصف تقدير المؤشر<br/>(IndicatorScoreDescriptor)"]
+        C_IER["متطلب دليل المؤشر<br/>(IndicatorEvidenceRequirement)"]
+        C_VT["أداة التحقق<br/>(VerificationTool)"]
+        C_IVM["أسلوب تحقق المؤشر<br/>(IndicatorVerificationMethod)"]
+    end
+
+    subgraph PKG3["التقييم الذاتي والشواهد والملاحظات — CD-03"]
+        direction TB
+        C_Cycle["دورة التقييم<br/>(EvaluationCycle)"]
+        C_Part["مشاركة المدرسة بالدورة<br/>(CycleParticipation)"]
+        C_Eval["التقييم<br/>(Evaluation)"]
+        C_Res["نتيجة التقييم<br/>(EvaluationResult)"]
+        C_ERVM["أسلوب تحقق النتيجة<br/>(EvaluationResultVerificationMethod)"]
+        C_Note["الملاحظة<br/>(Note)"]
+        C_Doc["وثيقة المدرسة<br/>(SchoolDocument)"]
+        C_DVer["نسخة الوثيقة<br/>(DocumentVersion)"]
+        C_ELink["رابط الشاهد<br/>(EvidenceLink)"]
+        C_Att["المرفق<br/>(Attachment)"]
+    end
+
+    subgraph PKG4["خطط التحسين وإجراءاتها — CD-04"]
+        direction TB
+        C_Area["مجال التحسين<br/>(ImprovementArea)"]
+        C_Plan["خطة التحسين<br/>(ImprovementPlan)"]
+        C_PIA["ربط الخطة بالمجال<br/>(PlanImprovementArea)"]
+        C_Act["إجراء التحسين<br/>(ImprovementAction)"]
+    end
+
+    subgraph PKG5["المخرجات والتقارير والاستكمال والإشعارات — CD-05"]
+        direction TB
+        C_Rep["التقرير<br/>(Report)"]
+        C_Subm["محاولة الإرسال<br/>(EvaluationSubmission)"]
+        C_IRN["ملاحظة المراجعة الداخلية<br/>(InternalReviewNote)"]
+        C_PRN["ملاحظة مراجعة الخطة<br/>(PlanReviewNote)"]
+        C_SupN["ملاحظة المشرف الوزاري<br/>(SupervisorNote)"]
+        C_DefN["ملاحظة نقص إشرافية<br/>(SupervisionDeficiencyNote)"]
+        C_CR["طلب الاستكمال<br/>(CompletionRequest)"]
+        C_CRI["بند طلب الاستكمال<br/>(CompletionRequestItem)"]
+        C_Notif["الإشعار<br/>(Notification)"]
+        C_Audit["سجل التدقيق<br/>(AuditLog)"]
+    end
+
+    subgraph PKG6["المكوّن المساعد والتحليل — CD-06"]
+        direction TB
+        C_AiAn["التحليل المساعد<br/>(AiAnalysis)"]
+        C_AiRec["التوصية الذكية<br/>(AiRecommendation)"]
+        C_AiIns["فحص الشواهد الذكي<br/>(AiEvidenceInspection)"]
+    end
+
+    PKG1 -.->|"يمنح صلاحيات إدارة المعايير"| PKG2
+    PKG1 -.->|"يتحقق من الهوية والصلاحيات وسياق المدرسة"| PKG3
+    PKG1 -.->|"يتحكم بصلاحيات الخطط"| PKG4
+    PKG1 -.->|"يتحكم بالإرسال والاستكمال والإشعارات والتدقيق"| PKG5
+    PKG1 -.->|"يصادق على طلبات الذكاء الاصطناعي"| PKG6
+
+    PKG2 ==>|"يحكم معايير ونتائج دورة التقييم"| PKG3
+    PKG3 ==>|"ينتج مجالات التحسين"| PKG4
+    PKG3 ==>|"يغذي التقارير بالشواهد والنتائج"| PKG5
+    PKG4 -.->|"يلخص خطط التحسين ضمن المخرج"| PKG5
+    PKG5 -.->|"يحدد مؤشرات ناقصة في طلب الاستكمال"| PKG2
+    PKG3 -.->|"يمد التحليل بالنتائج ونسخ الشواهد (.docx)"| PKG6
+    PKG6 -.->|"يقترح توصيات غير ملزمة لإجراءات الخطة"| PKG4

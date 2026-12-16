@@ -27,7 +27,6 @@ export { SupervisionDashboardPage } from './components/dashboard/SupervisionDash
 export { SupervisorKpiGrid } from './components/dashboard/SupervisorKpiGrid';
 export { SchoolsStatusMatrixTable } from './components/dashboard/SchoolsStatusMatrixTable';
 
-export { LaunchCyclePage } from './components/cycles/LaunchCyclePage';
 export { ActiveVersionBadge } from './components/cycles/ActiveVersionBadge';
 
 export { ReviewSubmissionPage } from './components/review/ReviewSubmissionPage';
@@ -45,6 +44,7 @@ export { AddSupervisorMemoModal } from './components/tracking/AddSupervisorMemoM
 export { CentralReportsPage } from './components/reports/CentralReportsPage';
 export { StandardsMeanChart } from './components/reports/StandardsMeanChart';
 export { HistoricalComparisonPage } from './components/reports/HistoricalComparisonPage';
+export { HistoricalComparisonWorkspace } from './components/reports/HistoricalComparisonWorkspace';
 export { HistoricalMatrixTable } from './components/reports/HistoricalMatrixTable';
 
 export { EmptySupervisionState } from './components/common/EmptySupervisionState';

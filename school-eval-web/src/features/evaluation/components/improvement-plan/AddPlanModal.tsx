@@ -109,7 +109,7 @@ export const AddPlanModal: React.FC<AddPlanModalProps> = ({
         position: 'fixed',
         inset: 0,
         backgroundColor: 'rgba(15, 23, 42, 0.65)',
-        backdropFilter: 'blur(4px)',
+        backdropFilter: 'blur(6px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -149,8 +149,8 @@ export const AddPlanModal: React.FC<AddPlanModalProps> = ({
                 width: '38px',
                 height: '38px',
                 borderRadius: '10px',
-                backgroundColor: '#EFF6FF',
-                color: '#1D4ED8',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary-hover)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -177,7 +177,7 @@ export const AddPlanModal: React.FC<AddPlanModalProps> = ({
               cursor: 'pointer',
               color: '#94A3B8',
               padding: '4px',
-              borderRadius: '6px',
+              borderRadius: '8px',
             }}
           >
             <X size={20} />
@@ -207,9 +207,9 @@ export const AddPlanModal: React.FC<AddPlanModalProps> = ({
               style={{
                 padding: '12px 16px',
                 borderRadius: '10px',
-                backgroundColor: '#ECFDF5',
-                border: '1.5px solid #10B981',
-                color: '#065F46',
+                backgroundColor: 'var(--brand-soft)',
+                border: '1.5px solid var(--brand-primary)',
+                color: 'var(--brand-text)',
                 fontSize: '12.5px',
                 lineHeight: 1.5,
                 fontWeight: 600,
@@ -246,10 +246,10 @@ export const AddPlanModal: React.FC<AddPlanModalProps> = ({
                       border: isAlreadyActive
                         ? '1px dashed #CBD5E1'
                         : isSelected
-                        ? '2px solid #2563EB'
+                        ? '2px solid var(--brand-primary)'
                         : '1px solid #CBD5E1',
-                      backgroundColor: isAlreadyActive ? '#F8FAFC' : isSelected ? '#EFF6FF' : '#FFFFFF',
-                      color: isAlreadyActive ? '#94A3B8' : isSelected ? '#1D4ED8' : '#475569',
+                      backgroundColor: isAlreadyActive ? '#F8FAFC' : isSelected ? 'var(--brand-soft)' : '#FFFFFF',
+                      color: isAlreadyActive ? '#94A3B8' : isSelected ? 'var(--brand-primary-hover)' : '#475569',
                       fontSize: '12.5px',
                       fontWeight: isSelected ? 800 : 600,
                       cursor: isAlreadyActive ? 'not-allowed' : 'pointer',
@@ -265,12 +265,12 @@ export const AddPlanModal: React.FC<AddPlanModalProps> = ({
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                       <span>{t.label}</span>
                       {isAlreadyActive && (
-                        <span style={{ fontSize: '10px', color: '#059669', fontWeight: 800, backgroundColor: '#ECFDF5', padding: '1px 6px', borderRadius: '4px', border: '1px solid #A7F3D0' }}>
+                        <span style={{ fontSize: '10px', color: 'var(--brand-primary)', fontWeight: 800, backgroundColor: 'var(--brand-soft)', padding: '1px 6px', borderRadius: '4px', border: '1px solid var(--brand-border)' }}>
                           نشطة
                         </span>
                       )}
                     </div>
-                    <span style={{ fontSize: '11px', fontWeight: 500, color: isAlreadyActive ? '#94A3B8' : isSelected ? '#3B82F6' : '#94A3B8' }}>
+                    <span style={{ fontSize: '11px', fontWeight: 500, color: isAlreadyActive ? '#94A3B8' : isSelected ? 'var(--brand-primary)' : '#94A3B8' }}>
                       {isAlreadyActive ? 'خطة نشطة قائمة' : t.desc}
                     </span>
                   </button>
@@ -350,7 +350,7 @@ export const AddPlanModal: React.FC<AddPlanModalProps> = ({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
               <label style={{ fontSize: '13px', fontWeight: 700, color: '#334155', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Target size={15} color="#059669" />
+                <Target size={15} color="var(--brand-primary)" />
                 <span>مجالات التحسين المرتبطة ({selectedAreaIds.length} من {availableAreas.length})</span>
               </label>
               {availableAreas.length > 0 && (
@@ -360,7 +360,7 @@ export const AddPlanModal: React.FC<AddPlanModalProps> = ({
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: '#2563EB',
+                    color: 'var(--brand-primary)',
                     fontSize: '12px',
                     fontWeight: 700,
                     cursor: 'pointer',
@@ -409,8 +409,8 @@ export const AddPlanModal: React.FC<AddPlanModalProps> = ({
                         justifyContent: 'space-between',
                         padding: '8px 12px',
                         borderRadius: '8px',
-                        backgroundColor: isChecked ? '#EFF6FF' : '#FFFFFF',
-                        border: isChecked ? '1px solid #BFDBFE' : '1px solid #E2E8F0',
+                        backgroundColor: isChecked ? 'var(--brand-soft)' : '#FFFFFF',
+                        border: isChecked ? '1px solid var(--brand-border)' : '1px solid #E2E8F0',
                         cursor: 'pointer',
                         fontSize: '12.5px',
                         fontWeight: 600,
@@ -430,19 +430,19 @@ export const AddPlanModal: React.FC<AddPlanModalProps> = ({
                         style={{
                           fontSize: '11px',
                           padding: '2px 8px',
-                          borderRadius: '6px',
+                          borderRadius: '8px',
                           backgroundColor:
                             area.priority === 'High'
                               ? '#FEE2E2'
                               : area.priority === 'Medium'
                               ? '#FEF3C7'
-                              : '#E0E7FF',
+                              : 'var(--brand-soft-hover)',
                           color:
                             area.priority === 'High'
                               ? '#991B1B'
                               : area.priority === 'Medium'
                               ? '#92400E'
-                              : '#3730A3',
+                              : 'var(--brand-text)',
                           fontWeight: 700,
                         }}
                       >
@@ -492,7 +492,7 @@ export const AddPlanModal: React.FC<AddPlanModalProps> = ({
                 gap: '6px',
                 padding: '9px 22px',
                 borderRadius: '8px',
-                backgroundColor: '#1D4ED8',
+                backgroundColor: 'var(--brand-primary-hover)',
                 color: '#FFFFFF',
                 fontSize: '13px',
                 fontWeight: 700,

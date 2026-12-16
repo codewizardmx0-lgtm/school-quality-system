@@ -36,6 +36,7 @@ export const VersionAuditLockPage: React.FC<VersionAuditLockPageProps> = ({
     status,
     isDraft,
     isApproved,
+    isLoading,
     isLocking,
     isLockedSuccessfully,
     error,
@@ -80,12 +81,12 @@ export const VersionAuditLockPage: React.FC<VersionAuditLockPageProps> = ({
             borderRadius: '9999px',
             fontSize: '11px',
             fontWeight: 800,
-            backgroundColor: '#ECFDF5',
-            color: '#047857',
-            border: '1px solid #A7F3D0',
+            backgroundColor: 'var(--brand-soft)',
+            color: 'var(--brand-primary-hover)',
+            border: '1px solid var(--brand-border)',
           }}
         >
-          <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#10B981' }} />
+          <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: 'var(--brand-primary)' }} />
           نافذ ومُفعّل للدورة الحالية (Active)
         </span>
       );
@@ -101,12 +102,12 @@ export const VersionAuditLockPage: React.FC<VersionAuditLockPageProps> = ({
             borderRadius: '9999px',
             fontSize: '11px',
             fontWeight: 800,
-            backgroundColor: '#EFF6FF',
-            color: '#1D4ED8',
-            border: '1px solid #BFDBFE',
+            backgroundColor: 'var(--brand-soft)',
+            color: 'var(--brand-primary-hover)',
+            border: '1px solid var(--brand-border)',
           }}
         >
-          <ShieldCheck size={13} color="#2563EB" />
+          <ShieldCheck size={13} color="var(--brand-primary)" />
           مُقرّ ومجدول للدورة القادمة (Approved)
         </span>
       );
@@ -236,15 +237,15 @@ export const VersionAuditLockPage: React.FC<VersionAuditLockPageProps> = ({
             alignItems: 'center',
             gap: '8px',
             padding: '12px 18px',
-            backgroundColor: '#ECFDF5',
-            border: '1px solid #A7F3D0',
+            backgroundColor: 'var(--brand-soft)',
+            border: '1px solid var(--brand-border)',
             borderRadius: '12px',
-            color: '#065F46',
+            color: 'var(--brand-text)',
             fontSize: '13px',
             fontWeight: 700,
           }}
         >
-          <CheckCircle2 size={18} color="#059669" />
+          <CheckCircle2 size={18} color="var(--brand-primary)" />
           <span>تم إقرار وقفل الإصدار المعياري رسمياً بنجاح واكتساب حصانة عدم التعديل (Immutability).</span>
         </div>
       )}
@@ -256,15 +257,15 @@ export const VersionAuditLockPage: React.FC<VersionAuditLockPageProps> = ({
             alignItems: 'center',
             gap: '8px',
             padding: '12px 18px',
-            backgroundColor: '#EFF6FF',
-            border: '1px solid #BFDBFE',
+            backgroundColor: 'var(--brand-soft)',
+            border: '1px solid var(--brand-border)',
             borderRadius: '12px',
-            color: '#1E40AF',
+            color: 'var(--brand-text)',
             fontSize: '13px',
             fontWeight: 700,
           }}
         >
-          <CheckCircle2 size={18} color="#2563EB" />
+          <CheckCircle2 size={18} color="var(--brand-primary)" />
           <span>{pdfSuccessMessage}</span>
         </div>
       )}
@@ -296,6 +297,8 @@ export const VersionAuditLockPage: React.FC<VersionAuditLockPageProps> = ({
         status={status}
         isDraft={isDraft}
         isApproved={isApproved}
+        isLoading={isLoading}
+        loadError={error}
         isLocking={isLocking}
         onLock={async (approvalCode, legalConfirmed, action) => {
           await executeOfficialLock({
@@ -324,8 +327,8 @@ export const VersionAuditLockPage: React.FC<VersionAuditLockPageProps> = ({
             width: '42px',
             height: '42px',
             borderRadius: '12px',
-            backgroundColor: '#EFF6FF',
-            color: '#2563EB',
+            backgroundColor: 'var(--brand-soft)',
+            color: 'var(--brand-primary)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

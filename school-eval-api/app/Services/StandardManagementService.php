@@ -306,6 +306,10 @@ class StandardManagementService
 
         if (!empty($subStandardsWeights)) {
             $groupedSubWeights = [];
+            foreach ($subStandardsList as $subId => $subModel) {
+                $groupedSubWeights[$subModel->standard_id][$subId] = (float) $subModel->weight;
+            }
+            $touchedStandards = [];
             foreach ($subStandardsWeights as $subItem) {
                 $subId = (int) ($subItem['sub_standard_id'] ?? $subItem['id']);
                 if (isset($subStandardsList[$subId])) {
@@ -313,10 +317,12 @@ class StandardManagementService
                     $w = (float) $subItem['weight'];
                     $groupedSubWeights[$stdId][$subId] = $w;
                     $effectiveSubWeights[$subId] = $w;
+                    $touchedStandards[$stdId] = true;
                 }
             }
 
-            foreach ($groupedSubWeights as $stdId => $subsMap) {
+            foreach (array_keys($touchedStandards) as $stdId) {
+                $subsMap = $groupedSubWeights[$stdId] ?? [];
                 $expectedWeight = $currentStandards[$stdId] ?? 0.0;
                 $actualSubSum = round(array_sum($subsMap), 2);
                 if (abs($actualSubSum - $expectedWeight) > 0.01) {
@@ -461,6 +467,17 @@ class StandardManagementService
             if ($levelValues !== [0, 1, 2, 3]) {
                 throw ValidationException::withMessages([
                     'scale_compatibility' => ['مانع تفعيل تشغيلي: السلم التقديري المخصص لهذا الإصدار يتضمن مستويات غير مدعومة حالياً في استمارة رصد المقيم ومحرك احتساب الدرجات (المدعوم حالياً: سلم 0-3). يتطلب تحديث بوابات التقييم والرصد قبل إمكانية تفعيل هذا الإصدار.'],
+                ]);
+            }
+        }
+
+        // التحقق من توازن أوزان المعايير الرئيسية (100%) عند وجود معايير قبل التفعيل
+        $standardsCount = $version->standards()->count();
+        if ($standardsCount > 0) {
+            $totalWeight = round((float) $version->standards()->sum('weight'), 2);
+            if (abs($totalWeight - 100.00) > 0.01) {
+                throw ValidationException::withMessages([
+                    'weights' => ["لا يمكن تفعيل الإصدار لأن مجموع أوزان المعايير الرئيسية ({$totalWeight}%) لا يساوي 100.00%."],
                 ]);
             }
         }
@@ -928,19 +945,33 @@ class StandardManagementService
         }
 
         return DB::transaction(function () use ($version, $levels) {
-            ScoreLevel::where('standard_version_id', $version->version_id)->delete();
-
             $created = new Collection();
             $order = 1;
+            $incomingValues = [];
+
             foreach ($levels as $item) {
-                $created->push(ScoreLevel::create([
-                    'standard_version_id' => $version->version_id,
-                    'score_value'         => (int) $item['score_value'],
-                    'label'               => $item['label'],
-                    'general_description' => $item['general_description'] ?? null,
-                    'display_order'       => $item['display_order'] ?? $order++,
-                ]));
+                $scoreVal = (int) $item['score_value'];
+                $incomingValues[] = $scoreVal;
+
+                $lvl = ScoreLevel::updateOrCreate(
+                    [
+                        'standard_version_id' => $version->version_id,
+                        'score_value'         => $scoreVal,
+                    ],
+                    [
+                        'label'               => $item['label'],
+                        'general_description' => $item['general_description'] ?? null,
+                        'display_order'       => $item['display_order'] ?? $order++,
+                    ]
+                );
+                $created->push($lvl);
             }
+
+            // حذف أي مستويات غير مدرجة بشرط عدم ارتباطها بواصفات مؤشرات قائمة
+            ScoreLevel::where('standard_version_id', $version->version_id)
+                ->whereNotIn('score_value', $incomingValues)
+                ->whereDoesntHave('descriptors')
+                ->delete();
 
             // تحديث واصفات المؤشرات التابعة لهذا الإصدار لضمان وجود سجل لكل مستوى
             $indicators = Indicator::whereHas('subStandard.standard', function ($q) use ($version) {
@@ -949,7 +980,7 @@ class StandardManagementService
 
             foreach ($indicators as $ind) {
                 foreach ($created as $lvl) {
-                    IndicatorScoreDescriptor::firstOrCreate([
+                    $descriptor = IndicatorScoreDescriptor::firstOrCreate([
                         'indicator_id'        => $ind->indicator_id,
                         'score_level_id'      => $lvl->score_level_id,
                         'standard_version_id' => $version->version_id,
@@ -959,6 +990,10 @@ class StandardManagementService
                         'display_order' => $lvl->display_order,
                         'is_active'     => true,
                     ]);
+
+                    if ($descriptor->label !== $lvl->label) {
+                        $descriptor->update(['label' => $lvl->label]);
+                    }
                 }
             }
 

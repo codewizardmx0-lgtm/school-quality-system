@@ -2,7 +2,6 @@ import React, { useState, useMemo } from 'react';
 import {
   FolderGit2,
   FileText,
-  Search,
   Download,
   Eye,
   CheckCircle2,
@@ -13,6 +12,7 @@ import {
   Layers,
   ChevronDown,
   ChevronLeft,
+  Sparkles,
 } from 'lucide-react';
 import type {
   SupervisionVaultDocument,
@@ -20,6 +20,10 @@ import type {
   SupervisionStandardItem,
 } from '../../api/supervisionTypes';
 import { supervisionApi } from '../../api/supervisionApi';
+import type { AiEvidenceInspectionResult, EvidenceItem } from '../../../evaluation/api/evaluationTypes';
+import { EvidenceInspectionModal } from '../../../evaluation/components/evidences/EvidenceInspectionModal';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 
 // معجم تعريب تصنيفات الوثائق الرسمية
 const translateDocType = (type?: string): string => {
@@ -66,6 +70,49 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
   const [selectedType, setSelectedType] = useState<string>('all');
   const [selectedFormat, setSelectedFormat] = useState<string>('all');
   const [collapsedInventoryStandards, setCollapsedInventoryStandards] = useState<Record<number, boolean>>({});
+  const [aiModalEvidence, setAiModalEvidence] = useState<EvidenceItem | null>(null);
+  const [aiInspection, setAiInspection] = useState<AiEvidenceInspectionResult | null>(null);
+  const [isLoadingAi, setIsLoadingAi] = useState(false);
+  const [aiInspectError, setAiInspectError] = useState<string | null>(null);
+
+  const handleOpenSupervisionAi = async (doc: SupervisionVaultDocument) => {
+    const versionId = doc.documentVersionId || doc.versionId || doc.id;
+    const mappedEvidence: EvidenceItem = {
+      id: versionId,
+      documentId: doc.documentId || doc.id,
+      title: doc.title,
+      documentType: doc.documentType,
+      documentTypeArabic: doc.documentTypeArabic || translateDocType(doc.documentType),
+      description: doc.description,
+      versionNumber: doc.versionNumber || 1,
+      fileName: doc.fileName,
+      fileSize: doc.fileSize,
+      formattedSize: doc.fileSizeFormatted,
+      mimeType: doc.mimeType,
+      indicatorId: doc.linkedIndicators[0]?.indicatorId ?? 0,
+      indicatorCode: doc.linkedIndicators[0]?.code ?? '',
+      indicatorTitle: doc.linkedIndicators[0]?.title ?? '',
+      standardCode: '',
+      standardName: '',
+      verificationStatus: 'UnderReview',
+      verificationStatusArabic: 'موثق',
+      uploadedAt: doc.createdAt,
+      uploadedBy: '',
+      suggestedTemplateId: doc.latestAiInspection?.templateId ?? null,
+    };
+    setAiModalEvidence(mappedEvidence);
+    setAiInspection(null);
+    setAiInspectError(null);
+    setIsLoadingAi(true);
+    try {
+      const result = await supervisionApi.getEvidenceAiInspection(versionId);
+      setAiInspection(result);
+    } catch {
+      setAiInspectError('تعذر جلب نتيجة الفحص الاستشاري لهذا الشاهد.');
+    } finally {
+      setIsLoadingAi(false);
+    }
+  };
 
   const documents = useMemo(() => vault?.documents || [], [vault?.documents]);
   const stats = vault?.stats || {
@@ -188,8 +235,8 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
               width: '42px',
               height: '42px',
               borderRadius: '10px',
-              backgroundColor: '#EFF6FF',
-              color: '#2563EB',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -225,8 +272,8 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
               width: '42px',
               height: '42px',
               borderRadius: '10px',
-              backgroundColor: '#ECFDF5',
-              color: '#10B981',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -262,8 +309,8 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
               width: '42px',
               height: '42px',
               borderRadius: '10px',
-              backgroundColor: '#F5F3FF',
-              color: '#8B5CF6',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -319,159 +366,66 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
         </div>
       </div>
 
-      {/* 2. شريط التبويبات الفرعية: خزانة الوثائق المودعة vs جرد وتغطية الشواهد */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          borderBottom: '2px solid #E2E8F0',
-          paddingBottom: '2px',
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => setSubTab('vault')}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '10px 18px',
-            borderRadius: '8px 8px 0 0',
-            fontSize: '13px',
-            fontWeight: 700,
-            color: subTab === 'vault' ? '#2563EB' : '#64748B',
-            backgroundColor: subTab === 'vault' ? '#EFF6FF' : 'transparent',
-            borderBottom: subTab === 'vault' ? '2px solid #2563EB' : 'none',
-            borderTop: 'none',
-            borderLeft: 'none',
-            borderRight: 'none',
-            cursor: 'pointer',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <FolderGit2 size={16} />
-          خزانة الوثائق المودعة للمدرسة ({documents.length})
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setSubTab('inventory')}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '10px 18px',
-            borderRadius: '8px 8px 0 0',
-            fontSize: '13px',
-            fontWeight: 700,
-            color: subTab === 'inventory' ? '#2563EB' : '#64748B',
-            backgroundColor: subTab === 'inventory' ? '#EFF6FF' : 'transparent',
-            borderBottom: subTab === 'inventory' ? '2px solid #2563EB' : 'none',
-            borderTop: 'none',
-            borderLeft: 'none',
-            borderRight: 'none',
-            cursor: 'pointer',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <Layers size={16} />
-          جرد وتغطية الشواهد حسب المعايير (109)
-        </button>
+      {/* 2. شريط التبديل الثانوي: خزانة الوثائق المودعة vs جرد وتغطية الشواهد */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+        <UnifiedTabs
+          variant="pill"
+          size="sm"
+          activeId={subTab}
+          onChange={setSubTab}
+          items={[
+            {
+              id: 'vault',
+              label: `خزانة الوثائق المودعة (${documents.length})`,
+              icon: <FolderGit2 size={14} />,
+            },
+            {
+              id: 'inventory',
+              label: 'جرد وتغطية الشواهد (109)',
+              icon: <Layers size={14} />,
+            },
+          ]}
+        />
       </div>
 
       {/* 3. محتوى التبويب الفرعي الأول: خزانة الوثائق المودعة */}
       {subTab === 'vault' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          {/* شريط أدوات الفلترة والبحث لخزانة الوثائق */}
-          <div
-            style={{
-              padding: '14px 18px',
-              backgroundColor: '#FFFFFF',
-              borderRadius: '10px',
-              border: '1px solid #E2E8F0',
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '12px',
+          {/* شريط البحث والفلترة الموحد لخزانة الوثائق */}
+          <UnifiedFilterSortBar
+            searchValue={searchQuery}
+            onSearchChange={setSearchQuery}
+            searchPlaceholder="ابحث باسم الوثيقة، المؤشر، أو الملف..."
+            totalResultsCount={filteredDocuments.length}
+            onResetAll={() => {
+              setSearchQuery('');
+              setSelectedType('all');
+              setSelectedFormat('all');
             }}
-          >
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', flex: 1 }}>
-              {/* البحث */}
-              <div style={{ position: 'relative', minWidth: '260px', flex: 1, maxWidth: '400px' }}>
-                <Search
-                  size={15}
-                  style={{
-                    position: 'absolute',
-                    right: '12px',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    color: '#94A3B8',
-                  }}
-                />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="ابحث باسم الوثيقة، المؤشر، أو الملف..."
-                  style={{
-                    width: '100%',
-                    padding: '8px 36px 8px 12px',
-                    borderRadius: '8px',
-                    border: '1px solid #CBD5E1',
-                    fontSize: '12px',
-                    boxSizing: 'border-box',
-                  }}
-                />
-              </div>
-
-              {/* فلتر نوع المستند بتعريب رسمي */}
-              <select
-                value={selectedType}
-                onChange={(e) => setSelectedType(e.target.value)}
-                style={{
-                  padding: '8px 12px',
-                  borderRadius: '8px',
-                  border: '1px solid #CBD5E1',
-                  fontSize: '12px',
-                  color: '#334155',
-                  backgroundColor: '#FFFFFF',
-                }}
-              >
-                <option value="all">كافة أنواع المستندات</option>
-                {availableTypes.map((t) => (
-                  <option key={t} value={t}>
-                    {translateDocType(t)}
-                  </option>
-                ))}
-              </select>
-
-              {/* فلتر صيغة الملف */}
-              <select
-                value={selectedFormat}
-                onChange={(e) => setSelectedFormat(e.target.value)}
-                style={{
-                  padding: '8px 12px',
-                  borderRadius: '8px',
-                  border: '1px solid #CBD5E1',
-                  fontSize: '12px',
-                  color: '#334155',
-                  backgroundColor: '#FFFFFF',
-                }}
-              >
-                <option value="all">كافة الصيغ (PDF, Word, Excel, صور)</option>
-                <option value="pdf">ملفات PDF</option>
-                <option value="word">مستندات Word</option>
-                <option value="excel">جداول Excel</option>
-                <option value="image">صور ميدانية</option>
-              </select>
-            </div>
-
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>
-              عرض {filteredDocuments.length} من أصل {documents.length} وثيقة
-            </div>
-          </div>
+            filterSections={[
+              {
+                id: 'docType',
+                label: 'تصنيف الوثيقة',
+                mode: 'single',
+                selectedValues: selectedType === 'all' ? [] : [selectedType],
+                onChange: (vals) => setSelectedType(vals[0] ?? 'all'),
+                options: availableTypes.map((t) => ({ value: t, label: translateDocType(t) })),
+              },
+              {
+                id: 'format',
+                label: 'صيغة الملف',
+                mode: 'single',
+                selectedValues: selectedFormat === 'all' ? [] : [selectedFormat],
+                onChange: (vals) => setSelectedFormat(vals[0] ?? 'all'),
+                options: [
+                  { value: 'pdf', label: 'ملفات PDF' },
+                  { value: 'word', label: 'مستندات Word' },
+                  { value: 'excel', label: 'جداول Excel' },
+                  { value: 'image', label: 'صور ميدانية' },
+                ],
+              },
+            ]}
+          />
 
           {/* جدول خزانة الوثائق المودعة */}
           {filteredDocuments.length === 0 ? (
@@ -543,9 +497,9 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                               style={{
                                 width: '32px',
                                 height: '32px',
-                                borderRadius: '6px',
-                                backgroundColor: '#EFF6FF',
-                                color: '#2563EB',
+                                borderRadius: '8px',
+                                backgroundColor: 'var(--brand-soft)',
+                                color: 'var(--brand-primary)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -555,8 +509,41 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                               <FileText size={18} />
                             </div>
                             <div>
-                              <div style={{ fontSize: '13px', fontWeight: 700, color: '#1E293B' }}>
-                                {doc.title}
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                                <span style={{ fontSize: '13px', fontWeight: 700, color: '#1E293B' }}>
+                                  {doc.title}
+                                </span>
+                                {doc.latestAiInspection && (
+                                  <span
+                                    style={{
+                                      fontSize: '10.5px',
+                                      fontWeight: 800,
+                                      padding: '2px 7px',
+                                      borderRadius: '999px',
+                                      backgroundColor:
+                                        doc.latestAiInspection.complianceStatus === 'compliant'
+                                          ? 'var(--sem-success-bg)'
+                                          : doc.latestAiInspection.complianceStatus === 'partial'
+                                            ? 'var(--sem-warning-bg)'
+                                            : 'var(--sem-danger-bg)',
+                                      color:
+                                        doc.latestAiInspection.complianceStatus === 'compliant'
+                                          ? 'var(--sem-success-text)'
+                                          : doc.latestAiInspection.complianceStatus === 'partial'
+                                            ? 'var(--sem-warning-text)'
+                                            : 'var(--sem-danger-text)',
+                                      border: `1px solid ${
+                                        doc.latestAiInspection.complianceStatus === 'compliant'
+                                          ? 'var(--sem-success-border)'
+                                          : doc.latestAiInspection.complianceStatus === 'partial'
+                                            ? 'var(--sem-warning-border)'
+                                            : 'var(--sem-danger-border)'
+                                      }`,
+                                    }}
+                                  >
+                                    AI {doc.latestAiInspection.complianceScore}%
+                                  </span>
+                                )}
                               </div>
                               {doc.description && (
                                 <div
@@ -582,7 +569,7 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                           <span
                             style={{
                               padding: '4px 10px',
-                              borderRadius: '6px',
+                              borderRadius: '8px',
                               fontSize: '11px',
                               fontWeight: 700,
                               backgroundColor: '#F1F5F9',
@@ -602,8 +589,8 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                               borderRadius: '4px',
                               fontSize: '11px',
                               fontWeight: 700,
-                              backgroundColor: '#EFF6FF',
-                              color: '#2563EB',
+                              backgroundColor: 'var(--brand-soft)',
+                              color: 'var(--brand-primary)',
                             }}
                           >
                             v{doc.versionNumber || 1}.0
@@ -631,10 +618,10 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                                   fontSize: '11px',
                                   fontWeight: 600,
                                   padding: '3px 8px',
-                                  borderRadius: '6px',
-                                  backgroundColor: '#EFF6FF',
-                                  color: '#1D4ED8',
-                                  border: '1px solid #DBEAFE',
+                                  borderRadius: '8px',
+                                  backgroundColor: 'var(--brand-soft)',
+                                  color: 'var(--brand-primary-hover)',
+                                  border: '1px solid var(--brand-soft-hover)',
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   gap: '4px',
@@ -666,7 +653,7 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                               title="معاينة الوثيقة في نافذة جديدة"
                               style={{
                                 padding: '6px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 backgroundColor: '#F8FAFC',
                                 border: '1px solid #CBD5E1',
                                 color: '#475569',
@@ -684,10 +671,10 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                               title="تحميل الملف الأصلي"
                               style={{
                                 padding: '6px',
-                                borderRadius: '6px',
-                                backgroundColor: '#EFF6FF',
-                                border: '1px solid #BFDBFE',
-                                color: '#2563EB',
+                                borderRadius: '8px',
+                                backgroundColor: 'var(--brand-soft)',
+                                border: '1px solid var(--brand-border)',
+                                color: 'var(--brand-primary)',
                                 cursor: 'pointer',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -696,6 +683,26 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                             >
                               <Download size={14} />
                             </button>
+                            {(doc.latestAiInspection || doc.fileName?.toLowerCase().endsWith('.docx')) && (
+                              <button
+                                type="button"
+                                onClick={() => void handleOpenSupervisionAi(doc)}
+                                title="عرض نتيجة الفحص الاستشاري (AI) بوضع القراءة فقط"
+                                style={{
+                                  padding: '6px',
+                                  borderRadius: '8px',
+                                  backgroundColor: 'var(--sem-info-bg)',
+                                  border: '1px solid var(--sem-info-border)',
+                                  color: 'var(--sem-info-text)',
+                                  cursor: 'pointer',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                }}
+                              >
+                                <Sparkles size={14} />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -740,9 +747,9 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
               </div>
             </div>
 
-            <div style={{ padding: '16px', borderRadius: '10px', backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
-              <div style={{ fontSize: '11px', fontWeight: 600, color: '#1E40AF' }}>نسبة الكفاية الإجمالية للشواهد</div>
-              <div style={{ fontSize: '22px', fontWeight: 800, color: '#2563EB', marginTop: '2px' }}>
+            <div style={{ padding: '16px', borderRadius: '10px', backgroundColor: 'var(--brand-soft)', border: '1px solid var(--brand-border)', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
+              <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--brand-text)' }}>نسبة الكفاية الإجمالية للشواهد</div>
+              <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--brand-primary)', marginTop: '2px' }}>
                 {inventoryKpis.overallCoveragePct}%
               </div>
             </div>
@@ -768,7 +775,7 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                 alignItems: 'center',
                 gap: '6px',
                 padding: '6px 12px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 backgroundColor: '#F1F5F9',
                 border: '1px solid #CBD5E1',
                 fontSize: '12px',
@@ -820,9 +827,9 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                     <span
                       style={{
                         padding: '2px 8px',
-                        borderRadius: '6px',
-                        backgroundColor: '#EFF6FF',
-                        color: '#2563EB',
+                        borderRadius: '8px',
+                        backgroundColor: 'var(--brand-soft)',
+                        color: 'var(--brand-primary)',
                         fontWeight: 800,
                         fontSize: '12px',
                       }}
@@ -894,7 +901,7 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                                   alignItems: 'center',
                                   gap: '4px',
                                   padding: '2px 8px',
-                                  borderRadius: '6px',
+                                  borderRadius: '8px',
                                   fontSize: '11px',
                                   fontWeight: 700,
                                   backgroundColor: isSufficient ? '#DCFCE7' : '#FEF2F2',
@@ -959,7 +966,7 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                                           fontSize: '11px',
                                           background: 'none',
                                           border: 'none',
-                                          color: '#2563EB',
+                                          color: 'var(--brand-primary)',
                                           cursor: 'pointer',
                                           display: 'inline-flex',
                                           alignItems: 'center',
@@ -977,7 +984,7 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
                                         style={{
                                           background: 'none',
                                           border: 'none',
-                                          color: '#059669',
+                                          color: 'var(--brand-primary)',
                                           cursor: 'pointer',
                                           display: 'inline-flex',
                                           alignItems: 'center',
@@ -1006,6 +1013,20 @@ export const SupervisionEvidenceVaultTab: React.FC<SupervisionEvidenceVaultTabPr
           })}
         </div>
       )}
+
+      <EvidenceInspectionModal
+        isOpen={aiModalEvidence !== null}
+        evidence={aiModalEvidence}
+        inspection={aiInspection}
+        isLoading={isLoadingAi}
+        error={aiInspectError}
+        readOnly={true}
+        onClose={() => {
+          setAiModalEvidence(null);
+          setAiInspection(null);
+          setAiInspectError(null);
+        }}
+      />
     </div>
   );
 };

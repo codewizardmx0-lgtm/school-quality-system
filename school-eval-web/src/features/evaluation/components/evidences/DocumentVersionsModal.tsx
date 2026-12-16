@@ -86,7 +86,7 @@ export const DocumentVersionsModal: React.FC<DocumentVersionsModalProps> = ({
       setDownloadingId(version.versionId);
       await evaluatorApi.downloadEvidence(version.versionId, version.fileName);
     } catch {
-      alert('تعذر تحميل نسخة المستند من وحدة التخزين.');
+      setError('تعذر تحميل نسخة المستند من وحدة التخزين.');
     } finally {
       setDownloadingId(null);
     }
@@ -143,8 +143,8 @@ export const DocumentVersionsModal: React.FC<DocumentVersionsModalProps> = ({
                 width: '38px',
                 height: '38px',
                 borderRadius: '10px',
-                backgroundColor: '#EEF2FF',
-                color: '#4F46E5',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -183,7 +183,7 @@ export const DocumentVersionsModal: React.FC<DocumentVersionsModalProps> = ({
         <div style={{ padding: '20px 24px', overflowY: 'auto', flex: 1 }}>
           {loading ? (
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '40px', gap: '10px', color: '#64748B' }}>
-              <Loader2 size={28} className="animate-spin" color="#4F46E5" />
+              <Loader2 size={28} className="animate-spin" color="var(--brand-primary)" />
               <span style={{ fontSize: '13px' }}>جاري استرجاع سجل الإصدارات التاريخية...</span>
             </div>
           ) : error ? (
@@ -201,7 +201,7 @@ export const DocumentVersionsModal: React.FC<DocumentVersionsModalProps> = ({
                 <div
                   key={ver.versionId}
                   style={{
-                    border: ver.isCurrent ? '1.5px solid #10B981' : '1px solid #E2E8F0',
+                    border: ver.isCurrent ? '1.5px solid var(--brand-primary)' : '1px solid #E2E8F0',
                     borderRadius: '12px',
                     padding: '14px 16px',
                     backgroundColor: ver.isCurrent ? '#F0FDF4' : '#FFFFFF',
@@ -239,7 +239,7 @@ export const DocumentVersionsModal: React.FC<DocumentVersionsModalProps> = ({
                               fontSize: '11px',
                               fontWeight: 700,
                               padding: '2px 8px',
-                              borderRadius: '6px',
+                              borderRadius: '8px',
                               backgroundColor: '#DCFCE7',
                               color: '#15803D',
                               border: '1px solid #86EFAC',
@@ -257,7 +257,7 @@ export const DocumentVersionsModal: React.FC<DocumentVersionsModalProps> = ({
                               fontSize: '11px',
                               fontWeight: 600,
                               padding: '2px 8px',
-                              borderRadius: '6px',
+                              borderRadius: '8px',
                               backgroundColor: '#F1F5F9',
                               color: '#64748B',
                               border: '1px solid #CBD5E1',
@@ -301,7 +301,7 @@ export const DocumentVersionsModal: React.FC<DocumentVersionsModalProps> = ({
                       opacity: downloadingId === ver.versionId ? 0.6 : 1,
                     }}
                   >
-                    <Download size={14} color="#4F46E5" />
+                    <Download size={14} color="var(--brand-primary)" />
                     <span>{downloadingId === ver.versionId ? 'جاري التحميل...' : 'تحميل هذه النسخة'}</span>
                   </button>
                 </div>

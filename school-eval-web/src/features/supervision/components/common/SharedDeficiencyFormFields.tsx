@@ -189,7 +189,7 @@ export const SharedDeficiencyFormFields: React.FC<SharedDeficiencyFormFieldsProp
           style={{
             width: '100%',
             padding: '9px 12px',
-            borderRadius: '6px',
+            borderRadius: '8px',
             border: '1px solid #CBD5E1',
             fontSize: '12.5px',
             color: '#0F172A',
@@ -224,7 +224,7 @@ export const SharedDeficiencyFormFields: React.FC<SharedDeficiencyFormFieldsProp
           style={{
             width: '100%',
             padding: '9px 12px',
-            borderRadius: '6px',
+            borderRadius: '8px',
             border: '1px solid #CBD5E1',
             fontSize: '12.5px',
             color: '#0F172A',
@@ -273,7 +273,7 @@ export const SharedDeficiencyFormFields: React.FC<SharedDeficiencyFormFieldsProp
                   alignItems: 'flex-start',
                   gap: '8px',
                   padding: '8px 10px',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   border: isSelected ? '1px solid #F59E0B' : '1px solid #E2E8F0',
                   backgroundColor: isSelected ? '#FEF3C7' : '#FFFFFF',
                   cursor: isReadOnly ? 'not-allowed' : 'pointer',

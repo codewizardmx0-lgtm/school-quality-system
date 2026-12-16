@@ -59,6 +59,21 @@ export const SecurityAudit: React.FC<SecurityAuditProps> = ({ onNavigate, addToa
   } = useAdminAudit();
   const [isExporting, setIsExporting] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'action' | 'actor'>('newest');
+
+  const sortedLogs = React.useMemo(() => {
+    const list = [...filteredLogs];
+    if (sortOrder === 'oldest') {
+      return list.sort((a, b) => (a.timestamp || '').localeCompare(b.timestamp || ''));
+    }
+    if (sortOrder === 'action') {
+      return list.sort((a, b) => (a.eventType || '').localeCompare(b.eventType || '', 'ar'));
+    }
+    if (sortOrder === 'actor') {
+      return list.sort((a, b) => (a.actorName || '').localeCompare(b.actorName || '', 'ar'));
+    }
+    return list;
+  }, [filteredLogs, sortOrder]);
 
   // Modals
   const [isBlockedIpsOpen, setIsBlockedIpsOpen] = useState(false);
@@ -160,9 +175,9 @@ export const SecurityAudit: React.FC<SecurityAuditProps> = ({ onNavigate, addToa
               gap: '6px',
               padding: '9px 16px',
               borderRadius: theme.radii.lg,
-              border: '1px solid #10B981',
-              backgroundColor: '#ECFDF5',
-              color: '#065F46',
+              border: '1px solid var(--brand-primary)',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-text)',
               fontSize: theme.typography.fontSizes.sm,
               fontWeight: 700,
               cursor: isExporting ? 'not-allowed' : 'pointer',
@@ -171,7 +186,7 @@ export const SecurityAudit: React.FC<SecurityAuditProps> = ({ onNavigate, addToa
               boxShadow: theme.shadows.sm,
             }}
           >
-            <FileSpreadsheet size={16} color="#059669" />
+            <FileSpreadsheet size={16} color="var(--brand-primary)" />
             {isExporting ? 'جاري تصدير السجل...' : 'تصدير Excel (.xlsx)'}
           </button>
         </div>
@@ -195,13 +210,13 @@ export const SecurityAudit: React.FC<SecurityAuditProps> = ({ onNavigate, addToa
               : 'سجلات تدقيق فعلية بالنظام'
           }
           icon={<Activity size={24} />}
-          iconBgColor="#EFF6FF"
-          iconColor="#2563EB"
+          iconBgColor="var(--brand-soft)"
+          iconColor="var(--brand-primary)"
         />
         <StatCard
           title="عمليات حوكمة حساسة"
           value={loading ? '...' : `${auditStats.sensitiveCount} عملية`}
-          subtitle="إجراءات حاسمة (حذف/صلاحيات/اعتماد)"
+          subtitle="إجراءات حاسمة (حذف/صلاحيات/إقرار)"
           icon={<ShieldAlert size={24} />}
           iconBgColor="#FEF3C7"
           iconColor="#D97706"
@@ -219,12 +234,33 @@ export const SecurityAudit: React.FC<SecurityAuditProps> = ({ onNavigate, addToa
           value={auditStats.archiveSyncStatus || 'متزامن 100%'}
           subtitle="سلامة البصمات الرقمية SHA-256"
           icon={<CheckCircle2 size={24} />}
-          iconBgColor="#ECFDF5"
-          iconColor="#059669"
+          iconBgColor="var(--brand-soft)"
+          iconColor="var(--brand-primary)"
         />
       </div>
 
-      {/* Filter Bar */}
+      {/* Sort Control & Filter Bar */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '8px' }}>
+        <select
+          value={sortOrder}
+          onChange={(e) => setSortOrder(e.target.value as 'newest' | 'oldest' | 'action' | 'actor')}
+          style={{
+            padding: '7px 12px',
+            borderRadius: '10px',
+            border: '1px solid #CBD5E1',
+            backgroundColor: '#FFFFFF',
+            fontSize: '12px',
+            fontWeight: 700,
+            color: '#334155',
+            cursor: 'pointer',
+          }}
+        >
+          <option value="newest">الفرز: الأحدث أولاً</option>
+          <option value="oldest">الفرز: الأقدم أولاً</option>
+          <option value="action">الفرز: نوع الحدث</option>
+          <option value="actor">الفرز: المنفّذ</option>
+        </select>
+      </div>
       <AuditFilterBar
         selectedActions={selectedActions}
         onSelectedActionsChange={setSelectedActions}
@@ -354,14 +390,14 @@ export const SecurityAudit: React.FC<SecurityAuditProps> = ({ onNavigate, addToa
                   </td>
                 </tr>
               ))
-            ) : filteredLogs.length === 0 ? (
+            ) : sortedLogs.length === 0 ? (
               <tr>
                 <td colSpan={7} style={{ padding: '40px', textAlign: 'center', color: theme.colors.neutral[400] }}>
                   لا توجد سجلات تدقيق مطابقة لمعايير التصفية المحددة
                 </td>
               </tr>
             ) : (
-              filteredLogs.map((log, idx) => (
+              sortedLogs.map((log, idx) => (
                 <tr
                   key={log.logId}
                   style={{
@@ -543,7 +579,7 @@ export const SecurityAudit: React.FC<SecurityAuditProps> = ({ onNavigate, addToa
             الحجية القانونية والامتثال الرقمي (Non-Repudiation)
           </div>
           <div style={{ fontSize: theme.typography.fontSizes.xs, color: '#64748B', lineHeight: 1.6 }}>
-            جميع السجلات مشفرة بتسلسل كتل رقمية تمنع التلاعب بأثر رجعي، وتُعتمد كوثائق إثبات رسمية أمام جهات الرقابة والمحاسبة. يتم أرشفة نسخة مشفرة إضافية خارج بيئة التشغيل يومياً في تمام الساعة 02:00 صباحاً.
+            جميع السجلات مشفرة بتسلسل كتل رقمية تمنع التلاعب بأثر رجعي، وتُستخدم كوثائق إثبات رسمية أمام جهات الرقابة والمحاسبة. يتم أرشفة نسخة مشفرة إضافية خارج بيئة التشغيل يومياً في تمام الساعة 02:00 صباحاً.
           </div>
         </div>
       </div>

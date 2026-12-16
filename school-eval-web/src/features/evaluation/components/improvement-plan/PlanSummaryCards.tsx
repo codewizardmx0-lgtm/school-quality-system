@@ -1,124 +1,69 @@
 import React from 'react';
 import { AlertCircle, CheckCircle2, Clock, Target } from 'lucide-react';
 import type { ImprovementPlanSummary } from '../../api/evaluationTypes';
+import { StaticKpiCard } from '../../../../components/ui/StaticKpiCard';
 
 interface PlanSummaryCardsProps {
   summary: ImprovementPlanSummary;
-  filterStatus: string;
-  onSelectFilterStatus: (status: string) => void;
 }
 
 /**
- * بطاقات المؤشرات السريعة لإجمالي الإجراءات وتوزيعها حسب الحالة.
+ * بطاقات المؤشرات الإحصائية الساكنة لإجمالي الإجراءات وتوزيعها حسب الحالة.
+ * الفلترة متاحة حصراً عبر PlanActionFilterBar (UnifiedFilterSortBar).
  */
-export const PlanSummaryCards: React.FC<PlanSummaryCardsProps> = ({
-  summary,
-  filterStatus,
-  onSelectFilterStatus,
-}) => {
+export const PlanSummaryCards: React.FC<PlanSummaryCardsProps> = ({ summary }) => {
   return (
     <div
       style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-        gap: '16px',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+        gap: '14px',
       }}
     >
-      {/* Total Actions */}
-      <div
-        onClick={() => onSelectFilterStatus('ALL')}
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: '12px',
-          padding: '18px',
-          border: filterStatus === 'ALL' ? '2px solid #059669' : '1px solid #E2E8F0',
-          cursor: 'pointer',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#64748B' }}>
-            إجمالي الإجراءات المعتمدة
-          </span>
-          <Target size={18} color="#059669" />
-        </div>
-        <div style={{ fontSize: '28px', fontWeight: 900, color: '#0F172A', marginTop: '6px' }}>
-          {summary.totalActions}{' '}
-          <span style={{ fontSize: '13px', fontWeight: 600, color: '#64748B' }}>إجراء</span>
-        </div>
-      </div>
+      <StaticKpiCard
+        title="إجمالي إجراءات خطة التحسين"
+        value={summary.totalActions}
+        suffix="إجراء"
+        icon={<Target size={18} />}
+        accentColor="var(--brand-primary)"
+        borderAccentRight
+      />
 
-      {/* In Progress */}
-      <div
-        onClick={() => onSelectFilterStatus('InProgress')}
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: '12px',
-          padding: '18px',
-          border: filterStatus === 'InProgress' ? '2px solid #2563EB' : '1px solid #E2E8F0',
-          cursor: 'pointer',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#64748B' }}>
-            قيد التنفيذ والمتابعة
-          </span>
-          <Clock size={18} color="#2563EB" />
-        </div>
-        <div style={{ fontSize: '28px', fontWeight: 900, color: '#2563EB', marginTop: '6px' }}>
-          {summary.inProgressActions}{' '}
-          <span style={{ fontSize: '13px', fontWeight: 600, color: '#64748B' }}>إجراءات</span>
-        </div>
-      </div>
+      <StaticKpiCard
+        title="قيد التنفيذ والمتابعة"
+        value={summary.inProgressActions}
+        suffix="إجراءات"
+        icon={<Clock size={18} />}
+        accentColor="#2563EB"
+        iconBgColor="#EFF6FF"
+        iconColor="#2563EB"
+        valueColor="#1D4ED8"
+        borderAccentRight
+      />
 
-      {/* Done */}
-      <div
-        onClick={() => onSelectFilterStatus('Done')}
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: '12px',
-          padding: '18px',
-          border: filterStatus === 'Done' ? '2px solid #059669' : '1px solid #E2E8F0',
-          cursor: 'pointer',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#64748B' }}>
-            إجراءات مكتملة بنجاح
-          </span>
-          <CheckCircle2 size={18} color="#059669" />
-        </div>
-        <div style={{ fontSize: '28px', fontWeight: 900, color: '#059669', marginTop: '6px' }}>
-          {summary.doneActions}{' '}
-          <span style={{ fontSize: '13px', fontWeight: 600, color: '#64748B' }}>منجزة بالكامل</span>
-        </div>
-      </div>
+      <StaticKpiCard
+        title="إجراءات مكتملة بنجاح"
+        value={summary.doneActions}
+        suffix="منجزة بالكامل"
+        icon={<CheckCircle2 size={18} />}
+        accentColor="#059669"
+        iconBgColor="#ECFDF5"
+        iconColor="#059669"
+        valueColor="#047857"
+        borderAccentRight
+      />
 
-      {/* Pending */}
-      <div
-        onClick={() => onSelectFilterStatus('Pending')}
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: '12px',
-          padding: '18px',
-          border: filterStatus === 'Pending' ? '2px solid #F59E0B' : '1px solid #E2E8F0',
-          cursor: 'pointer',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#64748B' }}>
-            إجراءات معلقة بانتظار البدء
-          </span>
-          <AlertCircle size={18} color="#F59E0B" />
-        </div>
-        <div style={{ fontSize: '28px', fontWeight: 900, color: '#D97706', marginTop: '6px' }}>
-          {summary.pendingActions}{' '}
-          <span style={{ fontSize: '13px', fontWeight: 600, color: '#64748B' }}>إجراءات</span>
-        </div>
-      </div>
+      <StaticKpiCard
+        title="إجراءات معلقة بانتظار البدء"
+        value={summary.pendingActions}
+        suffix="إجراءات"
+        icon={<AlertCircle size={18} />}
+        accentColor="#F59E0B"
+        iconBgColor="#FFFBEB"
+        iconColor="#D97706"
+        valueColor="#B45309"
+        borderAccentRight
+      />
     </div>
   );
 };

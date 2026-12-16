@@ -54,21 +54,27 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onUpdateAction(action.actionId, {
-      title: title.trim(),
-      leader: leader.trim(),
-      startDate: startDate || undefined,
-      dueDate: dueDate || undefined,
-      status,
-      priority,
-      targetScore,
-      completionPercentage: status === 'Done' ? 100 : completionPercentage,
-      progressDescription,
-    });
-    onClose();
+    if (readOnly) return;
+    try {
+      await onUpdateAction(action.actionId, {
+        title: title.trim(),
+        leader: leader.trim(),
+        startDate: startDate || undefined,
+        dueDate: dueDate || undefined,
+        status,
+        priority,
+        targetScore,
+        completionPercentage: status === 'Done' ? 100 : completionPercentage,
+        progressDescription,
+      });
+      onClose();
+    } catch {
+      // Keep modal open so the user does not lose edits when server save fails
+    }
   };
 
   const handleStatusChange = (newStatus: ActionStatus) => {
+    if (readOnly) return;
     setStatus(newStatus);
     if (newStatus === 'Done') {
       setCompletionPercentage(100);
@@ -83,7 +89,7 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
         position: 'fixed',
         inset: 0,
         backgroundColor: 'rgba(15, 23, 42, 0.65)',
-        backdropFilter: 'blur(4px)',
+        backdropFilter: 'blur(6px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -149,8 +155,8 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
             style={{
               padding: '12px 16px',
               borderRadius: '10px',
-              backgroundColor: '#EFF6FF',
-              border: '1px solid #BFDBFE',
+              backgroundColor: 'var(--brand-soft)',
+              border: '1px solid var(--brand-border)',
               display: 'flex',
               flexDirection: 'column',
               gap: '6px',
@@ -159,7 +165,7 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontWeight: 800, color: '#1D4ED8', backgroundColor: '#DBEAFE', padding: '2px 8px', borderRadius: '6px' }}>
+                <span style={{ fontWeight: 800, color: 'var(--brand-primary-hover)', backgroundColor: 'var(--brand-soft-hover)', padding: '2px 8px', borderRadius: '8px' }}>
                   {action.indicatorCode || 'المؤشر المرتبط'}
                 </span>
                 <span style={{ fontWeight: 700, color: '#1E293B' }}>
@@ -168,10 +174,10 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
                 <span style={{ color: '#64748B' }}>الدرجة الحالية:</span>
-                <strong style={{ color: '#2563EB' }}>{action.score !== undefined && action.score !== null ? `${action.score}★` : 'غير مرصودة'}</strong>
+                <strong style={{ color: 'var(--brand-primary)' }}>{action.score !== undefined && action.score !== null ? `${action.score}★` : 'غير مرصودة'}</strong>
                 <span style={{ color: '#CBD5E1' }}>|</span>
                 <span style={{ color: '#64748B' }}>المستهدف:</span>
-                <strong style={{ color: '#059669' }}>{action.targetScore || 3}★</strong>
+                <strong style={{ color: 'var(--brand-primary)' }}>{action.targetScore || 3}★</strong>
                 <span style={{ color: '#CBD5E1' }}>|</span>
                 <span style={{ color: '#64748B' }}>الفجوة:</span>
                 <strong style={{ color: '#DC2626' }}>{action.gap !== undefined && action.gap !== null ? `${action.gap} درجات` : '-'}</strong>
@@ -347,16 +353,18 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
                   <button
                     key={st}
                     type="button"
+                    disabled={readOnly}
                     onClick={() => handleStatusChange(st)}
                     style={{
                       padding: '9px 10px',
                       borderRadius: '8px',
-                      border: isSelected ? '1.5px solid #059669' : '1px solid #CBD5E1',
-                      backgroundColor: isSelected ? '#ECFDF5' : '#FFFFFF',
-                      color: isSelected ? '#059669' : '#334155',
+                      border: isSelected ? '1.5px solid var(--brand-primary)' : '1px solid #CBD5E1',
+                      backgroundColor: isSelected ? 'var(--brand-soft)' : '#FFFFFF',
+                      color: isSelected ? 'var(--brand-primary)' : '#334155',
                       fontSize: '12.5px',
                       fontWeight: isSelected ? 800 : 500,
-                      cursor: 'pointer',
+                      cursor: readOnly ? 'not-allowed' : 'pointer',
+                      opacity: readOnly ? 0.65 : 1,
                     }}
                   >
                     {labels[st]}
@@ -372,7 +380,7 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
               <label style={{ fontSize: '13px', fontWeight: 700, color: '#334155' }}>
                 نسبة الإنجاز الفعلية
               </label>
-              <span style={{ fontSize: '13px', fontWeight: 800, color: '#059669' }}>
+              <span style={{ fontSize: '13px', fontWeight: 800, color: 'var(--brand-primary)' }}>
                 {completionPercentage}%
               </span>
             </div>
@@ -382,9 +390,13 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
               max="100"
               step="5"
               value={completionPercentage}
-              disabled={status === 'Done'}
+              disabled={readOnly || status === 'Done'}
               onChange={(e) => setCompletionPercentage(Number(e.target.value))}
-              style={{ width: '100%', accentColor: '#059669' }}
+              style={{
+                width: '100%',
+                accentColor: 'var(--brand-primary)',
+                cursor: readOnly || status === 'Done' ? 'not-allowed' : 'pointer',
+              }}
             />
           </div>
 
@@ -441,13 +453,13 @@ export const ActionProgressModal: React.FC<ActionProgressModalProps> = ({
                   gap: '6px',
                   padding: '9px 22px',
                   borderRadius: '8px',
-                  backgroundColor: '#059669',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   fontSize: '13px',
                   fontWeight: 700,
                   border: 'none',
                   cursor: 'pointer',
-                  boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)',
+                  boxShadow: 'var(--brand-glow)',
                 }}
               >
                 <Check size={16} />

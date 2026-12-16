@@ -90,6 +90,16 @@ npm run dev
 
 ### 5. حسابات التجربة والفحص المسبق (Seed Data Accounts)
 
+#### أ. بيئة المحاكاة الشاملة (`ProductionSimulationSeeder` — الموصى بها للاختبار الكامل)
+لتهيئة سنة تشغيلية كاملة عبر 10 مدارس و3 دورات و3 إصدارات معيارية:
+```bash
+cd school-eval-api
+php artisan migrate:fresh --seed --seeder=ProductionSimulationSeeder
+```
+> الدليل الكامل لجميع الحسابات الـ 19 وكلمات المرور وتفاصيل المدارس العشر: [`docs/SIMULATION_ACCOUNTS_AND_SCHOOLS.md`](docs/SIMULATION_ACCOUNTS_AND_SCHOOLS.md)  
+> كلمة المرور الموحدة (من `SEED_DEFAULT_PASSWORD` في `.env`): `ChangeMeDevPassword@2026`
+
+#### ب. حسابات `DatabaseSeeder` الافتراضية (7 مستخدمين)
 | الدور الوظيفي | اسم المستخدم (Username) | كلمة المرور | المدرسة / النطاق |
 |---|---|---|---|
 | **مسؤول النظام (Admin)** | `admin` | `ChangeMeDevPassword@2026` | إدارة النظام المركزية |
@@ -115,8 +125,8 @@ php artisan test
 ```
 
 **النتيجة الفعلية لحزمة الاختبارات الآلية (Ground Truth):**
-- **الواجهة الخلفية (`PHPUnit`):** **516 اختباراً ناجحاً بنسبة 100% (Passed)** — **14,468 تأكيداً برمجياً (Assertions)** (0 إخفاقات، 0 أخطاء).
-- **الواجهة الأمامية (`Vitest`):** **12 اختباراً ناجحاً بنسبة 100% (Passed)** عبر ملفّي اختبار (`utils.test.ts` و`portalComponents.test.tsx`).
+- **الواجهة الخلفية (`PHPUnit`):** **529 اختباراً ناجحاً بنسبة 100% (Passed)** — **14,599 تأكيداً برمجياً (Assertions)** (0 إخفاقات، 0 أخطاء).
+- **الواجهة الأمامية (`Vitest`):** **19 اختباراً ناجحاً بنسبة 100% (Passed)** عبر 4 ملفات اختبار (`utils.test.ts`, `portalComponents.test.tsx`, `interactiveWorkflows.test.tsx`, `improvementPlanPage.test.tsx`).
 
 ---
 

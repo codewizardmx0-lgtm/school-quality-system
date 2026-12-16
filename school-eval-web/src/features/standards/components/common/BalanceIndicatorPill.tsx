@@ -20,10 +20,10 @@ export const BalanceIndicatorPill: React.FC<BalanceIndicatorPillProps> = ({
   if (isBalanced) {
     return (
       <div
-        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 ${className}`}
+        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--brand-soft)] text-[var(--brand-text)] border border-[var(--brand-border)] ${className}`}
         title="مجموع الأوزان متزن تماماً 100.0%"
       >
-        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+        <CheckCircle2 className="w-3.5 h-3.5 text-[var(--brand-text)]" />
         <span>متزن 100.0% ✓</span>
       </div>
     );
@@ -34,10 +34,10 @@ export const BalanceIndicatorPill: React.FC<BalanceIndicatorPillProps> = ({
 
   return (
     <div
-      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-300 ${className}`}
+      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--brand-soft)] text-[var(--brand-text)] border border-[var(--brand-border)] ${className}`}
       title="مجموع الأوزان يجب أن يساوي 100.0% تماماً"
     >
-      <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+      <AlertTriangle className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
       <span>غير متزن ({totalWeight}% • فارق {deviationText})</span>
     </div>
   );

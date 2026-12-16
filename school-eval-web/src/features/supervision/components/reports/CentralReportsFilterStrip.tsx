@@ -17,6 +17,7 @@ import {
   Search,
   X,
   Loader2,
+  MapPin,
 } from 'lucide-react';
 
 interface CentralReportsFilterStripProps {
@@ -32,11 +33,20 @@ interface CentralReportsFilterStripProps {
   selectedStage: string;
   onSelectStage: (stage: string) => void;
 
+  availableGovernorates?: string[];
+  selectedGovernorate?: string;
+  onSelectGovernorate?: (governorate: string) => void;
+
+  availableDirectorates?: Array<{ directorate: string; governorate?: string }>;
+  selectedDirectorate?: string;
+  onSelectDirectorate?: (directorate: string) => void;
+
   availableSchools?: Array<{
     schoolId: number;
     schoolCode: string;
     schoolName: string;
     stage?: string;
+    governorate?: string;
     directorate?: string;
   }>;
   selectedSchoolIds: number[];
@@ -61,6 +71,12 @@ export const CentralReportsFilterStrip: React.FC<CentralReportsFilterStripProps>
   onSelectCycleId,
   selectedStage,
   onSelectStage,
+  availableGovernorates = [],
+  selectedGovernorate = '',
+  onSelectGovernorate,
+  availableDirectorates = [],
+  selectedDirectorate = '',
+  onSelectDirectorate,
   availableSchools = [],
   selectedSchoolIds,
   onSelectSchoolIds,
@@ -84,7 +100,17 @@ export const CentralReportsFilterStrip: React.FC<CentralReportsFilterStripProps>
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const filteredDirectorates = availableDirectorates.filter(
+    (d) => !selectedGovernorate || !d.governorate || d.governorate === selectedGovernorate
+  );
+
   const filteredSchools = availableSchools.filter((s) => {
+    if (selectedGovernorate && s.governorate && s.governorate !== selectedGovernorate) {
+      return false;
+    }
+    if (selectedDirectorate && s.directorate && s.directorate !== selectedDirectorate) {
+      return false;
+    }
     const q = schoolSearchQuery.trim().toLowerCase();
     if (!q) return true;
     return (
@@ -112,6 +138,8 @@ export const CentralReportsFilterStrip: React.FC<CentralReportsFilterStripProps>
 
   const hasActiveFilters =
     Boolean(selectedStage) ||
+    Boolean(selectedGovernorate) ||
+    Boolean(selectedDirectorate) ||
     selectedSchoolIds.length > 0;
 
   return (
@@ -154,7 +182,7 @@ export const CentralReportsFilterStrip: React.FC<CentralReportsFilterStripProps>
               whiteSpace: 'nowrap',
             }}
           >
-            <Calendar size={15} color="#0F766E" />
+            <Calendar size={15} color="var(--brand-primary)" />
             <span>الدورة التقييمية:</span>
           </label>
           <select
@@ -196,7 +224,7 @@ export const CentralReportsFilterStrip: React.FC<CentralReportsFilterStripProps>
               whiteSpace: 'nowrap',
             }}
           >
-            <Layers size={15} color="#0F766E" />
+            <Layers size={15} color="var(--brand-primary)" />
             <span>المرحلة:</span>
           </label>
           <select
@@ -224,6 +252,97 @@ export const CentralReportsFilterStrip: React.FC<CentralReportsFilterStripProps>
           </select>
         </div>
 
+        {/* 2.ب محدد المحافظة */}
+        {onSelectGovernorate && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <label
+              htmlFor="governorate-select"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                fontSize: '12px',
+                fontWeight: 700,
+                color: '#475569',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <MapPin size={15} color="var(--brand-primary)" />
+              <span>المحافظة:</span>
+            </label>
+            <select
+              id="governorate-select"
+              value={selectedGovernorate}
+              onChange={(e) => onSelectGovernorate(e.target.value)}
+              disabled={availableGovernorates.length <= 1 && Boolean(selectedGovernorate)}
+              style={{
+                padding: '7px 12px',
+                borderRadius: '8px',
+                border: '1px solid #CBD5E1',
+                backgroundColor: '#F8FAFC',
+                fontSize: '13px',
+                fontWeight: 600,
+                color: '#0F172A',
+                cursor: 'pointer',
+                outline: 'none',
+                minWidth: '150px',
+              }}
+            >
+              <option value="">كافة المحافظات</option>
+              {availableGovernorates.map((gov) => (
+                <option key={gov} value={gov}>
+                  {gov}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {/* 2.ج محدد المديرية */}
+        {onSelectDirectorate && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <label
+              htmlFor="directorate-select"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                fontSize: '12px',
+                fontWeight: 700,
+                color: '#475569',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <MapPin size={15} color="#64748B" />
+              <span>المديرية:</span>
+            </label>
+            <select
+              id="directorate-select"
+              value={selectedDirectorate}
+              onChange={(e) => onSelectDirectorate(e.target.value)}
+              style={{
+                padding: '7px 12px',
+                borderRadius: '8px',
+                border: '1px solid #CBD5E1',
+                backgroundColor: '#F8FAFC',
+                fontSize: '13px',
+                fontWeight: 600,
+                color: '#0F172A',
+                cursor: 'pointer',
+                outline: 'none',
+                minWidth: '150px',
+              }}
+            >
+              <option value="">كافة المديريات</option>
+              {filteredDirectorates.map((dir) => (
+                <option key={`${dir.governorate || ''}-${dir.directorate}`} value={dir.directorate}>
+                  {dir.directorate}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
         {/* 3. محدد المدارس متعدد الخيارات (سقف 10 مدارس) */}
         <div ref={dropdownRef} style={{ position: 'relative' }}>
           <div
@@ -237,8 +356,8 @@ export const CentralReportsFilterStrip: React.FC<CentralReportsFilterStripProps>
               gap: '8px',
               padding: '7px 12px',
               borderRadius: '8px',
-              border: `1px solid ${selectedSchoolIds.length > 0 ? '#0D9488' : '#CBD5E1'}`,
-              backgroundColor: selectedSchoolIds.length > 0 ? '#F0FDFA' : '#F8FAFC',
+              border: `1px solid ${selectedSchoolIds.length > 0 ? 'var(--brand-primary)' : '#CBD5E1'}`,
+              backgroundColor: selectedSchoolIds.length > 0 ? 'var(--brand-soft)' : '#F8FAFC',
               cursor: 'pointer',
               fontSize: '13px',
               fontWeight: 600,
@@ -247,12 +366,12 @@ export const CentralReportsFilterStrip: React.FC<CentralReportsFilterStripProps>
               userSelect: 'none',
             }}
           >
-            <SchoolIcon size={15} color={selectedSchoolIds.length > 0 ? '#0D9488' : '#64748B'} />
+            <SchoolIcon size={15} color={selectedSchoolIds.length > 0 ? 'var(--brand-primary)' : '#64748B'} />
             <span style={{ flex: 1, textAlign: 'right' }}>
               {selectedSchoolIds.length === 0 ? (
                 'كافة مدارس النطاق'
               ) : (
-                <span style={{ color: '#0F766E', fontWeight: 700 }}>
+                <span style={{ color: 'var(--brand-primary)', fontWeight: 700 }}>
                   محدد: {selectedSchoolIds.length} من 10 (الحد الأقصى)
                 </span>
               )}
@@ -329,8 +448,8 @@ export const CentralReportsFilterStrip: React.FC<CentralReportsFilterStripProps>
                   padding: '6px 10px',
                   fontSize: '11px',
                   fontWeight: 600,
-                  backgroundColor: selectedSchoolIds.length >= 10 ? '#FEF2F2' : '#F0FDFA',
-                  color: selectedSchoolIds.length >= 10 ? '#991B1B' : '#0D9488',
+                  backgroundColor: selectedSchoolIds.length >= 10 ? '#FEF2F2' : 'var(--brand-soft)',
+                  color: selectedSchoolIds.length >= 10 ? '#991B1B' : 'var(--brand-primary)',
                   borderBottom: '1px solid #F1F5F9',
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -349,7 +468,7 @@ export const CentralReportsFilterStrip: React.FC<CentralReportsFilterStripProps>
                     style={{
                       background: 'none',
                       border: 'none',
-                      color: '#0F766E',
+                      color: 'var(--brand-primary)',
                       cursor: 'pointer',
                       fontSize: '11px',
                       textDecoration: 'underline',
@@ -384,7 +503,7 @@ export const CentralReportsFilterStrip: React.FC<CentralReportsFilterStripProps>
                           gap: '10px',
                           padding: '8px 12px',
                           cursor: isDisabled ? 'not-allowed' : 'pointer',
-                          backgroundColor: isSelected ? '#F0FDFA' : '#FFFFFF',
+                          backgroundColor: isSelected ? 'var(--brand-soft)' : '#FFFFFF',
                           opacity: isDisabled ? 0.5 : 1,
                           borderBottom: '1px solid #F8FAFC',
                           transition: 'background-color 0.15s ease',
@@ -395,8 +514,8 @@ export const CentralReportsFilterStrip: React.FC<CentralReportsFilterStripProps>
                             width: '16px',
                             height: '16px',
                             borderRadius: '4px',
-                            border: `1.5px solid ${isSelected ? '#0D9488' : '#CBD5E1'}`,
-                            backgroundColor: isSelected ? '#0D9488' : '#FFFFFF',
+                            border: `1.5px solid ${isSelected ? 'var(--brand-primary)' : '#CBD5E1'}`,
+                            backgroundColor: isSelected ? 'var(--brand-primary)' : '#FFFFFF',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -444,7 +563,7 @@ export const CentralReportsFilterStrip: React.FC<CentralReportsFilterStripProps>
               backgroundColor: '#F1F5F9',
               color: '#475569',
               border: 'none',
-              borderRadius: '6px',
+              borderRadius: '8px',
               fontSize: '12px',
               fontWeight: 600,
               cursor: 'pointer',
@@ -468,8 +587,8 @@ export const CentralReportsFilterStrip: React.FC<CentralReportsFilterStripProps>
             gap: '6px',
             padding: '8px 14px',
             backgroundColor: '#FFFFFF',
-            color: '#059669',
-            border: '1px solid #A7F3D0',
+            color: 'var(--brand-primary)',
+            border: '1px solid var(--brand-border)',
             borderRadius: '8px',
             fontSize: '12.5px',
             fontWeight: 700,
@@ -491,14 +610,14 @@ export const CentralReportsFilterStrip: React.FC<CentralReportsFilterStripProps>
             alignItems: 'center',
             gap: '6px',
             padding: '8px 16px',
-            backgroundColor: isExportingPdf ? '#94A3B8' : '#0F766E',
+            backgroundColor: isExportingPdf ? '#94A3B8' : 'var(--brand-primary)',
             color: '#FFFFFF',
             borderRadius: '8px',
             fontSize: '12.5px',
             fontWeight: 700,
             cursor: isExportingPdf ? 'wait' : 'pointer',
             border: 'none',
-            boxShadow: '0 2px 8px rgba(15, 118, 110, 0.25)',
+            boxShadow: 'var(--brand-glow)',
             transition: 'all 0.15s ease',
           }}
           title="تنزيل التقرير التحليلي الرسمي بصيغة PDF عبر محرك mPDF"

@@ -74,16 +74,18 @@ test.describe('School Quality System Smoke E2E', () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test('school evaluator (quality_farouq) logs in and navigates portal screens without console errors', async ({ page }) => {
+  test('school evaluator (evaluator_school_1) logs in and navigates portal screens without console errors', async ({ page }) => {
     const { consoleErrors, pageErrors } = attachErrorListeners(page);
 
-    await loginAs(page, 'quality_farouq', E2E_PASSWORD);
+    await loginAs(page, 'evaluator_school_1', E2E_PASSWORD);
 
     await expect(page.getByText('دليل وتقييم المعايير').first()).toBeVisible({ timeout: 15_000 });
     await page.getByText('دليل وتقييم المعايير').first().click();
+    await expect(page).toHaveURL(/\/evaluator\/standards-tree/);
     await expect(page.getByText('مستودع الشواهد').first()).toBeVisible();
 
     await page.getByText('مستودع الشواهد').first().click();
+    await expect(page).toHaveURL(/\/evaluator\/evidences/);
     await page.waitForTimeout(500);
 
     expect(consoleErrors).toEqual([]);

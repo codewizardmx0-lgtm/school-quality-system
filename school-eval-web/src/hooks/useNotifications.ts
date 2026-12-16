@@ -1,6 +1,17 @@
 import { useState, useEffect, useCallback } from 'react';
 import { get, post, patch } from '../api/apiClient';
 
+export const NOTIFICATIONS_UPDATED_EVENT = 'app:notifications-updated';
+
+function broadcastUnreadCount(unreadCount: number): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent<{ unreadCount: number }>(NOTIFICATIONS_UPDATED_EVENT, {
+      detail: { unreadCount },
+    })
+  );
+}
+
 export interface AppNotificationItem {
   notificationId: number;
   recipientUserId: number;
@@ -36,6 +47,7 @@ export function useNotifications(autoFetch: boolean = true): UseNotificationsRes
       const res = await get<{ unreadCount: number }>('/notifications/unread-count');
       const count = res?.data?.unreadCount ?? 0;
       setUnreadCount(count);
+      broadcastUnreadCount(count);
       return count;
     } catch {
       return 0;
@@ -58,6 +70,7 @@ export function useNotifications(autoFetch: boolean = true): UseNotificationsRes
       // Re-sync unread count
       const unread = items.filter((n: AppNotificationItem) => !n.isRead).length;
       setUnreadCount(unread);
+      broadcastUnreadCount(unread);
     } catch (err: unknown) {
       setError((err as Error)?.message || 'فشل في تحميل الإشعارات من الخادم.');
     } finally {
@@ -71,7 +84,11 @@ export function useNotifications(autoFetch: boolean = true): UseNotificationsRes
       setNotifications((prev) =>
         prev.map((n) => (n.notificationId === notificationId ? { ...n, isRead: true } : n))
       );
-      setUnreadCount((prev) => Math.max(0, prev - 1));
+      setUnreadCount((prev) => {
+        const next = Math.max(0, prev - 1);
+        broadcastUnreadCount(next);
+        return next;
+      });
     } catch (err) {
       console.error('Failed to mark notification as read:', err);
     }
@@ -82,6 +99,7 @@ export function useNotifications(autoFetch: boolean = true): UseNotificationsRes
       await post('/notifications/mark-all-read');
       setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
       setUnreadCount(0);
+      broadcastUnreadCount(0);
     } catch (err) {
       console.error('Failed to mark all notifications as read:', err);
     }

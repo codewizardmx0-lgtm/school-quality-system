@@ -49,8 +49,8 @@ export const ExportAuditConfirmModal: React.FC<ExportAuditConfirmModalProps> = (
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.6)',
-        backdropFilter: 'blur(4px)',
+        backgroundColor: 'rgba(15, 23, 42, 0.55)',
+        backdropFilter: 'blur(6px)',
         zIndex: 9999,
         display: 'flex',
         alignItems: 'center',
@@ -93,8 +93,8 @@ export const ExportAuditConfirmModal: React.FC<ExportAuditConfirmModalProps> = (
                 width: '40px',
                 height: '40px',
                 borderRadius: '10px',
-                backgroundColor: '#ECFDF5',
-                color: '#059669',
+                backgroundColor: 'var(--brand-soft)',
+                color: 'var(--brand-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -138,13 +138,13 @@ export const ExportAuditConfirmModal: React.FC<ExportAuditConfirmModalProps> = (
             style={{
               padding: '12px 14px',
               borderRadius: '10px',
-              backgroundColor: '#EFF6FF',
-              border: '1px solid #BFDBFE',
+              backgroundColor: 'var(--brand-soft)',
+              border: '1px solid var(--brand-border)',
               display: 'flex',
               alignItems: 'flex-start',
               gap: '10px',
               fontSize: '12.5px',
-              color: '#1E40AF',
+              color: 'var(--brand-text)',
               lineHeight: 1.5,
             }}
           >
@@ -183,11 +183,11 @@ export const ExportAuditConfirmModal: React.FC<ExportAuditConfirmModalProps> = (
                         style={{
                           fontSize: '11px',
                           fontWeight: 700,
-                          backgroundColor: '#EEF2FF',
-                          color: '#4338CA',
+                          backgroundColor: 'var(--brand-soft)',
+                          color: 'var(--brand-primary-hover)',
                           padding: '2px 8px',
-                          borderRadius: '6px',
-                          border: '1px solid #C7D2FE',
+                          borderRadius: '8px',
+                          border: '1px solid var(--brand-border)',
                         }}
                       >
                         {lbl}
@@ -235,25 +235,25 @@ export const ExportAuditConfirmModal: React.FC<ExportAuditConfirmModalProps> = (
             style={{
               padding: '12px 16px',
               borderRadius: '10px',
-              backgroundColor: '#ECFDF5',
-              border: '1px solid #A7F3D0',
+              backgroundColor: 'var(--brand-soft)',
+              border: '1px solid var(--brand-border)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
             }}
           >
-            <span style={{ fontSize: '13px', fontWeight: 700, color: '#065F46' }}>
+            <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-text)' }}>
               إجمالي السجلات التي سيتم استخراجها:
             </span>
             <span
               style={{
                 fontSize: '14px',
                 fontWeight: 800,
-                color: '#047857',
+                color: 'var(--brand-primary-hover)',
                 padding: '4px 12px',
                 borderRadius: '8px',
                 backgroundColor: '#FFFFFF',
-                border: '1px solid #6EE7B7',
+                border: '1px solid var(--brand-border)',
               }}
             >
               {totalCount} عملية مسجلة
@@ -298,7 +298,7 @@ export const ExportAuditConfirmModal: React.FC<ExportAuditConfirmModalProps> = (
               padding: '8px 20px',
               borderRadius: '8px',
               border: 'none',
-              backgroundColor: totalCount === 0 ? '#94A3B8' : '#059669',
+              backgroundColor: totalCount === 0 ? '#94A3B8' : 'var(--brand-primary)',
               color: '#FFFFFF',
               fontSize: '13px',
               fontWeight: 700,

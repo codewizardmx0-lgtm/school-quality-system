@@ -3,18 +3,18 @@ import {
   CheckCircle2,
   AlertTriangle,
   RefreshCw,
-  Search,
   ChevronDown,
   ChevronUp,
   Link2,
   ExternalLink,
-  RotateCcw,
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
-  Filter,
-  X,
+  FolderLock,
+  Layers,
 } from 'lucide-react';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
+import { StaticKpiCard } from '../../../../components/ui/StaticKpiCard';
 import { evaluatorApi } from '../../api/evaluatorApi';
 import type {
   EvidenceInventoryData,
@@ -49,7 +49,8 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
 }) => {
   const [data, setData] = useState<EvidenceInventoryData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [filterType, setFilterType] = useState<'all' | 'missing' | 'sufficient'>('all');
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
+  const [selectedStandardIds, setSelectedStandardIds] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [expandedStandards, setExpandedStandards] = useState<Record<number, boolean>>({});
   const [selectedEvidenceForLinking, setSelectedEvidenceForLinking] = useState<EvidenceItem | null>(null);
@@ -73,7 +74,7 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
     if (sortKey !== key) {
       return <ArrowUpDown size={12} color="#94A3B8" />;
     }
-    return sortDir === 'asc' ? <ArrowUp size={12} color="#059669" /> : <ArrowDown size={12} color="#059669" />;
+    return sortDir === 'asc' ? <ArrowUp size={12} color="var(--brand-primary)" /> : <ArrowDown size={12} color="var(--brand-primary)" />;
   };
 
   const onErrorToastRef = useRef(onErrorToast);
@@ -139,7 +140,7 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
   if (isLoading || !data) {
     return (
       <div style={{ padding: '24px', textAlign: 'center', direction: 'rtl' }}>
-        <RefreshCw size={28} className="animate-spin" style={{ color: '#3b82f6', margin: '30px auto 12px auto' }} />
+        <RefreshCw size={28} className="animate-spin" style={{ color: 'var(--brand-primary)', margin: '30px auto 12px auto' }} />
         <div style={{ color: '#64748b', fontSize: '14px', fontWeight: 600 }}>جارِ تحميل سجل جرد الشواهد والوثائق...</div>
       </div>
     );
@@ -149,338 +150,148 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
 
   return (
     <div style={{ direction: 'rtl', padding: '0 4px' }}>
-      {/* Top Banner / Summary KPIs */}
+      {/* Top Banner / Summary Static KPIs */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
           gap: '14px',
           marginBottom: '20px',
         }}
       >
-        <div
-          style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '12px',
-            padding: '16px',
-            border: '1px solid #e2e8f0',
-            borderRight: '4px solid #3b82f6',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-          }}
-        >
-          <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600, marginBottom: '6px' }}>
-            نسبة استيفاء الشواهد الإجمالية
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 800, color: '#1e293b' }}>
-            {data.overallEvidenceCompletionRate}%
-          </div>
-          <div style={{ fontSize: '11px', color: '#16a34a', marginTop: '4px' }}>
-            حالة السجل: {data.inventoryStatus === 'InProgress' ? 'قيد التوثيق والاستيفاء' : 'مستوفٍ بالكامل'}
-          </div>
-        </div>
+        <StaticKpiCard
+          title="نسبة استيفاء الشواهد الإجمالية"
+          value={`${data.overallEvidenceCompletionRate}%`}
+          subtitle={`حالة السجل: ${data.inventoryStatus === 'InProgress' ? 'قيد التوثيق والاستيفاء' : 'مستوفٍ بالكامل'}`}
+          icon={<Layers size={18} />}
+          accentColor="var(--brand-primary)"
+          borderAccentRight
+        />
 
-        <div
-          style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '12px',
-            padding: '16px',
-            border: '1px solid #e2e8f0',
-            borderRight: '4px solid #10b981',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-          }}
-        >
-          <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600, marginBottom: '6px' }}>
-            مؤشرات مستوفية الشواهد
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 800, color: '#059669' }}>
-            {summary.indicatorsWithSufficientEvidence}{' '}
-            <span style={{ fontSize: '14px', color: '#94a3b8', fontWeight: 500 }}>
-              من {summary.totalIndicators}
-            </span>
-          </div>
-          <div style={{ fontSize: '11px', color: '#64748b', marginTop: '4px' }}>
-            حسب متطلبات الاعتماد الإلزامية
-          </div>
-        </div>
+        <StaticKpiCard
+          title="مؤشرات مستوفية الشواهد"
+          value={summary.indicatorsWithSufficientEvidence}
+          suffix={`من ${summary.totalIndicators}`}
+          subtitle="تمت تغطية متطلباتها الإلزامية بالكامل"
+          icon={<CheckCircle2 size={18} />}
+          accentColor="#059669"
+          iconBgColor="#ECFDF5"
+          iconColor="#059669"
+          valueColor="var(--brand-primary)"
+          borderAccentRight
+        />
 
-        <div
-          style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '12px',
-            padding: '16px',
-            border: '1px solid #e2e8f0',
-            borderRight: '4px solid #ef4444',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-          }}
-        >
-          <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600, marginBottom: '6px' }}>
-            مؤشرات بحاجة لاستكمال الشواهد
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 800, color: '#dc2626' }}>
-            {summary.indicatorsMissingEvidence}
-          </div>
-          <div style={{ fontSize: '11px', color: '#dc2626', marginTop: '4px' }}>
-            مؤشرات تفتقر للحد الأدنى الإلزامي
-          </div>
-        </div>
+        <StaticKpiCard
+          title="مؤشرات بحاجة لاستكمال الشواهد"
+          value={summary.indicatorsMissingEvidence}
+          suffix="مؤشراً"
+          subtitle="استخدم شريط التصفية أدناه لعرضها"
+          icon={<AlertTriangle size={18} />}
+          accentColor="#EF4444"
+          iconBgColor="#FEF2F2"
+          iconColor="#DC2626"
+          valueColor="#DC2626"
+          borderAccentRight
+        />
 
-        <div
-          style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '12px',
-            padding: '16px',
-            border: '1px solid #e2e8f0',
-            borderRight: '4px solid #8b5cf6',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-          }}
-        >
-          <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600, marginBottom: '6px' }}>
-            إجمالي الشواهد والوثائق المودعة
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 800, color: '#7c3aed' }}>
-            {summary.totalEvidencesUploaded}
-          </div>
-          <div style={{ fontSize: '11px', color: '#64748b', marginTop: '4px' }}>
-            {summary.totalValidEvidences} معتمدة | {summary.totalDraftEvidences} مسودة
-          </div>
-        </div>
+        <StaticKpiCard
+          title="إجمالي الشواهد والوثائق المودعة"
+          value={summary.totalEvidencesUploaded}
+          subtitle={`${summary.totalValidEvidences} موثقة | ${summary.totalDraftEvidences} مسودة`}
+          icon={<FolderLock size={18} />}
+          accentColor="var(--brand-primary)"
+          borderAccentRight
+        />
       </div>
 
-      {/* Filter and Search Bar */}
-      <div
-        style={{
-          backgroundColor: '#ffffff',
-          borderRadius: '12px',
-          padding: '14px 18px',
-          border: '1px solid #e2e8f0',
-          marginBottom: '20px',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px',
-        }}
-      >
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            onClick={() => setFilterType('all')}
-            style={{
-              padding: '6px 14px',
-              borderRadius: '8px',
-              fontSize: '12.5px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              border: filterType === 'all' ? '1px solid #3b82f6' : '1px solid #e2e8f0',
-              backgroundColor: filterType === 'all' ? '#eff6ff' : '#ffffff',
-              color: filterType === 'all' ? '#1d4ed8' : '#64748b',
-            }}
-          >
-            كافة المؤشرات ({summary.totalIndicators})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setFilterType('missing')}
-            style={{
-              padding: '6px 14px',
-              borderRadius: '8px',
-              fontSize: '12.5px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              border: filterType === 'missing' ? '1px solid #ef4444' : '1px solid #e2e8f0',
-              backgroundColor: filterType === 'missing' ? '#fef2f2' : '#ffffff',
-              color: filterType === 'missing' ? '#b91c1c' : '#64748b',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            <AlertTriangle size={14} />
-            المؤشرات الناقصة الشواهد ({summary.indicatorsMissingEvidence})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setFilterType('sufficient')}
-            style={{
-              padding: '6px 14px',
-              borderRadius: '8px',
-              fontSize: '12.5px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              border: filterType === 'sufficient' ? '1px solid #10b981' : '1px solid #e2e8f0',
-              backgroundColor: filterType === 'sufficient' ? '#ecfdf5' : '#ffffff',
-              color: filterType === 'sufficient' ? '#047857' : '#64748b',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            <CheckCircle2 size={14} />
-            المؤشرات المستوفية ({summary.indicatorsWithSufficientEvidence})
-          </button>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '240px', flex: 1, maxWidth: '360px' }}>
-          <div style={{ position: 'relative', width: '100%' }}>
-            <Search size={15} style={{ position: 'absolute', right: '10px', top: '9px', color: '#94a3b8' }} />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="ابحث برمز المؤشر أو الاسم..."
-              style={{
-                width: '100%',
-                padding: '6px 32px 6px 10px',
-                borderRadius: '8px',
-                border: '1px solid #cbd5e1',
-                fontSize: '12.5px',
-                outline: 'none',
-              }}
-            />
-          </div>
-          {/* زر إعادة ضبط الفلاتر */}
-          {(filterType !== 'all' || searchTerm.trim()) && (
+      {/* Unified Filter & Sort Bar */}
+      <div style={{ marginBottom: '20px' }}>
+        <UnifiedFilterSortBar
+          searchValue={searchTerm}
+          onSearchChange={setSearchTerm}
+          searchPlaceholder="ابحث برمز المؤشر أو الاسم..."
+          onResetAll={() => {
+            setSelectedStatuses([]);
+            setSelectedStandardIds([]);
+            setSearchTerm('');
+            setSortKey('code');
+            setSortDir('asc');
+          }}
+          filterSections={[
+            {
+              id: 'status',
+              label: 'حالة استيفاء الشواهد',
+              mode: 'multi',
+              selectedValues: selectedStatuses,
+              onChange: setSelectedStatuses,
+              options: [
+                { value: 'missing', label: 'مؤشرات ناقصة الشواهد', count: summary.indicatorsMissingEvidence },
+                { value: 'sufficient', label: 'مؤشرات مستوفية الشواهد', count: summary.indicatorsWithSufficientEvidence },
+              ],
+            },
+            {
+              id: 'standard',
+              label: 'المعيار الرئيسي',
+              mode: 'multi',
+              searchable: true,
+              selectedValues: selectedStandardIds,
+              onChange: setSelectedStandardIds,
+              options: data.standards.map((s) => ({
+                value: String(s.standardId),
+                label: s.standardName,
+              })),
+            },
+          ]}
+          sortKey={sortKey}
+          sortDirection={sortDir}
+          onSortChange={(key, dir) => {
+            setSortKey(key as InvSortKey);
+            setSortDir(dir);
+          }}
+          sortOptions={[
+            { key: 'code', label: 'رمز المؤشر', defaultDirection: 'asc' },
+            { key: 'title', label: 'اسم المؤشر', defaultDirection: 'asc' },
+            { key: 'coverage', label: 'نسبة التغطية', defaultDirection: 'desc' },
+            { key: 'status', label: 'حالة الاستيفاء', defaultDirection: 'desc' },
+            { key: 'evidences_count', label: 'عدد الشواهد', defaultDirection: 'desc' },
+          ]}
+          extraActions={
             <button
               type="button"
-              onClick={() => {
-                setFilterType('all');
-                setSearchTerm('');
-              }}
+              onClick={fetchInventory}
+              title="تحديث البيانات"
               style={{
-                padding: '6px 12px',
-                borderRadius: '8px',
-                backgroundColor: '#FEF2F2',
-                border: '1px solid #FECACA',
-                color: '#DC2626',
+                padding: '7px 11px',
+                borderRadius: '10px',
+                border: '1px solid #cbd5e1',
+                backgroundColor: '#ffffff',
+                color: '#475569',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
                 fontSize: '12px',
                 fontWeight: 700,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px',
-                whiteSpace: 'nowrap',
               }}
-              title="إعادة ضبط الفلاتر والبحث"
             >
-              <RotateCcw size={13} />
-              <span>إعادة ضبط الفلاتر</span>
+              <RefreshCw size={13} />
+              <span>تحديث</span>
             </button>
-          )}
-
-          <button
-            type="button"
-            onClick={fetchInventory}
-            title="تحديث البيانات"
-            style={{
-              padding: '7px 10px',
-              borderRadius: '8px',
-              border: '1px solid #cbd5e1',
-              backgroundColor: '#ffffff',
-              color: '#64748b',
-              cursor: 'pointer',
-            }}
-          >
-            <RefreshCw size={15} />
-          </button>
-        </div>
+          }
+        />
       </div>
-
-      {/* Active Filter Chips Bar */}
-      {(filterType !== 'all' || searchTerm.trim()) && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            flexWrap: 'wrap',
-            padding: '10px 16px',
-            backgroundColor: '#F8FAFC',
-            borderRadius: '10px',
-            border: '1px solid #E2E8F0',
-            marginBottom: '16px',
-          }}
-        >
-          <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748B', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <Filter size={12} />
-            الفلاتر النشطة:
-          </span>
-
-          {searchTerm.trim() && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '6px',
-                backgroundColor: '#EFF6FF',
-                border: '1px solid #BFDBFE',
-                color: '#1E40AF',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>البحث: &quot;{searchTerm}&quot;</span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => setSearchTerm('')} />
-            </span>
-          )}
-
-          {filterType !== 'all' && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '3px 8px',
-                borderRadius: '6px',
-                backgroundColor: filterType === 'missing' ? '#FEF2F2' : '#ECFDF5',
-                border: `1px solid ${filterType === 'missing' ? '#FECACA' : '#A7F3D0'}`,
-                color: filterType === 'missing' ? '#DC2626' : '#059669',
-                fontSize: '11.5px',
-                fontWeight: 600,
-              }}
-            >
-              <span>{filterType === 'missing' ? 'المؤشرات الناقصة الشواهد' : 'المؤشرات المستوفية'}</span>
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => setFilterType('all')} />
-            </span>
-          )}
-
-          <button
-            type="button"
-            onClick={() => {
-              setFilterType('all');
-              setSearchTerm('');
-            }}
-            style={{
-              padding: '3px 8px',
-              borderRadius: '6px',
-              backgroundColor: '#FEF2F2',
-              border: '1px solid #FECACA',
-              color: '#DC2626',
-              fontSize: '11px',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-              marginRight: 'auto',
-            }}
-          >
-            <RotateCcw size={11} />
-            <span>مسح كافة الفلاتر</span>
-          </button>
-        </div>
-      )}
 
       {/* Standards & Indicators List */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        {data.standards.map((std) => {
+        {data.standards
+          .filter((std) => selectedStandardIds.length === 0 || selectedStandardIds.includes(String(std.standardId)))
+          .map((std) => {
           // Filter indicators based on active filter and search
           const filteredIndicators = std.indicators.filter((ind) => {
-            if (filterType === 'missing' && ind.isSufficient) return false;
-            if (filterType === 'sufficient' && !ind.isSufficient) return false;
+            if (selectedStatuses.length > 0) {
+              const statusKey = ind.isSufficient ? 'sufficient' : 'missing';
+              if (!selectedStatuses.includes(statusKey)) return false;
+            }
             if (searchTerm.trim()) {
               const term = searchTerm.toLowerCase();
               return (
@@ -557,9 +368,9 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
                   <span
                     style={{
                       padding: '3px 8px',
-                      borderRadius: '6px',
-                      backgroundColor: '#e0e7ff',
-                      color: '#4338ca',
+                      borderRadius: '8px',
+                      backgroundColor: 'var(--brand-soft-hover)',
+                      color: 'var(--brand-primary-hover)',
                       fontSize: '11.5px',
                       fontWeight: 700,
                     }}
@@ -652,7 +463,7 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
                             backgroundColor: ind.isSufficient ? '#ffffff' : '#fffdfa',
                           }}
                         >
-                          <td style={{ padding: '12px 8px', fontWeight: 700, color: '#2563eb' }}>
+                          <td style={{ padding: '12px 8px', fontWeight: 700, color: 'var(--brand-primary)' }}>
                             {ind.indicatorCode}
                           </td>
                           <td style={{ padding: '12px 8px' }}>
@@ -672,10 +483,10 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
                                   gap: '4px',
                                   marginTop: '5px',
                                   padding: '2px 8px',
-                                  borderRadius: '6px',
-                                  backgroundColor: '#EFF6FF',
-                                  color: '#1D4ED8',
-                                  border: '1px solid #BFDBFE',
+                                  borderRadius: '8px',
+                                  backgroundColor: 'var(--brand-soft)',
+                                  color: 'var(--brand-primary-hover)',
+                                  border: '1px solid var(--brand-border)',
                                   fontSize: '11px',
                                   fontWeight: 700,
                                   cursor: 'pointer',
@@ -683,10 +494,10 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
                                   transition: 'all 0.2s',
                                 }}
                                 onMouseEnter={(e) => {
-                                  e.currentTarget.style.backgroundColor = '#DBEAFE';
+                                  e.currentTarget.style.backgroundColor = 'var(--brand-soft-hover)';
                                 }}
                                 onMouseLeave={(e) => {
-                                  e.currentTarget.style.backgroundColor = '#EFF6FF';
+                                  e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
                                 }}
                                 title="الانتقال إلى خطة التحسين"
                               >
@@ -739,9 +550,9 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
                                   gap: '4px',
                                   padding: '3px 8px',
                                   borderRadius: '5px',
-                                  backgroundColor: '#EFF6FF',
-                                  border: '1px solid #BFDBFE',
-                                  color: '#1D4ED8',
+                                  backgroundColor: 'var(--brand-soft)',
+                                  border: '1px solid var(--brand-border)',
+                                  color: 'var(--brand-primary-hover)',
                                   fontSize: '11px',
                                   fontWeight: 700,
                                   cursor: 'pointer',
@@ -788,9 +599,9 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
                                   alignItems: 'center',
                                   gap: '4px',
                                   padding: '3px 8px',
-                                  borderRadius: '6px',
-                                  backgroundColor: '#ecfdf5',
-                                  color: '#047857',
+                                  borderRadius: '8px',
+                                  backgroundColor: 'var(--brand-soft)',
+                                  color: 'var(--brand-primary-hover)',
                                   fontSize: '11.5px',
                                   fontWeight: 600,
                                 }}
@@ -805,7 +616,7 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
                                   alignItems: 'center',
                                   gap: '4px',
                                   padding: '3px 8px',
-                                  borderRadius: '6px',
+                                  borderRadius: '8px',
                                   backgroundColor: '#fef2f2',
                                   color: '#b91c1c',
                                   fontSize: '11.5px',
@@ -828,7 +639,7 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
                                       alignItems: 'center',
                                       justifyContent: 'space-between',
                                       padding: '5px 8px',
-                                      borderRadius: '6px',
+                                      borderRadius: '8px',
                                       backgroundColor: '#f8fafc',
                                       border: '1px solid #e2e8f0',
                                       fontSize: '11px',
@@ -889,9 +700,9 @@ export const EvidenceInventoryPage: React.FC<EvidenceInventoryPageProps> = ({
                                         style={{
                                           padding: '2px 5px',
                                           borderRadius: '4px',
-                                          backgroundColor: '#eff6ff',
-                                          border: '1px solid #bfdbfe',
-                                          color: '#1d4ed8',
+                                          backgroundColor: 'var(--brand-soft)',
+                                          border: '1px solid var(--brand-border)',
+                                          color: 'var(--brand-primary-hover)',
                                           fontSize: '10.5px',
                                           cursor: 'pointer',
                                           display: 'inline-flex',

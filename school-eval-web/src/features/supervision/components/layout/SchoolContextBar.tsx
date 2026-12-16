@@ -52,8 +52,8 @@ export const SchoolContextBar: React.FC<SchoolContextBarProps> = ({
           gap: '12px',
         }}
       >
-        <div style={{ width: '220px', height: '32px', backgroundColor: '#E2E8F0', borderRadius: '6px' }} className="animate-pulse" />
-        <div style={{ width: '120px', height: '24px', backgroundColor: '#E2E8F0', borderRadius: '6px' }} className="animate-pulse" />
+        <div style={{ width: '220px', height: '32px', backgroundColor: '#E2E8F0', borderRadius: '8px' }} className="animate-pulse" />
+        <div style={{ width: '120px', height: '24px', backgroundColor: '#E2E8F0', borderRadius: '8px' }} className="animate-pulse" />
       </div>
     );
   }
@@ -65,8 +65,8 @@ export const SchoolContextBar: React.FC<SchoolContextBarProps> = ({
   const statusConfig = {
     Completed: { label: 'مكتمل المراجعة', bg: '#DCFCE7', text: '#15803D', border: '#86EFAC', icon: CheckCircle2 },
     NeedsCompletion: { label: 'يحتاج استكمال', bg: '#FEF3C7', text: '#B45309', border: '#FCD34D', icon: Clock },
-    Submitted: { label: 'مرفوع جديد', bg: '#EFF6FF', text: '#1D4ED8', border: '#93C5FD', icon: RotateCcw },
-    UnderReview: { label: 'قيد التدقيق الإشرافي', bg: '#F5F3FF', text: '#6D28D9', border: '#C4B5FD', icon: Clock },
+    Submitted: { label: 'مرفوع جديد', bg: 'var(--brand-soft)', text: 'var(--brand-primary-hover)', border: 'var(--brand-border)', icon: RotateCcw },
+    UnderReview: { label: 'قيد التدقيق الإشرافي', bg: 'var(--sem-info-bg)', text: 'var(--brand-text)', border: 'var(--sem-info-border)', icon: Clock },
     Draft: { label: 'مسودة', bg: '#F1F5F9', text: '#475569', border: '#CBD5E1', icon: AlertTriangle },
   }[activeSchool?.status || 'Submitted'] || {
     label: activeSchool?.statusArabic || activeSchool?.status || 'مرفوع',
@@ -96,9 +96,9 @@ export const SchoolContextBar: React.FC<SchoolContextBarProps> = ({
       }}
     >
       {/* 1. القائمة المنسدلة لاختيار المدرسة ومعلومات الهوية */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', flex: 1, minWidth: '320px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Building2 size={18} color="#2563EB" />
+          <Building2 size={18} color="var(--brand-primary)" />
           <span style={{ fontSize: '11px', fontWeight: 800, color: '#64748B' }}>
             سياق المدرسة:
           </span>
@@ -162,7 +162,7 @@ export const SchoolContextBar: React.FC<SchoolContextBarProps> = ({
               backgroundColor: '#F1F5F9',
               border: '1px solid #CBD5E1',
               padding: '2px 8px',
-              borderRadius: '6px',
+              borderRadius: '8px',
             }}
           >
             {activeSchool.schoolCode}
@@ -178,10 +178,10 @@ export const SchoolContextBar: React.FC<SchoolContextBarProps> = ({
               gap: '4px',
               fontSize: '11px',
               fontWeight: 700,
-              color: '#0369A1',
-              backgroundColor: '#E0F2FE',
+              color: 'var(--brand-primary)',
+              backgroundColor: 'var(--brand-soft)',
               padding: '2px 8px',
-              borderRadius: '6px',
+              borderRadius: '8px',
             }}
           >
             <GraduationCap size={13} />
@@ -202,10 +202,10 @@ export const SchoolContextBar: React.FC<SchoolContextBarProps> = ({
               backgroundColor: '#F8FAFC',
               border: '1px solid #E2E8F0',
               padding: '2px 8px',
-              borderRadius: '6px',
+              borderRadius: '8px',
             }}
           >
-            <MapPin size={12} color="#059669" />
+            <MapPin size={12} color="var(--brand-primary)" />
             <span>
               {activeSchool.governorate}
               {activeSchool.directorate ? ` — ${activeSchool.directorate}` : ''}
@@ -226,10 +226,10 @@ export const SchoolContextBar: React.FC<SchoolContextBarProps> = ({
               backgroundColor: activeSchool.attemptNo >= 3 ? '#FEE2E2' : '#FEF3C7',
               border: `1px solid ${activeSchool.attemptNo >= 3 ? '#FECACA' : '#FDE68A'}`,
               padding: '3px 8px',
-              borderRadius: '6px',
+              borderRadius: '8px',
             }}
           >
-            المحاولة {activeSchool.attemptNo} من 3
+            المحاولة {activeSchool.attemptNo} من 3 • متبقي {Math.max(0, 3 - activeSchool.attemptNo)}
           </span>
 
           {/* شارة الحالة النظامية */}
@@ -239,7 +239,7 @@ export const SchoolContextBar: React.FC<SchoolContextBarProps> = ({
               alignItems: 'center',
               gap: '5px',
               padding: '3px 10px',
-              borderRadius: '6px',
+              borderRadius: '8px',
               fontSize: '11px',
               fontWeight: 800,
               backgroundColor: statusConfig.bg,

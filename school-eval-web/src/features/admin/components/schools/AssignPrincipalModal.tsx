@@ -4,6 +4,7 @@ import { theme } from '../../theme';
 import { schoolsApi } from '../../api/schoolsApi';
 import { usersApi } from '../../api/usersApi';
 import { SearchableSelect } from '../common/SearchableSelect';
+import { ConfirmationDialog } from '../common/ConfirmationDialog';
 import type { School, User } from '../../types/admin.types';
 
 interface AssignPrincipalModalProps {
@@ -26,6 +27,7 @@ export const AssignPrincipalModal: React.FC<AssignPrincipalModalProps> = ({
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showUnassignConfirm, setShowUnassignConfirm] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -41,6 +43,7 @@ export const AssignPrincipalModal: React.FC<AssignPrincipalModalProps> = ({
           const principals = res.data.filter(
             (u) =>
               u.roleName === 'school_principal' ||
+              u.roleCode === 'S2' ||
               u.roleCode === 'P1' ||
               u.roleName?.includes('principal') ||
               u.roleName === 'مدير المدرسة'
@@ -107,13 +110,15 @@ export const AssignPrincipalModal: React.FC<AssignPrincipalModalProps> = ({
   };
 
   const handleUnassign = async () => {
-    if (!window.confirm(`هل أنت متأكد من فك ارتباط مدير المدرسة الحالي عن "${school.schoolName}"؟`)) {
-      return;
-    }
+    setShowUnassignConfirm(true);
+  };
+
+  const confirmUnassign = async () => {
     setLoading(true);
     try {
       const res = await schoolsApi.unassignPrincipal(school.schoolId);
       addToast('info', res.message || 'تم فك ارتباط مدير المدرسة بنجاح');
+      setShowUnassignConfirm(false);
       onSuccess();
       onClose();
     } catch (err: unknown) {
@@ -134,7 +139,7 @@ export const AssignPrincipalModal: React.FC<AssignPrincipalModalProps> = ({
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: 'rgba(15, 23, 42, 0.65)',
-        backdropFilter: 'blur(4px)',
+        backdropFilter: 'blur(6px)',
         padding: '16px',
         direction: 'rtl',
       }}
@@ -169,11 +174,11 @@ export const AssignPrincipalModal: React.FC<AssignPrincipalModalProps> = ({
                 width: '36px',
                 height: '36px',
                 borderRadius: theme.radii.lg,
-                backgroundColor: '#ECFDF5',
+                backgroundColor: 'var(--brand-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#059669',
+                color: 'var(--brand-primary)',
               }}
             >
               <ShieldCheck size={20} />
@@ -269,7 +274,7 @@ export const AssignPrincipalModal: React.FC<AssignPrincipalModalProps> = ({
               placeholder="-- اضغط للبحث واختيار مدير المدرسة --"
               searchPlaceholder="ابحث باسم المدير، اسم المستخدم أو البريد..."
               emptyText="لا يوجد مدراء مطابقين للبحث"
-              icon={<UserIcon size={16} color="#059669" style={{ flexShrink: 0 }} />}
+              icon={<UserIcon size={16} color="var(--brand-primary)" style={{ flexShrink: 0 }} />}
               error={error}
             />
             {error && (
@@ -315,7 +320,7 @@ export const AssignPrincipalModal: React.FC<AssignPrincipalModalProps> = ({
                 padding: '9px 22px',
                 borderRadius: theme.radii.lg,
                 border: 'none',
-                background: 'linear-gradient(90deg, #059669, #10B981)',
+                background: 'var(--brand-gradient)',
                 color: '#fff',
                 fontSize: theme.typography.fontSizes.sm,
                 fontWeight: 600,
@@ -328,6 +333,16 @@ export const AssignPrincipalModal: React.FC<AssignPrincipalModalProps> = ({
           </div>
         </form>
       </div>
+      <ConfirmationDialog
+        isOpen={showUnassignConfirm}
+        title="فك ارتباط مدير المدرسة"
+        message={`هل أنت متأكد من فك ارتباط مدير المدرسة الحالي عن "${school.schoolName}"؟`}
+        confirmLabel="تأكيد الفك"
+        variant="danger"
+        isLoading={loading}
+        onConfirm={confirmUnassign}
+        onCancel={() => setShowUnassignConfirm(false)}
+      />
     </div>
   );
 };

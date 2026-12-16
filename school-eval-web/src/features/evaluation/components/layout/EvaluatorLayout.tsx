@@ -5,9 +5,12 @@ import { useAuth } from '../../../auth/AuthContext';
 import { ToastNotification } from '../../../admin/components/common/ToastNotification';
 import { useToast } from '../../../admin/components/common/useToast';
 import { PortalLoader } from '../../../../components/ui/PortalLoader';
+import { PortalErrorBoundary } from '../../../../components/ui/PortalErrorBoundary';
+import { PORTAL_SCREEN_KEYS } from '../../../../utils/portalScreenStorage';
+import { usePortalScreen } from '../../../../utils/usePortalScreen';
 import type { EvaluatorScreen, EvaluatorSchoolInfo, EvaluationCycleArchiveItem } from '../../api/evaluationTypes';
 import { evaluatorApi } from '../../api/evaluatorApi';
-import { ShieldAlert, AlertTriangle, ArrowLeft, History } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, History } from 'lucide-react';
 
 const EvaluatorDashboard = lazy(() => import('../dashboard/EvaluatorDashboard').then((m) => ({ default: m.EvaluatorDashboard })));
 const UnifiedStandardsAssessmentPage = lazy(() => import('../self-evaluation/UnifiedStandardsAssessmentPage').then((m) => ({ default: m.UnifiedStandardsAssessmentPage })));
@@ -25,15 +28,26 @@ const ProfileModal = lazy(() => import('../../../auth/ProfileModal').then((m) =>
 
 interface EvaluatorLayoutProps {
   initialScreen?: EvaluatorScreen;
+  routeScreen?: EvaluatorScreen;
   onLogout?: () => void;
 }
 
 export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
   initialScreen = 'dashboard',
+  routeScreen,
   onLogout,
 }) => {
   const { user, hasPermission } = useAuth();
-  const [activeScreen, setActiveScreen] = useState<EvaluatorScreen>(initialScreen);
+  const isPrincipal = Boolean(
+    user?.roles?.some((r) => r.roleName === 'school_principal') ||
+    (!hasPermission('evaluations.edit') && user?.userType === 'school')
+  );
+  const [activeScreen, setActiveScreen] = usePortalScreen<EvaluatorScreen>({
+    portal: isPrincipal ? 'principal' : 'evaluator',
+    storageKey: PORTAL_SCREEN_KEYS.evaluator,
+    initialScreen,
+    routeScreen,
+  });
   const [selectedIndicatorId, setSelectedIndicatorId] = useState<number | null>(null);
   const [isLocked, setIsLocked] = useState<boolean>(false);
   const [hasOpenCompletionRequest, setHasOpenCompletionRequest] = useState<boolean>(false);
@@ -52,11 +66,6 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
   const [navigatedFromHub, setNavigatedFromHub] = useState<boolean>(false);
   const { toasts, addToast, dismissToast } = useToast();
 
-  const isPrincipal = Boolean(
-    user?.roles?.some((r) => r.roleName === 'school_principal') ||
-    (!hasPermission('evaluations.edit') && user?.userType === 'school')
-  );
-
   const isArchiveMode = selectedArchiveEvalId !== null;
   const effectiveReadOnly = isLocked || isPrincipal || isArchiveMode;
 
@@ -69,6 +78,16 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
     } else {
       sessionStorage.setItem('active_archive_evaluation_id', String(evalId));
       setSelectedArchiveEvalId(evalId);
+      const archiveHiddenScreens: EvaluatorScreen[] = [
+        'rubric-assessment',
+        'ai-assistant',
+        'improvement-plan',
+        'audit-hub',
+        'completion-request',
+      ];
+      if (archiveHiddenScreens.includes(activeScreen)) {
+        setActiveScreen('dashboard');
+      }
       addToast('info', 'تم التبديل إلى استعراض دورة سابقة (وضع القراءة فقط).');
     }
   };
@@ -161,6 +180,7 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
             onNavigate={handleNavigate}
             isLocked={effectiveReadOnly}
             isPrincipal={isPrincipal}
+            isArchiveMode={isArchiveMode}
           />
         );
       case 'rubric-assessment':
@@ -174,6 +194,7 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
             onNavigate={handleNavigate}
             isLocked={effectiveReadOnly}
             isPrincipal={isPrincipal}
+            isArchiveMode={isArchiveMode}
           />
         );
       case 'evidences':
@@ -261,8 +282,8 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
         overflow: 'hidden',
         direction: 'rtl',
         fontFamily: "'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif",
-        backgroundColor: '#F8FAFC',
-        color: '#0F172A',
+        backgroundColor: 'var(--surface-page)',
+        color: 'var(--text-primary)',
       }}
     >
       {/* 1. Evaluator Dark Sidebar (Responsive Drawer on mobile, Collapsible on desktop) */}
@@ -279,6 +300,10 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
         isMobileOpen={isMobileOpen}
         onCloseMobile={() => setIsMobileOpen(false)}
         isPrincipal={isPrincipal}
+        archiveEvaluations={archiveEvaluations}
+        selectedArchiveEvalId={selectedArchiveEvalId}
+        onSelectArchiveEvaluation={handleSelectArchiveEvaluation}
+        standardVersionNumber={schoolInfo?.standardVersion?.versionNumber || null}
       />
 
       {/* 2. Main Content Area */}
@@ -324,21 +349,21 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
           {isArchiveMode && (
             <div
               style={{
-                backgroundColor: '#EFF6FF',
-                borderBottom: '1px solid #BFDBFE',
+                backgroundColor: 'var(--brand-soft)',
+                borderBottom: '1px solid var(--brand-border)',
                 padding: '10px 24px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 flexWrap: 'wrap',
                 gap: '12px',
-                color: '#1E40AF',
+                color: 'var(--brand-text)',
                 fontSize: '13px',
                 fontWeight: 700,
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <History size={18} color="#2563EB" />
+                <History size={18} color="var(--brand-primary)" />
                 <span>
                   وضع استعراض الأرشيف التاريخي: أنت تعرض دورة تقييم سابقة في وضع القراءة فقط (يُحظر التعديل أو الحذف).
                 </span>
@@ -347,10 +372,10 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
                 type="button"
                 onClick={() => handleSelectArchiveEvaluation(null)}
                 style={{
-                  backgroundColor: '#2563EB',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   border: 'none',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   padding: '5px 14px',
                   fontSize: '12px',
                   fontWeight: 700,
@@ -397,7 +422,7 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
                   backgroundColor: '#DC2626',
                   color: '#FFFFFF',
                   border: 'none',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   padding: '6px 14px',
                   fontSize: '12px',
                   fontWeight: 700,
@@ -406,89 +431,6 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
                 }}
               >
                 <span>معالجة طلب الاستكمال</span>
-                <ArrowLeft size={14} />
-              </button>
-            </div>
-          )}
-
-          {/* 2. شريط الحوكمة الإدارية لمدير المدرسة (يظهر في غياب طلب الاستكمال العاجل ولا يظهر في شاشات المراجعة أو التدقيق لتجنب الازدواج) */}
-          {isPrincipal && !hasOpenCompletionRequest && !['final-review', 'audit-hub'].includes(activeScreen) && (
-            <div
-              style={{
-                backgroundColor: '#FFFBEB',
-                borderBottom: '1px solid #FDE68A',
-                padding: '12px 24px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '12px',
-                color: '#92400E',
-                fontSize: '13px',
-                fontWeight: 700,
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-                <div
-                  style={{
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '8px',
-                    backgroundColor: '#FEF3C7',
-                    border: '1px solid #FCD34D',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  <ShieldAlert size={20} color="#D97706" />
-                </div>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
-                    <span style={{ fontSize: '13.5px', fontWeight: 800, color: '#78350F' }}>
-                      وضع الملاحظة والإقرار الإداري (مدير المدرسة)
-                    </span>
-                    <span
-                      style={{
-                        fontSize: '11px',
-                        padding: '1px 7px',
-                        borderRadius: '4px',
-                        backgroundColor: '#FEF3C7',
-                        border: '1px solid #FCD34D',
-                        color: '#B45309',
-                        fontWeight: 800,
-                      }}
-                    >
-                      صلاحية الملاحظة والاعتماد
-                    </span>
-                  </div>
-                  <p style={{ margin: 0, fontSize: '12px', color: '#92400E', fontWeight: 500, lineHeight: 1.5 }}>
-                    تتيح لك هذه اللوحة الاطلاع الكامل على سير التقييم والشواهد، تدوين الملاحظات الإدارية المعتمدة، ومتابعة تنفيذ خطة التحسين. (صلاحيات الرصد المباشر والختم الرقمي محصورة بمقيم المدرسة المعتمد).
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleNavigate('audit-hub')}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  backgroundColor: '#D97706',
-                  color: '#FFFFFF',
-                  border: 'none',
-                  borderRadius: '8px',
-                  padding: '7px 16px',
-                  fontSize: '12.5px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                  boxShadow: '0 2px 8px rgba(217, 119, 6, 0.25)',
-                }}
-                title="الانتقال المباشر لمركز التدقيق والمراجعة الشاملة لمدير المدرسة"
-              >
-                <span>مركز التدقيق والمراجعة</span>
                 <ArrowLeft size={14} />
               </button>
             </div>
@@ -516,10 +458,10 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <span
                   style={{
-                    backgroundColor: isPrincipal ? '#0284C7' : '#059669',
+                    backgroundColor: isPrincipal ? 'var(--brand-primary)' : 'var(--brand-primary)',
                     color: '#FFFFFF',
                     padding: '2px 8px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                     fontSize: '11px',
                     fontWeight: 700,
                   }}
@@ -540,7 +482,7 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '8px',
-                  backgroundColor: isPrincipal ? '#0284C7' : '#059669',
+                  backgroundColor: isPrincipal ? 'var(--brand-primary)' : 'var(--brand-primary)',
                   color: '#FFFFFF',
                   border: 'none',
                   borderRadius: '8px',
@@ -559,9 +501,15 @@ export const EvaluatorLayout: React.FC<EvaluatorLayoutProps> = ({
           )}
 
           <div key={selectedArchiveEvalId ?? 'current'}>
-            <Suspense fallback={<PortalLoader inline />}>
-              {renderScreenContent()}
-            </Suspense>
+            <PortalErrorBoundary
+              key={activeScreen}
+              homeLabel="لوحة التقييم"
+              onNavigateHome={() => setActiveScreen('dashboard')}
+            >
+              <Suspense fallback={<PortalLoader inline />}>
+                {renderScreenContent()}
+              </Suspense>
+            </PortalErrorBoundary>
           </div>
         </main>
       </div>

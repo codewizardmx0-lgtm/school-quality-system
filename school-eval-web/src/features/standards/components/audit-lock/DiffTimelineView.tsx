@@ -37,21 +37,21 @@ export const DiffTimelineView: React.FC<DiffTimelineViewProps> = ({ diffData }) 
   const getDiffIcon = (type: string) => {
     switch (type) {
       case 'added':
-        return <PlusCircle className="w-4 h-4 text-emerald-600" />;
+        return <PlusCircle className="w-4 h-4 text-[var(--brand-text)]" />;
       case 'reweighted':
-        return <Scale className="w-4 h-4 text-blue-600" />;
+        return <Scale className="w-4 h-4 text-[var(--brand-primary)]" />;
       case 'tool':
-        return <ShieldCheck className="w-4 h-4 text-amber-600" />;
+        return <ShieldCheck className="w-4 h-4 text-[var(--brand-primary)]" />;
       case 'modified':
       default:
-        return <Edit className="w-4 h-4 text-purple-600" />;
+        return <Edit className="w-4 h-4 text-[var(--brand-primary)]" />;
     }
   };
 
   const renderDiffBadge = (diffVal: number) => {
     if (diffVal > 0) {
       return (
-        <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+        <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[var(--brand-text)] bg-[var(--brand-soft)] px-1.5 py-0.5 rounded border border-[var(--brand-border)]">
           <TrendingUp size={11} />
           <span>+{diffVal}</span>
         </span>
@@ -97,11 +97,11 @@ export const DiffTimelineView: React.FC<DiffTimelineViewProps> = ({ diffData }) 
 
       {/* Foundational Version Notice if No Baseline */}
       {diffData?.hasBaseline === false && (
-        <div className="p-4 rounded-xl bg-blue-50/80 border border-blue-200 text-blue-900 text-xs flex items-center gap-3">
-          <FileText className="w-5 h-5 text-blue-600 shrink-0" />
+        <div className="p-4 rounded-xl bg-[var(--brand-soft)]/80 border border-[var(--brand-border)] text-[var(--brand-text)] text-xs flex items-center gap-3">
+          <FileText className="w-5 h-5 text-[var(--brand-primary)] shrink-0" />
           <div>
             <div className="font-extrabold text-sm">وثيقة خط الأساس التأسيسية المعتمدة</div>
-            <div className="text-blue-700 mt-0.5 leading-relaxed">
+            <div className="text-[var(--brand-text)] mt-0.5 leading-relaxed">
               هذا هو الإصدار المعياري الوطني المرجعي الأول. لا توجد وثيقة سابقة للمقارنة معها، وتُعد شجرة هذا الإصدار خط الأساس الحاكم الذي ستُقاس عليه كافة التعديلات في الإصدارات المستقبلية.
             </div>
           </div>
@@ -115,7 +115,7 @@ export const DiffTimelineView: React.FC<DiffTimelineViewProps> = ({ diffData }) 
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-col justify-between">
             <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
               <span className="font-semibold flex items-center gap-1.5">
-                <Layers size={14} className="text-amber-600" />
+                <Layers size={14} className="text-[var(--brand-primary)]" />
                 <span>المعايير الرئيسية</span>
               </span>
               {renderDiffBadge(realStats.standardsDiff)}
@@ -132,7 +132,7 @@ export const DiffTimelineView: React.FC<DiffTimelineViewProps> = ({ diffData }) 
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-col justify-between">
             <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
               <span className="font-semibold flex items-center gap-1.5">
-                <FolderTree size={14} className="text-blue-600" />
+                <FolderTree size={14} className="text-[var(--brand-primary)]" />
                 <span>المعايير الفرعية</span>
               </span>
               {renderDiffBadge(realStats.subStandardsDiff)}
@@ -149,7 +149,7 @@ export const DiffTimelineView: React.FC<DiffTimelineViewProps> = ({ diffData }) 
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-col justify-between">
             <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
               <span className="font-semibold flex items-center gap-1.5">
-                <FileCheck2 size={14} className="text-emerald-600" />
+                <FileCheck2 size={14} className="text-[var(--brand-text)]" />
                 <span>المؤشرات المعتمدة</span>
               </span>
               {renderDiffBadge(realStats.indicatorsDiff)}
@@ -166,11 +166,11 @@ export const DiffTimelineView: React.FC<DiffTimelineViewProps> = ({ diffData }) 
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-col justify-between">
             <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
               <span className="font-semibold flex items-center gap-1.5">
-                <Scale size={14} className="text-purple-600" />
+                <Scale size={14} className="text-[var(--brand-primary)]" />
                 <span>اتزان الأوزان</span>
               </span>
               {realStats.isBalanced ? (
-                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[var(--brand-text)] bg-[var(--brand-soft)] px-1.5 py-0.5 rounded border border-[var(--brand-border)]">
                   <CheckCircle2 size={11} />
                   <span>متزن 100%</span>
                 </span>
@@ -190,12 +190,12 @@ export const DiffTimelineView: React.FC<DiffTimelineViewProps> = ({ diffData }) 
       )}
 
       {/* 2. Release Notes (§ القرار 5: مذكرات الإصدار والتغييرات المنهجية) */}
-      <div className="p-4 rounded-xl bg-amber-50/40 border border-amber-200/80 space-y-2">
-        <div className="flex items-center gap-2 text-xs font-bold text-amber-900">
-          <FileText size={15} className="text-amber-700" />
+      <div className="p-4 rounded-xl bg-[var(--brand-soft)] border border-[var(--brand-border)] space-y-2">
+        <div className="flex items-center gap-2 text-xs font-bold text-[var(--brand-text)]">
+          <FileText size={15} className="text-[var(--brand-text)]" />
           <span>مذكرات الإصدار والتغييرات المنهجية (Release Notes)</span>
         </div>
-        <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line bg-white/70 p-3 rounded-lg border border-amber-200/50">
+        <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line bg-white/70 p-3 rounded-lg border border-[var(--brand-border)]">
           {diffData?.releaseNotes && diffData.releaseNotes.trim()
             ? diffData.releaseNotes
             : 'وثيقة الإصدار المعياري الوطني المحدث — تشمل ضبط أوزان المعايير الفرعية وحصر الشواهد الملزمة (278 متطلباً) وسلالم التقدير اللفظي المعتمدة (0-3).'}
@@ -205,11 +205,11 @@ export const DiffTimelineView: React.FC<DiffTimelineViewProps> = ({ diffData }) 
       {/* 3. SHA-256 Digital Hash Stamp */}
       <div className="flex items-center justify-between p-3 bg-slate-900 text-slate-200 rounded-xl font-mono text-xs border border-slate-800 flex-wrap gap-2">
         <div className="flex items-center gap-2 overflow-hidden">
-          <Hash className="w-4 h-4 text-amber-400 shrink-0" />
+          <Hash className="w-4 h-4 text-[var(--brand-primary)] shrink-0" />
           <span className="text-slate-400 shrink-0">SHA-256 Seal:</span>
-          <span className="text-amber-300 font-bold truncate max-w-sm sm:max-w-md">{hash}</span>
+          <span className="text-[var(--brand-primary)] font-bold truncate max-w-sm sm:max-w-md">{hash}</span>
         </div>
-        <span className="text-[10px] text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800/60 shrink-0">
+        <span className="text-[10px] text-white bg-[var(--brand-primary)] px-2 py-0.5 rounded border border-white/20 shrink-0">
           بصمة رقمية صالحة وموثقة ✓
         </span>
       </div>
@@ -226,7 +226,7 @@ export const DiffTimelineView: React.FC<DiffTimelineViewProps> = ({ diffData }) 
           diffs.map((diff) => (
             <div key={diff.id} className="relative group">
               {/* Timeline Node Dot */}
-              <div className="absolute -right-[23px] top-1.5 w-3.5 h-3.5 rounded-full bg-white border-2 border-amber-600 group-hover:scale-125 transition-transform" />
+              <div className="absolute -right-[23px] top-1.5 w-3.5 h-3.5 rounded-full bg-white border-2 border-[var(--brand-primary)] group-hover:scale-125 transition-transform" />
 
               <div className="p-3.5 bg-slate-50/80 hover:bg-slate-100/80 rounded-xl border border-slate-200/80 transition-colors">
                 <div className="flex items-center justify-between mb-1.5">
@@ -238,7 +238,7 @@ export const DiffTimelineView: React.FC<DiffTimelineViewProps> = ({ diffData }) 
                     </span>
                   </div>
 
-                  <span className="text-[11px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                  <span className="text-[11px] font-semibold text-[var(--brand-text)] bg-[var(--brand-soft)] px-2 py-0.5 rounded-full border border-[var(--brand-border)]">
                     {diff.category}
                   </span>
                 </div>

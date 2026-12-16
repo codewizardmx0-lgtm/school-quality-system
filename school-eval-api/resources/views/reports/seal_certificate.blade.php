@@ -122,9 +122,9 @@
         <tr>
             <td style="width: 25%; text-align: right; vertical-align: middle;">
                 <div style="font-size: 9pt; color: #475569;">
-                    المملكة العربية السعودية<br>
-                    وزارة التعليم<br>
-                    الإدارة العامة لضمان الجودة
+                    الجمهورية اليمنية<br>
+                    وزارة التربية والتعليم والبحث العلمي<br>
+                    الإدارة العامة لتقويم الجودة المدرسية
                 </div>
             </td>
             <td class="header-title" style="width: 50%; vertical-align: middle;">

@@ -261,11 +261,8 @@ class ReportsAnalyticsController extends Controller
             return ApiResponse::forbidden('غير مصرح');
         }
 
-        // فحص امتلاك أي من الصلاحيات المعنية بالتقارير والتحليلات والتقييمات أو صفة المسؤول
-        $hasReportingAccess = $user->hasRole('admin')
-            || $user->user_type === 'admin'
-            || $user->user_type === 'system'
-            || $user->hasPermission('reports.view')
+        // فحص امتلاك أي من الصلاحيات المعنية بالتقارير والتحليلات والتقييمات (مع حظر مدير النظام وفق BR-GEN-06)
+        $hasReportingAccess = $user->hasPermission('reports.view')
             || $user->hasPermission('analytics.view')
             || $user->hasPermission('evaluations.view')
             || $user->hasPermission('plans.view');

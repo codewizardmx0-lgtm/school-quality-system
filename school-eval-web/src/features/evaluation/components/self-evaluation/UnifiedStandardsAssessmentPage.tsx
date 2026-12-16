@@ -1,6 +1,8 @@
-import React, { Suspense, lazy, useState, useEffect } from 'react';
+﻿import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { useEvaluatorDashboard } from '../../hooks/useEvaluatorDashboard';
 import { PortalLoader } from '../../../../components/ui/PortalLoader';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
+import { EvaluationWorkflowStepper } from '../common/EvaluationWorkflowStepper';
 import type { EvaluatorScreen } from '../../api/evaluationTypes';
 
 const StandardsTreePage = lazy(() => import('./StandardsTreePage').then((m) => ({ default: m.StandardsTreePage })));
@@ -20,6 +22,7 @@ interface UnifiedStandardsAssessmentPageProps {
   onNavigate: (screen: EvaluatorScreen, param?: number) => void;
   isLocked?: boolean;
   isPrincipal?: boolean;
+  isArchiveMode?: boolean;
 }
 
 export const UnifiedStandardsAssessmentPage: React.FC<UnifiedStandardsAssessmentPageProps> = ({
@@ -29,6 +32,7 @@ export const UnifiedStandardsAssessmentPage: React.FC<UnifiedStandardsAssessment
   onNavigate,
   isLocked = false,
   isPrincipal = false,
+  isArchiveMode = false,
 }) => {
   const [activeTab, setActiveTab] = useState<'tree' | 'rubric' | 'pending'>(initialTab);
   const [currentIndicatorId, setCurrentIndicatorId] = useState<number | null>(selectedIndicatorId ?? null);
@@ -74,6 +78,11 @@ export const UnifiedStandardsAssessmentPage: React.FC<UnifiedStandardsAssessment
 
   return (
     <div style={{ minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
+      {/* Unified Parent-Level Stepper (Visible across ALL 3 tabs) */}
+      <div style={{ padding: '16px 24px 0', backgroundColor: '#FFFFFF' }}>
+        <EvaluationWorkflowStepper currentStage="standards-tree" onNavigate={onNavigate} />
+      </div>
+
       {/* Top Navigation Tabs Header */}
       <div
         style={{
@@ -87,97 +96,44 @@ export const UnifiedStandardsAssessmentPage: React.FC<UnifiedStandardsAssessment
           gap: '16px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-          {/* Tab 1: شجرة المعايير الوطنية */}
-          <button
-            type="button"
-            onClick={() => setActiveTab('tree')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '16px 18px',
-              fontSize: '13.5px',
-              fontWeight: 800,
-              color: activeTab === 'tree' ? '#065F46' : '#64748B',
-              border: 'none',
-              borderBottom: activeTab === 'tree' ? '3px solid #059669' : '3px solid transparent',
-              backgroundColor: 'transparent',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <ClipboardList size={18} color={activeTab === 'tree' ? '#059669' : '#64748B'} />
-            <span>شجرة المعايير الوطنية</span>
-          </button>
-
-          {/* Tab 2: استمارة الرصد والتقييم */}
-          <button
-            type="button"
-            onClick={() => setActiveTab('rubric')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '16px 18px',
-              fontSize: '13.5px',
-              fontWeight: 800,
-              color: activeTab === 'rubric' ? '#065F46' : '#64748B',
-              border: 'none',
-              borderBottom: activeTab === 'rubric' ? '3px solid #059669' : '3px solid transparent',
-              backgroundColor: 'transparent',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <SlidersHorizontal size={18} color={activeTab === 'rubric' ? '#059669' : '#64748B'} />
-            <span>استمارة الرصد والتقييم</span>
-          </button>
-
-          {/* Tab 3: عناصر بحاجة لاستيفاء التوثيق */}
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('pending');
+        <UnifiedTabs
+          activeId={activeTab}
+          onChange={(tabId) => {
+            setActiveTab(tabId);
+            if (tabId === 'pending') {
               refreshDashboard();
-            }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '16px 18px',
-              fontSize: '13.5px',
-              fontWeight: 800,
-              color: activeTab === 'pending' ? '#065F46' : '#64748B',
-              border: 'none',
-              borderBottom: activeTab === 'pending' ? '3px solid #059669' : '3px solid transparent',
-              backgroundColor: 'transparent',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <AlertCircle size={18} color={activeTab === 'pending' ? '#059669' : '#64748B'} />
-            <span>عناصر بحاجة لاستيفاء التوثيق</span>
-            {pendingCount > 0 && (
-              <span
-                style={{
-                  fontSize: '11px',
-                  fontWeight: 800,
-                  padding: '2px 7px',
-                  borderRadius: '12px',
-                  backgroundColor: '#FEF2F2',
-                  color: '#DC2626',
-                  border: '1px solid #FECACA',
-                }}
-              >
-                {pendingCount}
-              </span>
-            )}
-          </button>
-        </div>
+            }
+          }}
+          items={
+            isArchiveMode
+              ? [
+                  {
+                    id: 'tree' as const,
+                    label: 'شجرة المعايير المؤرشفة',
+                    icon: <ClipboardList size={16} />,
+                  },
+                ]
+              : [
+                  {
+                    id: 'tree' as const,
+                    label: 'شجرة المعايير الوطنية',
+                    icon: <ClipboardList size={16} />,
+                  },
+                  {
+                    id: 'rubric' as const,
+                    label: 'استمارة الرصد والتقييم',
+                    icon: <SlidersHorizontal size={16} />,
+                  },
+                  {
+                    id: 'pending' as const,
+                    label: 'عناصر بحاجة لاستيفاء التوثيق',
+                    icon: <AlertCircle size={16} />,
+                    badge: pendingCount > 0 ? pendingCount : undefined,
+                    badgeVariant: 'danger' as const,
+                  },
+                ]
+          }
+        />
 
         {/* زر العودة إلى خطة التحسين إذا تم الدخول عبر زر الاختصار في الخطة */}
         {isFromImprovementPlan && (
@@ -190,23 +146,23 @@ export const UnifiedStandardsAssessmentPage: React.FC<UnifiedStandardsAssessment
               gap: '6px',
               padding: '7px 14px',
               borderRadius: '8px',
-              backgroundColor: '#ECFDF5',
-              color: '#065F46',
-              border: '1.5px solid #10B981',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-text)',
+              border: '1.5px solid var(--brand-primary)',
               fontSize: '12px',
               fontWeight: 800,
               cursor: 'pointer',
               whiteSpace: 'nowrap',
-              boxShadow: '0 1px 3px rgba(5,150,105,0.15)',
+              boxShadow: 'var(--brand-glow)',
               transition: 'all 0.15s ease',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#D1FAE5';
-              e.currentTarget.style.borderColor = '#059669';
+              e.currentTarget.style.backgroundColor = 'var(--brand-soft-hover)';
+              e.currentTarget.style.borderColor = 'var(--brand-primary)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#ECFDF5';
-              e.currentTarget.style.borderColor = '#10B981';
+              e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
+              e.currentTarget.style.borderColor = 'var(--brand-primary)';
             }}
           >
             <ArrowRight size={14} />
@@ -247,7 +203,7 @@ export const UnifiedStandardsAssessmentPage: React.FC<UnifiedStandardsAssessment
           )}
 
           {activeTab === 'pending' && (
-            <div style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto' }}>
+            <div style={{ padding: '24px', width: '100%', boxSizing: 'border-box' }}>
               <PendingIndicatorsTable
                 indicators={dashboardData?.pendingIndicators || []}
                 onOpenIndicator={handleIndicatorSelect}

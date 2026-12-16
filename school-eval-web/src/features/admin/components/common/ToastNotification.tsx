@@ -9,10 +9,10 @@ interface ToastNotificationProps {
 }
 
 const TOAST_STYLES = {
-  success: { bg: '#F0FDF4', border: '#86EFAC', text: '#15803D', icon: CheckCircle2, iconColor: '#16A34A' },
-  error:   { bg: '#FEF2F2', border: '#FCA5A5', text: '#B91C1C', icon: XCircle,      iconColor: '#DC2626' },
-  warning: { bg: '#FFFBEB', border: '#FCD34D', text: '#92400E', icon: AlertTriangle, iconColor: '#D97706' },
-  info:    { bg: '#EFF6FF', border: '#93C5FD', text: '#1D4ED8', icon: Info,          iconColor: '#3B82F6' },
+  success: { bg: 'var(--sem-success-bg)', border: 'var(--sem-success-border)', text: 'var(--sem-success-text)', icon: CheckCircle2, iconColor: 'var(--sem-success-icon)' },
+  error:   { bg: 'var(--sem-danger-bg)',  border: 'var(--sem-danger-border)',  text: 'var(--sem-danger-text)',  icon: XCircle,      iconColor: 'var(--sem-danger-icon)' },
+  warning: { bg: 'var(--sem-warning-bg)', border: 'var(--sem-warning-border)', text: 'var(--sem-warning-text)', icon: AlertTriangle, iconColor: 'var(--sem-warning-icon)' },
+  info:    { bg: 'var(--sem-info-bg)',    border: 'var(--sem-info-border)',    text: 'var(--sem-info-text)',    icon: Info,          iconColor: 'var(--sem-info-icon)' },
 };
 
 const ToastItem: React.FC<{ toast: Toast; onDismiss: (id: string) => void }> = ({ toast, onDismiss }) => {
@@ -39,8 +39,8 @@ const ToastItem: React.FC<{ toast: Toast; onDismiss: (id: string) => void }> = (
         padding: '14px 16px',
         backgroundColor: styles.bg,
         border: `1px solid ${styles.border}`,
-        borderRadius: theme.radii.lg,
-        boxShadow: theme.shadows.lg,
+        borderRadius: 'var(--radius-dropdown)',
+        boxShadow: 'var(--shadow-dropdown)',
         minWidth: '300px',
         maxWidth: '420px',
         opacity: visible ? 1 : 0,

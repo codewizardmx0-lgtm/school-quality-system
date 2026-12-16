@@ -1,19 +1,16 @@
-/**
+﻿/**
  * Component: SupervisionDashboardPage
  * الشاشة 1: لوحة المتابعة المركزية لحالة المدارس الميدانية ومصفوفة الحالات
  * منصة ارتقاء للتقييم الذاتي والتحسين المدرسي
  */
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Plus,
   FileSpreadsheet,
-  Search,
   ShieldAlert,
   RefreshCw,
   TrendingUp,
-  X,
-  Filter,
   Calendar,
 } from 'lucide-react';
 import { useSupervisionDashboard } from '../../hooks/useSupervisionDashboard';
@@ -21,6 +18,9 @@ import { SupervisorKpiGrid } from './SupervisorKpiGrid';
 import { SchoolsStatusMatrixTable } from './SchoolsStatusMatrixTable';
 import { EmptySupervisionState } from '../common/EmptySupervisionState';
 import { exportSchoolsStatusMatrixToExcel } from '../../utils/supervisionExportUtils';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
+import { UnifiedCycleLifecycleTracker } from '../../../../components/ui/UnifiedCycleLifecycleTracker';
+import type { CycleStep } from '../../../evaluation/api/evaluationTypes';
 import type { SupervisionScreenKey } from '../../api/supervisionTypes';
 
 interface SupervisionDashboardPageProps {
@@ -47,11 +47,15 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
     refetch,
     searchTerm,
     setSearchTerm,
-    statusFilter,
     setStatusFilter,
-    stageFilter,
     setStageFilter,
   } = useSupervisionDashboard(cycleId);
+
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
+  const [selectedStages, setSelectedStages] = useState<string[]>([]);
+  const [selectedGovs, setSelectedGovs] = useState<string[]>([]);
+  const [sortKey, setSortKey] = useState<'default' | 'schoolName' | 'progress' | 'requests'>('default');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
   const statusCounts = useMemo(() => {
     const raw = dashboardData?.schools || [];
@@ -66,21 +70,66 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
     };
   }, [dashboardData?.schools]);
 
-  const hasActiveFilters = searchTerm.trim() !== '' || statusFilter !== 'all' || stageFilter !== 'all';
   const isCentralSupervisor = !scope?.governorate;
 
-  const statusTabs = [
-    { key: 'all', label: 'كافة المدارس', count: statusCounts.all },
-    { key: 'Submitted', label: 'مرفوع جديد', count: statusCounts.Submitted, color: '#2563EB' },
-    { key: 'NeedsCompletion', label: 'يحتاج استكمال', count: statusCounts.NeedsCompletion, color: '#D97706' },
-    { key: 'UnderReview', label: 'قيد التدقيق', count: statusCounts.UnderReview, color: '#7C3AED' },
-    { key: 'Completed', label: 'مكتمل', count: statusCounts.Completed, color: '#059669' },
-    { key: 'Delayed', label: 'متأخرة عن التسليم (80%)', count: statusCounts.Delayed, color: '#DC2626' },
-    { key: 'Draft', label: 'مسودة', count: statusCounts.Draft, color: '#64748B' },
-  ];
+  const availableGovs = useMemo(() => {
+    const set = new Set<string>();
+    (dashboardData?.schools || []).forEach((s) => {
+      if (s.governorate) set.add(s.governorate);
+    });
+    return Array.from(set);
+  }, [dashboardData?.schools]);
+
+  const displayedSchools = useMemo(() => {
+    let list = [...(dashboardData?.schools || [])];
+
+    if (searchTerm.trim()) {
+      const q = searchTerm.trim().toLowerCase();
+      list = list.filter(
+        (s) =>
+          s.schoolName?.toLowerCase().includes(q) ||
+          s.schoolCode?.toLowerCase().includes(q) ||
+          s.principalName?.toLowerCase().includes(q) ||
+          s.evaluatorName?.toLowerCase().includes(q) ||
+          s.governorate?.toLowerCase().includes(q) ||
+          s.directorate?.toLowerCase().includes(q)
+      );
+    }
+
+    if (selectedStatuses.length > 0) {
+      list = list.filter((s) => {
+        if (selectedStatuses.includes('Delayed') && s.isDelayed) return true;
+        return selectedStatuses.includes(s.outputStatus);
+      });
+    }
+
+    if (selectedStages.length > 0) {
+      list = list.filter((s) => selectedStages.some((st) => (s.educationalStage || '').includes(st)));
+    }
+
+    if (selectedGovs.length > 0) {
+      list = list.filter((s) => selectedGovs.includes(s.governorate || ''));
+    }
+
+    if (sortKey !== 'default') {
+      list.sort((a, b) => {
+        let diff = 0;
+        if (sortKey === 'schoolName') {
+          diff = (a.schoolName || '').localeCompare(b.schoolName || '', 'ar');
+        } else if (sortKey === 'progress') {
+          diff = (a.selfEvaluationProgress || 0) - (b.selfEvaluationProgress || 0);
+        } else if (sortKey === 'requests') {
+          diff = (a.completionRequestsCount || 0) - (b.completionRequestsCount || 0);
+        }
+        return sortDirection === 'asc' ? diff : -diff;
+      });
+    }
+
+    return list;
+  }, [dashboardData?.schools, searchTerm, selectedStatuses, selectedStages, selectedGovs, sortKey, sortDirection]);
 
   return (
-    <div style={{ padding: '24px 32px', maxWidth: '1440px', margin: '0 auto' }}>
+    <div style={{ padding: '24px 32px', width: '100%', boxSizing: 'border-box' }}>
       {/* 1. الترويسة الرئيسية والإجراء البارز */}
       <div
         style={{
@@ -98,8 +147,8 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
               style={{
                 fontSize: '11px',
                 fontWeight: 700,
-                color: '#2563EB',
-                backgroundColor: '#EFF6FF',
+                color: 'var(--brand-primary)',
+                backgroundColor: 'var(--brand-soft)',
                 padding: '2px 8px',
                 borderRadius: '999px',
               }}
@@ -128,7 +177,7 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
           {/* تصدير المصفوفة Excel */}
           <button
             type="button"
-            onClick={() => exportSchoolsStatusMatrixToExcel(schools)}
+            onClick={() => exportSchoolsStatusMatrixToExcel(displayedSchools)}
             title="تصدير مصفوفة حالة المدارس إلى جدول Excel (.xlsx)"
             style={{
               display: 'inline-flex',
@@ -136,8 +185,8 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
               gap: '6px',
               padding: '9px 14px',
               backgroundColor: '#FFFFFF',
-              color: '#059669',
-              border: '1px solid #A7F3D0',
+              color: 'var(--brand-primary)',
+              border: '1px solid var(--brand-border)',
               borderRadius: '8px',
               fontSize: '13px',
               fontWeight: 700,
@@ -145,12 +194,12 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
               transition: 'all 0.15s ease',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#ECFDF5';
-              e.currentTarget.style.borderColor = '#059669';
+              e.currentTarget.style.backgroundColor = 'var(--brand-soft)';
+              e.currentTarget.style.borderColor = 'var(--brand-primary)';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.backgroundColor = '#FFFFFF';
-              e.currentTarget.style.borderColor = '#A7F3D0';
+              e.currentTarget.style.borderColor = 'var(--brand-border)';
             }}
           >
             <FileSpreadsheet size={16} />
@@ -208,22 +257,22 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
               alignItems: 'center',
               gap: '8px',
               padding: '9px 18px',
-              backgroundColor: !isCentralSupervisor && scope?.hasActiveCycle ? '#94A3B8' : '#2563EB',
+              backgroundColor: !isCentralSupervisor && scope?.hasActiveCycle ? '#94A3B8' : 'var(--brand-primary)',
               color: '#FFFFFF',
               borderRadius: '8px',
               fontSize: '13px',
               fontWeight: 700,
               cursor: !isCentralSupervisor && scope?.hasActiveCycle ? 'not-allowed' : 'pointer',
               border: 'none',
-              boxShadow: !isCentralSupervisor && scope?.hasActiveCycle ? 'none' : '0 4px 12px rgba(37, 99, 235, 0.3)',
+              boxShadow: !isCentralSupervisor && scope?.hasActiveCycle ? 'none' : 'var(--brand-glow)',
               opacity: !isCentralSupervisor && scope?.hasActiveCycle ? 0.7 : 1,
               transition: 'background-color 0.15s ease',
             }}
             onMouseEnter={(e) => {
-              if (!scope?.hasActiveCycle) e.currentTarget.style.backgroundColor = '#1D4ED8';
+              if (!scope?.hasActiveCycle) e.currentTarget.style.backgroundColor = 'var(--brand-primary-hover)';
             }}
             onMouseLeave={(e) => {
-              if (!scope?.hasActiveCycle) e.currentTarget.style.backgroundColor = '#2563EB';
+              if (!scope?.hasActiveCycle) e.currentTarget.style.backgroundColor = 'var(--brand-primary)';
             }}
           >
             <Plus size={16} />
@@ -254,12 +303,12 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
               width: '42px',
               height: '42px',
               borderRadius: '10px',
-              backgroundColor: '#EFF6FF',
-              border: '1px solid #BFDBFE',
+              backgroundColor: 'var(--brand-soft)',
+              border: '1px solid var(--brand-border)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#2563EB',
+              color: 'var(--brand-primary)',
               flexShrink: 0,
             }}
           >
@@ -275,9 +324,9 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
                 style={{
                   fontSize: '11px',
                   fontWeight: 700,
-                  color: scope?.cycleStatus === 'Active' ? '#047857' : '#64748B',
-                  backgroundColor: scope?.cycleStatus === 'Active' ? '#ECFDF5' : '#F1F5F9',
-                  border: `1px solid ${scope?.cycleStatus === 'Active' ? '#A7F3D0' : '#E2E8F0'}`,
+                  color: scope?.cycleStatus === 'Active' ? 'var(--brand-primary-hover)' : '#64748B',
+                  backgroundColor: scope?.cycleStatus === 'Active' ? 'var(--brand-soft)' : '#F1F5F9',
+                  border: `1px solid ${scope?.cycleStatus === 'Active' ? 'var(--brand-border)' : '#E2E8F0'}`,
                   padding: '1px 8px',
                   borderRadius: '999px',
                 }}
@@ -291,7 +340,7 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
                 <strong>الفترة:</strong> {scope?.startDate || 'غير محدد'} إلى {scope?.endDate || 'غير محدد'}
               </span>
               <span>•</span>
-              <span style={{ color: (scope?.daysRemaining ?? 30) <= 7 ? '#DC2626' : '#2563EB', fontWeight: 700 }}>
+              <span style={{ color: (scope?.daysRemaining ?? 30) <= 7 ? '#DC2626' : 'var(--brand-primary)', fontWeight: 700 }}>
                 متبقي {scope?.daysRemaining ?? 0} يوماً على إغلاق الدورة
               </span>
               <span>•</span>
@@ -323,161 +372,129 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
         )}
       </div>
 
-      {/* 3. بطاقات المؤشرات الرئيسية الأربعة */}
-      <SupervisorKpiGrid
-        kpis={kpis}
-        isLoading={isLoading}
-        scopeNote={scope?.governorate ? `محافظة ${scope.governorate}` : (scope?.name || 'الإشراف المركزي العام')}
-        activeFilter={statusFilter}
-        onSelectFilter={(filterKey) => {
-          setStatusFilter(filterKey);
-          const targetSection = document.getElementById('schools-status-matrix-section');
-          if (targetSection) {
-            targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      {/* 3. رحلة دورة الجودة الوطنية (المنظور الإشرافي التجميعي) */}
+      <UnifiedCycleLifecycleTracker
+        portalRole="supervision"
+        title="رحلة دورة الجودة الوطنية (المنظور الإشرافي)"
+        subtitle={`متابعة حية لـ ${dashboardData?.schools?.length ?? 0} مدرسة في النطاق الإشرافي`}
+        steps={[
+          { id: 1, stepKey: 'standards_approved', label: 'إقرار المعايير', status: 'completed', date: 'مُقرّة', description: 'وثيقة المعايير الوطنية المُقرّة.', actorRole: 'إدارة المعايير' },
+          { id: 2, stepKey: 'schools_readiness', label: 'تهيئة المدارس والكوادر', status: 'completed', date: `${dashboardData?.schools?.length ?? 0} مدرسة`, description: 'المدارس المشاركة في الدورة.', actorRole: 'إدارة النظام' },
+          { id: 3, stepKey: 'cycle_launch', label: 'إطلاق الدورة', status: 'completed', date: 'نشطة', description: 'الدورة التقييمية مفتوحة.', actorRole: 'المشرف الوزاري', targetScreen: 'cycles-list' },
+          { id: 4, stepKey: 'self_evaluation_evidence', label: 'التقييم الذاتي والشواهد (109)', status: statusCounts.Draft > 0 ? 'current' : 'completed', date: `${statusCounts.Draft} قيد الإدخال`, description: 'المدارس في مرحلة الرصد وتوثيق الشواهد.', actorRole: 'مقيّم المدرسة', targetScreen: 'filter:Draft' },
+          { id: 5, stepKey: 'gaps_improvement_plan', label: 'الفجوات وخطة التحسين', status: statusCounts.Draft > 0 ? 'current' : 'completed', date: 'بالتوازي مع الرصد', description: 'تغطية الفجوات وإجراءات التحسين.', actorRole: 'مقيّم المدرسة' },
+          { id: 6, stepKey: 'ministry_submission', label: 'الرفع والتسليم للوزارة', status: statusCounts.Submitted > 0 ? 'current' : (statusCounts.Completed > 0 ? 'completed' : 'pending'), date: `${statusCounts.Submitted} مرفوعة`, description: 'مراجعة المدير اختيارية وغير حاجبة للرفع.', actorRole: 'مقيّم المدرسة', targetScreen: 'filter:Submitted', isOptional: true },
+          { id: 7, stepKey: 'supervision_audit', label: 'التدقيق الإشرافي والاستكمال', status: (statusCounts.Submitted > 0 || statusCounts.NeedsCompletion > 0) ? 'current' : (statusCounts.Completed > 0 ? 'completed' : 'pending'), date: `${statusCounts.NeedsCompletion} استكمال`, description: 'تدقيق المخرجات وطلبات الاستكمال.', actorRole: 'المشرف الوزاري', targetScreen: 'filter:NeedsCompletion' },
+          { id: 8, stepKey: 'review_completed_reports', label: 'إتمام المراجعة والتقارير الختامية', status: statusCounts.Completed > 0 && statusCounts.Completed === (dashboardData?.schools?.length ?? 0) ? 'completed' : (statusCounts.Completed > 0 ? 'current' : 'pending'), date: `${statusCounts.Completed} مكتملة`, description: 'إغلاق المراجعة بحالة مكتمل وإصدار التقارير.', actorRole: 'المشرف الوزاري', targetScreen: 'filter:Completed' },
+        ] satisfies CycleStep[]}
+        onStepClick={(step) => {
+          if (step.targetScreen === 'cycles-list') {
+            onNavigate('cycles-list');
+          } else if (step.targetScreen?.startsWith('filter:')) {
+            const st = step.targetScreen.replace('filter:', '');
+            setSelectedStatuses([st]);
+            document.getElementById('schools-status-matrix-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }
         }}
       />
 
-      {/* 4. صندوق التوجيه والمحددات الحوكمية BR-MIN-03 */}
-      <div
+      {/* 4. بطاقات المؤشرات الرئيسية الأربعة الساكنة (الفصل الصارم: لا فلترة عبر البطاقات) */}
+      <SupervisorKpiGrid
+        kpis={kpis}
+        isLoading={isLoading}
+        scopeNote={scope?.governorate ? `محافظة ${scope.governorate}` : (scope?.name || 'الإشراف المركزي العام')}
+      />
+
+      {/* 4. شريط مختصر لمحددات الحوكمة الإشرافية BR-MIN-03 */}
+      <details
         style={{
-          display: 'flex',
-          alignItems: 'flex-start',
-          gap: '12px',
-          padding: '14px 18px',
-          backgroundColor: '#EFF6FF',
-          border: '1px solid #BFDBFE',
+          padding: '10px 16px',
+          backgroundColor: 'var(--brand-soft)',
+          border: '1px solid var(--brand-border)',
           borderRadius: '10px',
-          marginBottom: '20px',
+          marginBottom: '16px',
         }}
       >
-        <ShieldAlert size={20} color="#2563EB" style={{ marginTop: '2px', flexShrink: 0 }} />
-        <div style={{ flex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 800, color: '#1E40AF' }}>
-              محددات الصلاحيات الإشرافية الميدانية (قاعدة عمل {governanceCallout?.ruleCode ?? 'BR-MIN-03'})
-            </span>
-            <span
-              style={{
-                fontSize: '10px',
-                fontWeight: 700,
-                color: '#2563EB',
-                backgroundColor: '#DBEAFE',
-                padding: '1px 6px',
-                borderRadius: '4px',
-              }}
-            >
-              حاكمية نظامية
-            </span>
-          </div>
-          <p style={{ fontSize: '12px', color: '#1E3A8A', margin: 0, lineHeight: 1.5 }}>
-            {governanceCallout?.description ??
-              'تقتصر صلاحيات المشرف الوزاري على المراجعة الإشرافية وإصدار طلبات الاستكمال الموجهة للمدارس فقط، دون أي تعديل مباشر على درجات التقييم أو إعادة ترتيب المدارس تنافسياً (قاعدة BR-MIN-03).'}
-          </p>
-        </div>
-      </div>
+        <summary style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', listStyle: 'none', fontSize: '12.5px', fontWeight: 800, color: 'var(--brand-text)' }}>
+          <ShieldAlert size={16} color="var(--brand-primary)" />
+          <span>محددات الصلاحيات الإشرافية الميدانية ({governanceCallout?.ruleCode ?? 'BR-MIN-03'}) — اضغط للتفاصيل</span>
+        </summary>
+        <p style={{ fontSize: '12px', color: '#1E3A8A', margin: '8px 0 0 0', lineHeight: 1.5 }}>
+          {governanceCallout?.description ??
+            'تقتصر صلاحيات المشرف الوزاري على المراجعة الإشرافية وإصدار طلبات الاستكمال الموجهة للمدارس فقط، دون أي تعديل مباشر على درجات التقييم أو إعادة ترتيب المدارس تنافسياً (قاعدة BR-MIN-03).'}
+        </p>
+      </details>
 
-      {/* 4. كرت البحث والتصفية المتقدم بالهوية الإشرافية الزرقاء */}
-      <div
-        id="schools-status-matrix-section"
-        style={{
-          backgroundColor: '#FFFFFF',
-          border: '1px solid #E2E8F0',
-          borderRadius: '12px',
-          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-          marginBottom: '20px',
-          overflow: 'hidden',
-        }}
-      >
-        {/* صف البحث والمرحلة والتحديث */}
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '12px',
-            padding: '16px 20px',
-            borderBottom: '1px solid #F1F5F9',
+      {/* 4. شريط البحث والتصفية والفرز الموحد */}
+      <div id="schools-status-matrix-section" style={{ marginBottom: '20px' }}>
+        <UnifiedFilterSortBar
+          searchValue={searchTerm}
+          onSearchChange={setSearchTerm}
+          searchPlaceholder="بحث باسم المدرسة أو الرمز، المدير، المقيم، أو المحافظة..."
+          totalResultsCount={displayedSchools.length}
+          onResetAll={() => {
+            setSearchTerm('');
+            setSelectedStatuses([]);
+            setSelectedStages([]);
+            setSelectedGovs([]);
+            setStatusFilter('all');
+            setStageFilter('all');
+            setSortKey('default');
           }}
-        >
-          {/* حقل البحث مع زر المسح X */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              backgroundColor: '#F8FAFC',
-              border: '1px solid #CBD5E1',
-              borderRadius: '8px',
-              padding: '8px 14px',
-              minWidth: '280px',
-              flex: 1,
-              maxWidth: '460px',
-            }}
-          >
-            <Search size={16} color="#64748B" style={{ flexShrink: 0 }} />
-            <input
-              type="text"
-              placeholder="بحث باسم المدرسة أو الرمز، المدير، المقيم، أو المحافظة..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              style={{
-                border: 'none',
-                background: 'none',
-                outline: 'none',
-                fontSize: '13px',
-                color: '#0F172A',
-                width: '100%',
-              }}
-            />
-            {searchTerm && (
-              <button
-                type="button"
-                onClick={() => setSearchTerm('')}
-                title="مسح البحث"
-                style={{
-                  border: 'none',
-                  background: 'none',
-                  cursor: 'pointer',
-                  color: '#94A3B8',
-                  padding: '2px',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
-
-          {/* فلاتر المرحلة والتحديث */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            {/* فلتر المرحلة الدراسية */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>المرحلة:</span>
-              <select
-                value={stageFilter}
-                onChange={(e) => setStageFilter(e.target.value)}
-                style={{
-                  padding: '7px 14px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  color: '#0F172A',
-                  backgroundColor: '#F8FAFC',
-                  border: '1px solid #CBD5E1',
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                  outline: 'none',
-                }}
-              >
-                <option value="all">جميع المراحل</option>
-                <option value="أساسي">المرحلة الأساسية (1-9)</option>
-                <option value="ثانوي">المرحلة الثانوية (10-12)</option>
-              </select>
-            </div>
-
-            {/* زر التحديث */}
+          filterSections={[
+            {
+              id: 'status',
+              label: 'حالة المخرج',
+              mode: 'multi',
+              selectedValues: selectedStatuses,
+              onChange: setSelectedStatuses,
+              options: [
+                { value: 'Submitted', label: 'مرفوع جديد', count: statusCounts.Submitted },
+                { value: 'NeedsCompletion', label: 'يحتاج استكمال', count: statusCounts.NeedsCompletion },
+                { value: 'UnderReview', label: 'قيد التدقيق', count: statusCounts.UnderReview },
+                { value: 'Completed', label: 'مكتملة الرصد', count: statusCounts.Completed },
+                { value: 'Delayed', label: 'متأخرة عن التسليم (80%)', count: statusCounts.Delayed },
+                { value: 'Draft', label: 'مسودة', count: statusCounts.Draft },
+              ],
+            },
+            {
+              id: 'stage',
+              label: 'المرحلة الدراسية',
+              mode: 'multi',
+              selectedValues: selectedStages,
+              onChange: setSelectedStages,
+              options: [
+                { value: 'أساسي', label: 'المرحلة الأساسية (1-9)' },
+                { value: 'ثانوي', label: 'المرحلة الثانوية (10-12)' },
+              ],
+            },
+            ...(isCentralSupervisor && availableGovs.length > 0
+              ? [
+                  {
+                    id: 'gov',
+                    label: 'المحافظة',
+                    mode: 'multi' as const,
+                    searchable: true,
+                    selectedValues: selectedGovs,
+                    onChange: setSelectedGovs,
+                    options: availableGovs.map((g) => ({ value: g, label: g })),
+                  },
+                ]
+              : []),
+          ]}
+          sortKey={sortKey}
+          sortDirection={sortDirection}
+          onSortChange={(key, dir) => {
+            setSortKey(key as 'default' | 'schoolName' | 'progress' | 'requests');
+            setSortDirection(dir);
+          }}
+          sortOptions={[
+            { key: 'default', label: 'الترتيب الافتراضي', defaultDirection: 'desc' },
+            { key: 'progress', label: 'نسبة اكتمال الرصد', defaultDirection: 'desc' },
+            { key: 'schoolName', label: 'اسم المدرسة', defaultDirection: 'asc' },
+            { key: 'requests', label: 'طلبات الاستكمال', defaultDirection: 'desc' },
+          ]}
+          extraActions={
             <button
               type="button"
               onClick={refetch}
@@ -491,207 +508,14 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
                 backgroundColor: '#F8FAFC',
                 color: '#64748B',
                 border: '1px solid #CBD5E1',
-                borderRadius: '8px',
+                borderRadius: '10px',
                 cursor: 'pointer',
-                transition: 'all 0.15s ease',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#EFF6FF';
-                e.currentTarget.style.color = '#2563EB';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#F8FAFC';
-                e.currentTarget.style.color = '#64748B';
               }}
             >
               <RefreshCw size={15} />
             </button>
-          </div>
-        </div>
-
-        {/* صف ألسنة / شرائح تصفية الحالة التفاعلية */}
-        <div
-          style={{
-            padding: '12px 20px',
-            backgroundColor: '#FAFCFF',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '10px',
-            flexWrap: 'wrap',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#475569', marginLeft: '4px' }}>
-              تصفية الحالة:
-            </span>
-            {statusTabs.map((tab) => {
-              const isSelected = statusFilter === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setStatusFilter(tab.key)}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    padding: '6px 12px',
-                    borderRadius: '8px',
-                    fontSize: '12px',
-                    fontWeight: isSelected ? 800 : 600,
-                    cursor: 'pointer',
-                    border: isSelected ? '1px solid #1D4ED8' : '1px solid #E2E8F0',
-                    backgroundColor: isSelected ? '#2563EB' : '#FFFFFF',
-                    color: isSelected ? '#FFFFFF' : '#334155',
-                    boxShadow: isSelected ? '0 2px 6px rgba(37, 99, 235, 0.25)' : 'none',
-                    transition: 'all 0.15s ease',
-                  }}
-                >
-                  <span>{tab.label}</span>
-                  <span
-                    style={{
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      padding: '1px 6px',
-                      borderRadius: '999px',
-                      backgroundColor: isSelected ? 'rgba(255, 255, 255, 0.25)' : '#F1F5F9',
-                      color: isSelected ? '#FFFFFF' : '#475569',
-                    }}
-                  >
-                    {tab.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>
-            المدارس المعروضة: <span style={{ color: '#2563EB', fontWeight: 800 }}>{schools.length}</span> من أصل{' '}
-            <span style={{ color: '#0F172A', fontWeight: 800 }}>{totalCount}</span>
-          </div>
-        </div>
-
-        {/* شريط الفلاتر النشطة مع إمكانية الإلغاء الفردي أو الكلي */}
-        {hasActiveFilters && (
-          <div
-            style={{
-              padding: '10px 20px',
-              backgroundColor: '#EFF6FF',
-              borderTop: '1px solid #DBEAFE',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '10px',
-              flexWrap: 'wrap',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '12px', color: '#1E40AF', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <Filter size={13} />
-                الفلاتر المطبقة:
-              </span>
-
-              {searchTerm.trim() && (
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    padding: '3px 8px',
-                    backgroundColor: '#FFFFFF',
-                    border: '1px solid #BFDBFE',
-                    borderRadius: '6px',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    color: '#1D4ED8',
-                  }}
-                >
-                  بحث: "{searchTerm.trim()}"
-                  <button
-                    type="button"
-                    onClick={() => setSearchTerm('')}
-                    style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0, color: '#1D4ED8' }}
-                  >
-                    <X size={12} />
-                  </button>
-                </span>
-              )}
-
-              {statusFilter !== 'all' && (
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    padding: '3px 8px',
-                    backgroundColor: '#FFFFFF',
-                    border: '1px solid #BFDBFE',
-                    borderRadius: '6px',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    color: '#1D4ED8',
-                  }}
-                >
-                  الحالة: {statusTabs.find((t) => t.key === statusFilter)?.label || statusFilter}
-                  <button
-                    type="button"
-                    onClick={() => setStatusFilter('all')}
-                    style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0, color: '#1D4ED8' }}
-                  >
-                    <X size={12} />
-                  </button>
-                </span>
-              )}
-
-              {stageFilter !== 'all' && (
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    padding: '3px 8px',
-                    backgroundColor: '#FFFFFF',
-                    border: '1px solid #BFDBFE',
-                    borderRadius: '6px',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    color: '#1D4ED8',
-                  }}
-                >
-                  المرحلة: {stageFilter}
-                  <button
-                    type="button"
-                    onClick={() => setStageFilter('all')}
-                    style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0, color: '#1D4ED8' }}
-                  >
-                    <X size={12} />
-                  </button>
-                </span>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setSearchTerm('');
-                setStatusFilter('all');
-                setStageFilter('all');
-              }}
-              style={{
-                fontSize: '11px',
-                fontWeight: 700,
-                color: '#DC2626',
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                textDecoration: 'underline',
-              }}
-            >
-              مسح كافة الفلاتر
-            </button>
-          </div>
-        )}
+          }
+        />
       </div>
 
       {/* 5. جدول مصفوفة حالة المدارس أو الحالة الفارغة */}
@@ -703,20 +527,23 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
           actionText="إعادة المحاولة"
           onAction={refetch}
         />
-      ) : schools.length === 0 ? (
+      ) : displayedSchools.length === 0 ? (
         <EmptySupervisionState
           title="لم يتم العثور على مدارس مطابقة"
           description="لا توجد مدارس تطابق معايير البحث والتصفية المحددة حالياً."
           actionText="إلغاء الفلاتر"
           onAction={() => {
             setSearchTerm('');
+            setSelectedStatuses([]);
+            setSelectedStages([]);
+            setSelectedGovs([]);
             setStatusFilter('all');
             setStageFilter('all');
           }}
         />
       ) : (
         <SchoolsStatusMatrixTable
-          schools={schools}
+          schools={displayedSchools}
           onReviewSubmission={(submissionId, schoolId, schoolName) =>
             onNavigate('submissions', { submissionId, schoolId, schoolName })
           }
@@ -765,7 +592,7 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
               backgroundColor: '#F8FAFC',
               color: '#334155',
               border: '1px solid #CBD5E1',
-              borderRadius: '6px',
+              borderRadius: '8px',
               fontSize: '12px',
               fontWeight: 600,
               cursor: 'pointer',
@@ -782,10 +609,10 @@ export const SupervisionDashboardPage: React.FC<SupervisionDashboardPageProps> =
               alignItems: 'center',
               gap: '6px',
               padding: '8px 16px',
-              backgroundColor: '#EFF6FF',
-              color: '#1D4ED8',
-              border: '1px solid #BFDBFE',
-              borderRadius: '6px',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-primary-hover)',
+              border: '1px solid var(--brand-border)',
+              borderRadius: '8px',
               fontSize: '12px',
               fontWeight: 700,
               cursor: 'pointer',

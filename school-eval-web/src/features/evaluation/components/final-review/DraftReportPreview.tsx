@@ -23,10 +23,12 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
   const [noteMetadata, setNoteMetadata] = useState<{ authorName?: string; updatedAt?: string } | null>(null);
   const [isSaved, setIsSaved] = useState<boolean>(false);
   const [isSavingNote, setIsSavingNote] = useState<boolean>(false);
+  const [noteError, setNoteError] = useState<string | null>(null);
 
   const handleSaveNotes = async () => {
     if (!principalNotes.trim()) return;
     setIsSavingNote(true);
+    setNoteError(null);
     try {
       const res = await evaluatorApi.saveInternalReviewNote(principalNotes.trim());
       setIsSaved(true);
@@ -37,7 +39,7 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
       setTimeout(() => setIsSaved(false), 3000);
     } catch (err: unknown) {
       const apiErr = err as { response?: { data?: { message?: string } }; message?: string };
-      alert('تعذر حفظ ملاحظات المراجعة: ' + (apiErr?.response?.data?.message || apiErr?.message));
+      setNoteError('تعذر حفظ ملاحظات المراجعة: ' + (apiErr?.response?.data?.message || apiErr?.message || 'خطأ غير متوقع'));
     } finally {
       setIsSavingNote(false);
     }
@@ -80,22 +82,23 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
   }, []);
 
   const schoolName = user?.school?.schoolName || dashboardData?.schoolInfo?.schoolName || 'مدرسة غير محددة';
-  const academicYear = dashboardData?.schoolInfo?.academicYear || '2026/2027';
+  const currentYear = new Date().getFullYear();
+  const academicYear = dashboardData?.schoolInfo?.academicYear || `${currentYear}/${currentYear + 1}`;
   const evaluatorName = user?.fullName || dashboardData?.schoolInfo?.currentEvaluator || 'مقيّم المدرسة';
   const finalTrackingCode = trackingCode || 'مسودة قيد المراجعة الداخلية';
 
   const getStatusBadge = (percentage: number) => {
     if (percentage === 100) {
-      return { text: 'مستوفى بالكامل', bg: '#ECFDF5', color: '#059669' };
+      return { text: 'مستوفى بالكامل', bg: 'var(--sem-success-bg)', color: 'var(--sem-success-text)' };
     }
     if (percentage >= 70) {
-      return { text: 'متحقق بدرجة جيدة', bg: '#F0FDF4', color: '#16A34A' };
+      return { text: 'متحقق بدرجة جيدة', bg: 'var(--sem-success-bg)', color: 'var(--sem-success-icon)' };
     }
     if (percentage >= 50) {
-      return { text: 'متحقق بدرجة متوسطة', bg: '#FEF3C7', color: '#D97706' };
+      return { text: 'متحقق بدرجة متوسطة', bg: 'var(--sem-warning-bg)', color: 'var(--sem-warning-icon)' };
     }
     if (percentage > 0) {
-      return { text: 'يتطلب تحسيناً', bg: '#FEE2E2', color: '#DC2626' };
+      return { text: 'يتطلب تحسيناً', bg: 'var(--sem-danger-bg)', color: 'var(--sem-danger-icon)' };
     }
     return { text: 'لم يبدأ بعد', bg: '#F1F5F9', color: '#64748B' };
   };
@@ -129,7 +132,7 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
               width: '48px',
               height: '48px',
               borderRadius: '12px',
-              backgroundColor: '#059669',
+              backgroundColor: 'var(--brand-primary)',
               color: '#FFFFFF',
               display: 'flex',
               alignItems: 'center',
@@ -156,7 +159,7 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
             gap: '6px',
             padding: '9px 18px',
             borderRadius: '8px',
-            backgroundColor: '#059669',
+            backgroundColor: 'var(--brand-primary)',
             color: '#FFFFFF',
             fontSize: '13px',
             fontWeight: 700,
@@ -195,7 +198,7 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
         </div>
         <div>
           <span style={{ fontSize: '11px', color: '#64748B', display: 'block' }}>رمز التوثيق والتتبع</span>
-          <span style={{ fontSize: '13.5px', fontWeight: 800, color: '#059669' }}>{finalTrackingCode}</span>
+          <span style={{ fontSize: '13.5px', fontWeight: 800, color: 'var(--brand-primary)' }}>{finalTrackingCode}</span>
         </div>
       </div>
 
@@ -235,7 +238,7 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
                     <td style={{ padding: '10px 12px', fontWeight: 700, color: '#1E293B' }}>
                       {row.code ? `${row.code}: ` : ''}{row.title}
                     </td>
-                    <td style={{ padding: '10px 12px', color: '#059669', fontWeight: 600 }}>
+                    <td style={{ padding: '10px 12px', color: 'var(--brand-primary)', fontWeight: 600 }}>
                       {row.scoredIndicators} / {row.totalIndicators}
                     </td>
                     <td style={{ padding: '10px 12px', fontWeight: 800 }}>{row.percentage}%</td>
@@ -264,18 +267,18 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
       {/* Internal Review Note from School Principal */}
       <div
         style={{
-          border: '1px dashed #059669',
+          border: '1px dashed var(--brand-primary)',
           borderRadius: '10px',
           padding: '16px 20px',
           backgroundColor: '#F0FDF4',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
-          <div style={{ fontSize: '13px', fontWeight: 800, color: '#065F46' }}>
+          <div style={{ fontSize: '13px', fontWeight: 800, color: 'var(--brand-text)' }}>
             إقرار ومصادقة المراجعة الداخلية لمدير المدرسة
           </div>
           {isPrincipal && (
-            <span style={{ fontSize: '11px', color: '#047857', backgroundColor: '#D1FAE5', padding: '2px 8px', borderRadius: '4px', fontWeight: 700 }}>
+            <span style={{ fontSize: '11px', color: 'var(--brand-primary-hover)', backgroundColor: 'var(--brand-soft-hover)', padding: '2px 8px', borderRadius: '4px', fontWeight: 700 }}>
               صلاحية التدوين والمصادقة متاحة لمدير المدرسة
             </span>
           )}
@@ -284,7 +287,7 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
         {isPrincipal ? (
           <div>
             {noteMetadata && (
-              <div style={{ fontSize: '11px', color: '#047857', marginBottom: '6px', fontWeight: 600 }}>
+              <div style={{ fontSize: '11px', color: 'var(--brand-primary-hover)', marginBottom: '6px', fontWeight: 600 }}>
                 آخر تحديث بواسطة {noteMetadata.authorName || 'مدير المدرسة'} {noteMetadata.updatedAt ? `بتاريخ ${noteMetadata.updatedAt.slice(0, 10)}` : ''}
               </div>
             )}
@@ -299,7 +302,7 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
                 width: '100%',
                 padding: '10px 12px',
                 borderRadius: '8px',
-                border: '1px solid #A7F3D0',
+                border: '1px solid var(--brand-border)',
                 backgroundColor: '#FFFFFF',
                 color: '#0F172A',
                 fontSize: '12.5px',
@@ -317,8 +320,8 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
                 disabled={isSavingNote || !principalNotes.trim()}
                 style={{
                   padding: '7px 16px',
-                  borderRadius: '6px',
-                  backgroundColor: '#059669',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--brand-primary)',
                   color: '#FFFFFF',
                   fontSize: '12px',
                   fontWeight: 700,
@@ -334,8 +337,13 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
                 <span>{isSavingNote ? 'جاري الحفظ...' : 'حفظ وتثبيت ملاحظات المراجعة الداخلية'}</span>
               </button>
               {isSaved && (
-                <span style={{ fontSize: '11.5px', color: '#059669', fontWeight: 700 }}>
+                <span style={{ fontSize: '11.5px', color: 'var(--brand-primary)', fontWeight: 700 }}>
                   ✓ تم حفظ ملاحظات المراجعة بنجاح
+                </span>
+              )}
+              {noteError && (
+                <span style={{ fontSize: '11.5px', color: 'var(--sem-danger-text)', fontWeight: 700 }}>
+                  {noteError}
                 </span>
               )}
             </div>
@@ -346,13 +354,13 @@ export const DraftReportPreview: React.FC<DraftReportPreviewProps> = ({
               «{principalNotes}»
             </p>
             {noteMetadata && (
-              <div style={{ fontSize: '11px', color: '#047857', marginTop: '6px', fontWeight: 600 }}>
+              <div style={{ fontSize: '11px', color: 'var(--brand-primary-hover)', marginTop: '6px', fontWeight: 600 }}>
                 — {noteMetadata.authorName || 'مدير المدرسة'} {noteMetadata.updatedAt ? `(${noteMetadata.updatedAt.slice(0, 10)})` : ''}
               </div>
             )}
           </div>
         ) : (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#92400E', padding: '8px 12px', backgroundColor: '#FEF3C7', borderRadius: '6px', border: '1px solid #FDE68A' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#92400E', padding: '8px 12px', backgroundColor: '#FEF3C7', borderRadius: '8px', border: '1px solid #FDE68A' }}>
             <span style={{ fontSize: '12px', fontWeight: 600 }}>
               لم يتم تدوين ملاحظات المراجعة الداخلية من قبل مدير المدرسة بعد (بانتظار المراجعة والإقرار الداخلي).
             </span>

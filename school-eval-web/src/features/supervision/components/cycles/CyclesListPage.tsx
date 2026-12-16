@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Component: CyclesListPage
  * الشاشة المدمجة: إدارة الدورات التقييمية المركزية (التبويب 1: سجل الدورات + التبويب 2: إطلاق وتعديل دورة)
  * منصة ارتقاء للتقييم الذاتي والتحسين المدرسي
@@ -13,7 +13,6 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Calendar,
   Layers,
-  Search,
   CheckCircle2,
   Clock,
   ArrowRight,
@@ -21,7 +20,6 @@ import {
   Building2,
   Copy,
   BarChart3,
-  X,
   Loader2,
   Edit3,
   Lock,
@@ -33,9 +31,13 @@ import {
 import { supervisionApi } from '../../api/supervisionApi';
 import { useAuth } from '../../../auth/AuthContext';
 import { EmptySupervisionState } from '../common/EmptySupervisionState';
+import { UnifiedTabs } from '../../../../components/ui/UnifiedTabs';
+import { UnifiedFilterSortBar } from '../../../../components/ui/UnifiedFilterSortBar';
 import { CycleFormTab, type FormMode } from './CycleFormTab';
 import { ParticipatingSchoolsModal } from './ParticipatingSchoolsModal';
 import { CloseCycleModal } from './CloseCycleModal';
+import { ToastNotification } from '../../../admin/components/common/ToastNotification';
+import { useToast } from '../../../admin/components/common/useToast';
 import type {
   SupervisionScreenKey,
   CycleLaunchPayload,
@@ -86,6 +88,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
   onNavigate,
 }) => {
   const { user } = useAuth();
+  const { toasts, addToast, dismissToast } = useToast();
   const userGov = user?.governorate || null;
   const isCentralSupervisor = !userGov;
 
@@ -152,8 +155,9 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
           version: ver
             ? {
                 versionId: Number(ver.versionId ?? ver.version_id ?? 0),
-                versionName: String(ver.versionName ?? ver.version_name ?? 'الإصدار المعتمد'),
-                versionNumber: String(ver.versionNumber ?? ver.version_number ?? '1.0.0'),
+                versionNo: (ver.versionNo ?? ver.version_no) ? String(ver.versionNo ?? ver.version_no) : undefined,
+                versionName: String(ver.versionName ?? ver.version_name ?? ver.sourceDescription ?? ver.source_description ?? 'الإصدار المعتمد'),
+                versionNumber: String(ver.versionNo ?? ver.version_no ?? ver.versionNumber ?? ver.version_number ?? '1.0.0'),
               }
             : undefined,
           participatingSchools: mapSchools(c.participatingSchools),
@@ -362,7 +366,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
   };
 
   return (
-    <div style={{ padding: '24px 32px', maxWidth: '1440px', margin: '0 auto' }}>
+    <div style={{ padding: '24px 32px', width: '100%', boxSizing: 'border-box' }}>
       {/* 1. الترويسة الرئيسية وشريط التبويبات */}
       <div
         style={{
@@ -410,11 +414,11 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
               style={{
                 fontSize: '11.5px',
                 fontWeight: 700,
-                color: isCentralSupervisor ? '#059669' : '#D97706',
-                backgroundColor: isCentralSupervisor ? '#ECFDF5' : '#FEF3C7',
-                border: isCentralSupervisor ? '1px solid #A7F3D0' : '1px solid #FDE68A',
+                color: isCentralSupervisor ? 'var(--brand-primary)' : '#D97706',
+                backgroundColor: isCentralSupervisor ? 'var(--brand-soft)' : '#FEF3C7',
+                border: isCentralSupervisor ? '1px solid var(--brand-border)' : '1px solid #FDE68A',
                 padding: '2px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
               }}
             >
               {isCentralSupervisor
@@ -447,7 +451,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
               style={{
                 padding: '9px 14px',
                 borderRadius: '8px',
-                backgroundColor: canLaunchNewCycle ? '#2563EB' : '#94A3B8',
+                backgroundColor: canLaunchNewCycle ? 'var(--brand-primary)' : '#94A3B8',
                 color: '#FFFFFF',
                 border: 'none',
                 fontSize: '13px',
@@ -491,90 +495,36 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
       </div>
 
       {/* 2. شريط التبويبات المتكامل (سجل الدورات vs إطلاق / تعديل) */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          borderBottom: '2px solid #E2E8F0',
-          marginBottom: '24px',
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => setActiveTab('list')}
-          style={{
-            padding: '12px 20px',
-            fontSize: '14px',
-            fontWeight: 800,
-            cursor: 'pointer',
-            border: 'none',
-            borderBottom: activeTab === 'list' ? '3px solid #2563EB' : '3px solid transparent',
-            backgroundColor: 'transparent',
-            color: activeTab === 'list' ? '#2563EB' : '#64748B',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            marginBottom: '-2px',
-            transition: 'all 0.15s ease',
+      <div style={{ marginBottom: '24px' }}>
+        <UnifiedTabs
+          activeId={activeTab}
+          onChange={(tabId) => {
+            setActiveTab(tabId);
+            if (tabId === 'form' && activeTab !== 'form') {
+              setFormMode(canLaunchNewCycle ? 'new' : 'edit');
+            }
           }}
-        >
-          <Calendar size={18} />
-          <span>سجل الدورات التقييمية</span>
-          <span
-            style={{
-              fontSize: '11px',
-              fontWeight: 700,
-              backgroundColor: activeTab === 'list' ? '#EFF6FF' : '#F1F5F9',
-              color: activeTab === 'list' ? '#1D4ED8' : '#64748B',
-              padding: '2px 7px',
-              borderRadius: '999px',
-            }}
-          >
-            {cycles.length}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab('form');
-            if (activeTab !== 'form') setFormMode(canLaunchNewCycle ? 'new' : 'edit');
-          }}
-          style={{
-            padding: '12px 20px',
-            fontSize: '14px',
-            fontWeight: 800,
-            cursor: 'pointer',
-            border: 'none',
-            borderBottom: activeTab === 'form' ? '3px solid #2563EB' : '3px solid transparent',
-            backgroundColor: 'transparent',
-            color: activeTab === 'form' ? '#2563EB' : '#64748B',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            marginBottom: '-2px',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <Edit3 size={18} />
-          <span>إطلاق / تعديل دورة تقييم</span>
-          {activeCycles.length > 0 && (
-            <span
-              style={{
-                fontSize: '11px',
-                fontWeight: 700,
-                backgroundColor: '#ECFDF5',
-                color: '#065F46',
-                border: '1px solid #A7F3D0',
-                padding: '1px 6px',
-                borderRadius: '6px',
-              }}
-            >
-              {activeCycles.length === 1 ? 'توجد دورة نشطة' : `${activeCycles.length} دورات نشطة`}
-            </span>
-          )}
-        </button>
+          items={[
+            {
+              id: 'list',
+              label: 'سجل الدورات التقييمية',
+              icon: <Calendar size={16} />,
+              badge: cycles.length,
+            },
+            {
+              id: 'form',
+              label: 'إطلاق / تعديل دورة تقييم',
+              icon: <Edit3 size={16} />,
+              badge:
+                activeCycles.length > 0
+                  ? activeCycles.length === 1
+                    ? 'توجد دورة نشطة'
+                    : `${activeCycles.length} دورات نشطة`
+                  : undefined,
+              badgeVariant: 'success',
+            },
+          ]}
+        />
       </div>
 
       {/* ========================================================================= */}
@@ -595,7 +545,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
               style={{
                 backgroundColor: '#FFFFFF',
                 borderRadius: '12px',
-                border: activeCycle ? '1px solid #BFDBFE' : '1px solid #E2E8F0',
+                border: activeCycle ? '1px solid var(--brand-border)' : '1px solid #E2E8F0',
                 padding: '20px',
                 boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
                 position: 'relative',
@@ -613,8 +563,8 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                     fontWeight: 700,
                     padding: '2px 8px',
                     borderRadius: '999px',
-                    backgroundColor: activeCycle ? '#EFF6FF' : '#F1F5F9',
-                    color: activeCycle ? '#1D4ED8' : '#64748B',
+                    backgroundColor: activeCycle ? 'var(--brand-soft)' : '#F1F5F9',
+                    color: activeCycle ? 'var(--brand-primary-hover)' : '#64748B',
                   }}
                 >
                   <Clock size={12} />
@@ -682,93 +632,30 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
             </div>
           </div>
 
-          {/* شريط الفلاتر والبحث في الجدول */}
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '12px',
-              border: '1px solid #E2E8F0',
-              padding: '16px 20px',
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '14px',
-              boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
+          {/* شريط الفلاتر والبحث والفرز الموحد */}
+          <UnifiedFilterSortBar
+            searchValue={searchTerm}
+            onSearchChange={setSearchTerm}
+            searchPlaceholder="ابحث باسم الدورة، العام الدراسي، النطاق الجغرافي، أو الإصدار..."
+            totalResultsCount={filteredCycles.length}
+            onResetAll={() => {
+              setSearchTerm('');
+              setStatusFilter('all');
             }}
-          >
-            {/* البحث السريع */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                backgroundColor: '#F8FAFC',
-                border: '1px solid #CBD5E1',
-                borderRadius: '8px',
-                padding: '8px 12px',
-                width: '100%',
-                maxWidth: '380px',
-              }}
-            >
-              <Search size={16} color="#94A3B8" />
-              <input
-                type="text"
-                placeholder="ابحث باسم الدورة، العام الدراسي، أو الإصدار..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                style={{
-                  border: 'none',
-                  backgroundColor: 'transparent',
-                  outline: 'none',
-                  fontSize: '13px',
-                  color: '#0F172A',
-                  width: '100%',
-                }}
-              />
-              {searchTerm && (
-                <button
-                  type="button"
-                  onClick={() => setSearchTerm('')}
-                  style={{ border: 'none', backgroundColor: 'transparent', cursor: 'pointer', padding: 0 }}
-                >
-                  <X size={14} color="#94A3B8" />
-                </button>
-              )}
-            </div>
-
-            {/* فلاتر الحالة */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748B' }}>الحالة:</span>
-              {[
-                { id: 'all', label: 'الكل' },
-                { id: 'active', label: 'نشطة وجارية' },
-                { id: 'closed', label: 'مؤرشفة' },
-              ].map((filter) => {
-                const isSelected = statusFilter === filter.id;
-                return (
-                  <button
-                    key={filter.id}
-                    type="button"
-                    onClick={() => setStatusFilter(filter.id)}
-                    style={{
-                      padding: '6px 12px',
-                      borderRadius: '6px',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      border: isSelected ? '1px solid #2563EB' : '1px solid #E2E8F0',
-                      backgroundColor: isSelected ? '#EFF6FF' : '#FFFFFF',
-                      color: isSelected ? '#1D4ED8' : '#64748B',
-                      transition: 'all 0.15s ease',
-                    }}
-                  >
-                    {filter.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+            filterSections={[
+              {
+                id: 'status',
+                label: 'حالة الدورة',
+                mode: 'single',
+                selectedValues: statusFilter === 'all' ? [] : [statusFilter],
+                onChange: (vals) => setStatusFilter(vals[0] ?? 'all'),
+                options: [
+                  { value: 'active', label: 'نشطة وجارية', count: cycles.filter((c) => c.status === 'Active').length },
+                  { value: 'closed', label: 'مؤرشفة ومغلقة', count: cycles.filter((c) => c.status === 'Closed').length },
+                ],
+              },
+            ]}
+          />
 
           {/* شريط تنبيه العد التنازلي عند اقتراب انتهاء الدورة النشطة (<= 7 أيام) */}
           {activeCycle && kpiStats.daysRemaining <= 7 && (
@@ -821,7 +708,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                     onClick={() => handleOpenEditCycle(activeCycle.cycleId)}
                     style={{
                       padding: '7px 14px',
-                      borderRadius: '6px',
+                      borderRadius: '8px',
                       fontSize: '12px',
                       fontWeight: 700,
                       backgroundColor: kpiStats.daysRemaining === 0 ? '#DC2626' : '#D97706',
@@ -841,7 +728,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                     onClick={() => handleRequestCloseCycle(activeCycle)}
                     style={{
                       padding: '7px 14px',
-                      borderRadius: '6px',
+                      borderRadius: '8px',
                       fontSize: '12px',
                       fontWeight: 700,
                       backgroundColor: '#FFFFFF',
@@ -873,7 +760,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
           >
             {isLoading ? (
               <div style={{ padding: '60px 20px', textAlign: 'center', color: '#64748B' }}>
-                <Loader2 size={32} className="animate-spin" style={{ margin: '0 auto 12px', color: '#2563EB' }} />
+                <Loader2 size={32} className="animate-spin" style={{ margin: '0 auto 12px', color: 'var(--brand-primary)' }} />
                 <p style={{ fontSize: '14px', margin: 0 }}>جاري استرجاع سجل الدورات التقييمية...</p>
               </div>
             ) : error ? (
@@ -940,13 +827,13 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                           {/* 2. الإصدار المعياري */}
                           <td style={{ padding: '14px 16px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              <ShieldCheck size={16} color="#059669" />
+                              <ShieldCheck size={16} color="var(--brand-primary)" />
                               <span style={{ fontWeight: 700, color: '#1E293B' }}>
                                 {cycle.version?.versionName || 'وثيقة المعايير الوطنية'}
                               </span>
                             </div>
                             <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>
-                              رقم الإصدار: {cycle.version?.versionNumber || '1.0.0'} (مُقر نظامياً)
+                              رقم الإصدار: {cycle.version?.versionNo || cycle.version?.versionNumber || '1.0.0'} (مُقر نظامياً)
                             </div>
                           </td>
 
@@ -958,7 +845,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', marginTop: '2px' }}>
                               <span style={{ color: '#64748B' }}>المدة: {duration} يوماً</span>
                               {isActive && (
-                                <span style={{ color: daysLeft > 10 ? '#059669' : '#DC2626', fontWeight: 700 }}>
+                                <span style={{ color: daysLeft > 10 ? 'var(--brand-primary)' : '#DC2626', fontWeight: 700 }}>
                                   ({daysLeft > 0 ? `${daysLeft} يوماً متبقياً` : 'منتهية زمنياً'})
                                 </span>
                               )}
@@ -978,7 +865,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                 backgroundColor: '#FEF3C7',
                                 border: '1px solid #FDE68A',
                                 padding: '3px 8px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                               }}
                               title="المهلة القصوى المسموحة لطلبات الاستكمال الموجهة للمدارس في هذه الدورة"
                             >
@@ -994,10 +881,10 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                 display: 'inline-block',
                                 fontSize: '12px',
                                 fontWeight: 700,
-                                color: cycle.scopeGovernorate ? '#1D4ED8' : '#0F172A',
-                                backgroundColor: cycle.scopeGovernorate ? '#EFF6FF' : '#F1F5F9',
+                                color: cycle.scopeGovernorate ? 'var(--brand-primary-hover)' : '#0F172A',
+                                backgroundColor: cycle.scopeGovernorate ? 'var(--brand-soft)' : '#F1F5F9',
                                 padding: '3px 8px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                               }}
                             >
                               {cycle.scopeGovernorate || 'عام (كافة المحافظات)'}
@@ -1014,7 +901,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                 alignItems: 'center',
                                 gap: '6px',
                                 padding: '4px 10px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 backgroundColor: '#F8FAFC',
                                 border: '1px solid #CBD5E1',
                                 color: '#1E293B',
@@ -1023,7 +910,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                 cursor: 'pointer',
                               }}
                             >
-                              <Building2 size={14} color="#2563EB" />
+                              <Building2 size={14} color="var(--brand-primary)" />
                               <span>{cycle.participationsCount ?? 0} مدرسة</span>
                             </button>
                           </td>
@@ -1039,14 +926,14 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                 borderRadius: '999px',
                                 fontSize: '11.5px',
                                 fontWeight: 800,
-                                backgroundColor: isActive ? '#ECFDF5' : '#F1F5F9',
-                                color: isActive ? '#065F46' : '#64748B',
-                                border: isActive ? '1px solid #A7F3D0' : '1px solid #E2E8F0',
+                                backgroundColor: isActive ? 'var(--brand-soft)' : '#F1F5F9',
+                                color: isActive ? 'var(--brand-text)' : '#64748B',
+                                border: isActive ? '1px solid var(--brand-border)' : '1px solid #E2E8F0',
                               }}
                             >
                               {isActive ? (
                                 <>
-                                  <CheckCircle2 size={13} color="#059669" />
+                                  <CheckCircle2 size={13} color="var(--brand-primary)" />
                                   <span>نشطة وجارية</span>
                                 </>
                               ) : (
@@ -1068,12 +955,12 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                 title="متابعة مصفوفة مدارس الدورة في لوحة المتابعة"
                                 style={{
                                   padding: '6px 10px',
-                                  borderRadius: '6px',
+                                  borderRadius: '8px',
                                   fontSize: '11.5px',
                                   fontWeight: 700,
-                                  color: '#1D4ED8',
-                                  backgroundColor: '#EFF6FF',
-                                  border: '1px solid #BFDBFE',
+                                  color: 'var(--brand-primary-hover)',
+                                  backgroundColor: 'var(--brand-soft)',
+                                  border: '1px solid var(--brand-border)',
                                   cursor: 'pointer',
                                 }}
                               >
@@ -1087,7 +974,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                 title="استعراض التقارير والتحليلات المركزية الخاصة بهذه الدورة"
                                 style={{
                                   padding: '6px 8px',
-                                  borderRadius: '6px',
+                                  borderRadius: '8px',
                                   backgroundColor: '#FFFFFF',
                                   border: '1px solid #CBD5E1',
                                   color: '#475569',
@@ -1105,10 +992,10 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                   title="تعديل المحددات الزمنية والمسمى للدورة النشطة"
                                   style={{
                                     padding: '6px 8px',
-                                    borderRadius: '6px',
+                                    borderRadius: '8px',
                                     backgroundColor: '#FFFFFF',
-                                    border: '1px solid #0D9488',
-                                    color: '#0D9488',
+                                    border: '1px solid var(--brand-primary)',
+                                    color: 'var(--brand-primary)',
                                     cursor: 'pointer',
                                   }}
                                 >
@@ -1124,7 +1011,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                   title="إغلاق وأرشفة الدورة التقييمية وتجميد الرفع بالمدارس"
                                   style={{
                                     padding: '6px 8px',
-                                    borderRadius: '6px',
+                                    borderRadius: '8px',
                                     backgroundColor: '#FEF2F2',
                                     border: '1px solid #FCA5A5',
                                     color: '#DC2626',
@@ -1143,7 +1030,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
                                   title="تهيئة واستنساخ دورة جديدة من هذه الدورة للعام القادم"
                                   style={{
                                     padding: '6px 8px',
-                                    borderRadius: '6px',
+                                    borderRadius: '8px',
                                     backgroundColor: '#FFFFFF',
                                     border: '1px solid #CBD5E1',
                                     color: '#64748B',
@@ -1179,6 +1066,7 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
           selectedEditCycleId={selectedEditCycleId}
           prefillData={prefillData}
           onSuccess={fetchCycles}
+          onLaunchToast={(message) => addToast('success', message)}
           onRequestCloseCycle={handleRequestCloseCycle}
           onSwitchToListTab={() => setActiveTab('list')}
         />
@@ -1216,6 +1104,8 @@ export const CyclesListPage: React.FC<CyclesListPageProps> = ({
         onCancel={() => setCycleToClose(null)}
         onConfirm={handleConfirmCloseCycle}
       />
+
+      <ToastNotification toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 };

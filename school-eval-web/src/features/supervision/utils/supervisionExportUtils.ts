@@ -220,8 +220,13 @@ export function exportHistoricalComparisonToExcel(
     'المعيار الوطني الرئيسي': item.name,
     'الوزن النسبي (%)': item.weight ? `${item.weight}%` : '—',
     [`الدورة السابقة (${comparedCycle})`]: item.previousScore.toFixed(2),
+    'نسبة السابقة (%)': item.previousPercentage !== undefined ? `${item.previousPercentage}%` : '—',
     [`الدورة الحالية (${baseCycle})`]: item.currentScore.toFixed(2),
+    'نسبة الحالية (%)': item.currentPercentage !== undefined ? `${item.currentPercentage}%` : '—',
     'الفارق (Delta)': item.delta >= 0 ? `+${item.delta.toFixed(2)}` : item.delta.toFixed(2),
+    'مؤشرات متحسنة': item.improvedCount ?? 0,
+    'مؤشرات متراجعة': item.regressedCount ?? 0,
+    'مؤشرات مستقرة': item.maintainedCount ?? 0,
     'اتجاه الأداء': item.trend === 'up' ? 'نمو إيجابي ↑' : item.trend === 'down' ? 'تراجع ↓' : 'مستقر =',
   }));
 
@@ -232,16 +237,56 @@ export function exportHistoricalComparisonToExcel(
     { wch: 12 },
     { wch: 36 },
     { wch: 14 },
-    { wch: 22 },
-    { wch: 22 },
+    { wch: 20 },
     { wch: 16 },
+    { wch: 20 },
+    { wch: 16 },
+    { wch: 15 },
+    { wch: 14 },
+    { wch: 14 },
+    { wch: 14 },
     { wch: 16 },
   ];
 
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, stdSheet, 'ملخص المعايير السبعة');
 
-  // ورقة 2: مصفوفة المؤشرات الـ 109
+  // ورقة 2: المعايير الفرعية (14 مجالاً)
+  const subRows = standardsDeltas.flatMap((std) =>
+    (std.subStandards ?? []).map((sub, idx) => ({
+      'م': idx + 1,
+      'المعيار الرئيسي': std.name,
+      'الرمز الفرعي': sub.code || '—',
+      'المجال / المعيار الفرعي': sub.name,
+      'عدد المؤشرات': sub.indicatorsCount ?? 0,
+      [`الدورة السابقة (${comparedCycle})`]: sub.previousScore.toFixed(2),
+      [`الدورة الحالية (${baseCycle})`]: sub.currentScore.toFixed(2),
+      'الفارق (Delta)': sub.delta >= 0 ? `+${sub.delta.toFixed(2)}` : sub.delta.toFixed(2),
+      'متحسنة': sub.improvedCount ?? 0,
+      'متراجعة': sub.regressedCount ?? 0,
+      'الاتجاه': sub.trend === 'up' ? 'نمو ↑' : sub.trend === 'down' ? 'تراجع ↓' : 'ثبات =',
+    }))
+  );
+  if (subRows.length > 0) {
+    const subSheet = XLSX.utils.json_to_sheet(subRows);
+    subSheet['!dir'] = 'rtl';
+    subSheet['!cols'] = [
+      { wch: 5 },
+      { wch: 30 },
+      { wch: 12 },
+      { wch: 36 },
+      { wch: 13 },
+      { wch: 18 },
+      { wch: 18 },
+      { wch: 14 },
+      { wch: 10 },
+      { wch: 10 },
+      { wch: 12 },
+    ];
+    XLSX.utils.book_append_sheet(workbook, subSheet, 'المجالات الفرعية (14)');
+  }
+
+  // ورقة 3: مصفوفة المؤشرات الـ 109 التفصيلية
   if (indicatorsDeltas && indicatorsDeltas.length > 0) {
     const indicatorsRows = indicatorsDeltas.map((ind, index) => ({
       'م': index + 1,
@@ -262,6 +307,12 @@ export function exportHistoricalComparisonToExcel(
           : ind.trend === 'new'
           ? 'مستحدث 🆕'
           : 'مستبعد',
+      'شواهد السابقة': ind.previousEvidenceCount ?? 0,
+      'شواهد الحالية': ind.currentEvidenceCount ?? 0,
+      'مغطى بخطة تحسين': ind.hasImprovementAction ? 'نعم' : 'لا',
+      'أدوات التحقق': (ind.verificationTools ?? []).join('، ') || '—',
+      'مبرر التقدير الحالي': ind.currentJustification || '—',
+      'مبرر التقدير السابق': ind.previousJustification || '—',
     }));
 
     const indSheet = XLSX.utils.json_to_sheet(indicatorsRows);
@@ -269,13 +320,19 @@ export function exportHistoricalComparisonToExcel(
     indSheet['!cols'] = [
       { wch: 5 },
       { wch: 14 },
-      { wch: 45 },
-      { wch: 26 },
-      { wch: 26 },
-      { wch: 20 },
-      { wch: 20 },
-      { wch: 14 },
-      { wch: 16 },
+      { wch: 42 },
+      { wch: 24 },
+      { wch: 24 },
+      { wch: 18 },
+      { wch: 18 },
+      { wch: 13 },
+      { wch: 15 },
+      { wch: 13 },
+      { wch: 13 },
+      { wch: 15 },
+      { wch: 28 },
+      { wch: 36 },
+      { wch: 36 },
     ];
     XLSX.utils.book_append_sheet(workbook, indSheet, 'مصفوفة المؤشرات الـ 109');
   }

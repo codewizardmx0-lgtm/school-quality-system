@@ -277,7 +277,7 @@ export const IndicatorEditorPanel: React.FC<IndicatorEditorPanelProps> = ({
                 color: '#B45309',
                 backgroundColor: '#FFFBEB',
                 padding: '2px 8px',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 border: '1px solid #FDE68A',
               }}
             >
@@ -301,7 +301,7 @@ export const IndicatorEditorPanel: React.FC<IndicatorEditorPanelProps> = ({
             </div>
           )}
           {saveStatus === 'saved' && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#047857', backgroundColor: '#ECFDF5', padding: '4px 10px', borderRadius: '9999px', border: '1px solid #A7F3D0' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--brand-primary-hover)', backgroundColor: 'var(--brand-soft)', padding: '4px 10px', borderRadius: '9999px', border: '1px solid var(--brand-border)' }}>
               <CheckCircle2 size={13} />
               <span>تم حفظ التعديلات ✓</span>
             </div>
@@ -457,7 +457,7 @@ export const IndicatorEditorPanel: React.FC<IndicatorEditorPanelProps> = ({
                           style={{
                             width: '100%',
                             padding: '6px 10px',
-                            borderRadius: '6px',
+                            borderRadius: '8px',
                             border: '1px solid #CBD5E1',
                             fontSize: '12px',
                             outline: 'none',
@@ -478,8 +478,8 @@ export const IndicatorEditorPanel: React.FC<IndicatorEditorPanelProps> = ({
                               onClick={() => handleSaveEditReq(req.requirementId)}
                               style={{
                                 padding: '4px 10px',
-                                borderRadius: '6px',
-                                backgroundColor: '#059669',
+                                borderRadius: '8px',
+                                backgroundColor: 'var(--brand-primary)',
                                 color: '#FFFFFF',
                                 border: 'none',
                                 fontSize: '11px',
@@ -498,7 +498,7 @@ export const IndicatorEditorPanel: React.FC<IndicatorEditorPanelProps> = ({
                               onClick={() => setEditingReqId(null)}
                               style={{
                                 padding: '4px 8px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 backgroundColor: '#FFFFFF',
                                 border: '1px solid #CBD5E1',
                                 color: '#475569',
@@ -554,7 +554,7 @@ export const IndicatorEditorPanel: React.FC<IndicatorEditorPanelProps> = ({
                             title="تعديل الشاهد"
                             style={{
                               padding: '4px 6px',
-                              borderRadius: '6px',
+                              borderRadius: '8px',
                               border: 'none',
                               backgroundColor: '#F1F5F9',
                               color: '#475569',
@@ -569,7 +569,7 @@ export const IndicatorEditorPanel: React.FC<IndicatorEditorPanelProps> = ({
                             title="حذف الشاهد"
                             style={{
                               padding: '4px 6px',
-                              borderRadius: '6px',
+                              borderRadius: '8px',
                               border: 'none',
                               backgroundColor: '#FEF2F2',
                               color: '#DC2626',
@@ -648,7 +648,7 @@ export const IndicatorEditorPanel: React.FC<IndicatorEditorPanelProps> = ({
                 أدوات التحقق والشواهد المقررة:
               </label>
               <span style={{ fontSize: '11px', color: '#B45309', fontWeight: 600 }}>
-                شرط حتمي للاعتماد (أداة واحدة على الأقل)
+                شرط حتمي للإقرار (أداة واحدة على الأقل)
               </span>
             </div>
 
@@ -713,7 +713,7 @@ export const IndicatorEditorPanel: React.FC<IndicatorEditorPanelProps> = ({
                     alignItems: 'center',
                     gap: '4px',
                     padding: '4px 10px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                     backgroundColor: '#FEF3C7',
                     border: '1px solid #FDE68A',
                     color: '#92400E',
@@ -782,7 +782,7 @@ export const IndicatorEditorPanel: React.FC<IndicatorEditorPanelProps> = ({
                   onClick={handleDelete}
                   style={{
                     padding: '5px 12px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                     backgroundColor: '#DC2626',
                     color: '#FFFFFF',
                     fontSize: '11px',
@@ -798,7 +798,7 @@ export const IndicatorEditorPanel: React.FC<IndicatorEditorPanelProps> = ({
                   onClick={() => setShowDeleteConfirm(false)}
                   style={{
                     padding: '5px 10px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                     backgroundColor: '#FFFFFF',
                     border: '1px solid #CBD5E1',
                     color: '#475569',

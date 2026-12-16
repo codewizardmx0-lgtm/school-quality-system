@@ -100,14 +100,14 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               width: '36px',
               height: '36px',
               borderRadius: '10px',
-              background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+              background: 'var(--brand-gradient)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               color: '#FFFFFF',
               fontWeight: 800,
               fontSize: '1.15rem',
-              boxShadow: '0 4px 12px rgba(16, 185, 129, 0.3)',
+              boxShadow: 'var(--brand-glow)',
               flexShrink: 0,
             }}
           >
@@ -158,7 +158,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               justifyContent: 'center',
               width: '28px',
               height: '28px',
-              borderRadius: '6px',
+              borderRadius: '8px',
               border: '1px solid #1E293B',
               backgroundColor: 'transparent',
               color: '#64748B',
@@ -204,9 +204,9 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                 justifyContent: isCollapsed && !isMobile ? 'center' : 'flex-start',
                 padding: isCollapsed && !isMobile ? '12px' : '12px 14px',
                 borderRadius: '10px',
-                border: 'none',
-                backgroundColor: isActive ? '#1E293B' : 'transparent',
-                color: isActive ? '#34D399' : '#94A3B8',
+                border: isActive ? '1px solid var(--brand-on-dark-border)' : '1px solid transparent',
+                backgroundColor: isActive ? 'var(--brand-on-dark-bg)' : 'transparent',
+                color: isActive ? 'var(--brand-on-dark)' : '#94A3B8',
                 cursor: 'pointer',
                 fontFamily: theme.typography.fontFamily.sans,
                 fontSize: theme.typography.fontSizes.sm,
@@ -225,11 +225,11 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                     bottom: '8px',
                     width: '3px',
                     borderRadius: '2px',
-                    backgroundColor: '#10B981',
+                    backgroundColor: 'var(--brand-on-dark)',
                   }}
                 />
               )}
-              <span style={{ color: isActive ? '#34D399' : '#64748B', flexShrink: 0 }}>
+              <span style={{ color: isActive ? 'var(--brand-on-dark)' : '#64748B', flexShrink: 0 }}>
                 {item.icon}
               </span>
               {(!isCollapsed || isMobile) && (
@@ -242,8 +242,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                   style={{
                     padding: '1px 6px',
                     borderRadius: '4px',
-                    backgroundColor: 'rgba(16, 185, 129, 0.2)',
-                    color: '#34D399',
+                    backgroundColor: 'var(--brand-soft)',
+                    color: 'var(--brand-on-dark)',
                     fontSize: '0.65rem',
                     fontWeight: 700,
                   }}
@@ -307,8 +307,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                 width: '10px',
                 height: '10px',
                 borderRadius: '50%',
-                backgroundColor: '#10B981',
-                boxShadow: '0 0 10px rgba(16, 185, 129, 0.7)',
+                backgroundColor: 'var(--brand-primary)',
+                boxShadow: '0 0 10px var(--brand-soft)',
               }}
             />
             <span style={{ fontSize: '0.62rem', color: '#64748B', fontWeight: 700 }}>
@@ -324,8 +324,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                     width: '8px',
                     height: '8px',
                     borderRadius: '50%',
-                    backgroundColor: '#10B981',
-                    boxShadow: '0 0 8px rgba(16, 185, 129, 0.6)',
+                    backgroundColor: 'var(--brand-primary)',
+                    boxShadow: '0 0 8px var(--brand-soft)',
                   }}
                 />
                 <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#94A3B8' }}>

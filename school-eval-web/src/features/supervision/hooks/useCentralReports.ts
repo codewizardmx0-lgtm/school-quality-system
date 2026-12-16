@@ -21,7 +21,15 @@ export function useCentralReports(schoolId?: number) {
   // شريط التصفية العلوي للتحليلات
   const [selectedCycleId, setSelectedCycleId] = useState<number | string | undefined>(undefined);
   const [selectedStage, setSelectedStage] = useState<string>('');
+  const [selectedGovernorate, setSelectedGovernorateState] = useState<string>('');
+  const [selectedDirectorate, setSelectedDirectorate] = useState<string>('');
   const [selectedSchoolIds, setSelectedSchoolIdsState] = useState<number[]>([]);
+
+  const setSelectedGovernorate = useCallback((gov: string) => {
+    setSelectedGovernorateState(gov);
+    setSelectedDirectorate('');
+    setSelectedSchoolIdsState([]);
+  }, []);
 
   // ضبط محدد المدارس مع سقف أقصى 10 مدارس
   const setSelectedSchoolIds = useCallback((ids: number[]) => {
@@ -38,8 +46,8 @@ export function useCentralReports(schoolId?: number) {
   const [historicalError, setHistoricalError] = useState<string | null>(null);
   const [availableCycles, setAvailableCycles] = useState<AvailableCycleSummary[]>([]);
 
-  const [baseCycle, setBaseCycle] = useState<string>('2025/2026');
-  const [compareCycle, setCompareCycle] = useState<string>('2024/2025');
+  const [baseCycle, setBaseCycle] = useState<string>('');
+  const [compareCycle, setCompareCycle] = useState<string>('');
 
   // جلب قائمة الدورات التقييمية المسجلة
   useEffect(() => {
@@ -47,15 +55,6 @@ export function useCentralReports(schoolId?: number) {
     supervisionApi.getEvaluationCycles().then((cycles) => {
       if (isMounted && Array.isArray(cycles)) {
         setAvailableCycles(cycles);
-        if (cycles.length > 0) {
-          const sorted = [...cycles].sort((a, b) => Number(b.cycleId || b.id || 0) - Number(a.cycleId || a.id || 0));
-          const c0 = sorted[0]?.academicYear || sorted[0]?.academic_year;
-          // اختيار الدورة السابقة الأحدث حصراً التي تختلف عن الدورة الحالية
-          const c1Item = sorted.find((c, idx) => idx > 0 && (c.academicYear || c.academic_year) !== c0);
-          const c1 = c1Item?.academicYear || c1Item?.academic_year;
-          if (typeof c0 === 'string' && c0) setBaseCycle(c0);
-          if (typeof c1 === 'string' && c1) setCompareCycle(c1);
-        }
       }
     }).catch(() => {});
     return () => { isMounted = false; };
@@ -69,6 +68,8 @@ export function useCentralReports(schoolId?: number) {
       const result = await supervisionApi.getCentralAnalytics({
         cycle_id: selectedCycleId,
         stage: selectedStage || undefined,
+        governorate: selectedGovernorate || undefined,
+        directorate: selectedDirectorate || undefined,
         school_ids: selectedSchoolIds.length > 0 ? selectedSchoolIds : undefined,
       });
       setAnalyticsData(result);
@@ -80,7 +81,7 @@ export function useCentralReports(schoolId?: number) {
     } finally {
       setIsLoadingAnalytics(false);
     }
-  }, [selectedCycleId, selectedStage, selectedSchoolIds]);
+  }, [selectedCycleId, selectedStage, selectedGovernorate, selectedDirectorate, selectedSchoolIds]);
 
   // جلب المقارنة التاريخية لمدرسة
   const fetchHistorical = useCallback(async () => {
@@ -96,8 +97,18 @@ export function useCentralReports(schoolId?: number) {
     setIsLoadingHistorical(true);
     setHistoricalError(null);
     try {
-      const result = await supervisionApi.getHistoricalComparison(schoolId, baseCycle, compareCycle);
+      const result = await supervisionApi.getHistoricalComparison(
+        schoolId,
+        baseCycle || undefined,
+        compareCycle || undefined
+      );
       setHistoricalData(result);
+      if (!baseCycle && result?.baseCycle?.cycleId) {
+        setBaseCycle(String(result.baseCycle.cycleId));
+      }
+      if (!compareCycle && result?.hasPreviousCycle && result?.comparedCycle?.cycleId) {
+        setCompareCycle(String(result.comparedCycle.cycleId));
+      }
     } catch (err: unknown) {
       setHistoricalError(extractApiErrorMessage(err, 'تعذر استرجاع المقارنة التاريخية للمدرسة.'));
     } finally {
@@ -143,6 +154,8 @@ export function useCentralReports(schoolId?: number) {
       await supervisionApi.exportAnalyticsPdf({
         cycle_id: selectedCycleId,
         stage: selectedStage || undefined,
+        governorate: selectedGovernorate || undefined,
+        directorate: selectedDirectorate || undefined,
         school_ids: selectedSchoolIds.length > 0 ? selectedSchoolIds : undefined,
       });
     } catch (err) {
@@ -171,8 +184,8 @@ export function useCentralReports(schoolId?: number) {
     try {
       await supervisionApi.exportHistoricalComparisonPdf(
         schoolId,
-        historicalData?.baseCycle?.academicYear ?? baseCycle,
-        historicalData?.comparedCycle?.academicYear ?? compareCycle,
+        historicalData?.baseCycle?.cycleId ? String(historicalData.baseCycle.cycleId) : (historicalData?.baseCycle?.academicYear ?? baseCycle),
+        historicalData?.comparedCycle?.cycleId ? String(historicalData.comparedCycle.cycleId) : (historicalData?.comparedCycle?.academicYear ?? compareCycle),
         historicalData?.school?.schoolName
       );
     } catch (err) {
@@ -191,6 +204,10 @@ export function useCentralReports(schoolId?: number) {
     setSelectedCycleId,
     selectedStage,
     setSelectedStage,
+    selectedGovernorate,
+    setSelectedGovernorate,
+    selectedDirectorate,
+    setSelectedDirectorate,
     selectedSchoolIds,
     setSelectedSchoolIds,
     selectedBenchmarkFilter,

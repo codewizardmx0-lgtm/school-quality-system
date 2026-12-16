@@ -8,6 +8,10 @@ import type {
   ImprovementPlanListItem,
 } from '../../api/evaluationTypes';
 import { getRecommendedPlanType } from '../../utils/planRecommendation';
+import {
+  splitDescriptionAndImpactMetric,
+  composeDescriptionWithImpactMetric,
+} from '../../utils/aiRecommendationUtils';
 
 interface AdoptSuggestionModalProps {
   isOpen: boolean;
@@ -32,11 +36,13 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
   const [dueDate, setDueDate] = useState('');
   const [priority, setPriority] = useState<PriorityLevel>('High');
   const [description, setDescription] = useState('');
+  const [impactMetric, setImpactMetric] = useState('');
   const [targetScore, setTargetScore] = useState(3);
 
   const [plans, setPlans] = useState<ImprovementPlanListItem[]>([]);
   const [isLoadingPlans, setIsLoadingPlans] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string>('');
 
   // Load available improvement plans
   useEffect(() => {
@@ -81,14 +87,17 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
         setDescription(
           `إجراء تحسين مبني على نتائج التقييم الذاتي للمؤشر (${suggestion.indicatorCode}). الدرجة المرصودة (${suggestion.score}) والدرجة المستهدفة (${suggestion.targetScore}) بفجوة قدرها (${suggestion.gap}).`
         );
+        setImpactMetric('');
       } else if (initiative) {
-        setName(initiative.humanModifications || initiative.title || '');
+        const split = splitDescriptionAndImpactMetric(initiative.description);
+        setName(initiative.title || '');
         setLeader('مسؤول الجودة والتطوير المدرسي');
         setStartDate(today);
         setDueDate(defaultDueStr);
         setPriority(initiative.priority || 'High');
         setTargetScore(3);
-        setDescription(initiative.description || '');
+        setDescription(split.operationalDescription);
+        setImpactMetric(split.impactMetric);
       }
     });
   }, [suggestion, initiative]);
@@ -139,6 +148,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
         });
         onSuccess(`تم تبني إجراء التحسين "${name}" بنجاح وإدراجه${targetText}.`);
       } else if (initiative) {
+        const finalProgressDesc = composeDescriptionWithImpactMetric(description, impactMetric);
         await evaluatorApi.createImprovementAction({
           planId: planIdNum,
           title: name,
@@ -147,11 +157,16 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
           dueDate,
           status: 'InProgress',
           completionPercentage: 0,
-          progressDescription: description,
+          progressDescription: finalProgressDesc,
           recommendationId: initiative.id,
         });
         try {
-          await evaluatorApi.updateAiRecommendationStatus(initiative.id, 'Accepted');
+          await evaluatorApi.updateAiRecommendationStatus(initiative.id, 'Accepted', {
+            title: name,
+            description,
+            impactMetric,
+            priority,
+          });
         } catch {
           // ignore status update error if already accepted
         }
@@ -160,6 +175,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
       onClose();
     } catch (err) {
       console.error('Failed to adopt in unified modal:', err);
+      setErrorMsg(err instanceof Error && err.message ? err.message : 'تعذر إدراج المقترح في خطة التحسين.');
     } finally {
       setIsSubmitting(false);
     }
@@ -171,7 +187,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
         position: 'fixed',
         inset: 0,
         backgroundColor: 'rgba(15, 23, 42, 0.65)',
-        backdropFilter: 'blur(4px)',
+        backdropFilter: 'blur(6px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -183,14 +199,16 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
     >
       <div
         style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--surface-card)',
+          color: 'var(--text-primary)',
+          border: '1px solid var(--surface-border)',
           borderRadius: '16px',
           width: '100%',
           maxWidth: '640px',
           maxHeight: '90vh',
           display: 'flex',
           flexDirection: 'column',
-          boxShadow: '0 20px 35px -5px rgba(0, 0, 0, 0.2)',
+          boxShadow: '0 20px 35px -5px rgba(0, 0, 0, 0.25)',
           overflow: 'hidden',
           direction: 'rtl',
         }}
@@ -200,11 +218,11 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
         <div
           style={{
             padding: '18px 24px',
-            borderBottom: '1px solid #e2e8f0',
+            borderBottom: '1px solid var(--surface-border)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            backgroundColor: '#f8fafc',
+            backgroundColor: 'var(--surface-subtle)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -213,11 +231,11 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
                 width: '38px',
                 height: '38px',
                 borderRadius: '10px',
-                backgroundColor: '#ecfdf5',
+                backgroundColor: 'var(--brand-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#059669',
+                color: 'var(--brand-primary)',
               }}
             >
               <Target size={22} />
@@ -227,7 +245,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
                 تبني مقترح وإدراجه في خطة التحسين المدرسي
               </h3>
               <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>
-                تحويل المقترح الميداني إلى إجراء تنفيذي رسمي معتمد بالخطة المستهدفة
+                تحويل المقترح الميداني إلى إجراء تنفيذي رسمي بالخطة المستهدفة
               </p>
             </div>
           </div>
@@ -239,7 +257,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
               color: '#94a3b8',
               cursor: 'pointer',
               padding: '6px',
-              borderRadius: '6px',
+              borderRadius: '8px',
               display: 'flex',
             }}
           >
@@ -263,17 +281,17 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
             <div
               style={{
                 padding: '10px 14px',
-                backgroundColor: '#eff6ff',
+                backgroundColor: 'var(--brand-soft)',
                 borderRadius: '8px',
-                border: '1px solid #bfdbfe',
+                border: '1px solid var(--brand-border)',
                 fontSize: '12.5px',
-                color: '#1e40af',
+                color: 'var(--brand-text)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
               }}
             >
-              <AlertTriangle size={16} color="#2563eb" style={{ flexShrink: 0 }} />
+              <AlertTriangle size={16} color="var(--brand-primary)" style={{ flexShrink: 0 }} />
               <span>
                 المؤشر: <strong>{suggestion.indicatorCode}</strong> — الدرجة الحالية: <strong>{suggestion.score}</strong> | الفجوة: <strong>{suggestion.gap}</strong> درجات
               </span>
@@ -284,17 +302,17 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
             <div
               style={{
                 padding: '10px 14px',
-                backgroundColor: '#eff6ff',
+                backgroundColor: 'var(--brand-soft)',
                 borderRadius: '8px',
-                border: '1px solid #bfdbfe',
+                border: '1px solid var(--brand-border)',
                 fontSize: '12.5px',
-                color: '#1e40af',
+                color: 'var(--brand-text)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
               }}
             >
-              <AlertTriangle size={16} color="#2563eb" style={{ flexShrink: 0 }} />
+              <AlertTriangle size={16} color="var(--brand-primary)" style={{ flexShrink: 0 }} />
               <span>
                 مبادرة التحليل الذكي للتقييم: <strong>{initiative.title}</strong>
               </span>
@@ -316,7 +334,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
             >
               <Lightbulb size={18} style={{ color: '#D97706', flexShrink: 0, marginTop: '2px' }} />
               <div style={{ fontSize: '12px', color: '#92400E', lineHeight: '1.5' }}>
-                <strong style={{ color: '#78350F' }}>توجيه نظام الجودة والاعتماد: </strong>
+                <strong style={{ color: '#78350F' }}>توجيه نظام الجودة والتحسين: </strong>
                 {recommendation.reason}. يُفضل إدراج هذا الإجراء ضمن <strong>{recommendation.label}</strong>.
               </div>
             </div>
@@ -325,7 +343,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
           {/* Field 1: Target Plan Selector */}
           <div>
             <label style={{ fontSize: '13px', fontWeight: 700, color: '#334155', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-              <FolderCheck size={16} style={{ color: '#059669' }} />
+              <FolderCheck size={16} style={{ color: 'var(--brand-primary)' }} />
               الخطة المستهدفة لاستيعاب الإجراء <span style={{ color: '#DC2626' }}>*</span>
             </label>
             <select
@@ -364,7 +382,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
           {/* Field 2: Action Title */}
           <div>
             <label style={{ fontSize: '13px', fontWeight: 700, color: '#334155', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-              <FileText size={15} style={{ color: '#2563EB' }} />
+              <FileText size={15} style={{ color: 'var(--brand-primary)' }} />
               عنوان إجراء التحسين التنفيذي <span style={{ color: '#DC2626' }}>*</span>
             </label>
             <input
@@ -387,7 +405,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
           {/* Field 3: Responsible Person / Leader */}
           <div>
             <label style={{ fontSize: '13px', fontWeight: 700, color: '#334155', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-              <User size={15} style={{ color: '#059669' }} />
+              <User size={15} style={{ color: 'var(--brand-primary)' }} />
               المسؤول عن التنفيذ والمتابعة <span style={{ color: '#DC2626' }}>*</span>
             </label>
             <input
@@ -520,7 +538,7 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
                     backgroundColor: '#F8FAFC',
                     fontSize: '13px',
                     fontWeight: 600,
-                    color: '#0284C7',
+                    color: 'var(--brand-primary)',
                   }}
                 >
                   قيد التنفيذ (In Progress)
@@ -531,8 +549,8 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
 
           {/* Field 7: Description / Progress note */}
           <div>
-            <label style={{ fontSize: '13px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '6px' }}>
-              وصف ومبررات إجراء التحسين التنفيذي <span style={{ color: '#DC2626' }}>*</span>
+            <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-body)', display: 'block', marginBottom: '6px' }}>
+              الوصف الإجرائي ومبررات إجراء التحسين <span style={{ color: '#DC2626' }}>*</span>
             </label>
             <textarea
               value={description}
@@ -543,7 +561,9 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
                 width: '100%',
                 padding: '9px 12px',
                 borderRadius: '8px',
-                border: '1px solid #cbd5e1',
+                border: '1px solid var(--surface-border-strong)',
+                backgroundColor: 'var(--surface-page)',
+                color: 'var(--text-primary)',
                 fontSize: '12.5px',
                 outline: 'none',
                 boxSizing: 'border-box',
@@ -552,6 +572,39 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
               }}
             />
           </div>
+
+          {/* Field 8: Dedicated Impact Metric for AI initiatives */}
+          {initiative && (
+            <div>
+              <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-body)', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                <Target size={14} style={{ color: 'var(--brand-primary)' }} />
+                <span>مؤشر قياس الأثر المستهدف</span>
+              </label>
+              <input
+                type="text"
+                value={impactMetric}
+                onChange={(e) => setImpactMetric(e.target.value)}
+                placeholder="مثال: رفع نسبة التغطية وتوثيق الشواهد إلى 95% بنهاية الفصل..."
+                style={{
+                  width: '100%',
+                  padding: '9px 12px',
+                  borderRadius: '8px',
+                  border: '1px solid var(--brand-border)',
+                  backgroundColor: 'var(--brand-soft)',
+                  color: 'var(--text-primary)',
+                  fontSize: '12.5px',
+                  outline: 'none',
+                  boxSizing: 'border-box',
+                }}
+              />
+            </div>
+          )}
+
+          {errorMsg && (
+            <div style={{ padding: '10px 12px', borderRadius: '8px', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: '12.5px', fontWeight: 700 }}>
+              {errorMsg}
+            </div>
+          )}
 
           {/* Footer Controls */}
           <div
@@ -589,13 +642,13 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
                 gap: '6px',
                 padding: '8px 20px',
                 borderRadius: '8px',
-                backgroundColor: '#059669',
+                backgroundColor: 'var(--brand-primary)',
                 color: '#ffffff',
                 fontSize: '13px',
                 fontWeight: 700,
                 border: 'none',
                 cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)',
+                boxShadow: 'var(--brand-glow)',
               }}
             >
               <Check size={16} />
