@@ -318,6 +318,7 @@ export interface LinkedIndicatorBrief {
   standardId?: number;
   standardCode?: string;
   standardName?: string;
+  score?: number | null;
   justification?: string;
   coveredRequirements?: number[];
   coveredRequirementsDetails?: AiTemplateRequirement[];
@@ -410,6 +411,28 @@ export interface AiEvidenceInspectionSummary {
   inspectedAt?: string | null;
 }
 
+export interface AiMissingDetailItem {
+  location: string;
+  issue: string;
+  action: string;
+}
+
+export interface DocumentPreviewBlock {
+  type: 'heading' | 'paragraph' | 'table';
+  text?: string;
+  rows?: string[][];
+}
+
+export interface DocumentPreviewContentResponse {
+  readable: boolean;
+  fileName: string;
+  mimeType: string;
+  mode: 'docx' | 'text' | 'binary';
+  blocks: DocumentPreviewBlock[];
+  plainText: string;
+  note?: string | null;
+}
+
 export interface AiEvidenceInspectionResult {
   inspectionId: number;
   documentVersionId: number;
@@ -428,6 +451,7 @@ export interface AiEvidenceInspectionResult {
   extractedSummary?: string | null;
   matchedElements: string[];
   missingElements: string[];
+  missingDetails?: AiMissingDetailItem[];
   inspectedAt?: string | null;
   governanceNotice: string;
   latencyMs?: number | null;
@@ -532,6 +556,28 @@ export interface AiRecommendationUpdatePayload {
   humanModifications?: string;
 }
 
+export interface Stage1SummaryItem {
+  inspectionId: number;
+  documentVersionId: number;
+  documentTitle: string;
+  indicatorId?: number | null;
+  indicatorCode: string;
+  templateId?: string | null;
+  complianceStatus: AiComplianceStatus;
+  complianceScore: number;
+  aiProvider: string;
+  hasDiscrepancy: boolean;
+}
+
+export interface Stage1SummaryData {
+  inspectedCount: number;
+  compliantCount: number;
+  partialCount: number;
+  nonCompliantCount: number;
+  discrepanciesCount: number;
+  items: Stage1SummaryItem[];
+}
+
 export interface AiAnalysisData {
   analysisId: number;
   aiProvider?: string;
@@ -541,6 +587,7 @@ export interface AiAnalysisData {
   totalEvidences: number;
   stage1InspectionsCount?: number;
   stage1DiscrepanciesCount?: number;
+  stage1Summary?: Stage1SummaryData;
   suggestedInitiativesCount: number;
   createdAt: string;
   latencyMs?: number | null;
@@ -552,6 +599,7 @@ export interface AiRecommendationsResponse {
   analysisId: number;
   aiProvider?: string;
   summary?: string;
+  stage1Summary?: Stage1SummaryData;
   latencyMs?: number | null;
   fallbackReason?: string | null;
   cached?: boolean;

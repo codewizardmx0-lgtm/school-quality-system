@@ -52,7 +52,7 @@ class GapAnalysisService
         // جلب آخر نتائج المرحلة الأولى (فحص الشواهد بالذكاء الاصطناعي) للشواهد المرتبطة بهذه المدرسة
         $versionIds = $evidenceLinks->pluck('document_version_id')->filter()->unique()->values()->all();
         $latestInspections = !empty($versionIds)
-            ? AiEvidenceInspection::with('indicator')
+            ? AiEvidenceInspection::with(['indicator', 'documentVersion.document'])
                 ->where('school_id', $evaluation->school_id)
                 ->whereIn('document_version_id', $versionIds)
                 ->orderByDesc('inspection_id')
@@ -252,6 +252,7 @@ class GapAnalysisService
 
         $initiativesCount = collect($recommendations)->whereIn('type', ['recommendation', 'draft'])->count();
         $totalLatencyMs = $liveCallDiagnostics['latency_ms'] ?? (int) round((microtime(true) - $startedAt) * 1000);
+        $stage1Summary = $this->formatStage1Summary($latestInspections, $stage1Discrepancies);
 
         $payload = [
             'analysisId'                => $analysis->analysis_id,
@@ -262,6 +263,7 @@ class GapAnalysisService
             'totalEvidences'            => $requirementsTarget,
             'stage1InspectionsCount'    => $latestInspections->count(),
             'stage1DiscrepanciesCount'  => $stage1Discrepancies->count(),
+            'stage1Summary'             => $stage1Summary,
             'suggestedInitiativesCount' => $initiativesCount,
             'latencyMs'                 => $totalLatencyMs,
             'fallbackReason'            => $fallbackReason,
@@ -468,5 +470,73 @@ PROMPT;
             'activeModel'      => $gatewayStatus['activeModel'] ?? 'deterministic-fallback',
             'hasLiveKey'       => (bool) ($gatewayStatus['hasLiveKey'] ?? false),
         ]));
+    }
+
+    /**
+     * بناء خلاصة المرحلة الأولى (فحص الشواهد) لعرضها في التبويب 3 عند التحميل أو التشغيل.
+     *
+     * @return array<string, mixed>
+     */
+    public function buildStage1SummaryForEvaluation(Evaluation $evaluation): array
+    {
+        $results = EvaluationResult::where('evaluation_id', $evaluation->evaluation_id)
+            ->whereNotNull('score')
+            ->where('completion_status', '!=', 'Pending')
+            ->get();
+
+        $evidenceLinks = EvidenceLink::where('evaluation_id', $evaluation->evaluation_id)->get();
+        $versionIds = $evidenceLinks->pluck('document_version_id')->filter()->unique()->values()->all();
+
+        $latestInspections = !empty($versionIds)
+            ? AiEvidenceInspection::with(['indicator', 'documentVersion.document'])
+                ->where('school_id', $evaluation->school_id)
+                ->whereIn('document_version_id', $versionIds)
+                ->orderByDesc('inspection_id')
+                ->get()
+                ->unique('document_version_id')
+                ->values()
+            : collect();
+
+        $discrepancies = $this->detectStage1Discrepancies($results, $evidenceLinks, $latestInspections);
+
+        return $this->formatStage1Summary($latestInspections, $discrepancies);
+    }
+
+    /**
+     * تنسيق مصفوفة المرحلة الأولى وتحديد الشواهد ذات التناقض المنطقي (case_6).
+     *
+     * @return array<string, mixed>
+     */
+    private function formatStage1Summary($latestInspections, $discrepancies): array
+    {
+        $discrepancyIndicatorIds = $discrepancies->pluck('indicatorId')->filter()->unique()->flip();
+
+        $items = $latestInspections->map(function ($insp) use ($discrepancyIndicatorIds) {
+            $ver = $insp->documentVersion;
+            $doc = $ver?->document;
+            $hasDiscrepancy = $insp->indicator_id ? $discrepancyIndicatorIds->has($insp->indicator_id) : false;
+
+            return [
+                'inspectionId'      => (int) $insp->inspection_id,
+                'documentVersionId' => (int) $insp->document_version_id,
+                'documentTitle'     => $doc?->title ?? $ver?->file_name ?? ('شاهد #' . $insp->document_version_id),
+                'indicatorId'       => $insp->indicator_id ? (int) $insp->indicator_id : null,
+                'indicatorCode'     => $insp->indicator?->code ?? '',
+                'templateId'        => $insp->template_id,
+                'complianceStatus'  => $insp->compliance_status,
+                'complianceScore'   => (int) $insp->compliance_score,
+                'aiProvider'        => $insp->ai_provider ?? 'deterministic-fallback',
+                'hasDiscrepancy'    => $hasDiscrepancy,
+            ];
+        })->values()->all();
+
+        return [
+            'inspectedCount'     => $latestInspections->count(),
+            'compliantCount'     => $latestInspections->where('compliance_status', AiEvidenceInspection::STATUS_COMPLIANT)->count(),
+            'partialCount'       => $latestInspections->where('compliance_status', AiEvidenceInspection::STATUS_PARTIAL)->count(),
+            'nonCompliantCount'  => $latestInspections->where('compliance_status', AiEvidenceInspection::STATUS_NON_COMPLIANT)->count(),
+            'discrepanciesCount' => $discrepancies->count(),
+            'items'              => $items,
+        ];
     }
 }

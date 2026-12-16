@@ -44,6 +44,7 @@ import type {
   AuditHubData,
   AiMvpScopeResponse,
   AiEvidenceInspectionResult,
+  DocumentPreviewContentResponse,
 } from './evaluationTypes';
 
 export const evaluatorApi = {
@@ -1026,6 +1027,32 @@ export const evaluatorApi = {
     link.click();
     document.body.removeChild(link);
     window.URL.revokeObjectURL(url);
+  },
+
+  /**
+   * 30.b GET /api/v1/document-versions/{versionId}/preview-content
+   * Extract structured .docx/text preview content for in-app quick modal
+   */
+  async previewDocumentContent(versionId: number): Promise<DocumentPreviewContentResponse> {
+    const response = await get<DocumentPreviewContentResponse>(`/document-versions/${versionId}/preview-content`);
+    return response.data!;
+  },
+
+  /**
+   * 30.c Fetch raw document Blob (for PDF/image inline preview)
+   */
+  async fetchDocumentBlob(versionId: number, defaultMimeType?: string): Promise<Blob> {
+    const response = await apiClient.get(`/document-versions/${versionId}/download`, {
+      responseType: 'blob',
+    });
+    const raw =
+      response && typeof response === 'object' && 'data' in response && (response as { data: unknown }).data instanceof Blob
+        ? (response as { data: Blob }).data
+        : response;
+    if (raw instanceof Blob) {
+      return defaultMimeType ? new Blob([raw], { type: raw.type || defaultMimeType }) : raw;
+    }
+    return new Blob([raw as unknown as BlobPart], defaultMimeType ? { type: defaultMimeType } : undefined);
   },
 
   /**

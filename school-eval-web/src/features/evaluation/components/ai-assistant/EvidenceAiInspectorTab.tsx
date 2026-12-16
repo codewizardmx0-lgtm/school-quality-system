@@ -13,8 +13,12 @@ import {
   FileText,
   ShieldCheck,
   Loader2,
+  ArrowUpRight,
+  ChevronDown,
 } from 'lucide-react';
 import { evaluatorApi } from '../../api/evaluatorApi';
+import { getScoreLevelColor } from '../../../../styles/designTokens';
+import { EvidenceQuickPreviewModal } from '../evidences/EvidenceQuickPreviewModal';
 import {
   DOCX_ONLY_AI_NOTICE,
   isWordExtractableEvidence,
@@ -98,6 +102,7 @@ const DEFAULT_FIVE_TEMPLATES: AiTemplateScopeItem[] = [
 
 interface EvidenceAiInspectorTabProps {
   readOnly?: boolean;
+  focusedVersionId?: number | null;
   onNavigate?: (screen: EvaluatorScreen, param?: number) => void;
   onToast?: (type: 'success' | 'error', msg: string) => void;
 }
@@ -133,6 +138,7 @@ function getReadinessBadgeStyle(readiness?: AiEvidenceReadiness | null) {
 
 export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
   readOnly = false,
+  focusedVersionId = null,
   onNavigate,
   onToast,
 }) => {
@@ -142,6 +148,8 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
   const [manualTemplates, setManualTemplates] = useState<Record<number, string>>({});
   const [readinessOverrides, setReadinessOverrides] = useState<Record<number, AiEvidenceReadiness>>({});
   const [downloadingTpl, setDownloadingTpl] = useState<string | null>(null);
+  const [openPopoverId, setOpenPopoverId] = useState<number | null>(null);
+  const [previewEvidence, setPreviewEvidence] = useState<EvidenceItem | null>(null);
   const inlineResultRef = useRef<HTMLDivElement | null>(null);
 
   const {
@@ -248,6 +256,216 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
       setReadinessOverrides((prev) => ({ ...prev, [ev.id]: res }));
       onToast?.(res.willCallGemini ? 'success' : 'error', `${res.label}: ${res.reason}`);
     }
+  };
+
+  useEffect(() => {
+    if (focusedVersionId && evidences.length > 0) {
+      const targetEv = evidences.find((e) => e.id === focusedVersionId);
+      if (targetEv && !eligibleEvidences.some((e) => e.id === focusedVersionId)) {
+        setScopeFilter('all');
+      }
+      if (targetEv?.latestAiInspection) {
+        void loadInspection(focusedVersionId).then((res) => {
+          if (res) {
+            setTimeout(() => inlineResultRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' }), 80);
+          }
+        });
+      }
+    }
+  }, [focusedVersionId, evidences, eligibleEvidences, loadInspection]);
+
+  const jumpToIndicator = (indicatorId: number) => {
+    if (!onNavigate) return;
+    setOpenPopoverId(null);
+    if (!readOnly && typeof window !== 'undefined') {
+      sessionStorage.setItem('navigated_from_ai_inspector_indicator_id', String(indicatorId));
+    }
+    onNavigate(readOnly ? 'standards-tree' : 'rubric-assessment', indicatorId);
+  };
+
+  const renderIndicatorJumpControl = (ev: EvidenceItem, activeTplId: string, compact = false) => {
+    if (!onNavigate) return null;
+    const links = ev.linkedIndicators || [];
+
+    if (links.length === 1) {
+      const single = links[0];
+      return (
+        <button
+          type="button"
+          onClick={() => jumpToIndicator(single.indicatorId)}
+          title={`الانتقال إلى المؤشر ${single.indicatorCode} — ${single.indicatorTitle}`}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '4px',
+            padding: compact ? '6px 10px' : '6px 11px',
+            borderRadius: '8px',
+            border: '1px solid var(--surface-border-strong)',
+            backgroundColor: 'var(--surface-card)',
+            color: 'var(--text-primary)',
+            fontSize: '11.5px',
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          <ArrowUpRight size={13} />
+          <span>الانتقال للمؤشر (<bdi dir="ltr">{single.indicatorCode}</bdi>)</span>
+        </button>
+      );
+    }
+
+    if (links.length > 1) {
+      const isOpen = openPopoverId === ev.id;
+      return (
+        <div style={{ position: 'relative', display: 'inline-block' }}>
+          <button
+            type="button"
+            onClick={() => setOpenPopoverId(isOpen ? null : ev.id)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              padding: compact ? '6px 10px' : '6px 11px',
+              borderRadius: '8px',
+              border: isOpen ? '1px solid var(--brand-primary)' : '1px solid var(--surface-border-strong)',
+              backgroundColor: isOpen ? 'var(--brand-soft)' : 'var(--surface-card)',
+              color: isOpen ? 'var(--brand-text)' : 'var(--text-primary)',
+              fontSize: '11.5px',
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            <ArrowUpRight size={13} />
+            <span>المؤشرات المرتبطة ({links.length})</span>
+            <ChevronDown size={12} />
+          </button>
+
+          {isOpen && (
+            <div
+              style={{
+                position: 'absolute',
+                top: 'calc(100% + 6px)',
+                left: 0,
+                zIndex: 60,
+                minWidth: '290px',
+                maxWidth: '360px',
+                backgroundColor: 'var(--surface-card)',
+                border: '1px solid var(--surface-border-strong)',
+                borderRadius: '10px',
+                boxShadow: '0 10px 28px rgba(0,0,0,0.16)',
+                padding: '6px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '4px',
+              }}
+            >
+              <div style={{ fontSize: '11px', fontWeight: 800, color: 'var(--text-muted)', padding: '4px 8px' }}>
+                اختر المؤشر للانتقال المباشر:
+              </div>
+              {links.map((li) => {
+                const hasScore = li.score !== null && li.score !== undefined;
+                const scTheme = hasScore ? getScoreLevelColor(li.score as number) : null;
+                return (
+                  <button
+                    key={li.linkId || li.indicatorId}
+                    type="button"
+                    onClick={() => jumpToIndicator(li.indicatorId)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '8px',
+                      width: '100%',
+                      textAlign: 'right',
+                      padding: '7px 8px',
+                      borderRadius: '7px',
+                      border: 'none',
+                      backgroundColor: 'var(--surface-subtle)',
+                      color: 'var(--text-primary)',
+                      cursor: 'pointer',
+                      fontSize: '12px',
+                    }}
+                  >
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <span style={{ fontWeight: 800, fontFamily: 'monospace', color: 'var(--brand-primary)', marginLeft: '6px' }}>
+                        <bdi dir="ltr">{li.indicatorCode}</bdi>
+                      </span>
+                      <span style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>{li.indicatorTitle}</span>
+                    </div>
+                    <span
+                      style={{
+                        flexShrink: 0,
+                        fontSize: '10.5px',
+                        fontWeight: 800,
+                        padding: '2px 7px',
+                        borderRadius: '999px',
+                        backgroundColor: scTheme ? scTheme.bg : 'var(--surface-muted)',
+                        color: scTheme ? scTheme.primary : 'var(--text-muted)',
+                        border: `1px solid ${scTheme ? scTheme.border : 'var(--surface-border)'}`,
+                      }}
+                    >
+                      {hasScore ? `${li.score}/3` : 'غير مرصود'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const matchedTplItem = templatesList.find((t) => t.templateId === activeTplId);
+    const tplIndicatorId = matchedTplItem?.indicatorId ?? null;
+    if (tplIndicatorId) {
+      return (
+        <button
+          type="button"
+          onClick={() => jumpToIndicator(tplIndicatorId)}
+          title="الشاهد غير مربوط بعد؛ انتقال استرشادي لمؤشر القالب المقترح"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '4px',
+            padding: '6px 10px',
+            borderRadius: '8px',
+            border: '1px dashed var(--sem-warning-border)',
+            backgroundColor: 'var(--sem-warning-bg)',
+            color: 'var(--sem-warning-text)',
+            fontSize: '11px',
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          <ArrowUpRight size={12} />
+          <span>غير مرتبط • مؤشر القالب (<bdi dir="ltr">{matchedTplItem?.indicatorCode}</bdi>)</span>
+        </button>
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        disabled
+        title="هذا الشاهد غير مرتبط بأي مؤشر بعد؛ اربطه أولاً من مستودع الشواهد"
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '4px',
+          padding: '6px 10px',
+          borderRadius: '8px',
+          border: '1px solid var(--surface-border)',
+          backgroundColor: 'var(--surface-muted)',
+          color: 'var(--text-muted)',
+          fontSize: '11px',
+          fontWeight: 600,
+          cursor: 'not-allowed',
+        }}
+      >
+        <ArrowUpRight size={12} />
+        <span>غير مرتبط بمؤشر</span>
+      </button>
+    );
   };
 
   const selectedIsRenderedInline = Boolean(
@@ -739,21 +957,45 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '4px',
-                            padding: '6px 10px',
+                            padding: '6px 9px',
                             borderRadius: '8px',
-                            border: '1px solid var(--surface-border-strong)',
-                            backgroundColor: 'var(--surface-card)',
-                            color: 'var(--text-secondary)',
+                            border: '1px solid var(--surface-border)',
+                            backgroundColor: 'transparent',
+                            color: 'var(--text-muted)',
                             fontSize: '11.5px',
-                            fontWeight: 700,
+                            fontWeight: 600,
                             cursor: isCheckingReadiness ? 'wait' : 'pointer',
                           }}
                           title="تحقق استباقي من الجاهزية وهل سيعمل Gemini لهذا الملف دون استهلاك الحصة"
                         >
                           {isCheckingReadiness ? <Loader2 size={12} className="animate-spin" /> : <ShieldCheck size={12} />}
-                          <span>{isCheckingReadiness ? 'جاري التحقق...' : 'فحص الجاهزية'}</span>
+                          <span>{isCheckingReadiness ? 'جاري التحقق...' : 'الجاهزية'}</span>
                         </button>
                       )}
+
+                      <button
+                        type="button"
+                        onClick={() => setPreviewEvidence(ev)}
+                        title="عرض ومعاينة محتوى الشاهد مباشرة"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          padding: '6px 10px',
+                          borderRadius: '8px',
+                          border: '1px solid var(--surface-border-strong)',
+                          backgroundColor: 'var(--surface-card)',
+                          color: 'var(--text-secondary)',
+                          fontSize: '11.5px',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <FileText size={12} />
+                        <span>عرض الشاهد</span>
+                      </button>
+
+                      {renderIndicatorJumpControl(ev, activeTemplateId)}
 
                       {insp && (
                         <button
@@ -865,7 +1107,11 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
                         backgroundColor: 'var(--surface-page)',
                       }}
                     >
-                      <AiInspectionResultView inspection={selectedInspection} />
+                      <AiInspectionResultView
+                        inspection={selectedInspection}
+                        onPreviewEvidence={() => setPreviewEvidence(ev)}
+                        extraActions={renderIndicatorJumpControl(ev, activeTemplateId, true)}
+                      />
                     </div>
                   )}
                 </div>
@@ -881,6 +1127,15 @@ export const EvidenceAiInspectorTab: React.FC<EvidenceAiInspectorTabProps> = ({
           <AiInspectionResultView inspection={selectedInspection} />
         </div>
       )}
+
+      <EvidenceQuickPreviewModal
+        isOpen={previewEvidence !== null}
+        versionId={previewEvidence?.id ?? null}
+        title={previewEvidence?.title}
+        fileName={previewEvidence?.fileName}
+        mimeType={previewEvidence?.mimeType}
+        onClose={() => setPreviewEvidence(null)}
+      />
     </div>
   );
 };

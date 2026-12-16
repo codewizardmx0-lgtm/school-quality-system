@@ -1167,4 +1167,180 @@ class Slice12AiMvpFeatureTest extends TestCase
         $firstItem = collect($listRes->json('data.evidences'))->first();
         $this->assertArrayHasKey('aiReadiness', $firstItem);
     }
+
+    public function test_docx_preview_content_endpoint_returns_structured_blocks_and_enforces_isolation(): void
+    {
+        Sanctum::actingAs($this->evaluator);
+        $res = $this->getJson("/api/v1/document-versions/{$this->pilotDocxVersion->id}/preview-content");
+        $res->assertStatus(200)
+            ->assertJsonPath('data.mode', 'docx')
+            ->assertJsonPath('data.readable', true);
+        $this->assertNotEmpty($res->json('data.blocks'));
+
+        Sanctum::actingAs($this->otherEvaluator);
+        $this->getJson("/api/v1/document-versions/{$this->pilotDocxVersion->id}/preview-content")
+            ->assertStatus(404);
+    }
+
+    public function test_evidence_inspection_includes_section_five_and_structured_missing_details_plus_linked_scores(): void
+    {
+        config()->set('services.ai.provider', 'gemini');
+        config()->set('services.ai.gemini.api_key', 'AIzaTestMissingDetailsKey');
+        config()->set('services.ai.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta');
+        config()->set('services.ai.gemini.model', 'gemini-2.5-flash');
+
+        $capturedPrompt = '';
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => function ($request) use (&$capturedPrompt) {
+                $body = json_decode((string) $request->body(), true);
+                $capturedPrompt = (string) ($body['contents'][0]['parts'][0]['text'] ?? '');
+
+                return Http::response([
+                    'candidates' => [[
+                        'content' => [
+                            'parts' => [[
+                                'text' => json_encode([
+                                    'extracted_summary' => 'وثيقة خطة مدرسية تنقصها خانات المصادقة في القسم خامساً.',
+                                    'compliance_status' => 'partial',
+                                    'compliance_score'  => 62,
+                                    'matched_elements'  => ['مصفوفة الأهداف التشغيلية'],
+                                    'missing_details'   => [[
+                                        'location' => 'القسم خامساً — التوثيق والمصادقة الرسمية للوثيقة',
+                                        'issue'    => 'خانة مصادقة مدير المدرسة والتاريخ فارغة',
+                                        'action'   => 'إضافة اسم مدير المدرسة والتوقيع والختم الرسمي والتاريخ.',
+                                    ]],
+                                ], JSON_UNESCAPED_UNICODE),
+                            ]],
+                        ],
+                    ]],
+                ], 200);
+            },
+        ]);
+
+        Sanctum::actingAs($this->evaluator);
+        $inspectRes = $this->postJson("/api/v1/ai/evidences/{$this->pilotDocxVersion->id}/inspect", [
+            'templateId'  => 'STD-01-1',
+            'indicatorId' => $this->pilotIndicator->indicator_id,
+            'force'       => true,
+        ]);
+
+        $inspectRes->assertStatus(201)
+            ->assertJsonPath('data.missingDetails.0.location', 'القسم خامساً — التوثيق والمصادقة الرسمية للوثيقة')
+            ->assertJsonPath('data.missingDetails.0.issue', 'خانة مصادقة مدير المدرسة والتاريخ فارغة');
+
+        $this->assertStringContainsString('خامساً: التوثيق والمصادقة الرسمية للوثيقة', $capturedPrompt);
+        $this->assertStringContainsString('📍 القسم خامساً', (string) ($inspectRes->json('data.missingElements.0') ?? ''));
+
+        // التحقق من تضمين الدرجة الحالية (score) في linkedIndicators داخل GET /api/v1/evidences
+        $evRes = $this->getJson('/api/v1/evidences');
+        $evRes->assertStatus(200);
+        $targetEv = collect($evRes->json('data.evidences'))->firstWhere('id', $this->pilotDocxVersion->id);
+        $this->assertNotNull($targetEv);
+        $this->assertArrayHasKey('score', $targetEv['linkedIndicators'][0]);
+        $this->assertSame(3, $targetEv['linkedIndicators'][0]['score']);
+    }
+
+    public function test_stage1_summary_persists_in_recommendations_and_supervision_review_surfaces_ai_insights(): void
+    {
+        config()->set('services.ai.provider', 'deterministic-fallback');
+        config()->set('services.ai.gemini.api_key', '');
+
+        // 1. فحص شاهد متدني مقابل درجة 3 لإنتاج تناقض case_6
+        AiEvidenceInspection::create([
+            'school_id'            => $this->school->school_id,
+            'document_version_id'  => $this->pilotDocxVersion->id,
+            'indicator_id'         => $this->pilotIndicator->indicator_id,
+            'requested_by_user_id' => $this->evaluator->user_id,
+            'template_id'          => 'STD-01-1',
+            'ai_provider'          => 'gemini-2.5-flash',
+            'extracted_summary'    => 'خطة ناقصة جداً.',
+            'compliance_status'    => AiEvidenceInspection::STATUS_NON_COMPLIANT,
+            'compliance_score'     => 28,
+            'matched_elements'     => [],
+            'missing_elements'     => ['📍 القسم رابعاً | النقص: الجدول فارغ ← المطلوب: تعبئة الأهداف'],
+            'inspected_at'         => now(),
+        ]);
+
+        Sanctum::actingAs($this->evaluator);
+        $analysisRes = $this->postJson('/api/v1/ai/analyses', ['force' => true]);
+        $analysisRes->assertStatus(201)
+            ->assertJsonPath('data.stage1Summary.inspectedCount', 1)
+            ->assertJsonPath('data.stage1Summary.discrepanciesCount', 1);
+
+        $analysisId = (int) $analysisRes->json('data.analysisId');
+        $recsRes = $this->getJson("/api/v1/ai/analyses/{$analysisId}/recommendations");
+        $recsRes->assertStatus(200)
+            ->assertJsonPath('data.stage1Summary.inspectedCount', 1)
+            ->assertJsonPath('data.stage1Summary.items.0.hasDiscrepancy', true);
+
+        // 2. ربط إجراء خطة تحسين بتوصية AI معدّلة بشرياً مع مؤشر قياس الأثر
+        $plan = \App\Models\ImprovementPlan::create([
+            'school_id'          => $this->school->school_id,
+            'evaluation_id'      => $this->evaluation->evaluation_id,
+            'cycle_id'           => $this->evaluation->cycle_id,
+            'created_by_user_id' => $this->evaluator->user_id,
+            'plan_type'          => 'QualityImprovement',
+            'title'              => 'خطة التحسين الاختبارية',
+            'academic_year'      => '2026/2027',
+            'start_date'         => now()->toDateString(),
+            'end_date'           => now()->addMonths(3)->toDateString(),
+            'version_number'     => 1,
+            'status'             => 'InProgress',
+        ]);
+        $area = \App\Models\ImprovementArea::create([
+            'school_id'     => $this->school->school_id,
+            'evaluation_id' => $this->evaluation->evaluation_id,
+            'indicator_id'  => $this->pilotIndicator->indicator_id,
+            'name'          => 'تطوير الخطة العامة',
+            'priority'      => 'high',
+            'target_score'  => 3,
+            'status'        => 'in_progress',
+        ]);
+        \App\Models\PlanImprovementArea::create([
+            'plan_id' => $plan->plan_id,
+            'area_id' => $area->area_id,
+        ]);
+        $action = \App\Models\ImprovementAction::create([
+            'plan_id'                        => $plan->plan_id,
+            'area_id'                        => $area->area_id,
+            'title'                          => 'استكمال محضر المشاركة والخطة',
+            'responsible_person_description' => 'منسق الجودة',
+            'start_date'                     => now()->toDateString(),
+            'due_date'                       => now()->addMonths(2)->toDateString(),
+            'status'                         => 'InProgress',
+            'completion_percentage'          => 25,
+            'progress_description'           => 'تنفيذ ورشة التخطيط | مؤشر قياس الأثر: رفع توافق الشاهد إلى 90%',
+            'baseline_score'                 => 1,
+            'baseline_target_score'          => 3,
+            'baseline_gap'                   => 2,
+        ]);
+        \App\Models\AiRecommendation::create([
+            'analysis_id'           => $analysisId,
+            'improvement_action_id' => $action->action_id,
+            'type'                  => 'draft',
+            'title'                 => 'استكمال محضر المشاركة والخطة',
+            'description'           => 'تنفيذ ورشة التخطيط | مؤشر قياس الأثر: رفع توافق الشاهد إلى 90%',
+            'priority'              => 'High',
+            'human_modifications'   => 'تم تعديل الجدول الزمني ومؤشر الأثر بواسطة مقيّم المدرسة.',
+            'status'                => 'Modified',
+        ]);
+
+        // 3. التحقق من ظهور aiAdvisorySummary + sourceType + humanModifications + impactMetric في مراجعة المشرف
+        Sanctum::actingAs($this->supervisor);
+        $reviewRes = $this->getJson("/api/v1/evaluation-submissions/{$this->evaluation->evaluation_id}/review");
+        $reviewRes->assertStatus(200);
+
+        $flatIndicators = collect($reviewRes->json('data.indicators'));
+        $pilotIndPayload = $flatIndicators->firstWhere('indicatorId', $this->pilotIndicator->indicator_id);
+        $this->assertNotNull($pilotIndPayload);
+        $this->assertTrue((bool) ($pilotIndPayload['aiAdvisorySummary']['hasDiscrepancyCase6'] ?? false));
+        $this->assertSame(28, $pilotIndPayload['evidences'][0]['latestAiInspection']['complianceScore'] ?? null);
+
+        $planActions = collect($reviewRes->json('data.planDetails.actions'));
+        $linkedAct = $planActions->firstWhere('actionId', $action->action_id);
+        $this->assertNotNull($linkedAct);
+        $this->assertSame('ai_modified', $linkedAct['sourceType']);
+        $this->assertSame('رفع توافق الشاهد إلى 90%', $linkedAct['impactMetric']);
+        $this->assertSame('تم تعديل الجدول الزمني ومؤشر الأثر بواسطة مقيّم المدرسة.', $linkedAct['humanModifications']);
+    }
 }
