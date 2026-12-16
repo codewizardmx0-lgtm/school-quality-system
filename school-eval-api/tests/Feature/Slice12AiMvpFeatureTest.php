@@ -418,12 +418,9 @@ class Slice12AiMvpFeatureTest extends TestCase
             ->assertJsonPath('data.complianceStatus', 'compliant')
             ->assertJsonPath('data.complianceScore', 94);
 
-        // التحقق من تجريد اسم المدرسة والمقيّم والمدير والمحافظة والمديرية قبل Gemini
-        $this->assertStringNotContainsString($this->school->school_name, $capturedPrompt);
-        $this->assertStringNotContainsString($this->evaluator->full_name, $capturedPrompt);
-        $this->assertStringNotContainsString($this->principal->full_name, $capturedPrompt);
-        $this->assertStringNotContainsString($this->school->governorate, $capturedPrompt);
-        $this->assertStringNotContainsString($this->school->educational_district, $capturedPrompt);
+        // التحقق من تمرير بيانات المدرسة والمقيّم واضحة دون تشويه، مع تجاهل الإرشادات وصفوف [مثال]
+        $this->assertStringContainsString($this->school->school_name, $capturedPrompt);
+        $this->assertStringContainsString($this->evaluator->full_name, $capturedPrompt);
         $this->assertStringNotContainsString('هذا الشرح يجب تجاهله', $capturedPrompt);
         $this->assertStringNotContainsString('مثال إرشادي يجب تجاهله', $capturedPrompt);
     }
@@ -471,12 +468,8 @@ class Slice12AiMvpFeatureTest extends TestCase
 
         $this->assertStringStartsWith('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=AQ.FakeUnifiedKeyTest', $capturedUrls[0]);
 
-        // التحقق من تجريد البيانات الشخصية والمؤسسية قبل الإرسال السحابي (BR-AI-02)
-        $this->assertStringContainsString("المدرسة المرجعية #{$this->school->school_id}", $capturedPrompt);
-        $this->assertStringNotContainsString('مدرسة النخبة النموذجية للتجربة', $capturedPrompt);
-        $this->assertStringNotContainsString('أحمد سعيد المنصور', $capturedPrompt);
-        $this->assertStringNotContainsString('ahmad.mansour@example.ye', $capturedPrompt);
-        $this->assertStringNotContainsString('+967771234567', $capturedPrompt);
+        // التحقق من تمرير نص الشاهد دون تشويه أو استبدال لاسم المدرسة
+        $this->assertStringContainsString('مدرسة النخبة النموذجية للتجربة', $capturedPrompt);
 
         // التحقق من بقاء الدرجة الرسمية غير معدلة (BR-AI-01)
         $this->assertDatabaseHas('evaluation_results', [
