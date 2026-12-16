@@ -45,7 +45,9 @@ export const EvidenceInspectionModal: React.FC<EvidenceInspectionModalProps> = (
     >
       <div
         style={{
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--surface-card)',
+          color: 'var(--text-primary)',
+          border: '1px solid var(--surface-border)',
           borderRadius: '14px',
           maxWidth: '720px',
           width: '100%',
@@ -53,7 +55,7 @@ export const EvidenceInspectionModal: React.FC<EvidenceInspectionModalProps> = (
           overflowY: 'auto',
           padding: '22px 24px',
           direction: 'rtl',
-          boxShadow: '0 20px 50px rgba(0,0,0,0.2)',
+          boxShadow: '0 20px 50px rgba(0,0,0,0.25)',
         }}
       >
         <div
@@ -66,10 +68,10 @@ export const EvidenceInspectionModal: React.FC<EvidenceInspectionModalProps> = (
           }}
         >
           <div>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800, color: '#0F172A' }}>
+            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800, color: 'var(--text-primary)' }}>
               الفحص الاستشاري للشاهد: {evidence.title}
             </h3>
-            <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
               فحص استشاري لقوالب Word (.docx)
               {(inspection?.templateId || evidence.suggestedTemplateId) && (
                 <> • القالب {inspection?.templateId || evidence.suggestedTemplateId}</>
@@ -87,9 +89,9 @@ export const EvidenceInspectionModal: React.FC<EvidenceInspectionModalProps> = (
               width: '32px',
               height: '32px',
               borderRadius: '8px',
-              border: '1px solid #E2E8F0',
-              backgroundColor: '#F8FAFC',
-              color: '#475569',
+              border: '1px solid var(--surface-border-strong)',
+              backgroundColor: 'var(--surface-subtle)',
+              color: 'var(--text-secondary)',
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
@@ -103,11 +105,11 @@ export const EvidenceInspectionModal: React.FC<EvidenceInspectionModalProps> = (
         {error && (
           <div
             style={{
-              backgroundColor: '#FEF2F2',
-              border: '1px solid #FECACA',
+              backgroundColor: 'var(--sem-danger-bg)',
+              border: '1px solid var(--sem-danger-border)',
               borderRadius: '8px',
               padding: '10px 14px',
-              color: '#991B1B',
+              color: 'var(--sem-danger-text)',
               fontSize: '12.5px',
               fontWeight: 700,
               marginBottom: '12px',
@@ -118,13 +120,13 @@ export const EvidenceInspectionModal: React.FC<EvidenceInspectionModalProps> = (
         )}
 
         {isLoading ? (
-          <div style={{ padding: '32px', textAlign: 'center', color: '#64748B', fontSize: '13.5px', fontWeight: 600 }}>
+          <div style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13.5px', fontWeight: 600 }}>
             جاري قراءة ملف Word (.docx) وتحليله استشارياً...
           </div>
         ) : inspection ? (
           <AiInspectionResultView inspection={inspection} />
         ) : (
-          <div style={{ padding: '24px', textAlign: 'center', color: '#64748B', fontSize: '13px' }}>
+          <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
             لم يُفحص هذا الشاهد بعد؛ يمكنك تشغيل الفحص الاستشاري الآن.
           </div>
         )}
@@ -159,9 +161,9 @@ export const EvidenceInspectionModal: React.FC<EvidenceInspectionModalProps> = (
             style={{
               padding: '8px 16px',
               borderRadius: '8px',
-              border: '1px solid #CBD5E1',
-              backgroundColor: '#FFFFFF',
-              color: '#334155',
+              border: '1px solid var(--surface-border-strong)',
+              backgroundColor: 'var(--surface-card)',
+              color: 'var(--text-secondary)',
               fontSize: '12.5px',
               fontWeight: 600,
               cursor: 'pointer',

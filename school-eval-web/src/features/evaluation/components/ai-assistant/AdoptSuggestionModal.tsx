@@ -199,14 +199,16 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
     >
       <div
         style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--surface-card)',
+          color: 'var(--text-primary)',
+          border: '1px solid var(--surface-border)',
           borderRadius: '16px',
           width: '100%',
           maxWidth: '640px',
           maxHeight: '90vh',
           display: 'flex',
           flexDirection: 'column',
-          boxShadow: '0 20px 35px -5px rgba(0, 0, 0, 0.2)',
+          boxShadow: '0 20px 35px -5px rgba(0, 0, 0, 0.25)',
           overflow: 'hidden',
           direction: 'rtl',
         }}
@@ -216,11 +218,11 @@ export const AdoptSuggestionModal: React.FC<AdoptSuggestionModalProps> = ({
         <div
           style={{
             padding: '18px 24px',
-            borderBottom: '1px solid #e2e8f0',
+            borderBottom: '1px solid var(--surface-border)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            backgroundColor: '#f8fafc',
+            backgroundColor: 'var(--surface-subtle)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>

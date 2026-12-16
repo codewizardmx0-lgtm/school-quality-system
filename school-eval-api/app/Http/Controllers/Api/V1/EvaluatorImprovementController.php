@@ -55,9 +55,10 @@ class EvaluatorImprovementController extends Controller
      * GET /api/v1/ai/analyses/{id}/recommendations
      * Retrieve identified strengths and initiatives dynamically scoped to active evaluation
      */
-    public function getAiRecommendations(Request $request, int $id): JsonResponse
+    public function getAiRecommendations(Request $request, int $id, GapAnalysisService $gapAnalysisService): JsonResponse
     {
         $evaluation = $this->getActiveEvaluation($request);
+        $stage1Summary = $gapAnalysisService->buildStage1SummaryForEvaluation($evaluation);
 
         $analysis = $id > 0
             ? AiAnalysis::where('analysis_id', $id)
@@ -69,11 +70,12 @@ class EvaluatorImprovementController extends Controller
 
         if (!$analysis) {
             return ApiResponse::success([
-                'analysisId'   => 0,
-                'summary'      => 'لم يتم إجراء تحليل آلي لبيانات المدرسة الحالية بعد. اضغط على «تشغيل التحليل» لاستخلاص نقاط القوة وفرص التحسين الفعلية.',
-                'strengths'    => [],
-                'improvements' => [],
-                'initiatives'  => [],
+                'analysisId'    => 0,
+                'summary'       => 'لم يتم إجراء تحليل آلي لبيانات المدرسة الحالية بعد. اضغط على «تشغيل التحليل» لاستخلاص نقاط القوة وفرص التحسين الفعلية.',
+                'stage1Summary' => $stage1Summary,
+                'strengths'     => [],
+                'improvements'  => [],
+                'initiatives'   => [],
             ]);
         }
 
@@ -82,10 +84,11 @@ class EvaluatorImprovementController extends Controller
             ->get();
 
         return ApiResponse::success([
-            'analysisId' => $analysis->analysis_id,
-            'aiProvider' => $analysis->ai_provider ?? 'deterministic-fallback',
-            'summary'    => $analysis->summary,
-            'strengths'  => $recommendations->where('type', 'strength')->values()->map(fn ($r) => [
+            'analysisId'    => $analysis->analysis_id,
+            'aiProvider'    => $analysis->ai_provider ?? 'deterministic-fallback',
+            'summary'       => $analysis->summary,
+            'stage1Summary' => $stage1Summary,
+            'strengths'     => $recommendations->where('type', 'strength')->values()->map(fn ($r) => [
                 'id'          => $r->recommendation_id,
                 'title'       => $r->title,
                 'description' => $r->description,

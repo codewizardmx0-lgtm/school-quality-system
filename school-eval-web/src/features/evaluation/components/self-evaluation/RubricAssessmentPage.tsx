@@ -104,10 +104,35 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
     targetPlanIndicatorId && activeId && Number(targetPlanIndicatorId) === activeId
   );
 
+  const targetAiInspectorIndicatorId = typeof window !== 'undefined'
+    ? sessionStorage.getItem('navigated_from_ai_inspector_indicator_id')
+    : null;
+  const isFromAiInspector = Boolean(
+    targetAiInspectorIndicatorId && activeId && Number(targetAiInspectorIndicatorId) === activeId
+  );
+
+  const [highlightPulse, setHighlightPulse] = useState(false);
+
+  useEffect(() => {
+    if (isFromAiInspector || isFromImprovementPlan) {
+      setHighlightPulse(true);
+      const el = document.getElementById('rubric-indicator-header');
+      el?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      const timer = setTimeout(() => setHighlightPulse(false), 2400);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [isFromAiInspector, isFromImprovementPlan, activeId]);
+
   const handleReturnToImprovementPlan = () => {
     sessionStorage.removeItem('navigated_from_improvement_plan');
     sessionStorage.removeItem('navigated_from_improvement_plan_indicator_id');
     onNavigate?.('improvement-plan');
+  };
+
+  const handleReturnToAiInspector = () => {
+    sessionStorage.removeItem('navigated_from_ai_inspector_indicator_id');
+    onNavigate?.('ai-assistant');
   };
 
   // IMP-07: School Quantitative Metrics Context
@@ -559,6 +584,49 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
         </div>
       )}
 
+      {/* زر العودة إلى فحص الشواهد الذكي عند الانتقال من المساعد الذكي */}
+      {isFromAiInspector && (
+        <div
+          style={{
+            backgroundColor: 'var(--brand-soft)',
+            border: '1.5px solid var(--brand-primary)',
+            borderRadius: '12px',
+            padding: '12px 18px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px',
+            boxShadow: 'var(--brand-glow)',
+          }}
+        >
+          <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-text)' }}>
+            تم نقلك مباشرةً إلى هذا المؤشر انطلاقاً من شاشة فحص الشواهد الذكي.
+          </div>
+          <button
+            type="button"
+            onClick={handleReturnToAiInspector}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '8px 16px',
+              borderRadius: '8px',
+              backgroundColor: 'var(--brand-primary)',
+              color: '#FFFFFF',
+              border: 'none',
+              fontSize: '12.5px',
+              fontWeight: 800,
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <ArrowRight size={16} />
+            <span>العودة إلى فحص الشواهد الذكي</span>
+          </button>
+        </div>
+      )}
+
       {/* زر العودة إلى خطة التحسين عند الدخول عبر زر الاختصار في الخطة */}
       {isFromImprovementPlan && (
         <div
@@ -738,12 +806,14 @@ export const RubricAssessmentPage: React.FC<RubricAssessmentPageProps> = ({
       >
         {/* ZONE 1: Static Read-Only Indicator Reference Card + Inline Status Strip */}
         <div
+          id="rubric-indicator-header"
           style={{
             backgroundColor: '#FFFFFF',
             borderRadius: 'var(--radius-card)',
             padding: '22px 24px',
-            border: '1px solid #E2E8F0',
-            boxShadow: 'var(--shadow-card)',
+            border: highlightPulse ? '2px solid var(--brand-primary)' : '1px solid #E2E8F0',
+            boxShadow: highlightPulse ? '0 0 0 4px var(--brand-soft)' : 'var(--shadow-card)',
+            transition: 'border-color 0.25s ease, box-shadow 0.25s ease',
             display: 'flex',
             flexDirection: 'column',
             gap: '14px',

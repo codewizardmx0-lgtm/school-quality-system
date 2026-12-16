@@ -14,6 +14,7 @@ use App\Models\IndicatorScoreDescriptor;
 use App\Models\School;
 use App\Models\SchoolDocument;
 use App\Models\Standard;
+use App\Services\AI\AiTextExtractor;
 use App\Services\EvaluationLockChecker;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -643,39 +644,57 @@ class EvidenceController extends Controller
     }
 
     /**
+     * التحقق من صلاحية الوصول لنسخة المستند والعزل المؤسسي والجغرافي.
+     *
+     * @return array{version?: DocumentVersion, error?: JsonResponse}
+     */
+    private function authorizeAndResolveVersion(Request $request, int $versionId): array
+    {
+        $user = $request->user();
+
+        if (!$user->hasPermission('evaluations.view') && !$user->hasPermission('evidence.manage') && !$user->hasPermission('school.view') && !$user->hasPermission('supervision.review') && !$user->hasRole('ministry_supervisor')) {
+            return ['error' => ApiResponse::forbidden('غير مصرح لك بالوصول إلى الملف.')];
+        }
+
+        $version = DocumentVersion::find($versionId);
+        if (!$version) {
+            return ['error' => ApiResponse::notFound('نسخة المستند المطلوبة غير موجودة.')];
+        }
+
+        if ($user->user_type === 'school' && (int) $user->school_id !== (int) $version->school_id) {
+            return ['error' => ApiResponse::notFound('نسخة المستند المطلوبة غير موجودة.')];
+        }
+
+        if ($user->hasRole('ministry_supervisor') && !empty($user->governorate)) {
+            $docSchool = \App\Models\School::find($version->school_id);
+            if (!$docSchool || $docSchool->governorate !== $user->governorate) {
+                return ['error' => ApiResponse::forbidden('غير مصرح: المستند يقع خارج النطاق الجغرافي المسند إليك (' . $user->governorate . ').')];
+            }
+        }
+
+        if (empty($version->storage_uri) || $version->file_size === 0 || str_contains($version->notes ?? '', 'تم شطب الملف الفيزيائي')) {
+            return [
+                'error' => ApiResponse::validationError([
+                    'version' => ['تم شطب هذا الملف الفيزيائي مسبقاً لتوفير المساحة التخزينية. سجل النسخة محفوظ في الأرشيف للأغراض التوثيقية فقط.'],
+                ], 'الملف الفيزيائي لهذه النسخة محذوف.'),
+            ];
+        }
+
+        return ['version' => $version];
+    }
+
+    /**
      * تحميل ملف نسخة المستند مع التحقق من العزل المؤسسي (U-24 Step 2).
      *
      * GET /api/v1/document-versions/{versionId}/download
      */
     public function downloadDocumentVersion(Request $request, int $versionId): mixed
     {
-        $user = $request->user();
-
-        if (!$user->hasPermission('evaluations.view') && !$user->hasPermission('evidence.manage') && !$user->hasPermission('school.view') && !$user->hasPermission('supervision.review') && !$user->hasRole('ministry_supervisor')) {
-            return ApiResponse::forbidden('غير مصرح لك بتحميل الملف.');
+        $resolved = $this->authorizeAndResolveVersion($request, $versionId);
+        if (isset($resolved['error'])) {
+            return $resolved['error'];
         }
-
-        $version = DocumentVersion::find($versionId);
-        if (!$version) {
-            return ApiResponse::notFound('نسخة المستند المطلوبة غير موجودة.');
-        }
-
-        if ($user->user_type === 'school' && (int) $user->school_id !== (int) $version->school_id) {
-            return ApiResponse::notFound('نسخة المستند المطلوبة غير موجودة.');
-        }
-
-        if ($user->hasRole('ministry_supervisor') && !empty($user->governorate)) {
-            $docSchool = \App\Models\School::find($version->school_id);
-            if (!$docSchool || $docSchool->governorate !== $user->governorate) {
-                return ApiResponse::forbidden('غير مصرح: المستند يقع خارج النطاق الجغرافي المسند إليك (' . $user->governorate . ').');
-            }
-        }
-
-        if (empty($version->storage_uri) || $version->file_size === 0 || str_contains($version->notes ?? '', 'تم شطب الملف الفيزيائي')) {
-            return ApiResponse::validationError([
-                'version' => ['تم شطب هذا الملف الفيزيائي مسبقاً لتوفير المساحة التخزينية. سجل النسخة محفوظ في الأرشيف للأغراض التوثيقية فقط.']
-            ], 'الملف الفيزيائي لهذه النسخة محذوف.');
-        }
+        $version = $resolved['version'];
 
         if (!Storage::disk('local')->exists($version->storage_uri)) {
             // توليد ملف PDF نموذجي تلقائياً عند غياب الملف الفيزيائي في البيئة المحلية لتفادي خطأ 404
@@ -684,6 +703,24 @@ class EvidenceController extends Controller
         }
 
         return Storage::disk('local')->download($version->storage_uri, $version->file_name);
+    }
+
+    /**
+     * استخلاص محتوى الشاهد (.docx أو نصي) للمعاينة السريعة داخل التطبيق.
+     *
+     * GET /api/v1/document-versions/{versionId}/preview-content
+     */
+    public function previewDocumentContent(Request $request, int $versionId, AiTextExtractor $extractor): JsonResponse
+    {
+        $resolved = $this->authorizeAndResolveVersion($request, $versionId);
+        if (isset($resolved['error'])) {
+            return $resolved['error'];
+        }
+
+        return ApiResponse::success(
+            $extractor->extractStructuredDocx($resolved['version']),
+            'تم استخلاص محتوى المعاينة بنجاح.'
+        );
     }
 
     /**

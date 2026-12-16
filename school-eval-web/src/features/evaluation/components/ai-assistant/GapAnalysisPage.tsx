@@ -67,10 +67,10 @@ const TAB_GUIDE_MAP: Record<
       'يحلّل التقديرات ومبررات المقيّم وفحوصات الشواهد لاستخلاص نقاط القوة والفجوات وتوليد مبادرات تحسين قابلة للتعديل والتبني.',
   },
   suggestions: {
-    badge: 'معادلة حسابية حتمية • FR-SCH-16',
-    title: 'قائمة الفجوات الحسابية للمؤشرات',
+    badge: 'سجل رقمي شامل • FR-SCH-16 (بدون AI)',
+    title: 'السجل الرياضي الشامل للمؤشرات دون المستوى المستهدف',
     description:
-      'جدول رياضي مباشر يعرض كافة المؤشرات التي لم تبلغ الدرجة المستهدفة (1 أو 2 أو 3) لاعتماد إجراءات تحسين سريعة في الخطة.',
+      'أداة تخطيط كمية مستقلة تعرض كافة المؤشرات التي لم تبلغ الدرجة المستهدفة (بما فيها الدرجة 2) لتعديل المستهدف الجماعي (1/2/3) أو التبني/الاستبعاد السريع بنداً ببند — بعكس المستشار التربوي (Gemini) الذي يصوغ مبادرات استراتيجية مدمجة بمؤشر أثر لأهم الفجوات (0–1).',
   },
 };
 
@@ -94,12 +94,18 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
   const [editingInitiative, setEditingInitiative] = useState<AiInitiative | null>(null);
   const [isBatchTransferring, setIsBatchTransferring] = useState(false);
+  const [updatingRecId, setUpdatingRecId] = useState<number | null>(null);
+  const [focusedStage1VersionId, setFocusedStage1VersionId] = useState<number | null>(null);
   const [activeView, setActiveView] = useState<GapAnalysisTabId>('inspector');
   const [aiViewMode, setAiViewMode] = useState<'table' | 'cards'>('table');
   const { toasts, addToast, dismissToast } = useToast();
 
   const activeAiProvider = analysisData?.aiProvider || recommendations?.aiProvider || null;
   const isLiveGeminiProvider = activeAiProvider !== null && activeAiProvider !== 'deterministic-fallback';
+  const stage1Summary = analysisData?.stage1Summary || recommendations?.stage1Summary || null;
+  const pendingTransferCount = (recommendations?.initiatives || []).filter(
+    (init) => init.status !== 'Ignored' && init.status !== 'Accepted'
+  ).length;
   const activeGuide = TAB_GUIDE_MAP[activeView];
 
   const handleOpenTransfer = (initiative: AiInitiative) => {
@@ -137,10 +143,10 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
       <EvaluationWorkflowStepper currentStage="gap-analysis" onNavigate={onNavigate} />
       <PageHeader
         title="تحليل الفجوات ومقترحات التحسين"
-        subtitle="مسار متكامل من 4 خطوات: فحص الشواهد بالذكاء الاصطناعي، كشف التناقضات المنطقية، الاستشارة التربوية، والفجوات الحسابية."
+        subtitle="مسار الذكاء الاصطناعي والتدقيق (1 ← 2 ← 3) إلى جانب السجل الكمي الشامل للمؤشرات دون المستوى المستهدف (FR-SCH-16)."
       />
 
-      {/* Ordered 4-Step Tabs */}
+      {/* Ordered 3-Step AI/Audit Flow + Unnumbered FR-SCH-16 Catalog */}
       <UnifiedTabs
         activeId={activeView}
         onChange={setActiveView}
@@ -162,7 +168,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
           },
           {
             id: 'suggestions',
-            label: '4. قائمة الفجوات الحسابية (FR-SCH-16)',
+            label: 'السجل الكمي للفجوات (FR-SCH-16 — بدون AI)',
             icon: <Lightbulb size={16} />,
           },
         ]}
@@ -210,6 +216,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
       {activeView === 'inspector' ? (
         <EvidenceAiInspectorTab
           readOnly={readOnly}
+          focusedVersionId={focusedStage1VersionId}
           onNavigate={onNavigate}
           onToast={(type, msg) => addToast(type, msg)}
         />
@@ -387,6 +394,91 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
             >
               <strong style={{ color: 'var(--text-primary)', marginLeft: '6px' }}>ملخص التحليل التربوي:</strong>
               <span>{analysisData?.summary || recommendations?.summary}</span>
+            </div>
+          )}
+
+          {/* Stage 1 Evidence Inputs Summary Card */}
+          {stage1Summary && (
+            <div
+              style={{
+                padding: '14px 18px',
+                borderRadius: '12px',
+                backgroundColor: 'var(--surface-card)',
+                border: '1px solid var(--surface-border)',
+                boxShadow: 'var(--shadow-card)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '10px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <FileSearch size={16} color="var(--brand-primary)" />
+                  <strong style={{ fontSize: '13.5px', color: 'var(--text-primary)' }}>
+                    مدخلات المرحلة الأولى المغذّية للاستشارة (Stage 1)
+                  </strong>
+                  <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                    تدمج الاستشارة درجات (0–1) ومبررات المقيّم وواصفات المستوى 3 مع نتائج فحوصات الشواهد:
+                  </span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '11px', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', backgroundColor: 'var(--surface-subtle)', color: 'var(--text-secondary)', border: '1px solid var(--surface-border)' }}>
+                    مفحوصة: {stage1Summary.inspectedCount}
+                  </span>
+                  <span style={{ fontSize: '11px', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', backgroundColor: 'var(--sem-success-bg)', color: 'var(--sem-success-text)', border: '1px solid var(--sem-success-border)' }}>
+                    مطابقة: {stage1Summary.compliantCount}
+                  </span>
+                  <span style={{ fontSize: '11px', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', backgroundColor: 'var(--sem-warning-bg)', color: 'var(--sem-warning-text)', border: '1px solid var(--sem-warning-border)' }}>
+                    جزئية/ناقصة: {stage1Summary.partialCount + stage1Summary.nonCompliantCount}
+                  </span>
+                  {stage1Summary.discrepanciesCount > 0 && (
+                    <span style={{ fontSize: '11px', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', backgroundColor: 'var(--sem-danger-bg)', color: 'var(--sem-danger-text)', border: '1px solid var(--sem-danger-border)' }}>
+                      تعارض (case_6): {stage1Summary.discrepanciesCount}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {stage1Summary.items.length === 0 ? (
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                  لم تُفحص أي شواهد `.docx` بعد؛ يمكنك تشغيل فحص المرحلة 1 أو الاعتماد مباشرة على الدرجات والمبررات.
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                  {stage1Summary.items.map((item) => {
+                    const isGood = item.complianceStatus === 'compliant';
+                    const isBad = item.complianceStatus === 'non_compliant' || item.hasDiscrepancy;
+                    return (
+                      <button
+                        key={item.inspectionId}
+                        type="button"
+                        onClick={() => {
+                          setFocusedStage1VersionId(item.documentVersionId);
+                          setActiveView('inspector');
+                        }}
+                        title={`عرض نتيجة فحص الشاهد: ${item.documentTitle}`}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          padding: '5px 10px',
+                          borderRadius: '8px',
+                          backgroundColor: isGood ? 'var(--sem-success-bg)' : isBad ? 'var(--sem-danger-bg)' : 'var(--sem-warning-bg)',
+                          color: isGood ? 'var(--sem-success-text)' : isBad ? 'var(--sem-danger-text)' : 'var(--sem-warning-text)',
+                          border: `1px solid ${isGood ? 'var(--sem-success-border)' : isBad ? 'var(--sem-danger-border)' : 'var(--sem-warning-border)'}`,
+                          fontSize: '11.5px',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <bdi dir="ltr">{item.indicatorCode || item.templateId || 'DOCX'}</bdi>
+                        <span>• {item.complianceScore}%</span>
+                        {item.hasDiscrepancy && <span>⚠️ تعارض</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 
@@ -790,7 +882,7 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
                     <button
                       type="button"
                       onClick={() => void handleBatchTransferAll()}
-                      disabled={isBatchTransferring || isAnalyzing}
+                      disabled={isBatchTransferring || isAnalyzing || pendingTransferCount === 0}
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -802,8 +894,8 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
                         fontSize: '12.5px',
                         fontWeight: 800,
                         border: 'none',
-                        cursor: isBatchTransferring || isAnalyzing ? 'not-allowed' : 'pointer',
-                        opacity: isBatchTransferring || isAnalyzing ? 0.7 : 1,
+                        cursor: isBatchTransferring || isAnalyzing || pendingTransferCount === 0 ? 'not-allowed' : 'pointer',
+                        opacity: isBatchTransferring || isAnalyzing || pendingTransferCount === 0 ? 0.55 : 1,
                         boxShadow: 'var(--brand-glow)',
                       }}
                     >
@@ -1043,7 +1135,15 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
                                 {!readOnly && (
                                   <button
                                     type="button"
-                                    onClick={() => updateRecommendationStatus(init.id, isIgnored ? 'PendingReview' : 'Ignored')}
+                                    disabled={updatingRecId === init.id}
+                                    onClick={async () => {
+                                      setUpdatingRecId(init.id);
+                                      try {
+                                        await updateRecommendationStatus(init.id, isIgnored ? 'PendingReview' : 'Ignored');
+                                      } finally {
+                                        setUpdatingRecId(null);
+                                      }
+                                    }}
                                     style={{
                                       padding: '6px 10px',
                                       borderRadius: '8px',
@@ -1052,11 +1152,12 @@ export const GapAnalysisPage: React.FC<GapAnalysisPageProps> = ({
                                       border: '1px solid var(--surface-border-strong)',
                                       fontSize: '11px',
                                       fontWeight: 600,
-                                      cursor: 'pointer',
+                                      cursor: updatingRecId === init.id ? 'wait' : 'pointer',
+                                      opacity: updatingRecId === init.id ? 0.6 : 1,
                                     }}
                                     title={isIgnored ? 'استعادة المبادرة' : 'استبعاد المبادرة'}
                                   >
-                                    {isIgnored ? 'استعادة' : 'استبعاد'}
+                                    {updatingRecId === init.id ? '...' : isIgnored ? 'استعادة' : 'استبعاد'}
                                   </button>
                                 )}
                               </div>
