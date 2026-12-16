@@ -1621,6 +1621,12 @@ MD;
             ->where('indicator_id', $indicator->indicator_id)
             ->first();
 
+        $coveredRequirementIds = IndicatorEvidenceRequirement::where('indicator_id', $indicator->indicator_id)
+            ->pluck('requirement_id')
+            ->map(fn ($id) => (int) $id)
+            ->values()
+            ->all();
+
         EvidenceLink::updateOrCreate(
             [
                 'evaluation_id'       => $eval->evaluation_id,
@@ -1631,7 +1637,7 @@ MD;
                 'school_id'            => $school->school_id,
                 'evaluation_result_id' => $evalResult?->result_id,
                 'justification'        => "شاهد موثق بصيغة Word للمؤشر {$indicator->code} ({$templateCode}).",
-                'covered_requirements' => [],
+                'covered_requirements' => $coveredRequirementIds,
                 'status'               => 'completed',
             ]
         );
