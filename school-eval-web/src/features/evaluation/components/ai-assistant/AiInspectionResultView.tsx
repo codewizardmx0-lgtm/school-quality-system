@@ -7,11 +7,15 @@ import {
   ShieldCheck,
   FileText,
   Sparkles,
+  MapPin,
+  Eye,
 } from 'lucide-react';
-import type { AiComplianceStatus, AiEvidenceInspectionResult } from '../../api/evaluationTypes';
+import type { AiComplianceStatus, AiEvidenceInspectionResult, AiMissingDetailItem } from '../../api/evaluationTypes';
 
 interface AiInspectionResultViewProps {
   inspection: AiEvidenceInspectionResult;
+  onPreviewEvidence?: () => void;
+  extraActions?: React.ReactNode;
 }
 
 const STATUS_BADGE_MAP: Record<
@@ -19,40 +23,66 @@ const STATUS_BADGE_MAP: Record<
   { bg: string; text: string; border: string; icon: React.ReactNode }
 > = {
   compliant: {
-    bg: '#DCFCE7',
-    text: '#166534',
-    border: '#86EFAC',
-    icon: <CheckCircle2 size={16} color="#15803D" />,
+    bg: 'var(--sem-success-bg)',
+    text: 'var(--sem-success-text)',
+    border: 'var(--sem-success-border)',
+    icon: <CheckCircle2 size={16} color="var(--sem-success-icon)" />,
   },
   partial: {
-    bg: '#FEF3C7',
-    text: '#92400E',
-    border: '#FDE68A',
-    icon: <AlertTriangle size={16} color="#D97706" />,
+    bg: 'var(--sem-warning-bg)',
+    text: 'var(--sem-warning-text)',
+    border: 'var(--sem-warning-border)',
+    icon: <AlertTriangle size={16} color="var(--sem-warning-icon)" />,
   },
   non_compliant: {
-    bg: '#FEE2E2',
-    text: '#991B1B',
-    border: '#FECACA',
-    icon: <XCircle size={16} color="#DC2626" />,
+    bg: 'var(--sem-danger-bg)',
+    text: 'var(--sem-danger-text)',
+    border: 'var(--sem-danger-border)',
+    icon: <XCircle size={16} color="var(--sem-danger-icon)" />,
   },
   unreadable: {
-    bg: '#F1F5F9',
-    text: '#475569',
-    border: '#CBD5E1',
-    icon: <FileText size={16} color="#64748B" />,
+    bg: 'var(--surface-muted)',
+    text: 'var(--text-secondary)',
+    border: 'var(--surface-border-strong)',
+    icon: <FileText size={16} color="var(--text-muted)" />,
   },
 };
 
-export const AiInspectionResultView: React.FC<AiInspectionResultViewProps> = ({ inspection }) => {
+function parseMissingElementItem(raw: string): AiMissingDetailItem | null {
+  const cleaned = raw.trim();
+  if (!cleaned) return null;
+  if (cleaned.includes('| النقص:') && cleaned.includes('← المطلوب:')) {
+    const [locPart, rest] = cleaned.split('| النقص:');
+    const [issuePart, actionPart] = (rest || '').split('← المطلوب:');
+    return {
+      location: locPart.replace(/^📍\s*/, '').trim(),
+      issue: (issuePart || '').trim(),
+      action: (actionPart || '').trim(),
+    };
+  }
+  return null;
+}
+
+export const AiInspectionResultView: React.FC<AiInspectionResultViewProps> = ({
+  inspection,
+  onPreviewEvidence,
+  extraActions,
+}) => {
   const style = STATUS_BADGE_MAP[inspection.complianceStatus] ?? STATUS_BADGE_MAP.partial;
+
+  const structuredMissing: AiMissingDetailItem[] =
+    inspection.missingDetails && inspection.missingDetails.length > 0
+      ? inspection.missingDetails
+      : inspection.missingElements
+          .map(parseMissingElementItem)
+          .filter((x): x is AiMissingDetailItem => x !== null);
 
   return (
     <div
       style={{
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--surface-card)',
         borderRadius: '12px',
-        border: '1px solid #E2E8F0',
+        border: '1px solid var(--surface-border)',
         padding: '18px 20px',
         display: 'flex',
         flexDirection: 'column',
@@ -68,7 +98,7 @@ export const AiInspectionResultView: React.FC<AiInspectionResultViewProps> = ({ 
           flexWrap: 'wrap',
           gap: '10px',
           paddingBottom: '12px',
-          borderBottom: '1px solid #F1F5F9',
+          borderBottom: '1px solid var(--surface-border)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
@@ -186,16 +216,16 @@ export const AiInspectionResultView: React.FC<AiInspectionResultViewProps> = ({ 
       {inspection.extractedSummary && (
         <div
           style={{
-            backgroundColor: '#F8FAFC',
+            backgroundColor: 'var(--surface-subtle)',
             borderRadius: '8px',
-            border: '1px solid #E2E8F0',
+            border: '1px solid var(--surface-border)',
             padding: '12px 14px',
           }}
         >
-          <div style={{ fontSize: '11.5px', fontWeight: 800, color: '#475569', marginBottom: '4px' }}>
+          <div style={{ fontSize: '11.5px', fontWeight: 800, color: 'var(--text-secondary)', marginBottom: '4px' }}>
             الخلاصة الموضوعية للشاهد:
           </div>
-          <p style={{ margin: 0, fontSize: '13px', color: '#0F172A', lineHeight: 1.65 }}>
+          <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-primary)', lineHeight: 1.65 }}>
             {inspection.extractedSummary}
           </p>
         </div>
@@ -211,19 +241,19 @@ export const AiInspectionResultView: React.FC<AiInspectionResultViewProps> = ({ 
       >
         <div
           style={{
-            backgroundColor: '#F0FDF4',
-            border: '1px solid #BBF7D0',
+            backgroundColor: 'var(--sem-success-bg)',
+            border: '1px solid var(--sem-success-border)',
             borderRadius: '8px',
             padding: '12px 14px',
           }}
         >
-          <div style={{ fontSize: '12px', fontWeight: 800, color: '#166534', marginBottom: '6px' }}>
+          <div style={{ fontSize: '12px', fontWeight: 800, color: 'var(--sem-success-text)', marginBottom: '6px' }}>
             العناصر المتوفرة ({inspection.matchedElements.length})
           </div>
           {inspection.matchedElements.length === 0 ? (
-            <span style={{ fontSize: '12px', color: '#64748B' }}>لم يُرصد استيفاء عناصر رئيسية بعد.</span>
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>لم يُرصد استيفاء عناصر رئيسية بعد.</span>
           ) : (
-            <ul style={{ margin: 0, paddingRight: '18px', fontSize: '12.5px', color: '#14532D', lineHeight: 1.6 }}>
+            <ul style={{ margin: 0, paddingRight: '18px', fontSize: '12.5px', color: 'var(--sem-success-text)', lineHeight: 1.6 }}>
               {inspection.matchedElements.map((item, idx) => (
                 <li key={idx}>{item}</li>
               ))}
@@ -233,21 +263,60 @@ export const AiInspectionResultView: React.FC<AiInspectionResultViewProps> = ({ 
 
         <div
           style={{
-            backgroundColor: '#FFFBEB',
-            border: '1px solid #FDE68A',
+            backgroundColor: 'var(--sem-warning-bg)',
+            border: '1px solid var(--sem-warning-border)',
             borderRadius: '8px',
             padding: '12px 14px',
           }}
         >
-          <div style={{ fontSize: '12px', fontWeight: 800, color: '#92400E', marginBottom: '6px' }}>
+          <div style={{ fontSize: '12px', fontWeight: 800, color: 'var(--sem-warning-text)', marginBottom: '8px' }}>
             النواقص والعناصر المقترح استكمالها ({inspection.missingElements.length})
           </div>
-          {inspection.missingElements.length === 0 ? (
-            <span style={{ fontSize: '12px', color: '#166534', fontWeight: 700 }}>
+          {inspection.missingElements.length === 0 && structuredMissing.length === 0 ? (
+            <span style={{ fontSize: '12px', color: 'var(--sem-success-text)', fontWeight: 700 }}>
               ممتاز: جميع عناصر القالب الأساسية مغطاة.
             </span>
+          ) : structuredMissing.length > 0 ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {structuredMissing.map((detail, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    backgroundColor: 'var(--surface-card)',
+                    border: '1px solid var(--sem-warning-border)',
+                    borderRadius: '8px',
+                    padding: '8px 10px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '4px',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      fontSize: '11.5px',
+                      fontWeight: 800,
+                      color: 'var(--sem-warning-text)',
+                    }}
+                  >
+                    <MapPin size={12} style={{ flexShrink: 0 }} />
+                    <span>{detail.location}</span>
+                  </div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-primary)', lineHeight: 1.5 }}>
+                    <strong>النقص:</strong> {detail.issue}
+                  </div>
+                  {detail.action && (
+                    <div style={{ fontSize: '11.5px', color: 'var(--brand-text)', fontWeight: 600, lineHeight: 1.5 }}>
+                      <strong>المطلوب إضافته:</strong> {detail.action}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
           ) : (
-            <ul style={{ margin: 0, paddingRight: '18px', fontSize: '12.5px', color: '#78350F', lineHeight: 1.6 }}>
+            <ul style={{ margin: 0, paddingRight: '18px', fontSize: '12.5px', color: 'var(--sem-warning-text)', lineHeight: 1.6 }}>
               {inspection.missingElements.map((item, idx) => (
                 <li key={idx}>{item}</li>
               ))}
@@ -256,15 +325,53 @@ export const AiInspectionResultView: React.FC<AiInspectionResultViewProps> = ({ 
         </div>
       </div>
 
-      {/* تنويه الحوكمة BR-AI-01 */}
+      {/* أزرار المعاينة والانتقال السياقية + تنويه الحوكمة BR-AI-01 */}
+      {(onPreviewEvidence || extraActions) && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'flex-start',
+            flexWrap: 'wrap',
+            gap: '8px',
+            paddingTop: '4px',
+          }}
+        >
+          {onPreviewEvidence && (
+            <button
+              type="button"
+              onClick={onPreviewEvidence}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '6px 12px',
+                borderRadius: '8px',
+                border: '1px solid var(--surface-border-strong)',
+                backgroundColor: 'var(--surface-subtle)',
+                color: 'var(--text-primary)',
+                fontSize: '12px',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              <Eye size={13} />
+              <span>عرض الشاهد</span>
+            </button>
+          )}
+          {extraActions}
+        </div>
+      )}
+
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
           fontSize: '11.5px',
-          color: '#475569',
-          backgroundColor: '#F8FAFC',
+          color: 'var(--text-secondary)',
+          backgroundColor: 'var(--surface-subtle)',
+          border: '1px solid var(--surface-border)',
           padding: '8px 12px',
           borderRadius: '8px',
         }}

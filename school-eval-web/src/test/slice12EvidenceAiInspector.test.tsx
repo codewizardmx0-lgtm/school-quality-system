@@ -284,7 +284,7 @@ describe('Slice 12 Finalized 5-Template DOCX Evidence AI Inspector UI', () => {
     expect(screen.getByText(/مطابق تلقائياً: STD-02-2/)).toBeInTheDocument();
     expect(screen.queryByRole('combobox', { name: /اختيار القالب للشاهد/ })).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: /فحص الجاهزية/ }));
+    fireEvent.click(screen.getByRole('button', { name: /الجاهزية/ }));
     await waitFor(() => {
       expect(mockCheckEvidenceAiReadiness).toHaveBeenCalledWith(55, 'STD-02-2');
     });
@@ -344,7 +344,7 @@ describe('Slice 12 Finalized 5-Template DOCX Evidence AI Inspector UI', () => {
     expect(screen.getByRole('tab', { name: /2\. تدقيق التناقضات المنطقية/ })).toBeInTheDocument();
     const aiTab = screen.getByRole('tab', { name: /3\. المستشار التربوي والمبادرات/ });
     expect(aiTab).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /4\. قائمة الفجوات الحسابية/ })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /السجل الكمي للفجوات \(FR-SCH-16 — بدون AI\)/ })).toBeInTheDocument();
 
     fireEvent.click(aiTab);
 

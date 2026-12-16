@@ -76,6 +76,7 @@ Route::prefix('evaluations/{id}/indicators/{indicatorId}/evidence-links')->group
 
 Route::delete('/evidence-links/{linkId}', [EvidenceController::class, 'unlinkEvidence'])->name('api.v1.evidence-links.destroy');
 Route::get('/document-versions/{versionId}/download', [EvidenceController::class, 'downloadDocumentVersion'])->name('api.v1.document-versions.download');
+Route::get('/document-versions/{versionId}/preview-content', [EvidenceController::class, 'previewDocumentContent'])->name('api.v1.document-versions.preview-content');
 
 // مجالات التحسين المستخلصة من نتائج التقييم (Improvement Areas)
 Route::prefix('improvement-areas')->group(function () {

@@ -135,6 +135,14 @@ export interface EvidenceItem {
   fileSizeFormatted: string;
   mimeType: string;
   uploadedAt: string;
+  latestAiInspection?: {
+    inspectionId: number;
+    complianceStatus: 'compliant' | 'partial' | 'non_compliant' | 'unreadable';
+    complianceScore: number;
+    aiProvider: string;
+    templateId?: string | null;
+    inspectedAt?: string | null;
+  } | null;
 }
 
 export const DEFICIENCY_CATEGORIES = [
@@ -220,6 +228,13 @@ export interface SupervisionIndicatorItem {
   directives?: string | null;
   allowedActions?: string[];
   supervisorFeedback?: string;
+  aiAdvisorySummary?: {
+    inspectedCount: number;
+    maxComplianceScore: number;
+    minComplianceScore: number;
+    hasDiscrepancyCase6: boolean;
+    discrepancyReason?: string | null;
+  } | null;
 }
 
 export interface SupervisionSubStandardItem {
@@ -337,6 +352,12 @@ export interface SupervisionPlanActionItem {
   dueDate?: string | null;
   completionPercentage: number;
   progressDescription?: string | null;
+  operationalDescription?: string | null;
+  impactMetric?: string | null;
+  sourceType?: 'ai_modified' | 'ai_adopted' | 'manual';
+  aiSourceLabel?: string;
+  aiProvider?: string | null;
+  humanModifications?: string | null;
   status: string;
   statusArabic: string;
   baselineScore?: number | null;
@@ -423,6 +444,13 @@ export interface IndicatorAuditItem {
   directives?: string | null;
   allowedActions?: string[];
   supervisorFeedback?: string;
+  aiAdvisorySummary?: {
+    inspectedCount: number;
+    maxComplianceScore: number;
+    minComplianceScore: number;
+    hasDiscrepancyCase6: boolean;
+    discrepancyReason?: string | null;
+  } | null;
 }
 
 export interface OpenCompletionRequestData {

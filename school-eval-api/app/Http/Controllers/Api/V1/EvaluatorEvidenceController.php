@@ -8,6 +8,7 @@ use App\Http\Responses\ApiResponse;
 use App\Models\AiEvidenceInspection;
 use App\Models\DocumentVersion;
 use App\Models\EvaluationCycle;
+use App\Models\EvaluationResult;
 use App\Models\EvidenceLink;
 use App\Models\Indicator;
 use App\Models\IndicatorEvidenceRequirement;
@@ -554,8 +555,10 @@ class EvaluatorEvidenceController extends Controller
             : collect();
         $templateResolver = app(EvidenceTemplateResolver::class);
         $aiInspector = app(EvidenceAiInspectorService::class);
+        $scoresByIndicator = EvaluationResult::where('evaluation_id', $evaluation->evaluation_id)
+            ->pluck('score', 'indicator_id');
 
-        $evidencesList = $versions->map(function ($ver) use ($evaluation, $inspectionsByVersion, $templateResolver, $aiInspector) {
+        $evidencesList = $versions->map(function ($ver) use ($evaluation, $inspectionsByVersion, $templateResolver, $aiInspector, $scoresByIndicator) {
             $links = EvidenceLink::where('document_version_id', $ver->id)
                 ->where('evaluation_id', $evaluation->evaluation_id)
                 ->with(['indicator.subStandard.standard', 'indicator.evidenceRequirements'])
@@ -564,7 +567,7 @@ class EvaluatorEvidenceController extends Controller
             $isUnlinked = ($link === null);
 
             $coveredReqLabels = [];
-            $linkedIndicators = $links->map(function ($l) use (&$coveredReqLabels) {
+            $linkedIndicators = $links->map(function ($l) use (&$coveredReqLabels, $scoresByIndicator) {
                 $reqsById = $l->indicator?->evidenceRequirements?->keyBy('requirement_id') ?? collect();
                 $coveredIds = array_map('intval', $l->covered_requirements ?? []);
                 $coveredDetails = collect($coveredIds)
@@ -595,6 +598,9 @@ class EvaluatorEvidenceController extends Controller
                     'standardId'                 => $l->indicator?->subStandard?->standard?->standard_id,
                     'standardCode'               => $l->indicator?->subStandard?->standard?->code ?? '',
                     'standardName'               => $l->indicator?->subStandard?->standard?->name ?? '',
+                    'score'                      => ($scoresByIndicator->has($l->indicator_id) && $scoresByIndicator->get($l->indicator_id) !== null)
+                        ? (int) $scoresByIndicator->get($l->indicator_id)
+                        : null,
                     'justification'              => $l->justification ?? '',
                     'coveredRequirements'        => $l->covered_requirements ?? [],
                     'coveredRequirementsDetails' => $coveredDetails,
