@@ -1,10 +1,5 @@
 # الفصل الرابع: تصميم المشروع (Chapter 4: Project Design)
 
-> **المنصة:** منصة ارتقاء للتقييم الذاتي والتحسين المدرسي (`ERTEQA Platform`)  
-> **المرجع التصميمي:** مواصفة هندسية شاملة مطابقة للمعمارية البرمجية، البنية الفيزيائية للبيانات (`49` جدولاً نطاقياً و`433` حقلاً)، وواجهات البوابات الخمس في النظام.
-
----
-
 ## 4.1 مقدمة الفصل ونطاق التصميم
 
 ينقل هذا الفصل المشروع من مرحلة التحليل والنمذجة المنطقية في الفصل الثالث (الفاعلون، المتطلبات الوظيفية وغير الوظيفية، قواعد العمل، حالات الاستخدام، ومخططات الفئات والكيانات) إلى مرحلة **التصميم الهندسي والفيزيائي التفصيلي للنظام**: توصيف المعمارية الطبقية ومعمارية النشر الفيزيائي، تصميم واجهة برمجة التطبيقات (`REST API v1`) والخدمات المساندة، ضوابط الأمان ومصفوفة التفويض (`RBAC`)، التحويل الفيزيائي لقاعدة البيانات وقاموس البيانات المحوري، تصميم العمليات الحيوية وخط أنابيب الذكاء الاصطناعي الاستشاري، وتصميم واجهات المستخدم عبر البوابات الخمس.
@@ -13,7 +8,7 @@
 1. **فصل الاهتمامات (`Decoupled Client-Server Architecture`):** بناء واجهة أمامية مستقلة أحادية الصفحة (`React SPA`) تتواصل عبر بروتوكول `HTTPS JSON` مع خادم واجهة برمجة تطبيقات (`Laravel REST API`) بما يتيح استقلالية التطوير وسهولة استبدال طبقة العرض أو التوسع مستقبلاً.
 2. **العزل المؤسسي الصارم (`Multi-Tenant School Isolation`):** عزل بيانات كل مدرسة ومنع أي وصول عابر بين المدارس، مع حجب وجود المورد غير التابع للمستخدم وإرجاع رمز الحالة `404 Not Found` بدلاً من `403` منعاً لاستكشاف المعرفات (`ID Enumeration`).
 3. **نزاهة الأثر التاريخي والرقابي:** استبدال الحذف الفيزيائي للبيانات الرئيسية والقرارات التقييمية بآليات التعطيل (`toggle-status`) والحذف اللطيف (`SoftDeletes`)، وحفظ النسخ التاريخية للوثائق (`document_versions`)، وتقييد الإرسال بثلاث محاولات (`evaluation_submissions`)، وتحصين سجل التدقيق بصيغة الإضافة فقط (`audit_logs`).
-4. **الذكاء الاصطناعي الاستشاري المعزول (`BR-AI-01` و`BR-AI-02`):** ضمان عدم تعديل الدرجات التقييمية الرسمية آلياً، وحجب كافة المعرفات الشخصية والمؤسسية (`PiiSanitizer`) قبل أي اتصال خارجي، وتوفير مسار احتياطي حتمي (`deterministic-fallback`) يحفظ استمرارية الخدمة.
+4. **الذكاء الاصطناعي الاستشاري المعزول (`BR-AI-01` و`BR-AI-02`):** ضمان عدم تعديل الدرجات التقييمية الرسمية آلياً، وإخضاع كل مخرج للمراجعة البشرية الإلزامية، وتوفير واجهة معمارية لتنقية البيانات الشخصية (`PiiSanitizer` — تعمل في `v1.0.0` بوضع التمرير المباشر للحفاظ على دقة السياق المدرسي، وجاهزة لتفعيل الحجب في البيئات السحابية المقيدة)، مع مسار احتياطي حتمي (`deterministic-fallback`) يحفظ استمرارية الخدمة.
 
 ---
 
@@ -22,9 +17,15 @@
 ### 4.2.1 النظرة المعمارية الطبقية (`Layered Client-Server REST Architecture`)
 يعتمد النظام معمارية الطبقات المترابطة التي تتوزع فيها المسؤوليات بين عميل الواجهة (`school-eval-web`) وخادم التطبيق (`school-eval-api`). تمر كل طلبية قادمة من البوابات الخمس عبر `/api/v1` بصيغة `JSON (camelCase)` لتعبر خط أنابيب الوسائط (`Middleware Pipeline`)، ثم طبقة المتحكمات والطلبات والسياسات، فطبقة الخدمات المركزية والنماذج والتخزين الفيزيائي.
 
-![المعمارية العامة للنظام وطبقات الاتصال](../diagrams_ch4/CH4-01_system_architecture.png)
+![الرؤية المعمارية الشاملة للنظام](../diagrams_ch4/CH4-01_system_architecture.png)
 
-**شكل 4-1: المعمارية العامة للنظام وطبقات الاتصال**
+**شكل 4-1: الرؤية المعمارية الشاملة للنظام (`High-Level 3-Tier Architecture`)**
+
+ويوضّح الشكل (4-2) التفصيل الداخلي لخط معالجة الطلبات داخل الخادم الخلفي عبر الوسائط والمتحكمات والخدمات والنماذج ومخرجات التصدير:
+
+![المعمارية التفصيلية لطبقة الخادم وتدفق الطلبات والخدمات](../diagrams_ch4/CH4-01b_backend_layered_architecture.png)
+
+**شكل 4-2: المعمارية التفصيلية لطبقة الخادم وتدفق الطلبات والخدمات**
 
 ### 4.2.2 توزيع الطبقات ومسؤولياتها التصميمية
 
@@ -34,11 +35,11 @@
 |---|---|---|
 | **العرض (`Presentation Layer`)** | شاشات البوابات الخمس (`RTL`)، إدارة حالة الخادم والمزامنة، والالتزام بالسمات الموحدة | تطبيق `React` أحادي الصفحة (`AppContent.tsx`، مجلدات البوابات، `TanStack React Query`، `Axios`) |
 | **الوسائط (`Middleware Layer`)** | حارس وضع الصيانة (`503`)، مصادقة `Sanctum`، مهلة الخمول (`30` دقيقة)، فحص الصلاحيات، وترويسات الأمان | `CheckMaintenanceMode`, `auth:sanctum`, `EnforceSessionTimeout`, `CheckPermission`, `CheckRole`, `SecurityHeadersMiddleware` |
-| **الواجهة البرمجية (`API Controllers`)** | استقبال `228` نقطة نهاية تحت `/api/v1`، تنسيق التدفق، وإرجاع المغلف الموحد `ApiResponse` | `32` متحكماً تحت `Api\V1` وسمتي السياق `ResolvesEvaluatorContext` و`ResolvesSupervisorScope` |
+| **الواجهة البرمجية (`API Controllers`)** | استقبال `231` نقطة نهاية تحت `/api/v1`، تنسيق التدفق، وإرجاع المغلف الموحد `ApiResponse` | `32` متحكماً تحت `Api\V1` وسمتي السياق `ResolvesEvaluatorContext` و`ResolvesSupervisorScope` |
 | **التحقق والتفويض (`Validation & Policies`)** | التحقق الهيكلي من المدخلات وفرض قواعد الصلاحيات والعزل المؤسسي للمدارس والمحافظات | `22` فئة `FormRequest` و`5` سياسات تفويض (`EvaluationPolicy`, `EvaluationSubmissionPolicy`, `ImprovementPlanPolicy`, `ReportPolicy`, `SchoolPolicy`) |
 | **منطق الأعمال (`Domain Services`)** | تنفيذ قفل التعديل، المعادلات الحسابية الموزونة، التدقيق الأمني، التحليلات، وخط أنابيب الذكاء الاصطناعي | `21` خدمة متخصصة أبرزها `EvaluationLockChecker`, `AuditLoggerService`, `ReportsAnalyticsService`, `EvaluationTrendService`, `GapAnalysisService` ومجموعة خدمات `AI/` السبعة |
 | **تمثيل البيانات والتقارير (`Resources & Exports`)** | تحويل الكائنات إلى `JSON (camelCase)` وتوليد تقارير `PDF` وملفات `Excel` وقوالب `.docx` | `7` فئات `API Resource`، و`9` فئات تصدير `Excel`، ومحرك `mPDF`، و`DocxTemplateService` |
-| **الوصول للبيانات والتخزين (`Persistence Layer`)** | تمثيل الكيانات والعلاقات العلائقية، فرض القيود المرجعية، وحفظ الملفات والنسخ المشفرة خارج جذر الويب | `49` نموذج `Eloquent`، وقاعدة بيانات `MySQL 8.4` (`49` جدولاً نطاقياً + `7` جداول تشغيلية)، ومنطقة التخزين الخاص |
+| **الوصول للبيانات والتخزين (`Persistence Layer`)** | تمثيل الكيانات والعلاقات العلائقية، فرض القيود المرجعية، وحفظ الملفات والنسخ المشفرة خارج جذر الويب | `49` نموذج `Eloquent`، وقاعدة بيانات `MySQL 8.4` (`49` جدولاً تصميمياً منها `sessions` المخصص + `8` جداول تشغيلية وترحيل للإطار = `57` جدولاً فعلياً)، ومنطقة التخزين الخاص |
 
 ### 4.2.3 الحزمة التقنية المعتمدة للنظام
 
@@ -46,16 +47,16 @@
 
 | المكوّن المعماري | التقنية / المكتبة | الإصدار | الغرض التصميمي في المنصة |
 |---|---|---|---|
-| لغة تطوير الخادم | `PHP` | `8.4` | بيئة تشغيل منطق الأعمال وخدمات الواجهة البرمجية |
-| إطار تطوير الخلفية | `Laravel Framework` | `13` | التوجيه، الوسائط، `Eloquent ORM`، والتحقق والسياسات |
+| لغة تطوير الخادم | `PHP` | `8.4.20` | بيئة تشغيل منطق الأعمال وخدمات الواجهة البرمجية |
+| إطار تطوير الخلفية | `Laravel Framework` | `13.39.0` | التوجيه، الوسائط، `Eloquent ORM`، والتحقق والسياسات |
 | مصادقة الواجهة البرمجية | `Laravel Sanctum` | `4.0` | مصادقة `Bearer Tokens` المتوافقة مع تطبيقات العميل المنفصلة |
 | محرك تقارير `PDF` | `mPDF` (`mpdf/mpdf`) | `8.3` | توليد تقارير عربية `RTL` مع الشعار والختم والبصمة الرقمية |
 | محرك تصدير `Excel` | `Maatwebsite Excel` | `4.0` | بناء المصنفات متعددة الأوراق وجرد الشواهد وخطط التحسين |
 | نظام إدارة قاعدة البيانات | `MySQL` (`InnoDB / utf8mb4`) | `8.4` | دعم قيود `CHECK` والمفاتيح المركبة وسلامة المراجع الصارمة |
-| إطار الواجهة الأمامية | `React` و`React DOM` | `19.2` | بناء مكونات تفاعلية سريعة وفق معمارية الصفحة الواحدة |
-| لغة الواجهة وأداة التجميع | `TypeScript` و`Vite` | `6.0` و`8.3` | ضبط الأنواع الثابتة (`Type Safety`) وتجميع الحزم المخصص |
-| إدارة بيانات الخادم والـ HTTP | `TanStack React Query` و`Axios` | `5.104` و`1.21` | التخزين المؤقت الذكي للاستعلامات وتوحيد الترويسات والمعالجة |
-| التصدير بالعميل والأيقونات | `SheetJS (xlsx)` و`Lucide React` | `0.18` و`1.59` | التصدير المساند في المتصفح وتوحيد الأيقونات البصرية |
+| إطار الواجهة الأمامية | `React` و`React DOM` | `19.2.8` | بناء مكونات تفاعلية سريعة وفق معمارية الصفحة الواحدة |
+| لغة الواجهة وأداة التجميع | `TypeScript` و`Vite` | `6.0.2` و`8.3.0` | ضبط الأنواع الثابتة (`Type Safety`) وتجميع الحزم المخصص |
+| إدارة بيانات الخادم والـ HTTP | `TanStack React Query` و`Axios` | `5.104.3` و`1.21.0` | التخزين المؤقت الذكي للاستعلامات وتوحيد الترويسات والمعالجة |
+| التصدير بالعميل والأيقونات | `SheetJS (xlsx)` و`Lucide React` | `0.18.5` و`1.59.0` | التصدير المساند في المتصفح وتوحيد الأيقونات البصرية |
 
 ---
 
@@ -65,11 +66,11 @@
 1. **عقدة العميل (`Client Browser Node`):** تشغيل حزمة الواجهة (`React 19 SPA`) داخل متصفح حديث يدعم الاتجاه `RTL`، مع الاحتفاظ برمز الوصول وتفضيل السمة والوضع الليلي محلياً، والتواصل الحصري مع الخادم عبر `HTTPS`.
 2. **عقدة الويب والتطبيق (`Application & Web Server Node`):** يستقبل خادم الويب (`Nginx / Apache Reverse Proxy`) الطلبات المشفرة (`TLS`) ويمررها إلى بيئة `PHP 8.4 (FPM)` لتنفيذ طبقة `Laravel 13 API` ومحركات التصدير (`mPDF` / `Excel`) وطابور المهام الخلفية (`Queue Worker`).
 3. **عقدة قاعدة البيانات والتخزين المحمي (`Data & Storage Nodes`):** تشمل خادم `MySQL 8.4` المتصل عبر `TCP/PDO` مع معاملات `ACID`، ومنطقة تخزين محلية معزولة عن جذر الويب العام (`storage/app/documents` لحفظ ملفات الشواهد بأسماء `UUID` عشوائية، و`storage/app/backups` لحفظ أرشيف النسخ الاحتياطية المشفرة `.enc`).
-4. **بوابة الخدمات السحابية الاختيارية (`External AI Gateway Node`):** عقدة خارجية اختيارية للذكاء الاصطناعي (`Gemini` / `Vertex AI Express` / `OpenAI-Compatible`) تستقبل نصوصاً معقّمة من الهوية فقط عبر `HTTPS REST`، مع التحول الفوري للمسار الاحتياطي المحلي (`deterministic-fallback`) عند تعذر الاتصال أو غياب المفتاح.
+4. **بوابة الخدمات السحابية الاختيارية (`External AI Gateway Node`):** عقدة خارجية اختيارية للذكاء الاصطناعي (`Gemini` / `Vertex AI Express` / `OpenAI-Compatible`) تستقبل مقتطفات النصوص المعبّأة بعد إزالة الإرشادات وصفوف `[مثال]` عبر `HTTPS REST`، وتمر عبر واجهة `PiiSanitizer` المعمارية القابلة للتفعيل (تعمل بوضع التمرير المباشر في `v1.0.0`)، مع التحول الفوري للمسار الاحتياطي المحلي (`deterministic-fallback`) عند تعذر الاتصال أو غياب المفتاح.
 
 ![مخطط النشر الفيزيائي للنظام](../diagrams_ch4/CH4-02_deployment_architecture.png)
 
-**شكل 4-2: مخطط النشر الفيزيائي للنظام**
+**شكل 4-3: مخطط النشر الفيزيائي للنظام (`Physical Deployment Architecture`)**
 
 ---
 
@@ -80,20 +81,20 @@
 - **توحيد صيغة التبادل والزمن:** تعتمد قاعدة البيانات صيغة `snake_case` وتُحوَّل المخرجات في طبقة `API Resources` إلى `camelCase`. كما تُخزَّن التواريخ بتوقيت `UTC` وتُرسل بصيغة `ISO-8601 (Z)` ليتم تحويلها إلى التوقيت المحلي (`+03:00`) في طبقة العرض فقط.
 - **المغلف الموحد (`ApiResponse`) ورموز الحالة:** تُعاد كافة الاستجابات عبر بنية ثابتة تضم `data` و`message` و`errors` و`meta`، مع دلالات واضحة: `200/201` للنجاح، `401` لانتهاء الجلسة أو غياب المصادقة، `403` لغياب صلاحية `RBAC`، `404` للعزل المؤسسي أو عدم وجود السجل، `422` لانتهاك قواعد العمل (`BR-SCH-03` أو `BR-AI-02` أو سقف المحاولات)، و`503` لوضع الصيانة.
 
-### 4.4.2 خريطة المجموعات الوظيفية لنقاط النهاية (`228` مساراً عبر `32` متحكماً)
+### 4.4.2 خريطة المجموعات الوظيفية لنقاط النهاية (`231` مساراً عبر `32` متحكماً)
 
 **جدول 4-3: التوزيع المعماري للمجموعات الوظيفية في واجهة البرمجة `/api/v1`**
 
 | المجموعة الوظيفية | المتحكمات (`Controllers`) | عدد المسارات | أبرز المسارات والوظائف المصممة |
 |---|---|---|---|
-| **المصادقة والملف الشخصي وكلمة المرور** | `AuthController`, `PasswordResetController` | `9` | `/auth/login` (محمي بـ Throttle)، `/auth/logout`، `/auth/me`، `/auth/password/change`، `/auth/profile`، `/auth/theme`، واستعادة كلمة المرور |
-| **إدارة النظام والجهات والأمان والنسخ الاحتياطي** | `AdminController`, `AdminDirectorateController`, `AdminSecurityController`, `AdminBackupController`, `AdminSystemSettingsController`, `AuditLogController`, `GovernorateController`, `SchoolController`, `SchoolManagementController`, `UserController` | `49` | إدارة المدارس والمديريات والمحافظات الـ `22`، بيانات ملف المدرسة (`staff-metrics`, `enrollment-metrics`, `facilities`)، إسناد المقيم والمدير، سجل التدقيق (`audit-logs`)، `blocked-ips`، النسخ الاحتياطي المشفر، وإعدادات الصيانة |
-| **حوكمة الإطار المعياري والإصدارات** | `StandardManagementController`, `StandardGovernanceController`, `StandardVersionController` | `35` | إدارة الإصدارات واستنساخها، المعايير والفرعيات والمؤشرات والأوزان، الواصفات، متطلبات الشواهد، أدوات التحقق، والقفل والإقرار والتفعيل والأرشفة وسجل الفروقات (`diff-log`) وتصدير `PDF` |
-| **التقييم الذاتي والدورات والمحاولات** | `EvaluationCycleController`, `EvaluationController`, `EvaluatorApiController` | `32` | إطلاق الدورات ومشاركة المدارس، شجرة المعايير المدمجة بالتقييم، رصد الدرجات (`0–3`)، ملاحظات المؤشر، مركز المراجعة الداخلية (`audit-hub`)، وإرسال التقييم (`submit`) |
-| **معمارية الشواهد والوثائق ثلاثية المستويات** | `EvaluatorEvidenceController`, `EvidenceController` | `20` | مستودع الوثائق (`school-documents`)، رفع النسخ وأرشفتها، ربط وفك ربط الشواهد (`evidence-links`، `multi`، `bulk-unlink`)، تغطية المتطلبات، وتنزيل القوالب الرسمية الخمسة `.docx` |
-| **خطط التحسين ومجالاتها وإجراءاتها** | `ImprovementAreaController`, `ImprovementPlanController`, `ImprovementSuggestionController`, `EvaluatorImprovementController` (الخطط) | `26` | توليد اقتراحات التحسين وفق `target_score`، استثناء واستعادة النتائج، تبني المجالات، استنساخ إصدارات الخطط، إدارة الإجراءات وربط الشواهد التنفيذية، وملاحظات مراجعة المدير |
-| **المراجعة الإشرافية والاستكمال والتنبيهات** | `CompletionRequestController`, `SupervisionController`, `SupervisionReviewController`, `EvaluatorSubmissionController`, `NotificationController` | `37` | بوابة طلبات الاستكمال وبنودها، تمديد المهل، الإغلاق المباشر والنهائي، ملاحظات النواقص، المذكرات الإشرافية وسجل متابعة المدرسة (`tracking-log` `PDF/Excel`)، والتنبيهات |
-| **التقارير والتحليلات والذكاء الاصطناعي** | `ReportsAnalyticsController`, `SupervisionAnalyticsController`, `AiInspectionController`, `EvaluatorImprovementController` (مسارات `AI`) | `20` | لوحة المدرسة، التقارير الموزونة، تصدير `PDF/Excel/ZIP` وشهادة الختم الرقمي، التحليلات المركزية والمقارنة التاريخية، فحص قوالب `.docx`، وتحليل الفجوات (`ai/analyses`) |
+| **المصادقة والملف الشخصي وكلمة المرور** | `AuthController` (7), `PasswordResetController` (2) | `9` | `/auth/login` (محمي بـ Throttle)، `/auth/logout`، `/auth/me`، `/auth/password/change`، `/auth/profile`، `/auth/theme`، واستعادة كلمة المرور |
+| **إدارة النظام والجهات والأمان والنسخ الاحتياطي** | `AdminController` (8), `AdminDirectorateController` (4), `AdminSecurityController` (3), `AdminBackupController` (4), `AdminSystemSettingsController` (4), `AuditLogController` (1), `GovernorateController` (2), `SchoolController` (7), `SchoolManagementController` (10), `UserController` (7) | `50` | إدارة المدارس والمديريات والمحافظات الـ `22`، بيانات ملف المدرسة (`staff-metrics`, `enrollment-metrics`, `facilities`)، إسناد المقيم والمدير، سجل التدقيق (`audit-logs`)، `blocked-ips`، النسخ الاحتياطي المشفر، وإعدادات الصيانة |
+| **حوكمة الإطار المعياري والإصدارات** | `StandardManagementController` (27), `StandardGovernanceController` (7), `StandardVersionController` (1) | `35` | إدارة الإصدارات واستنساخها، المعايير والفرعيات والمؤشرات والأوزان، الواصفات، متطلبات الشواهد، أدوات التحقق، والقفل والإقرار والتفعيل والأرشفة وسجل الفروقات (`diff-log`) وتصدير `PDF` |
+| **التقييم الذاتي والدورات والمحاولات** | `EvaluationCycleController` (7), `EvaluationController` (16), `EvaluatorApiController` (9) | `32` | إطلاق الدورات ومشاركة المدارس، شجرة المعايير المدمجة بالتقييم، رصد الدرجات (`0–3`)، ملاحظات المؤشر، مركز المراجعة الداخلية (`audit-hub`)، وإرسال التقييم (`submit`) |
+| **معمارية الشواهد والوثائق ثلاثية المستويات** | `EvaluatorEvidenceController` (12), `EvidenceController` (9) | `21` | مستودع الوثائق (`school-documents`)، رفع النسخ وأرشفتها، ربط وفك ربط الشواهد (`evidence-links`، `multi`، `bulk-unlink`)، معاينة المحتوى المهيكَل، تغطية المتطلبات، وتنزيل القوالب الرسمية الخمسة `.docx` |
+| **خطط التحسين ومجالاتها وإجراءاتها ومسارات AI** | `ImprovementAreaController` (4), `ImprovementPlanController` (11), `ImprovementSuggestionController` (1), `EvaluatorImprovementController` (14، تشمل مسارات `ai/analyses` و`ai/recommendations`) | `30` | توليد اقتراحات التحسين وفق `target_score`، استثناء واستعادة النتائج، تبني المجالات، استنساخ إصدارات الخطط، إدارة الإجراءات وربط الشواهد التنفيذية، وملاحظات مراجعة المدير وتحليل الفجوات الذكي |
+| **المراجعة الإشرافية والاستكمال والتنبيهات** | `CompletionRequestController` (6), `SupervisionController` (5), `SupervisionReviewController` (8), `EvaluatorSubmissionController` (15), `NotificationController` (4) | `38` | بوابة طلبات الاستكمال وبنودها، تمديد المهل، الإغلاق المباشر والنهائي، ملاحظات النواقص، المذكرات الإشرافية وسجل متابعة المدرسة (`tracking-log` `PDF/Excel`)، والتنبيهات |
+| **التقارير والتحليلات وفحص الشواهد الذكي** | `ReportsAnalyticsController` (6), `SupervisionAnalyticsController` (6), `AiInspectionController` (4) | `16` | لوحة المدرسة، التقارير الموزونة، تصدير `PDF/Excel/ZIP` وشهادة الختم الرقمي، التحليلات المركزية والمقارنة التاريخية، وفحص قوالب `.docx` عبر `AiInspectionController` |
 
 ### 4.4.3 التخزين الآمن وتوليد التقارير (`mPDF` و`Excel`)
 - **التخزين المحمي للوثائق (`document_versions`):** تُخزن الملفات المرفوعة في القرص المحلي الخاص خارج جذر الويب العام بأسماء `UUID` عشوائية تمنع تخمين المسارات، مع ربط كل ملف ببياناته الوصفية (`file_name`, `mime_type`, `file_size`) وحماية النسخ المربوطة بشواهد من الحذف (`ON DELETE RESTRICT`).
@@ -112,6 +113,12 @@
 2. **مهلة الخمول (`30` دقيقة — `EnforceSessionTimeout`):** يفحص الوسيط طابع آخر نشاط (`updated_at`) عند كل طلب محمي؛ وفي حال تجاوز `30` دقيقة من الخمول تُنهى الجلسة الوظيفية ويُحذف رمز `Sanctum` ويُرجع `401 Unauthorized`.
 3. **تغيير كلمة المرور وتقييد المحاولات (`Throttle`):** تخضع مسارات الدخول واستعادة كلمة المرور وتغييرها لتحديد معدل الطلبات؛ كما يؤدي تغيير كلمة المرور إلى التحقق من الحالية وإلغاء كافة الجلسات والرموز السابقة عدا الجلسة الحالية مع تدوين الحدث في `audit_logs`.
 4. **ترويسات الأمان (`SecurityHeadersMiddleware`) ووضع الصيانة (`CheckMaintenanceMode`):** تُضاف ترويسات `X-Frame-Options: DENY` و`X-Content-Type-Options: nosniff` و`Referrer-Policy` لجميع الاستجابات (مع تفعيل `HSTS` في الإنتاج عبر `HTTPS`)، فيما يفرض `CheckMaintenanceMode` رمز `503` على غير دور `admin` أثناء الصيانة المجدولة.
+
+ويلخّص الشكل (4-4) مسار التحقق الأمني المتسلسل لكل طلب محمي من تسجيل الدخول وحتى تطبيق العزل المؤسسي والجغرافي:
+
+![مخطط تدفق المصادقة وإدارة الجلسات والعزل المؤسسي](../diagrams_ch4/CH4-06_auth_rbac_isolation_flow.png)
+
+**شكل 4-4: مخطط تدفق المصادقة وإدارة الجلسات والعزل المؤسسي (`Auth, RBAC & Isolation`)**
 
 ### 4.5.2 مصفوفة الأدوار والصلاحيات وحوكمة سجل التدقيق
 
@@ -148,11 +155,11 @@
 ## 4.6 التصميم الفيزيائي لقاعدة البيانات وقاموس البيانات
 
 ### 4.6.1 التحويل من النموذج المنطقي إلى الفيزيائي (`Logical-to-Physical Mapping`)
-يُبنى التصميم الفيزيائي لقاعدة البيانات على محرك **`MySQL 8.4 (InnoDB)`** بترميز **`utf8mb4_unicode_ci`**، ويضم **`56` جدولاً نشطاً**: **`49` جدولاً نطاقياً** (`433` حقلاً و`91` قيد مفتاح أجنبي) موزعة بتطابق 1:1 على النطاقات الستة (`ERD-01` إلى `ERD-06`)، إضافةً إلى **`7` جداول بنية تشغيلية** مخصصة لخدمات الإطار (`personal_access_tokens`, `password_reset_tokens`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`) وسجل التهجيرات الإداري (`migrations`)، بعد استبعاد الجدولين المُلغيين تاريخياً (`evidences` و`evidence_versions`) لصالح معمارية الشواهد ثلاثية المستويات.
+يُبنى التصميم الفيزيائي لقاعدة البيانات على محرك **`MySQL 8.4 (InnoDB)`** بترميز **`utf8mb4_unicode_ci`**، ويضم **`57` جدولاً فعلياً**: **`49` جدولاً تصميمياً** (`433` حقلاً و`91` قيد مفتاح أجنبي — تشمل `48` جدولاً نطاقياً إلى جانب جدول الجلسات المخصّص `sessions`) موزعةً بتطابق `1:1` على النطاقات الستة (`ERD-01` إلى `ERD-06`)، إضافةً إلى **`8` جداول تشغيلية وإدارية لإطار Laravel** (`personal_access_tokens`, `password_reset_tokens`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, و`migrations`)، بعد استبعاد الجدولين المُلغيين تاريخياً (`evidences` و`evidence_versions`) لصالح معمارية الشواهد ثلاثية المستويات.
 
 ![المخطط الفيزيائي لقاعدة البيانات وتوزيع الجداول النشطة](../diagrams_ch4/CH4-03_physical_database_schema.png)
 
-**شكل 4-3: المخطط الفيزيائي لقاعدة البيانات وتوزيع الجداول النشطة**
+**شكل 4-5: النظرة العامة للمخطط الفيزيائي لقاعدة البيانات (`57` جدولاً نشطاً)**
 
 ولضمان كفاءة الاستعلام وسلامة البيانات عند التحويل من المخططات المنطقية في الفصل الثالث إلى الجداول الفيزيائية في `MySQL 8.4`، اعتُمدت القواعد الفيزيائية المبيّنة في الجدول التالي:
 
@@ -178,19 +185,19 @@
 
 | رمز المخطط | النطاق الفيزيائي المغطى | عدد الجداول الأساسية | المصدر الفيزيائي المعتمد |
 |---|---|---|---|
-| `ERD-01` | الهوية والجهات الإدارية والمدارس والصلاحيات | `13` جدولاً | [ERD-01.mmd](../diagrams_ch3/بعض%20اكواد%20الميرد%20يدون%20تنسيق/ERD-01.mmd) • [ملف Draw.io الموحد](../diagrams_ch3/مخطط%20erd%20للكل%20جاهز%20للتعديل%20نسخة%206.drawio) |
-| `ERD-02` | الإطار المرجعي والإصدارات والواصفات وأدوات التحقق | `9` جداول | [ERD-02.mmd](../diagrams_ch3/بعض%20اكواد%20الميرد%20يدون%20تنسيق/ERD-02.mmd) • [ملف Draw.io الموحد](../diagrams_ch3/مخطط%20erd%20للكل%20جاهز%20للتعديل%20نسخة%206.drawio) |
-| `ERD-03` | دورات التقييم والنتائج والشواهد ثلاثية المستويات | `10` جداول *(+ 7 مرجعية)* | [ERD-03.mmd](../diagrams_ch3/بعض%20اكواد%20الميرد%20يدون%20تنسيق/ERD-03.mmd) • [ملف Draw.io الموحد](../diagrams_ch3/مخطط%20erd%20للكل%20جاهز%20للتعديل%20نسخة%206.drawio) |
-| `ERD-04` | مجالات وخطط التحسين وإجراءاتها | `4` جداول *(+ 6 مرجعية)* | [ERD-04.mmd](../diagrams_ch3/بعض%20اكواد%20الميرد%20يدون%20تنسيق/ERD-04.mmd) • [ملف Draw.io الموحد](../diagrams_ch3/مخطط%20erd%20للكل%20جاهز%20للتعديل%20نسخة%206.drawio) |
-| `ERD-05` | المخرجات والتقارير والاستكمال والملاحظات والتدقيق | `10` جداول *(+ 7 مرجعية)* | [ERD-05.mmd](../diagrams_ch3/بعض%20اكواد%20الميرد%20يدون%20تنسيق/ERD-05.mmd) • [ملف Draw.io الموحد](../diagrams_ch3/مخطط%20erd%20للكل%20جاهز%20للتعديل%20نسخة%206.drawio) |
-| `ERD-06` | المكوّن المساعد بالذكاء الاصطناعي وفحص الشواهد | `3` جداول *(+ 6 مرجعية)* | [ERD-06.mmd](../diagrams_ch3/بعض%20اكواد%20الميرد%20يدون%20تنسيق/ERD-06.mmd) • [ملف Draw.io الموحد](../diagrams_ch3/مخطط%20erd%20للكل%20جاهز%20للتعديل%20نسخة%206.drawio) |
+| `ERD-01` | الهوية والجهات الإدارية والمدارس والصلاحيات | `13` جدولاً | `ERD-01.mmd` (ضمن ملف Draw.io الموحد لمخططات ERD — النسخة 6) |
+| `ERD-02` | الإطار المرجعي والإصدارات والواصفات وأدوات التحقق | `9` جداول | `ERD-02.mmd` (ضمن ملف Draw.io الموحد لمخططات ERD — النسخة 6) |
+| `ERD-03` | دورات التقييم والنتائج والشواهد ثلاثية المستويات | `10` جداول *(+ 7 مرجعية)* | `ERD-03.mmd` (ضمن ملف Draw.io الموحد لمخططات ERD — النسخة 6) |
+| `ERD-04` | مجالات وخطط التحسين وإجراءاتها | `4` جداول *(+ 6 مرجعية)* | `ERD-04.mmd` (ضمن ملف Draw.io الموحد لمخططات ERD — النسخة 6) |
+| `ERD-05` | المخرجات والتقارير والاستكمال والملاحظات والتدقيق | `10` جداول *(+ 7 مرجعية)* | `ERD-05.mmd` (ضمن ملف Draw.io الموحد لمخططات ERD — النسخة 6) |
+| `ERD-06` | المكوّن المساعد بالذكاء الاصطناعي وفحص الشواهد | `3` جداول *(+ 6 مرجعية)* | `ERD-06.mmd` (ضمن ملف Draw.io الموحد لمخططات ERD — النسخة 6) |
 
 ### 4.6.3 الفهرس العام للـ `49` جدولاً وتفصيل الجداول المحورية الـ `18`
 
 > [!NOTE]
 > **قاعدة الطوابع الزمنية الموحّدة (`Timestamp Standardization`):** تلتزم معظم الجداول النطاقية بتضمين حقلي التتبع الزمني `created_at` (تاريخ ووقت الإنشاء) و`updated_at` (تاريخ ووقت آخر تعديل) بصيغة `TIMESTAMP` أو `DATETIME (UTC)`. ومنعاً للتكرار الرتيب في متن هذا الفصل، استُبعدت هاتان الخانتان القياسيتان من جداول المواصفات المحورية الثمانية عشر أدناه (باستثناء الطوابع ذات الدلالة الرقابية الخاصة مثل `audit_logs.created_at` بوصفه جدول إضافة فقط)، بينما تُوثَّق **جميع الجداول الـ `49` بحقولها الـ `433` كاملةً** في **[الملحق (ب): قاموس البيانات الفيزيائي الكامل](03b_appendix_b_data_dictionary.md)**.
 
-**جدول 4-7: الفهرس العام للجداول النطاقية الـ 49 في قاعدة البيانات الفيزيائية**
+**جدول 4-7: الفهرس العام للجداول التصميمية الـ 49 (48 نطاقياً + sessions المخصّص؛ إضافةً إلى 8 جداول لإطار Laravel = 57 جدولاً فعلياً)**
 
 | # | الجدول الفيزيائي | الحزمة | عدد الحقول | المفتاح الأساسي (PK) | أبرز القيود والفهارس |
 |---|---|---|---|---|---|
@@ -334,7 +341,7 @@
 | `indicator_id` | `INT UNSIGNED AUTO_INCREMENT` | إلزامي (NOT NULL) | PK | المعرف الفريد للمؤشر (PK) |
 | `sub_standard_id` | `INT UNSIGNED` | إلزامي (NOT NULL) | FK -> `sub_standards(sub_standard_id)` | المعيار الفرعي الحاوي (FK) |
 | `code` | `VARCHAR(20)` | إلزامي (NOT NULL) | لا يوجد | رمز المؤشر |
-| `name` | `VARCHAR(200)` | إلزامي (NOT NULL) | لا يوجد | نص المؤشر الرسمي الرسمي |
+| `name` | `VARCHAR(200)` | إلزامي (NOT NULL) | لا يوجد | نص المؤشر الرسمي |
 | `description` | `TEXT` | اختياري (NULL) | لا يوجد | شرح وتوجيهات المؤشر |
 | `weight` | `DECIMAL(5, 2)` | اختياري (NULL) | لا يوجد | وزن المؤشر النسبي |
 | `status` | `VARCHAR(20)` | إلزامي (NOT NULL) | لا يوجد | حالة المؤشر (Active, Inactive) |
@@ -402,7 +409,7 @@
 
 - قيود التفرّد (UNIQUE): `(evaluation_id, indicator_id, document_version_id)`
 
-**جدول 4-18: المواصفة الفيزيائية للجدول المحوري `improvement_plans` (ERD-04)**
+**جدول 4-18: المواصفة الفيزيائية للجدول المحوري `improvement_plans` (ERD-04 — يعرض 13 حقلاً، ويُستكمل حقلا `created_at`/`updated_at` في الملحق ب = 15 حقلاً)**
 
 | الحقل | النوع الفيزيائي | الإلزامية | القيد / المرجع | الافتراضي والوصف |
 |---|---|---|---|---|
@@ -414,7 +421,7 @@
 | `start_date` | `DATE` | إلزامي (NOT NULL) | لا يوجد | تاريخ بداية تنفيذ الخطة |
 | `end_date` | `DATE` | إلزامي (NOT NULL) | لا يوجد | تاريخ نهاية تنفيذ الخطة |
 | `status` | `VARCHAR(20)` | إلزامي (NOT NULL) | لا يوجد | حالة الخطة (Draft, Active, Completed, Cancelled) |
-| `progress_description` | `TEXT` | اختياري (NULL) | لا يوجد | وصف التقدم نصيًا (بدل نسبة مئوية مفروضة) |
+| `progress_description` | `TEXT` | اختياري (NULL) | لا يوجد | التصنيف الوصفي الإجمالي لتقدم الخطة والمحتسب تلقائياً من نسب إنجاز الإجراءات المساعدة (`0–100%` بمضاعفات `5`) وفق النموذج الهجين في `FR-SCH-24` |
 | `plan_type` | `VARCHAR(40)` | اختياري (NULL) | لا يوجد | نوع خطة التحسين (QualityImprovement) (افتراضي: `'QualityImprovement'`) |
 | `version_number` | `TINYINT UNSIGNED` | إلزامي (NOT NULL) | لا يوجد | رقم الإصدار المتسلسل لخطة التحسين (افتراضي: `1`) |
 | `parent_plan_id` | `INT UNSIGNED` | اختياري (NULL) | FK -> `improvement_plans(plan_id)` ON DELETE SET NULL | مرجع الإصدار السابق من الخطة عند الاستنساخ التطويري (FK ذاتي) |
@@ -451,9 +458,9 @@
 | `tracking_code` | `VARCHAR(64)` | اختياري (NULL) | لا يوجد | رمز التتبع الموحد لمحاولة الإرسال الرسمية (مفهرس) |
 | `digital_hash` | `VARCHAR(64)` | اختياري (NULL) | لا يوجد | البصمة الرقمية للتحقق من سلامة المخرج المُرسَل (SHA-256) |
 
-- قيود التفرّد (UNIQUE): `(report_id, attempt_no)` | قيود الفحص (CHECK): `chk_submission_submitted_at`: `(status = 'Draft' AND submitted_at IS NULL) OR (status <> 'Draft' AND submitted_at IS NOT NULL`
+- قيود التفرّد (UNIQUE): `(report_id, attempt_no)` | قيود الفحص (CHECK): `chk_submission_submitted_at`: `(status = 'Draft' AND submitted_at IS NULL) OR (status <> 'Draft' AND submitted_at IS NOT NULL)`
 
-**جدول 4-21: المواصفة الفيزيائية للجدول المحوري `completion_requests` (ERD-05)**
+**جدول 4-21: المواصفة الفيزيائية للجدول المحوري `completion_requests` (ERD-05 — يعرض 9 حقول، ويُستكمل حقلا `created_at`/`updated_at` في الملحق ب = 11 حقلاً)**
 
 | الحقل | النوع الفيزيائي | الإلزامية | القيد / المرجع | الافتراضي والوصف |
 |---|---|---|---|---|
@@ -467,7 +474,7 @@
 | `deadline_extensions_count` | `INT UNSIGNED` | إلزامي (NOT NULL) | لا يوجد | عدد مرات تمديد المهلة الزمنية لطلب الاستكمال (افتراضي: `0`) |
 | `notes` | `TEXT` | اختياري (NULL) | لا يوجد | ملاحظات وتوجيهات إجمالية مرفقة بطلب الاستكمال |
 
-**جدول 4-22: المواصفة الفيزيائية للجدول المحوري `supervisor_notes` (ERD-05)**
+**جدول 4-22: المواصفة الفيزيائية للجدول المحوري `supervisor_notes` (ERD-05 — يعرض 10 حقول، ويُستكمل حقلا `created_at`/`updated_at` في الملحق ب = 12 حقلاً)**
 
 | الحقل | النوع الفيزيائي | الإلزامية | القيد / المرجع | الافتراضي والوصف |
 |---|---|---|---|---|
@@ -512,7 +519,7 @@
 | `status` | `VARCHAR(20)` | إلزامي (NOT NULL) | لا يوجد | حالة التحليل (Pending, Completed, Failed) |
 | `ai_provider` | `VARCHAR(60)` | اختياري (NULL) | لا يوجد | اسم مزود الذكاء الاصطناعي أو المسار الاحتياطي المنفّذ للتحليل |
 
-**جدول 4-25: المواصفة الفيزيائية للجدول المحوري `ai_evidence_inspections` (ERD-06)**
+**جدول 4-25: المواصفة الفيزيائية للجدول المحوري `ai_evidence_inspections` (ERD-06 — يعرض 14 حقلاً، ويُستكمل حقلا `created_at`/`updated_at` في الملحق ب = 16 حقلاً)**
 
 | الحقل | النوع الفيزيائي | الإلزامية | القيد / المرجع | الافتراضي والوصف |
 |---|---|---|---|---|
@@ -546,6 +553,12 @@
 2. **المراجعة الإشرافية وطلب الاستكمال:** يراجع المشرف الوزاري المخرج ليُصدر إما إغلاقاً مباشراً (`Completed` + `Final`)، أو يرصد نواقص (`supervision_deficiency_notes`) ويصدر طلب استكمال بمهلة محددة (`completion_deadline` قابلة للتمديد) وبنود تستهدف مؤشرات محددة إلزامياً (`chk_completion_item_indicator`).
 3. **سقف المحاولات الـ `3`:** عند معالجة المدرسة للبنود وإعادة الإرسال (`POST /completion-requests/{id}/resubmit`)، يتحقق النظام من إغلاق جميع البنود، وسريان المهلة الزمنية، وعدم تجاوز سقف المحاولات الـ `3` المعتمد، ثم ينشئ محاولة جديدة بحالة `Submitted` وبرقم `attempt_no` متصاعد ورمز تتبع (`tracking_code`) وبصمة تحقق رقمية (`digital_hash`).
 
+ويُجسّد الشكل (4-6) انتقالات الحالة الرسمية لمخرج التقييم الذاتي وآلية فتح البنود الجزئية للاستكمال ضمن سقف المحاولات الثلاث:
+
+![مخطط آلة الحالة لدورة حياة مخرج التقييم وطلبات الاستكمال](../diagrams_ch4/CH4-05_evaluation_lifecycle_state_machine.png)
+
+**شكل 4-6: مخطط آلة الحالة لدورة حياة مخرج التقييم وطلبات الاستكمال (`State Machine`)**
+
 ### 4.7.3 معادلة احتساب الدرجة الموزونة (`BR-SCH-08`)
 تُحتسب النتيجة الموزونة في `ReportsAnalyticsService` على مستوى المؤشرات المكتملة غير المستبعدة (`is_excluded = false`) داخل كل معيار رئيسي، ثم تُحوّل إلى نسبة مئوية من `3` وتُضرب بأوزان المعايير السبعة التي مجموعها `100%` (`15%، 20%، 15%، 20%، 15%، 5%، 10%`):
 
@@ -554,16 +567,22 @@ $$\text{StandardScore}_s = \left(\frac{\sum_{i \in s} \text{score}_i \times \tex
 $$\text{TotalWeightedScore} = \sum_{s=1}^{7} \text{StandardScore}_s \times \frac{\text{StandardWeight}_s}{100}$$
 
 ### 4.7.4 خط أنابيب الذكاء الاصطناعي الاستشاري ذو المرحلتين
-صُممت طبقة الذكاء الاصطناعي في مرحلتين متكاملتين تضمنان عدم تعديل أي تقدير رسمي (`BR-AI-01`) وحجب البيانات التعريفية والشخصية (`BR-AI-02`) قبل أي معالجة خارجية:
+صُممت طبقة الذكاء الاصطناعي في مرحلتين متكاملتين تضمنان عدم تعديل أي تقدير رسمي (`BR-AI-01`) وإخضاع كل مخرج للمراجعة البشرية الإلزامية مع إتاحة واجهة معمارية قابلة للتفعيل لتنقية البيانات (`PiiSanitizer` ضمن `BR-AI-02`):
 
-![خط أنابيب الذكاء الاصطناعي الاستشاري ذو المرحلتين](../diagrams_ch4/CH4-04_ai_two_stage_pipeline.png)
+![خط أنابيب الذكاء الاصطناعي — المرحلة الأولى: فحص شواهد .docx](../diagrams_ch4/CH4-04_ai_two_stage_pipeline.png)
 
-**شكل 4-4: خط أنابيب الذكاء الاصطناعي الاستشاري ذو المرحلتين**
+**شكل 4-7: خط أنابيب الذكاء الاصطناعي — المرحلة الأولى: فحص شواهد `.docx`**
+
+وتستكمل المرحلة الثانية في الشكل (4-8) تحليل الفجوات واقتراح مبادرات التحسين تحت حوكمة المراجعة البشرية الإلزامية:
+
+![خط أنابيب الذكاء الاصطناعي — المرحلة الثانية: تحليل الفجوات والمراجعة البشرية](../diagrams_ch4/CH4-04b_ai_stage2_gap_analysis.png)
+
+**شكل 4-8: خط أنابيب الذكاء الاصطناعي — المرحلة الثانية: تحليل الفجوات والمراجعة البشرية**
 
 - **المرحلة الأولى — الفحص الذكي للشواهد (`EvidenceAiInspectorService`):**
   1. **التحقق من النطاق والصيغة (`EvidenceTemplateResolver` و`AiTextExtractor`):** تقبل هذه النسخة حصرياً ملفات Word (`.docx`) المستخلصة عبر `ZipArchive` من `word/document.xml` (بحد أقصى `24,000` حرف) والنصوص البسيطة (`txt/md/csv`) ضمن القوالب الخمسة المحددة (`STD-01-1/2-1-1`, `STD-02-2/3-1-2`, `STD-07-2/1-2-7`, `STD-05-3/4-2-5`, `STD-06-1/1-6`)، وترفض ملفات `PDF` والصور برمز `422`.
   2. **تنظيف القوالب وحارس الفراغ (`TemplateBoilerplateCleaner`):** يفصل الترويسات والإرشادات وصفوف `[مثال]` والتذييل الآلي، وإذا قل المحتوى الميداني عن `35` حرفاً (`MIN_MEANINGFUL_CHARS`) يحفظ فوراً نتيجة `non_compliant` بدرجة `5` دون استدعاء سحابي.
-  3. **تعقيم الهوية (`PiiSanitizer`):** يستبدل اسم المدرسة بـ `المدرسة المرجعية #<id>`، والنطاق الجغرافي بـ `[نطاق-جغرافي]`، وأسماء الكادر بـ `[عضو-كادر]`، وعناوين البريد بـ `[بريد-محمي]`، والهواتف والأرقام الطويلة بـ `[هاتف-محمي]` و`[رقم-محمي]`.
+  3. **واجهة تنقية الهوية المعمارية (`PiiSanitizer`):** مُصمّمة كعقد خدمة مستقل (`sanitize($text, $school, $knownNames)`) جاهز لتجريد المعرفات الشخصية والمؤسسية قبل الاتصال السحابي؛ وتعمل في النسخة التشغيلية الحالية (`v1.0.0`) بوضع التمرير المباشر (`return trim($text);`) لمنع تشويه السياق التربوي وجداول القوالب العربية أثناء التقييم الميداني.
   4. **البوابة الثنائية والمسار الاحتياطي (`AiGatewayService`):** تتصل بمزود السحابة النشط (`Gemini / Vertex AI Express / OpenAI-Compatible`) أو تنتقل تلقائياً إلى `deterministic-fallback`، وتحفظ النتيجة في `ai_evidence_inspections` دون التأثير على `evaluation_results`.
 - **المرحلة الثانية — التحليل النوعي واقتراح المبادرات (`GapAnalysisService`):**
   تدمج نتائج التقييم مع أحدث فحوصات المرحلة الأولى لكشف التباين (تقدير `>= 2` مقابل شاهد نتيجته `< 60%` بحالة `partial` أو `non_compliant`)، وتسترجع واصفات المستوى `3` لصياغة مبادرات تطويرية في `ai_analysis` و`ai_recommendations` بحالة `PendingReview` لإخضاعها للمراجعة البشرية الإلزامية (`Accepted`, `Modified`, `Ignored`).
@@ -584,7 +603,7 @@ $$\text{TotalWeightedScore} = \sum_{s=1}^{7} \text{StandardScore}_s \times \frac
 
 ![هيكلة البوابات الخمس ونطاق الوصول المبني على الأدوار](../diagrams_ch4/CH4-05_five_portals_architecture.png)
 
-**شكل 4-5: هيكلة البوابات الخمس ونطاق الوصول المبني على الأدوار**
+**شكل 4-9: هيكلة البوابات الخمس ومسارات التوجيه المحمية (`Five Portals Architecture`)**
 
 **جدول 4-26: توصيف البوابات الخمس في واجهة النظام وأوضاع تشغيلها**
 
@@ -597,11 +616,11 @@ $$\text{TotalWeightedScore} = \sum_{s=1}^{7} \text{StandardScore}_s \times \frac
 | 5 | **بوابة المشرف الوزاري** | `ministry_supervisor` | `SupervisionLayout` | لوحة المتابعة الإشرافية، إطلاق وإغلاق الدورات، استلام ومراجعة المخرجات ورصد النواقص، إصدار طلبات الاستكمال وتمديد المهل، سجل إجراءات المتابعة والمذكرات (`FR-SUP-16`)، التقارير التحليلية المركزية، والمقارنة التاريخية |
 
 ### 4.8.3 التشريح البصري لتخطيط الشاشات الموحد والشاشات المحورية الست
-تلتزم جميع البوابات بهيكل تخطيطي قياسي (`Unified RTL Page Layout`) يقسّم مساحة الشاشة إلى شريط علوي موحّد (`TopBar`)، وقائمة تنقل جانبية قابلة للطي (`Collapsible RTL Sidebar` مع حفظ الشاشة النشطة في `sessionStorage` ومحوّل أرشيف الدورات)، ومنطقة عمل رئيسة تضم أربع طبقات وظيفية متدرجة:
+تلتزم جميع البوابات بهيكل تخطيطي قياسي (`Unified RTL Page Layout`) عبر `26` ملف صفحة (`*Page.tsx`) في مجلد `school-eval-web/src/features/`، ويقسّم مساحة الشاشة إلى شريط علوي موحّد (`TopBar`)، وقائمة تنقل جانبية قابلة للطي (`Collapsible RTL Sidebar` مع حفظ الشاشة النشطة في `sessionStorage` ومحوّل أرشيف الدورات)، ومنطقة عمل رئيسة تضم أربع طبقات وظيفية متدرجة:
 
 ![التشريح البصري لتخطيط الشاشات الموحد عبر البوابات الخمس](../diagrams_ch4/CH4-06_ui_layout_wireframe.png)
 
-**شكل 4-6: التشريح البصري لتخطيط الشاشات الموحد عبر البوابات الخمس**
+**شكل 4-10: التشريح البصري لتخطيط الشاشات الموحد عبر البوابات الخمس**
 
 **جدول 4-27: المواصفات التصميمية لأهم ست شاشات محورية في المنصة**
 
@@ -623,15 +642,15 @@ $$\text{TotalWeightedScore} = \sum_{s=1}^{7} \text{StandardScore}_s \times \frac
 | المعرف / القاعدة | مكون الواجهة (`Web Portal`) | نقطة النهاية (`API v1`) | الخدمة / السياسة (`Service / Policy`) | الجداول الفيزيائية المستهدفة |
 |---|---|---|---|---|
 | `FR-GEN-01..05` | `LoginPage`, `ProfileModal`, `ChangePasswordModal`, `UniversalNotificationsDrawer` | `/auth/login`, `/logout`, `/me`, `/password/change`, `/notifications/*` | `EnforceSessionTimeout`, `AuditLoggerService`, `NotificationService` | `users`, `sessions`, `personal_access_tokens`, `notifications`, `audit_logs` |
-| `FR-ADM-01..05` | `AdminDashboard`, `SchoolsDirectory`, `UsersManagement`, `SecurityAudit`, `BackupAndSettings` | `/schools`, `/directorates`, `/governorates`, `/users`, `/audit-logs`, `/backups`, `/system-settings` | `SchoolPolicy`, `AdminBackupController`, `CheckMaintenanceMode` | `governorates`, `directorates`, `schools`, `school_staff_metrics`, `school_enrollment_metrics`, `school_facilities`, `users`, `roles`, `audit_logs` |
-| `FR-MSM-01..06` | `StandardsVersionsPage`, `StandardVersionWorkspacePage`, `StandardsWeightsRubricsPage` | `/standard-versions/*`, `/standards/*`, `/sub-standards/*`, `/indicators/*`, `/verification-tools` | `StandardManagementService`, `StandardGovernanceController` | `standard_versions`, `standards`, `sub_standards`, `indicators`, `score_levels`, `indicator_score_descriptors`, `indicator_evidence_requirements`, `verification_tools`, `indicator_verification_methods` |
+| `FR-ADM-01..04` | `AdminDashboard`, `SchoolsDirectory`, `UsersManagement`, `SecurityAudit`, `BackupAndSettings` | `/schools`, `/directorates`, `/governorates`, `/users`, `/audit-logs`, `/backups`, `/system-settings` | `SchoolPolicy`, `AdminBackupController`, `CheckMaintenanceMode` | `governorates`, `directorates`, `schools`, `school_staff_metrics`, `school_enrollment_metrics`, `school_facilities`, `users`, `roles`, `audit_logs` |
+| `FR-MSM-01..04` | `StandardsVersionsPage`, `StandardVersionWorkspacePage`, `StandardsWeightsRubricsPage` | `/standard-versions/*`, `/standards/*`, `/sub-standards/*`, `/indicators/*`, `/verification-tools` | `StandardManagementService`, `StandardGovernanceController` | `standard_versions`, `standards`, `sub_standards`, `indicators`, `score_levels`, `indicator_score_descriptors`, `indicator_evidence_requirements`, `verification_tools`, `indicator_verification_methods` |
 | `FR-SCH-01..14`, `BR-SCH-03`, `BR-SCH-08` | `UnifiedStandardsAssessmentPage`, `EvidencesRepository`, `AuditReviewHubPage` | `/evaluations/{id}/standards-tree`, `/score`, `/notes`, `/school-documents/*`, `/evidence-links/*` | `EvaluationPolicy`, `EvaluationLockChecker`, `StandardsTreeBuilderService`, `ReportsAnalyticsService` | `evaluation_cycles`, `cycle_participations`, `evaluations`, `evaluation_results`, `notes`, `school_documents`, `document_versions`, `evidence_links` |
 | `FR-SCH-15..25` | `ImprovementPlanPage`, `InternalReviewPage` | `/improvement-suggestions`, `/improvement-areas`, `/improvement-plans/*`, `/improvement-actions/*` | `ImprovementPlanPolicy`, `ActionCatalogService`, `EvaluationLockChecker` | `improvement_areas`, `improvement_plans`, `plan_improvement_areas`, `improvement_actions`, `plan_review_notes` |
-| `FR-SCH-26..33`, `FR-SUP-01..16`, `FR-REP-01..06` | `HandleCompletionPage`, `ReportsHubPage`, `ReviewSubmissionPage`, `CompletionRequestsTrackerTab`, `SchoolTrackingLogPage`, `CentralReportsPage` | `/submit`, `/close`, `/completion-requests/*`, `/deficiency-notes`, `/supervisor-notes`, `/tracking-log/*`, `/export-*`, `/supervision/reports/*` | `EvaluationSubmissionPolicy`, `ReportPolicy`, `ReportsAnalyticsService`, `EvaluationReportService`, `EvaluationTrendService`, `NotificationService` | `reports`, `evaluation_submissions`, `internal_review_notes`, `supervisor_notes`, `supervision_deficiency_notes`, `completion_requests`, `completion_request_items`, `notifications` |
+| `FR-SCH-26..36`, `FR-SUP-01..18` | `HandleCompletionPage`, `ReportsHubPage`, `ReviewSubmissionPage`, `CompletionRequestsTrackerTab`, `SchoolTrackingLogPage`, `CentralReportsPage` | `/submit`, `/close`, `/completion-requests/*`, `/deficiency-notes`, `/supervisor-notes`, `/tracking-log/*`, `/export-*`, `/supervision/reports/*` | `EvaluationSubmissionPolicy`, `ReportPolicy`, `ReportsAnalyticsService`, `EvaluationReportService`, `EvaluationTrendService`, `NotificationService` | `reports`, `evaluation_submissions`, `internal_review_notes`, `supervisor_notes`, `supervision_deficiency_notes`, `completion_requests`, `completion_request_items`, `notifications` |
 | `FR-AI-01..07`, `BR-AI-01`, `BR-AI-02` | `EvidencesRepository` (فحص `.docx`), `GapAnalysisPage` | `POST /ai/evidences/{versionId}/inspect`, `GET /ai/mvp-scope`, `POST /ai/analyses`, `PATCH /ai/recommendations/{id}` | `EvidenceAiInspectorService`, `AiTextExtractor`, `TemplateBoilerplateCleaner`, `PiiSanitizer`, `AiGatewayService`, `GapAnalysisService` | `ai_evidence_inspections`, `ai_analysis`, `ai_recommendations`, `document_versions` |
 
 ---
 
 ## 4.10 خلاصة الفصل
 
-أرسى هذا الفصل التصميم الهندسي والفيزيائي المتكامل لـ **منصة ارتقاء للتقييم الذاتي والتحسين المدرسي** عبر عشرة أقسام متدرجة تربط مخرجات التحليل بالبنية القابلة للتنفيذ. فُصّلت المعمارية الطبقية ومعمارية النشر الفيزيائي التي تفصل العميل أحادي الصفحة (`React 19`) عن الخادم الخلفي (`Laravel 13 / PHP 8.4`) عبر `228` مساراً تحت `/api/v1` مؤمَّنةً بمهلة خمول `30` دقيقة، ومصفوفة صلاحيات (`5` أدوار × `19` صلاحية)، وعزل مؤسسي (`404`)، ونسخ احتياطي مشفر بخوارزمية `AES-256-CBC`، وسجل تدقيق غير قابل للتعديل (`audit_logs`). كما وُثّق التحويل الفيزيائي لقاعدة البيانات (`49` جدولاً نطاقياً بـ `433` حقلاً و`91` مفتاحاً أجنبياً موزعة على `ERD-01` إلى `ERD-06` ومكتملةً في [الملحق ب](03b_appendix_b_data_dictionary.md))، وتصميم خط أنابيب الذكاء الاصطناعي الاستشاري ذي المرحلتين مع حجب الهوية (`PiiSanitizer`) وحارس القالب الفارغ (`TemplateBoilerplateCleaner`)، وتشريح البوابات الخمس وتخطيط الشاشات الموحد؛ وبذلك تكتمل جميع المواصفات التصميمية اللازمة للانتقال إلى **الفصل الخامس: التنفيذ والاختبار (`Chapter 5: Implementation and Test`)** الذي يستعرض بيئة التطوير، والوحدات البرمجية المنفذة، ونتائج الاختبارات الآلية واليدوية الفعلية.
+أرسى هذا الفصل التصميم الهندسي والفيزيائي المتكامل لـ **منصة ارتقاء للتقييم الذاتي والتحسين المدرسي** عبر عشرة أقسام متدرجة تربط مخرجات التحليل بالبنية القابلة للتنفيذ. فُصّلت المعمارية الطبقية ومعمارية النشر الفيزيائي التي تفصل العميل أحادي الصفحة (`React 19` — `26` ملف `*Page.tsx`) عن الخادم الخلفي (`Laravel 13 / PHP 8.4`) عبر `231` مساراً تحت `/api/v1` مؤمَّنةً بمهلة خمول `30` دقيقة، ومصفوفة صلاحيات (`5` أدوار × `19` صلاحية)، وعزل مؤسسي (`404`)، ونسخ احتياطي مشفر بخوارزمية `AES-256-CBC`، وسجل تدقيق غير قابل للتعديل (`audit_logs`). كما وُثّق التحويل الفيزيائي لقاعدة البيانات (`57` جدولاً فعلياً: `49` جدولاً تصميمياً بـ `433` حقلاً و`91` مفتاحاً أجنبياً موزعةً على `ERD-01` إلى `ERD-06` ومكتملةً في [الملحق ب](03b_appendix_b_data_dictionary.md) إضافةً إلى `8` جداول تشغيلية وترحيل لإطار Laravel)، وتصميم خط أنابيب الذكاء الاصطناعي الاستشاري ذي المرحلتين مع حارس القالب الفارغ (`TemplateBoilerplateCleaner`) وواجهة تنقية الهوية المعمارية (`PiiSanitizer`)، وتشريح البوابات الخمس وتخطيط الشاشات الموحد؛ وبذلك تكتمل جميع المواصفات التصميمية اللازمة للانتقال إلى **الفصل الخامس: التنفيذ والاختبار (`Chapter 5: Implementation and Test`)** الذي يستعرض بيئة التطوير، والوحدات البرمجية المنفذة، ونتائج الاختبارات الآلية واليدوية الفعلية.

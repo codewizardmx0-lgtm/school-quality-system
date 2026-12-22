@@ -1,10 +1,10 @@
 # الملحق (ب): قاموس البيانات الفيزيائي الكامل (`Appendix B: Complete Physical Data Dictionary`)
 
-> **النطاق:** التوثيق الفيزيائي الكامل لجميع الجداول النطاقية في قاعدة البيانات (`49` جدولاً علائقياً، `433` حقلاً، و`91` قيد مفتاح أجنبي)، موزعةً على النطاقات الستة (`ERD-01` إلى `ERD-06`) ومستخرجةً من التوصيف الفيزيائي الفعلي للنظام في محرك `MySQL 8.4 (InnoDB / utf8mb4_unicode_ci)`.
+> **النطاق:** التوثيق الفيزيائي الكامل لجميع جداول التصميم الفيزيائي للنظام (`49` جدولاً علائقياً — تشمل `48` جدولاً نطاقياً وجدول الجلسات المخصّص `sessions` — بإجمالي `433` حقلاً و`91` قيد مفتاح أجنبي)، موزعةً على النطاقات الستة (`ERD-01` إلى `ERD-06`) ومستخرجةً من التوصيف الفيزيائي الفعلي في محرك `MySQL 8.4 (InnoDB / utf8mb4_unicode_ci)`. *(تُضاف إليها في قاعدة البيانات الفعلية `8` جداول تشغيلية وإدارية قياسية لإطار `Laravel`: `migrations`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `password_reset_tokens`, و`personal_access_tokens` ليبلغ إجمالي الجداول الفعلي **`57`** جدولاً).*
 
 ---
 
-**جدول ب-1: الفهرس العام للجداول النطاقية الـ 49 في قاعدة البيانات الفيزيائية**
+**جدول ب-1: الفهرس العام للجداول التصميمية الـ 49 (48 نطاقياً + جدول sessions المخصّص؛ إضافةً إلى 8 جداول لإطار Laravel = 57 جدولاً فعلياً)**
 
 | # | الجدول الفيزيائي | الحزمة | عدد الحقول | المفتاح الأساسي (PK) | أبرز القيود والفهارس |
 |---|---|---|---|---|---|
@@ -301,7 +301,7 @@
 | `indicator_id` | `INT UNSIGNED AUTO_INCREMENT` | إلزامي (NOT NULL) | PK | المعرف الفريد للمؤشر (PK) |
 | `sub_standard_id` | `INT UNSIGNED` | إلزامي (NOT NULL) | FK -> `sub_standards(sub_standard_id)` | المعيار الفرعي الحاوي (FK) |
 | `code` | `VARCHAR(20)` | إلزامي (NOT NULL) | لا يوجد | رمز المؤشر |
-| `name` | `VARCHAR(200)` | إلزامي (NOT NULL) | لا يوجد | نص المؤشر الرسمي الرسمي |
+| `name` | `VARCHAR(200)` | إلزامي (NOT NULL) | لا يوجد | نص المؤشر الرسمي |
 | `description` | `TEXT` | اختياري (NULL) | لا يوجد | شرح وتوجيهات المؤشر |
 | `weight` | `DECIMAL(5, 2)` | اختياري (NULL) | لا يوجد | وزن المؤشر النسبي |
 | `status` | `VARCHAR(20)` | إلزامي (NOT NULL) | لا يوجد | حالة المؤشر (Active, Inactive) |
@@ -528,7 +528,7 @@
 | `target_score` | `TINYINT UNSIGNED` | اختياري (NULL) | لا يوجد | الدرجة المستهدفة للمجال بعد التحسين (1 إلى 3، افتراضياً 3) (افتراضي: `3`) |
 | `status` | `VARCHAR(30)` | إلزامي (NOT NULL) | لا يوجد | حالة معالجة مجال التحسين (pending_action, in_progress, completed) (افتراضي: `'pending_action'`) |
 
-- قيود الفحص (CHECK): `chk_improvement_areas_source`: `result_id IS NOT NULL OR indicator_id IS NOT NULL)'`
+- قيود الفحص (CHECK): `chk_improvement_areas_source`: `result_id IS NOT NULL OR indicator_id IS NOT NULL`
 
 **جدول ب-35: البنية الفيزيائية لجدول `improvement_plans` (15 حقول)**
 
@@ -604,7 +604,7 @@
 | `tracking_code` | `VARCHAR(64)` | اختياري (NULL) | لا يوجد | رمز التتبع الموحد لمحاولة الإرسال الرسمية (مفهرس) |
 | `digital_hash` | `VARCHAR(64)` | اختياري (NULL) | لا يوجد | البصمة الرقمية للتحقق من سلامة المخرج المُرسَل (SHA-256) |
 
-- قيود التفرّد (UNIQUE): `(report_id, attempt_no)` | قيود الفحص (CHECK): `chk_submission_submitted_at`: `(status = 'Draft' AND submitted_at IS NULL) OR (status <> 'Draft' AND submitted_at IS NOT NULL`
+- قيود التفرّد (UNIQUE): `(report_id, attempt_no)` | قيود الفحص (CHECK): `chk_submission_submitted_at`: `(status = 'Draft' AND submitted_at IS NULL) OR (status <> 'Draft' AND submitted_at IS NOT NULL)`
 
 **جدول ب-40: البنية الفيزيائية لجدول `internal_review_notes` (6 حقول)**
 
@@ -696,7 +696,7 @@
 | `allowed_actions` | `JSON` | اختياري (NULL) | لا يوجد | الإجراءات المحددة المسموح تعديلها لهذا البند (JSON) |
 | `resolution_notes` | `TEXT` | اختياري (NULL) | لا يوجد | ملاحظات المدرسة التوضيحية حول كيفية معالجة البند |
 
-- قيود الفحص (CHECK): `chk_completion_item_target`: `indicator_id IS NOT NULL OR evidence_id IS NOT NULL)'` ، `chk_completion_item_indicator`: `indicator_id IS NOT NULL)'`
+- قيود الفحص (CHECK): `chk_completion_item_indicator`: `indicator_id IS NOT NULL` *(استُبدل القيد القديم `chk_completion_item_target` في ترقية المخطط `2026_11_03_100000`)*
 
 **جدول ب-46: البنية الفيزيائية لجدول `notifications` (10 حقول)**
 
