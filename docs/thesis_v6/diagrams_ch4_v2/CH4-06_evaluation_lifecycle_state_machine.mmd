@@ -1,0 +1,24 @@
+%%{init: {'theme':'base', 'themeVariables': {'fontFamily':'Segoe UI, Cairo, Tahoma, sans-serif', 'fontSize':'13px'}}}%%
+stateDiagram-v2
+    %% ===== شكل 4-6: مخطط آلة الحالة لدورة حياة مخرج التقييم والاستكمال (BR-SCH-03 • BR-MIN-03) =====
+    direction LR
+
+    [*] --> InProgress_Draft : فتح التقييم
+    InProgress_Draft : قيد الإعداد (InProgress / Draft)
+    Submitted : مُسلَّم للوزارة (Submitted)
+    UnderReview : قيد المراجعة الإشرافية (UnderReview)
+    NeedsCompletion : استكمال جزئي (NeedsCompletion)
+    Completed : مكتمل / مغلق (Completed)
+
+    InProgress_Draft --> Submitted : إرسال (محاولة 1–3)
+    Submitted --> UnderReview : بدء المراجعة
+    UnderReview --> Completed : إغلاق المراجعة (BR-MIN-03)
+    UnderReview --> NeedsCompletion : طلب استكمال (أقل من 3 محاولات)
+    NeedsCompletion --> Submitted : إعادة الرفع (resubmit)
+    Completed --> [*]
+
+    note right of NeedsCompletion
+        • يُفتح التعديل حصراً في completion_request_items
+        • قيد chk_completion_item_indicator
+        • لا ينتقل مباشرةً إلى Completed
+    end note

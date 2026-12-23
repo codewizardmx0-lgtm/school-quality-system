@@ -1,0 +1,36 @@
+%%{init: {'theme':'base', 'themeVariables': {'fontFamily':'Segoe UI, Cairo, Tahoma, sans-serif', 'fontSize':'12px'}}}%%
+flowchart LR
+    %% ===== شكل 4-7: خط أنابيب الذكاء الاصطناعي — المرحلة الأولى: فحص شواهد .docx (BR-AI-01 / BR-AI-02) =====
+
+    IN["1. المدخل<br/>DocumentVersion<br/>القوالب الـ 5:<br/>STD-01-1 • 02-2 • 07-2<br/>STD-05-3 • 06-1"]
+    FMT["2. الصيغة والنطاق<br/>EvidenceTemplateResolver<br/>AiTextExtractor<br/>حد: 24,000 حرف"]
+    CLN["3. حارس الفراغ<br/>TemplateBoilerplateCleaner<br/>عزل الإرشادات و[مثال]<br/>أقل من 35 حرفاً؟"]
+    PII["4. PiiSanitizer<br/>BR-AI-02<br/>تمرير مباشر v1.0.0<br/>trim($text)"]
+    GW["5. AiGatewayService<br/>كاش ببصمة الحالة<br/>temp = 0.0 • force = true"]
+
+    REJ["رفض فوري HTTP 422<br/>PDF / صورة / خارج النطاق<br/>دون إنشاء سجل فحص"]
+    EMPTY["قالب فارغ (أقل من 35 حرفاً)<br/>non_compliant (درجة 5)<br/>deterministic-fallback"]
+    PROV["المزوّد / الاحتياطي<br/>Gemini • Vertex AQ. • OpenAI-Compat<br/>أو deterministic-fallback"]
+    OUT["ai_evidence_inspections<br/>الحالة • النسبة • العناصر<br/>لا يعدّل evaluation_results"]
+
+    IN --> FMT
+    FMT -->|"غير مدعوم"| REJ
+    FMT -->|"مدعوم"| CLN
+    CLN -->|"نعم (أقل من 35)"| EMPTY
+    CLN -->|"لا (35 فأكثر)"| PII
+    PII --> GW --> PROV --> OUT
+    EMPTY --> OUT
+
+    %% عتبات التصنيف:
+    %% متوافق (compliant): 75% فأكثر | جزئي (partial): 40%-74% | غير متوافق (non_compliant): أقل من 40%
+
+    classDef client fill:#EEF3F8,stroke:#1E3A5F,stroke-width:1.6px,color:#0F172A;
+    classDef server fill:#ECF7F4,stroke:#0F5C4D,stroke-width:1.6px,color:#0F172A;
+    classDef ai fill:#FFFBF5,stroke:#7C4A1E,stroke-width:1.5px,stroke-dasharray:5 3,color:#0F172A;
+    classDef err fill:#FEF2F2,stroke:#991B1B,stroke-width:1.5px,color:#7F1D1D;
+    classDef data fill:#F1F5F9,stroke:#334155,stroke-width:1.6px,color:#0F172A;
+    class IN client;
+    class FMT,CLN server;
+    class PII,GW,EMPTY,PROV ai;
+    class REJ err;
+    class OUT data;

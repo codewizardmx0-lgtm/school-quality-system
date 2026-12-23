@@ -1,0 +1,33 @@
+%%{init: {'theme':'base', 'themeVariables': {'fontFamily':'Segoe UI, Cairo, Tahoma, sans-serif', 'fontSize':'12px'}}}%%
+flowchart TB
+    %% ===== شكل 4-9: هيكلة البوابات الخمس ومسارات التوجيه المحمية (portalRouting.ts) =====
+
+    ENTRY["بوابة الدخول الموحّدة (AppContent.tsx • portalRouting.ts — 46 مساراً / 26 *Page.tsx)<br/>LoginPage • ResetPasswordPage • MaintenancePage (503) ← /api/v1/auth/me"]
+
+    subgraph TOP[" "]
+        direction LR
+        P1["1. مسؤول النظام (admin)<br/>لوحة التحكم • users.manage<br/>المدارس والمحافظات (22)<br/>audit_logs و blocked_ips<br/>النسخ المشفر والصيانة (503)"]
+        P2["2. إدارة المعايير (standards)<br/>سجل الإصدارات ودورة حياتها<br/>بيئة العمل (7/14/109/436/278)<br/>الأوزان (100%) وأدوات التحقق (6)<br/>diff-log والقفل وتصدير PDF"]
+        P3["3. المشرف الوزاري (supervision)<br/>لوحة المتابعة والنطاق الجغرافي<br/>إطلاق/إغلاق الدورات (cycles.launch)<br/>مراجعة وإغلاق المخرجات (BR-MIN-03)<br/>طلبات الاستكمال والمذكرات والتقارير"]
+    end
+
+    subgraph BOT[" "]
+        direction LR
+        P4["4. مقيّم الجودة (school_evaluator — 11 صلاحية • تحرير)<br/>لوحة التحكم • التقييم الذاتي (0–3) • مستودع الشواهد (.docx)<br/>المساعد الذكي • خطط التحسين • الاستكمال • التقارير والمقارنة"]
+        P5["5. مدير المدرسة (school_principal — قراءة فقط)<br/>نفس التخطيط بوضع effectiveReadOnly = true<br/>العرض والأرشيف • الملاحظات والإقرار (reviews.write)<br/>محظور من التعديل والإرسال و audit_logs"]
+    end
+
+    ENTRY --> P1 & P2 & P3 & P4 & P5
+
+    classDef client fill:#EEF3F8,stroke:#1E3A5F,stroke-width:1.6px,color:#0F172A;
+    classDef server fill:#ECF7F4,stroke:#0F5C4D,stroke-width:1.6px,color:#0F172A;
+    classDef serverDash fill:#ECF7F4,stroke:#0F5C4D,stroke-width:1.5px,stroke-dasharray:5 3,color:#0F172A;
+    classDef ai fill:#FBF4EC,stroke:#7C4A1E,stroke-width:1.5px,stroke-dasharray:5 3,color:#0F172A;
+    classDef data fill:#F1F5F9,stroke:#334155,stroke-width:1.6px,color:#0F172A;
+    class ENTRY,P3 client;
+    class P1 data;
+    class P2 ai;
+    class P4 server;
+    class P5 serverDash;
+    style TOP fill:transparent,stroke:none
+    style BOT fill:transparent,stroke:none

@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="24cm" height="14.37cm" viewBox="0 0 907 543">
+  <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #ffffff;
+  font-family: 'Segoe UI', 'Cairo', 'IBM Plex Sans Arabic', 'Tahoma', sans-serif;
+  color: #0F172A;
+  direction: rtl;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  width: 100%;
+  background: #ffffff;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid #CBD5E1;
+}
+.ltr { direction: ltr; unicode-bidi: isolate; white-space: nowrap; display: inline-block; }
+.code {
+  font-family: 'Consolas', 'Segoe UI', monospace;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-size: 0.91em;
+  font-weight: 600;
+}
+.nw { white-space: nowrap; }
+.title-bar {
+  text-align: center;
+  border-bottom: 2px solid #0F5C4D;
+  padding-bottom: 4px;
+  margin-bottom: 1px;
+}
+.title-bar h1 {
+  font-size: 11.2pt;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.28;
+}
+.title-bar p {
+  font-size: 8.3pt;
+  font-weight: 600;
+  color: #334155;
+  margin-top: 2px;
+  line-height: 1.25;
+}
+.tier {
+  border-radius: 6px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tier-client { background: #EEF3F8; border: 1.6px solid #1E3A5F; }
+.tier-server { background: #ECF7F4; border: 1.8px solid #0F5C4D; }
+.tier-ai { background: #FBF4EC; border: 1.5px dashed #7C4A1E; }
+.tier-data { background: #F1F5F9; border: 1.6px solid #334155; }
+.tier-err { background: #FEF2F2; border: 1.5px solid #991B1B; }
+.tier-hdr {
+  font-size: 8.9pt;
+  font-weight: 700;
+  line-height: 1.25;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid rgba(15,23,42,0.14);
+  padding-bottom: 2.5px;
+}
+.tier-client .tier-hdr { color: #1E3A5F; }
+.tier-server .tier-hdr { color: #0F5C4D; }
+.tier-ai .tier-hdr { color: #7C4A1E; }
+.tier-data .tier-hdr { color: #334155; }
+.tier-err .tier-hdr { color: #991B1B; }
+.card {
+  background: #ffffff;
+  border: 1.2px solid #94A3B8;
+  border-radius: 5px;
+  padding: 4px 6px;
+  font-size: 7.7pt;
+  line-height: 1.38;
+}
+.card-client { border-color: #1E3A5F; }
+.card-server { border-color: #0F5C4D; }
+.card-ai { border-color: #7C4A1E; }
+.card-ai-dash { border: 1.3px dashed #7C4A1E; background: #FFFBF5; }
+.card-data { border-color: #334155; }
+.card-err { border-color: #991B1B; background: #FFFBFB; }
+.card-title { font-weight: 700; font-size: 8.2pt; margin-bottom: 2px; line-height: 1.25; }
+.c-client { color: #1E3A5F; }
+.c-server { color: #0F5C4D; }
+.c-ai { color: #7C4A1E; }
+.c-data { color: #334155; }
+.c-err { color: #991B1B; font-weight: 700; }
+.badge {
+  display: inline-block;
+  font-size: 6.9pt;
+  font-weight: 700;
+  padding: 1.5px 5px;
+  border-radius: 3px;
+  background: #0F5C4D;
+  color: #ffffff;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.badge-client { background: #1E3A5F; }
+.badge-ai { background: #7C4A1E; }
+.badge-data { background: #334155; }
+.badge-err { background: #991B1B; }
+.badge-soft { background: #E2E8F0; color: #0F172A; border: 1px solid #64748B; }
+.row { display: flex; flex-direction: row; gap: 6px; align-items: stretch; }
+.col { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
+.chip {
+  font-size: 7.2pt;
+  font-weight: 600;
+  background: #F8FAFC;
+  border: 1px solid #64748B;
+  border-radius: 3px;
+  padding: 1.5px 4.5px;
+  color: #0F172A;
+  white-space: nowrap;
+}
+.arrow-h {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 7.2pt;
+  font-weight: 700;
+  flex-shrink: 0;
+  min-width: 22px;
+}
+.ul { padding-right: 12px; }
+.ul li { margin-bottom: 1.5px; }
+.tiny { font-size: 7.35pt; line-height: 1.38; }
+</style>
+  <foreignObject x="0" y="0" width="907" height="543">
+    <div xmlns="http://www.w3.org/1999/xhtml" dir="rtl" style="width:907px;background:#fff;">
+    <div class="canvas" style="padding:7px 10px;gap:5px;">
+      <div class="title-bar" style="padding-bottom:3px;">
+        <h1 style="font-size:12.2pt;">المعمارية التفصيلية لطبقة الخادم وتدفق الطلبات والاستجابة <span class="ltr">(Detailed Backend Request &amp; Response Pipeline)</span></h1>
+        <p style="font-size:8.4pt;">التسلسل الفعلي داخل <span class="code">school-eval-api</span> وفق <span class="code">bootstrap/app.php</span> و<span class="code">routes/api.php</span> — <b>231</b> مسار <span class="code">/api/v1</span> (+<b>9</b> توافقية) • <b>32</b> متحكماً • <b>21</b> خدمة</p>
+      </div>
+
+      <!-- 1. INCOMING MIDDLEWARE -->
+      <div class="tier tier-server" style="padding:4px 8px;">
+        <div class="tier-hdr" style="font-size:8.9pt;">
+          <span>أولاً: خط أنابيب الوسائط للطلب الوارد <span class="ltr">(Incoming Route Middleware Pipeline — routes/api.php)</span></span>
+          <span class="badge badge-err ltr">HTTP 401 • 403 • 503</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <div class="card card-client" style="flex:0.85;text-align:center;">
+            <div class="card-title c-client">طلب وارد</div>
+            <div class="code">HTTPS /api/v1/*</div>
+            <div class="tiny">مع <span class="ltr">Bearer Token</span></div>
+          </div>
+          
+  <div class="arrow-h">
+    
+    <svg width="20" height="12" viewBox="0 0 20 12">
+      <line x1="19" y1="6" x2="7" y2="6" stroke="#0F5C4D" stroke-width="2"/>
+      <polygon points="8.5,1.5 8.5,10.5 1,6" fill="#0F5C4D"/>
+    </svg>
+  </div>
+          <div class="card card-server" style="flex:0.95;text-align:center;">
+            <div class="card-title c-server"><span class="code">auth:sanctum</span></div>
+            <div class="tiny">تحقق توكن <span class="ltr">Sanctum 4.3.3</span></div>
+            <div class="tiny c-err">فشل ← <span class="ltr">401</span></div>
+          </div>
+          
+  <div class="arrow-h">
+    
+    <svg width="20" height="12" viewBox="0 0 20 12">
+      <line x1="19" y1="6" x2="7" y2="6" stroke="#0F5C4D" stroke-width="2"/>
+      <polygon points="8.5,1.5 8.5,10.5 1,6" fill="#0F5C4D"/>
+    </svg>
+  </div>
+          <div class="card card-server" style="flex:1.1;text-align:center;">
+            <div class="card-title c-server"><span class="code">EnforceSessionTimeout</span></div>
+            <div class="tiny">فحص الخمول (30 دقيقة)</div>
+            <div class="tiny c-err">انقضاء ← <span class="ltr">401</span></div>
+          </div>
+          
+  <div class="arrow-h">
+    
+    <svg width="20" height="12" viewBox="0 0 20 12">
+      <line x1="19" y1="6" x2="7" y2="6" stroke="#0F5C4D" stroke-width="2"/>
+      <polygon points="8.5,1.5 8.5,10.5 1,6" fill="#0F5C4D"/>
+    </svg>
+  </div>
+          <div class="card card-server" style="flex:1.12;text-align:center;">
+            <div class="card-title c-server"><span class="code">CheckMaintenanceMode</span></div>
+            <div class="tiny">بعد المصادقة؛ يستثني <span class="code">admin</span></div>
+            <div class="tiny c-err">غير مدير ← <span class="ltr">503</span></div>
+          </div>
+          
+  <div class="arrow-h">
+    
+    <svg width="20" height="12" viewBox="0 0 20 12">
+      <line x1="19" y1="6" x2="7" y2="6" stroke="#0F5C4D" stroke-width="2"/>
+      <polygon points="8.5,1.5 8.5,10.5 1,6" fill="#0F5C4D"/>
+    </svg>
+  </div>
+          <div class="card card-server" style="flex:1.1;text-align:center;">
+            <div class="card-title c-server"><span class="code">CheckPermission / Role</span></div>
+            <div class="tiny">5 أدوار و19 صلاحية (<span class="ltr">RBAC</span>)</div>
+            <div class="tiny c-err">مخالفة ← <span class="ltr">403</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Connector down to Controllers (right side) -->
+      <div style="display:flex;justify-content:flex-start;padding-right:38px;">
+        <div style="width:17%;display:flex;justify-content:center;">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;">
+    <svg width="20" height="19" viewBox="0 0 20 19">
+      <line x1="10" y1="0" x2="10" y2="12" stroke="#0F5C4D" stroke-width="2" />
+      <polygon points="4.5,10 15.5,10 10,18" fill="#0F5C4D"/>
+    </svg>
+    <div style="font-size:7.3pt;font-weight:700;color:#0F5C4D;text-align:center;line-height:1.15;margin-top:1px;">طلب مصادق ومفوّض</div>
+  </div></div>
+      </div>
+
+      <!-- MIDDLE ROW -->
+      <div class="row" style="gap:7px;align-items:stretch;">
+        <!-- RIGHT: CONTROLLERS -->
+        <div class="tier tier-server" style="flex:0.84;justify-content:space-between;padding:5px 6px;">
+          <div class="tier-hdr" style="font-size:8.6pt;"><span>ثانياً: المتحكمات والتفويض</span></div>
+          <div class="card card-server" style="text-align:center;">
+            <div class="card-title c-server"><span class="code">API Controllers (32)</span></div>
+            <div class="tiny">السمتان (<span class="ltr">Traits</span>):</div>
+            <div class="code" style="font-size:6.8pt;">ResolvesEvaluatorContext</div>
+            <div class="code" style="font-size:6.8pt;">ResolvesSupervisorScope</div>
+            <div class="tiny">وتشفير النسخ داخل <span class="code" style="font-size:6.8pt;">AdminBackupController</span></div>
+          </div>
+          <div class="card card-server" style="text-align:center;">
+            <div class="card-title c-server"><span class="code">FormRequests (22)</span></div>
+            <div class="tiny">التحقق الهيكلي والمدخلات</div>
+            <div class="tiny c-err">مخالفة ← <span class="ltr">HTTP 422</span></div>
+          </div>
+          <div class="card card-err" style="text-align:center;">
+            <div class="card-title c-err"><span class="code">Policies (5)</span></div>
+            <div class="tiny">العزل المؤسسي والجغرافي</div>
+            <div class="tiny c-err">مدرسة أخرى ← <span class="ltr">HTTP 404</span></div>
+            <div class="tiny">(منع <span class="ltr">ID Enumeration</span>)</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;">
+  <div class="arrow-h">
+    <span style="font-size:6.6pt;color:#0F5C4D;white-space:nowrap;margin-bottom:1px;line-height:1;">استدعاء</span>
+    <svg width="20" height="12" viewBox="0 0 20 12">
+      <line x1="19" y1="6" x2="7" y2="6" stroke="#0F5C4D" stroke-width="2"/>
+      <polygon points="8.5,1.5 8.5,10.5 1,6" fill="#0F5C4D"/>
+    </svg>
+  </div></div>
+
+        <!-- CENTER: DOMAIN SERVICES (21) -->
+        <div class="tier tier-server" style="flex:2.22;background:#F4FBF9;padding:5px 7px;">
+          <div class="tier-hdr" style="font-size:8.8pt;">
+            <span>ثالثاً: طبقة الخدمات المركزية (<span class="ltr">Domain Services — 21</span> خدمة فعلية)</span>
+            <span class="badge ltr">12 + 2 + 7 = 21</span>
+          </div>
+          <div class="row" style="gap:6px;flex:1;">
+            <div class="card card-server" style="flex:1.05;">
+              <div class="card-title c-server">الخدمات النطاقية المباشرة (12)</div>
+              <div class="tiny" style="line-height:1.45;font-size:7.15pt;">
+                • <span class="code">EvaluationLockChecker</span> (<span class="ltr">BR-SCH-03</span>)<br>
+                • <span class="code">StandardManagementService</span><br>
+                • <span class="code">ReportsAnalyticsService</span> (<span class="ltr">BR-SCH-08</span>)<br>
+                • <span class="code">EvaluationTrendService</span><br>
+                • <span class="code">EvaluationAuditService</span> (<span class="ltr">case_1..6</span>)<br>
+                • <span class="code">EvidenceSufficiencyService</span><br>
+                • <span class="code">ActionCatalogService</span><br>
+                • <span class="code">AuditLoggerService</span><br>
+                • <span class="code">NotificationService</span><br>
+                • <span class="code">SchoolMetricsService</span><br>
+                • <span class="code">EvaluationReportService</span><br>
+                • <span class="code">AdminExecutiveReportService</span>
+              </div>
+            </div>
+            <div class="col" style="flex:1.08;gap:4px;">
+              <div class="card card-server">
+                <div class="card-title c-server">خدمات التقييم <span class="code">Evaluation/</span> (2)</div>
+                <div class="tiny" style="font-size:7.15pt;line-height:1.42;">
+                  • <span class="code">GapAnalysisService</span> (تحليل الفجوات)<br>
+                  • <span class="code">StandardsTreeBuilderService</span>
+                </div>
+              </div>
+              <div class="card card-ai" style="flex:1;background:#FFFBF5;">
+                <div class="card-title c-ai">خدمات الذكاء الاصطناعي <span class="code">AI/</span> (7)</div>
+                <div class="tiny" style="font-size:7.1pt;line-height:1.4;">
+                  • <span class="code">EvidenceAiInspectorService</span><br>
+                  • <span class="code">EvidenceTemplateResolver</span> (5 قوالب)<br>
+                  • <span class="code">AiTextExtractor</span> (<span class="ltr">.docx ≤ 24,000</span>)<br>
+                  • <span class="code">TemplateBoilerplateCleaner</span> (<span class="ltr">≥ 35</span> حرفاً)<br>
+                  • <span class="code">DocxTemplateService</span><br>
+                  • <span class="code">PiiSanitizer</span> (تمرير مباشر <span class="ltr">v1.0.0</span>)<br>
+                  • <span class="code">AiGatewayService</span>
+                </div>
+                <div style="margin-top:2px;border-top:1px dashed #7C4A1E;padding-top:2px;font-size:7pt;font-weight:700;color:#7C4A1E;text-align:center;">
+                  <span class="code">deterministic-fallback</span> (محلياً داخل الخادم)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;">
+  <div class="arrow-h">
+    <span style="font-size:6.6pt;color:#1E3A5F;white-space:nowrap;margin-bottom:1px;line-height:1;">تمثيل</span>
+    <svg width="20" height="12" viewBox="0 0 20 12">
+      <line x1="19" y1="6" x2="7" y2="6" stroke="#1E3A5F" stroke-width="2"/>
+      <polygon points="8.5,1.5 8.5,10.5 1,6" fill="#1E3A5F"/>
+    </svg>
+  </div></div>
+
+        <!-- LEFT: OUTGOING RESPONSE -->
+        <div class="tier tier-client" style="flex:0.96;justify-content:space-between;background:#F3F7FB;padding:5px 6px;">
+          <div class="tier-hdr" style="font-size:8.6pt;"><span>رابعاً: مسار الاستجابة الصادرة</span></div>
+          <div class="card card-client" style="text-align:center;">
+            <div class="card-title c-client"><span class="code">API Resources (7)</span> والتصدير</div>
+            <div class="tiny"><span class="ltr">snake_case → camelCase</span></div>
+            <div class="tiny"><span class="code">mPDF 8.3.1</span> • <span class="code">Excel 4.0.6</span> (9)</div>
+          </div>
+          <div style="display:flex;justify-content:center;">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;">
+    <svg width="20" height="19" viewBox="0 0 20 19">
+      <line x1="10" y1="0" x2="10" y2="12" stroke="#1E3A5F" stroke-width="2" />
+      <polygon points="4.5,10 15.5,10 10,18" fill="#1E3A5F"/>
+    </svg>
+    
+  </div></div>
+          <div class="card card-client" style="text-align:center;">
+            <div class="card-title c-client"><span class="code">ApiResponse</span></div>
+            <div class="tiny"><span class="code" style="font-size:6.8pt;">app/Http/Responses/</span></div>
+            <div class="tiny"><span class="ltr">(data, message, errors, meta)</span></div>
+            <div class="tiny c-err">+ الوسائط و<span class="code" style="font-size:6.6pt;">bootstrap/app.php</span><br><span class="ltr">(429 / 401 / 403 / 404)</span></div>
+          </div>
+          <div style="display:flex;justify-content:center;">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;">
+    <svg width="20" height="19" viewBox="0 0 20 19">
+      <line x1="10" y1="0" x2="10" y2="12" stroke="#0F5C4D" stroke-width="2" />
+      <polygon points="4.5,10 15.5,10 10,18" fill="#0F5C4D"/>
+    </svg>
+    
+  </div></div>
+          <div class="card card-server" style="text-align:center;">
+            <div class="card-title c-server"><span class="code" style="font-size:7pt;">SecurityHeadersMiddleware</span></div>
+            <div class="tiny">وسيط عام يغلّف الاستجابة</div>
+            <div class="tiny ltr" style="font-size:6.7pt;">DENY • nosniff • Referrer • HSTS</div>
+            <div style="margin-top:1px;font-weight:700;color:#1E3A5F;font-size:7.6pt;">← <span class="ltr">HTTP Response</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM LAYER -->
+      <div class="row" style="gap:7px;align-items:stretch;">
+        <div class="tier tier-data" style="flex:1.5;padding:4px 7px;flex-direction:row;align-items:center;gap:7px;">
+          <div style="flex:0.85;text-align:center;">
+            <div class="card-title c-data" style="margin:0;"><span class="code">Eloquent Models (49)</span></div>
+            <div class="tiny">تشمل <span class="code">Session.php</span></div>
+          </div>
+          <div style="font-size:7pt;font-weight:700;color:#334155;white-space:nowrap;">↕ <span class="ltr">TCP / PDO</span></div>
+          <div style="flex:1.3;">
+            <div class="card-title c-data" style="margin:0;"><span class="ltr">MySQL 8.4.3 (InnoDB • utf8mb4)</span></div>
+            <div class="tiny"><b>57</b> جدولاً: <b>48</b> نطاقياً + <span class="code">sessions</span> + <b>8</b> لـ <span class="ltr">Laravel</span></div>
+          </div>
+        </div>
+        <div class="tier tier-server" style="flex:1.05;padding:4px 7px;border-width:1.5px;flex-direction:row;align-items:center;gap:6px;">
+          <div style="font-size:7pt;font-weight:700;color:#0F5C4D;white-space:nowrap;">↕ <span class="ltr">Disk I/O</span></div>
+          <div>
+            <div class="card-title c-server" style="margin:0;">التخزين الخاص المعزول</div>
+            <div class="tiny"><span class="code">documents</span> (<span class="ltr">UUID</span>) • <span class="code">backups</span> (<span class="ltr">AES-256-CBC</span>)</div>
+          </div>
+        </div>
+        <div class="tier tier-ai" style="flex:1.05;padding:4px 7px;flex-direction:row;align-items:center;gap:6px;">
+          <div style="font-size:6.8pt;font-weight:700;color:#7C4A1E;white-space:nowrap;text-align:center;">↕ <span class="ltr">HTTPS REST</span><br>عبر <span class="code" style="font-size:6.5pt;">PiiSanitizer</span></div>
+          <div>
+            <div class="card-title c-ai" style="margin:0;">بوابة AI السحابية (اختيارية)</div>
+            <div class="tiny ltr" style="font-size:6.9pt;">Gemini • Vertex AQ. • OpenAI-Compat</div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </foreignObject>
+</svg>

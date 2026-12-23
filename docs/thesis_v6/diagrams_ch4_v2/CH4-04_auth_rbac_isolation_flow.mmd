@@ -1,0 +1,40 @@
+%%{init: {'theme':'base', 'themeVariables': {'fontFamily':'Segoe UI, Cairo, Tahoma, sans-serif', 'fontSize':'13px'}}}%%
+flowchart TB
+    %% ===== شكل 4-4: مخطط تدفق المصادقة وإدارة الجلسات والعزل المؤسسي (Auth, RBAC & Isolation) =====
+
+    subgraph R1["المصادقة وتدوير الجلسة"]
+        direction LR
+        S1["1. تسجيل الدخول (Public)<br/>POST /api/v1/auth/login<br/>خارج check.maintenance<br/>حماية Throttle • تدوين audit_logs"]
+        S2["2. تدوير الجلسة الواحدة<br/>إغلاق الجلسات النشطة السابقة<br/>إصدار Sanctum 4.3.3 Token<br/>تجزئة SHA-256 في sessions"]
+        S3["3. المصادقة والخمول (401)<br/>1) auth:sanctum → 401<br/>2) EnforceSessionTimeout<br/>مهلة خمول 30 دقيقة → 401"]
+        S1 -->|"نجاح"| S2 -->|"طلب محمي"| S3
+    end
+
+    subgraph R2["التفويض والعزل المؤسسي"]
+        direction LR
+        S4["4. فحص الصيانة والتفويض (503 / 403)<br/>3) CheckMaintenanceMode: غير admin → 503<br/>4) CheckRole / CheckPermission<br/>5 أدوار و19 صلاحية → 403"]
+        S5["5. العزل المؤسسي والجغرافي (404)<br/>سياسات Policies (5)<br/>عزل المدرسة / المحافظة<br/>مورد مدرسة أخرى → 404 Not Found"]
+        S4 -->|"مصرّح"| S5
+    end
+
+    S3 -->|"جلسة نشطة"| S4
+
+    subgraph NOTES["ملاحظات أمنية تشغيلية"]
+        direction LR
+        N1["الاستجابة الصادرة — SecurityHeadersMiddleware<br/>X-Frame-Options: DENY • nosniff • Referrer-Policy • HSTS"]
+        N2["توضيح blocked_ips<br/>بيانات كاش إدارية في AdminSecurityController<br/>للعرض فقط (غير مفعّلة في login)"]
+    end
+
+    S5 -.-> N1
+
+    classDef client fill:#EEF3F8,stroke:#1E3A5F,stroke-width:1.6px,color:#0F172A;
+    classDef server fill:#ECF7F4,stroke:#0F5C4D,stroke-width:1.8px,color:#0F172A;
+    classDef err fill:#FEF2F2,stroke:#991B1B,stroke-width:1.6px,color:#7F1D1D;
+    classDef data fill:#F1F5F9,stroke:#334155,stroke-width:1.5px,color:#0F172A;
+    class S1 client;
+    class S2,S3,S4,N1 server;
+    class S5 err;
+    class N2 data;
+    style R1 fill:transparent,stroke:none
+    style R2 fill:transparent,stroke:none
+    style NOTES fill:transparent,stroke:none

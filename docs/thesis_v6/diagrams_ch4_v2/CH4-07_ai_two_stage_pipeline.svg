@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="15.4cm" height="8.15cm" viewBox="0 0 582 308">
+  <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #ffffff;
+  font-family: 'Segoe UI', 'Cairo', 'IBM Plex Sans Arabic', 'Tahoma', sans-serif;
+  color: #0F172A;
+  direction: rtl;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  width: 100%;
+  background: #ffffff;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid #CBD5E1;
+}
+.ltr { direction: ltr; unicode-bidi: isolate; white-space: nowrap; display: inline-block; }
+.code {
+  font-family: 'Consolas', 'Segoe UI', monospace;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-size: 0.91em;
+  font-weight: 600;
+}
+.nw { white-space: nowrap; }
+.title-bar {
+  text-align: center;
+  border-bottom: 2px solid #0F5C4D;
+  padding-bottom: 4px;
+  margin-bottom: 1px;
+}
+.title-bar h1 {
+  font-size: 11.2pt;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.28;
+}
+.title-bar p {
+  font-size: 8.3pt;
+  font-weight: 600;
+  color: #334155;
+  margin-top: 2px;
+  line-height: 1.25;
+}
+.tier {
+  border-radius: 6px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tier-client { background: #EEF3F8; border: 1.6px solid #1E3A5F; }
+.tier-server { background: #ECF7F4; border: 1.8px solid #0F5C4D; }
+.tier-ai { background: #FBF4EC; border: 1.5px dashed #7C4A1E; }
+.tier-data { background: #F1F5F9; border: 1.6px solid #334155; }
+.tier-err { background: #FEF2F2; border: 1.5px solid #991B1B; }
+.tier-hdr {
+  font-size: 8.9pt;
+  font-weight: 700;
+  line-height: 1.25;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid rgba(15,23,42,0.14);
+  padding-bottom: 2.5px;
+}
+.tier-client .tier-hdr { color: #1E3A5F; }
+.tier-server .tier-hdr { color: #0F5C4D; }
+.tier-ai .tier-hdr { color: #7C4A1E; }
+.tier-data .tier-hdr { color: #334155; }
+.tier-err .tier-hdr { color: #991B1B; }
+.card {
+  background: #ffffff;
+  border: 1.2px solid #94A3B8;
+  border-radius: 5px;
+  padding: 4px 6px;
+  font-size: 7.7pt;
+  line-height: 1.38;
+}
+.card-client { border-color: #1E3A5F; }
+.card-server { border-color: #0F5C4D; }
+.card-ai { border-color: #7C4A1E; }
+.card-ai-dash { border: 1.3px dashed #7C4A1E; background: #FFFBF5; }
+.card-data { border-color: #334155; }
+.card-err { border-color: #991B1B; background: #FFFBFB; }
+.card-title { font-weight: 700; font-size: 8.2pt; margin-bottom: 2px; line-height: 1.25; }
+.c-client { color: #1E3A5F; }
+.c-server { color: #0F5C4D; }
+.c-ai { color: #7C4A1E; }
+.c-data { color: #334155; }
+.c-err { color: #991B1B; font-weight: 700; }
+.badge {
+  display: inline-block;
+  font-size: 6.9pt;
+  font-weight: 700;
+  padding: 1.5px 5px;
+  border-radius: 3px;
+  background: #0F5C4D;
+  color: #ffffff;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.badge-client { background: #1E3A5F; }
+.badge-ai { background: #7C4A1E; }
+.badge-data { background: #334155; }
+.badge-err { background: #991B1B; }
+.badge-soft { background: #E2E8F0; color: #0F172A; border: 1px solid #64748B; }
+.row { display: flex; flex-direction: row; gap: 6px; align-items: stretch; }
+.col { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
+.chip {
+  font-size: 7.2pt;
+  font-weight: 600;
+  background: #F8FAFC;
+  border: 1px solid #64748B;
+  border-radius: 3px;
+  padding: 1.5px 4.5px;
+  color: #0F172A;
+  white-space: nowrap;
+}
+.arrow-h {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 7.2pt;
+  font-weight: 700;
+  flex-shrink: 0;
+  min-width: 22px;
+}
+.ul { padding-right: 12px; }
+.ul li { margin-bottom: 1.5px; }
+.tiny { font-size: 7.35pt; line-height: 1.38; }
+</style>
+  <foreignObject x="0" y="0" width="582" height="308">
+    <div xmlns="http://www.w3.org/1999/xhtml" dir="rtl" style="width:582px;background:#fff;">
+    <div class="canvas" style="gap:5px;">
+      <div class="title-bar">
+        <h1>خط أنابيب الذكاء الاصطناعي — المرحلة الأولى: فحص شواهد <span class="code">.docx</span></h1>
+        <p><span class="ltr">EvidenceAiInspectorService (POST /api/v1/ai/evidences/{versionId}/inspect)</span> — عزل عن الدرجات <span class="ltr">(BR-AI-01)</span></p>
+      </div>
+
+      <div class="row" style="align-items:center;gap:2px;">
+        <div class="card card-client" style="flex:0.92;text-align:center;padding:4px 3px;">
+          <div class="card-title c-client" style="font-size:7.6pt;">1. المدخل</div>
+          <div class="code" style="font-size:6.4pt;">DocumentVersion</div>
+          <div class="tiny" style="font-size:6.6pt;">القوالب الخمسة:<br><span class="ltr">STD-01-1 • 02-2</span><br><span class="ltr">07-2 • 05-3 • 06-1</span></div>
+        </div>
+        
+  <div class="arrow-h">
+    
+    <svg width="20" height="12" viewBox="0 0 20 12">
+      <line x1="19" y1="6" x2="7" y2="6" stroke="#0F5C4D" stroke-width="2"/>
+      <polygon points="8.5,1.5 8.5,10.5 1,6" fill="#0F5C4D"/>
+    </svg>
+  </div>
+        <div class="card card-server" style="flex:1.06;text-align:center;padding:4px 3px;">
+          <div class="card-title c-server" style="font-size:7.6pt;">2. الصيغة والنطاق</div>
+          <div class="code" style="font-size:5.7pt;">EvidenceTemplateResolver</div>
+          <div class="code" style="font-size:6.3pt;">AiTextExtractor</div>
+          <div class="tiny" style="font-size:6.9pt;">حد: <b>24,000</b> حرف</div>
+        </div>
+        
+  <div class="arrow-h">
+    
+    <svg width="20" height="12" viewBox="0 0 20 12">
+      <line x1="19" y1="6" x2="7" y2="6" stroke="#0F5C4D" stroke-width="2"/>
+      <polygon points="8.5,1.5 8.5,10.5 1,6" fill="#0F5C4D"/>
+    </svg>
+  </div>
+        <div class="card card-server" style="flex:1.1;text-align:center;padding:4px 3px;">
+          <div class="card-title c-server" style="font-size:7.6pt;">3. حارس الفراغ</div>
+          <div class="code" style="font-size:5.5pt;">TemplateBoilerplateCleaner</div>
+          <div class="tiny" style="font-size:6.8pt;">عزل الإرشادات و[مثال]</div>
+          <div class="tiny" style="font-size:6.9pt;"><b>أقل من 35 حرفاً؟</b></div>
+        </div>
+        
+  <div class="arrow-h">
+    <span style="font-size:6.6pt;color:#7C4A1E;white-space:nowrap;margin-bottom:1px;line-height:1;">لا (35 فأكثر)</span>
+    <svg width="20" height="12" viewBox="0 0 20 12">
+      <line x1="19" y1="6" x2="7" y2="6" stroke="#7C4A1E" stroke-width="2"/>
+      <polygon points="8.5,1.5 8.5,10.5 1,6" fill="#7C4A1E"/>
+    </svg>
+  </div>
+        <div class="card card-ai-dash" style="flex:0.96;text-align:center;padding:4px 3px;">
+          <div class="card-title c-ai" style="font-size:7.6pt;">4. <span class="code" style="font-size:6.4pt;">PiiSanitizer</span></div>
+          <div class="tiny"><b><span class="ltr">BR-AI-02</span></b></div>
+          <div class="tiny" style="font-size:6.8pt;">تمرير مباشر <span class="ltr">v1.0.0</span></div>
+          <div class="code" style="font-size:6.3pt;">trim($text)</div>
+        </div>
+        
+  <div class="arrow-h">
+    
+    <svg width="20" height="12" viewBox="0 0 20 12">
+      <line x1="19" y1="6" x2="7" y2="6" stroke="#7C4A1E" stroke-width="2"/>
+      <polygon points="8.5,1.5 8.5,10.5 1,6" fill="#7C4A1E"/>
+    </svg>
+  </div>
+        <div class="card card-ai" style="flex:0.96;text-align:center;padding:4px 3px;">
+          <div class="card-title c-ai" style="font-size:7.6pt;">5. <span class="code" style="font-size:6.5pt;">AiGateway</span></div>
+          <div class="tiny" style="font-size:6.8pt;">كاش ببصمة الحالة</div>
+          <div class="tiny ltr" style="font-size:6.5pt;">temp = 0.0</div>
+          <div class="tiny ltr" style="font-size:6.5pt;">force = true</div>
+        </div>
+      </div>
+
+      <div class="row" style="gap:6px;">
+        <div class="tier tier-err" style="flex:1;padding:4px 6px;">
+          <div class="tier-hdr" style="font-size:8.1pt;"><span>حالات الرفض والحارس المحلي (بلا سحابة)</span></div>
+          <div class="row" style="gap:4px;">
+            <div class="card card-err" style="flex:1;text-align:center;">
+              <div class="card-title c-err"><span class="ltr">PDF</span> / صورة / خارج النطاق</div>
+              <div class="tiny">رفض فوري <b><span class="ltr">HTTP 422</span></b><br>دون إنشاء سجل فحص</div>
+            </div>
+            <div class="card card-ai" style="flex:1.05;text-align:center;">
+              <div class="card-title c-ai">قالب فارغ (أقل من 35 حرفاً)</div>
+              <div class="tiny"><span class="code" style="font-size:6.8pt;">non_compliant</span> (درجة <b>5</b>)<br><span class="code" style="font-size:6.3pt;">deterministic-fallback</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="tier tier-ai" style="flex:1.12;padding:4px 6px;">
+          <div class="tier-hdr" style="font-size:8.1pt;"><span>المعالجة الذكية وحفظ النتيجة المعزولة</span></div>
+          <div class="row" style="gap:4px;align-items:center;">
+            <div class="card card-ai-dash" style="flex:1;text-align:center;">
+              <div class="card-title c-ai">المزوّد / الاحتياطي</div>
+              <div class="tiny ltr" style="font-size:6.6pt;">Gemini • Vertex AQ.<br>OpenAI-Compatible</div>
+              <div class="tiny">أو <span class="code" style="font-size:6.3pt;">deterministic-fallback</span></div>
+            </div>
+            
+  <div class="arrow-h">
+    
+    <svg width="20" height="12" viewBox="0 0 20 12">
+      <line x1="19" y1="6" x2="7" y2="6" stroke="#334155" stroke-width="2"/>
+      <polygon points="8.5,1.5 8.5,10.5 1,6" fill="#334155"/>
+    </svg>
+  </div>
+            <div class="card card-data" style="flex:1.05;text-align:center;">
+              <div class="card-title c-data"><span class="code" style="font-size:6.6pt;">ai_evidence_inspections</span></div>
+              <div class="tiny">الحالة • النسبة • العناصر<br>لا يعدّل <span class="code" style="font-size:6.6pt;">evaluation_results</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="gap:5px;">
+        <div class="card card-server" style="flex:1;text-align:center;font-weight:700;color:#0F5C4D;">متوافق (<span class="code">compliant</span>): 75% فأكثر</div>
+        <div class="card card-ai" style="flex:1;text-align:center;font-weight:700;color:#7C4A1E;">جزئي (<span class="code">partial</span>): 40%–74%</div>
+        <div class="card card-err" style="flex:1;text-align:center;font-weight:700;color:#991B1B;">غير متوافق (<span class="code">non_compliant</span>): أقل من 40%</div>
+      </div>
+    </div></div>
+  </foreignObject>
+</svg>

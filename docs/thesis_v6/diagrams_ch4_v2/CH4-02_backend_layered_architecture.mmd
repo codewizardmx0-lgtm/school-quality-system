@@ -1,0 +1,82 @@
+%%{init: {'theme':'base', 'themeVariables': {'fontFamily':'Segoe UI, Cairo, Tahoma, sans-serif', 'fontSize':'12px', 'primaryColor':'#ECF7F4', 'primaryBorderColor':'#0F5C4D', 'primaryTextColor':'#0F172A', 'lineColor':'#334155'}}}%%
+flowchart TB
+    %% ===== شكل 4-2: المعمارية التفصيلية لطبقة الخادم وتدفق الطلبات والاستجابة (Landscape A4 — v1.0.0) =====
+
+    subgraph MW["أولاً: خط أنابيب الوسائط للطلب الوارد (Incoming Route Middleware — routes/api.php)"]
+        direction LR
+        REQ["طلب وارد<br/>HTTPS /api/v1/*<br/>(Bearer Token)"]
+        M1["auth:sanctum<br/>تحقق توكن Sanctum 4.3.3<br/>فشل: HTTP 401"]
+        M2["EnforceSessionTimeout<br/>فحص الخمول (30 دقيقة)<br/>انقضاء: HTTP 401"]
+        M3["CheckMaintenanceMode<br/>بعد المصادقة؛ يستثني admin<br/>غير مدير: HTTP 503"]
+        M4["CheckPermission / CheckRole<br/>5 أدوار و19 صلاحية (RBAC)<br/>مخالفة: HTTP 403"]
+        REQ --> M1 --> M2 --> M3 --> M4
+    end
+
+    subgraph CORE["ثانياً — ثالثاً — رابعاً: المعالجة والتفويض والخدمات والاستجابة الصادرة"]
+        direction LR
+
+        subgraph CTRL["ثانياً: المتحكمات والتحقق والتفويض"]
+            direction TB
+            C1["API Controllers (32)<br/>ResolvesEvaluatorContext<br/>ResolvesSupervisorScope<br/>تشفير النسخ في AdminBackupController"]
+            C2["FormRequests (22)<br/>التحقق الهيكلي<br/>مخالفة: HTTP 422"]
+            C3["Policies (5)<br/>العزل المؤسسي والجغرافي<br/>مدرسة أخرى: HTTP 404"]
+            C1 <--> C2
+            C1 <--> C3
+        end
+
+        subgraph SVCS["ثالثاً: طبقة الخدمات المركزية (Domain Services — 21 خدمة فعلية)"]
+            direction LR
+            S12["الخدمات النطاقية المباشرة (12)<br/>• EvaluationLockChecker (BR-SCH-03)<br/>• StandardManagementService<br/>• ReportsAnalyticsService (BR-SCH-08)<br/>• EvaluationTrendService<br/>• EvaluationAuditService (case_1..6)<br/>• EvidenceSufficiencyService<br/>• ActionCatalogService<br/>• AuditLoggerService<br/>• NotificationService<br/>• SchoolMetricsService<br/>• EvaluationReportService<br/>• AdminExecutiveReportService"]
+            subgraph S_SUB[" "]
+                direction TB
+                SE["خدمات التقييم Evaluation/ (2)<br/>• GapAnalysisService<br/>• StandardsTreeBuilderService"]
+                SAI["خدمات الذكاء الاصطناعي AI/ (7)<br/>• EvidenceAiInspectorService<br/>• EvidenceTemplateResolver (5 قوالب)<br/>• AiTextExtractor (.docx ≤ 24,000)<br/>• TemplateBoilerplateCleaner (≥ 35 حرفاً)<br/>• DocxTemplateService<br/>• PiiSanitizer (تمرير مباشر v1.0.0)<br/>• AiGatewayService<br/>↺ deterministic-fallback (داخل الخادم)"]
+            end
+        end
+
+        subgraph OUT["رابعاً: مسار الاستجابة الصادرة"]
+            direction TB
+            O1["API Resources (7) والتصدير<br/>snake_case → camelCase<br/>mPDF 8.3.1 • Excel 4.0.6 (9)"]
+            O2["ApiResponse (app/Http/Responses/)<br/>data, message, errors, meta<br/>+ الوسائط و bootstrap/app.php<br/>(429 / 401 / 403 / 404)"]
+            O3["SecurityHeadersMiddleware<br/>وسيط عام يغلّف الاستجابة الصادرة<br/>DENY • nosniff • Referrer • HSTS<br/>→ HTTP Response"]
+            O1 --> O2 --> O3
+        end
+    end
+
+    subgraph PERS["طبقة الوصول للبيانات والتخزين والتكامل الخارجي"]
+        direction LR
+        EM["Eloquent Models (49)<br/>تشمل Session.php"]
+        MYSQL["MySQL 8.4.3 (InnoDB • utf8mb4)<br/>57 جدولاً: 48 + sessions + 8 Laravel"]
+        STORE["التخزين الخاص المعزول<br/>storage/app/documents (UUID)<br/>storage/app/backups (AES-256-CBC)"]
+        EXTAI["بوابة AI السحابية (اختيارية)<br/>Gemini AI Studio<br/>Vertex Express (AQ.) • OpenAI-Compat"]
+        EM <-->|"TCP / PDO"| MYSQL
+    end
+
+    %% التدفق المعماري الصحيح (لا تخطّي للـ Controllers!)
+    M4 -->|"طلب مصادق ومفوّض"| C1
+    C1 -->|"استدعاء"| SVCS
+    SVCS -->|"تمثيل"| O1
+    SVCS --> EM
+    SVCS <-->|"Local Disk I/O"| STORE
+    SAI <-.->|"HTTPS REST عبر PiiSanitizer فقط"| EXTAI
+    MW -.->|"أخطاء 401/403/503"| O2
+
+    %% لوحة الألوان المعتمدة عالية التباين
+    classDef client fill:#EEF3F8,stroke:#1E3A5F,stroke-width:1.6px,color:#0F172A;
+    classDef server fill:#ECF7F4,stroke:#0F5C4D,stroke-width:1.8px,color:#0F172A;
+    classDef ai fill:#FFFBF5,stroke:#7C4A1E,stroke-width:1.5px,stroke-dasharray:5 3,color:#0F172A;
+    classDef data fill:#F1F5F9,stroke:#334155,stroke-width:1.6px,color:#0F172A;
+    classDef err fill:#FEF2F2,stroke:#991B1B,stroke-width:1.5px,color:#7F1D1D;
+
+    class REQ,O1,O2 client;
+    class M1,M2,M3,M4,C1,C2,S12,SE,O3 server;
+    class C3 err;
+    class SAI,EXTAI ai;
+    class EM,MYSQL,STORE data;
+    style MW fill:#ECF7F4,stroke:#0F5C4D,stroke-width:1.8px,color:#0F5C4D
+    style CORE fill:transparent,stroke:none
+    style CTRL fill:#ECF7F4,stroke:#0F5C4D,stroke-width:1.5px,color:#0F5C4D
+    style SVCS fill:#F4FBF9,stroke:#0F5C4D,stroke-width:2px,color:#0F5C4D
+    style S_SUB fill:transparent,stroke:none
+    style OUT fill:#F3F7FB,stroke:#1E3A5F,stroke-width:1.6px,color:#1E3A5F
+    style PERS fill:#F8FAFC,stroke:#64748B,stroke-width:1.2px,color:#334155

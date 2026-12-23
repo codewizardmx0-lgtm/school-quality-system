@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="15.4cm" height="10.53cm" viewBox="0 0 582 398">
+  <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #ffffff;
+  font-family: 'Segoe UI', 'Cairo', 'IBM Plex Sans Arabic', 'Tahoma', sans-serif;
+  color: #0F172A;
+  direction: rtl;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  width: 100%;
+  background: #ffffff;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid #CBD5E1;
+}
+.ltr { direction: ltr; unicode-bidi: isolate; white-space: nowrap; display: inline-block; }
+.code {
+  font-family: 'Consolas', 'Segoe UI', monospace;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-size: 0.91em;
+  font-weight: 600;
+}
+.nw { white-space: nowrap; }
+.title-bar {
+  text-align: center;
+  border-bottom: 2px solid #0F5C4D;
+  padding-bottom: 4px;
+  margin-bottom: 1px;
+}
+.title-bar h1 {
+  font-size: 11.2pt;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.28;
+}
+.title-bar p {
+  font-size: 8.3pt;
+  font-weight: 600;
+  color: #334155;
+  margin-top: 2px;
+  line-height: 1.25;
+}
+.tier {
+  border-radius: 6px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tier-client { background: #EEF3F8; border: 1.6px solid #1E3A5F; }
+.tier-server { background: #ECF7F4; border: 1.8px solid #0F5C4D; }
+.tier-ai { background: #FBF4EC; border: 1.5px dashed #7C4A1E; }
+.tier-data { background: #F1F5F9; border: 1.6px solid #334155; }
+.tier-err { background: #FEF2F2; border: 1.5px solid #991B1B; }
+.tier-hdr {
+  font-size: 8.9pt;
+  font-weight: 700;
+  line-height: 1.25;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid rgba(15,23,42,0.14);
+  padding-bottom: 2.5px;
+}
+.tier-client .tier-hdr { color: #1E3A5F; }
+.tier-server .tier-hdr { color: #0F5C4D; }
+.tier-ai .tier-hdr { color: #7C4A1E; }
+.tier-data .tier-hdr { color: #334155; }
+.tier-err .tier-hdr { color: #991B1B; }
+.card {
+  background: #ffffff;
+  border: 1.2px solid #94A3B8;
+  border-radius: 5px;
+  padding: 4px 6px;
+  font-size: 7.7pt;
+  line-height: 1.38;
+}
+.card-client { border-color: #1E3A5F; }
+.card-server { border-color: #0F5C4D; }
+.card-ai { border-color: #7C4A1E; }
+.card-ai-dash { border: 1.3px dashed #7C4A1E; background: #FFFBF5; }
+.card-data { border-color: #334155; }
+.card-err { border-color: #991B1B; background: #FFFBFB; }
+.card-title { font-weight: 700; font-size: 8.2pt; margin-bottom: 2px; line-height: 1.25; }
+.c-client { color: #1E3A5F; }
+.c-server { color: #0F5C4D; }
+.c-ai { color: #7C4A1E; }
+.c-data { color: #334155; }
+.c-err { color: #991B1B; font-weight: 700; }
+.badge {
+  display: inline-block;
+  font-size: 6.9pt;
+  font-weight: 700;
+  padding: 1.5px 5px;
+  border-radius: 3px;
+  background: #0F5C4D;
+  color: #ffffff;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.badge-client { background: #1E3A5F; }
+.badge-ai { background: #7C4A1E; }
+.badge-data { background: #334155; }
+.badge-err { background: #991B1B; }
+.badge-soft { background: #E2E8F0; color: #0F172A; border: 1px solid #64748B; }
+.row { display: flex; flex-direction: row; gap: 6px; align-items: stretch; }
+.col { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
+.chip {
+  font-size: 7.2pt;
+  font-weight: 600;
+  background: #F8FAFC;
+  border: 1px solid #64748B;
+  border-radius: 3px;
+  padding: 1.5px 4.5px;
+  color: #0F172A;
+  white-space: nowrap;
+}
+.arrow-h {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 7.2pt;
+  font-weight: 700;
+  flex-shrink: 0;
+  min-width: 22px;
+}
+.ul { padding-right: 12px; }
+.ul li { margin-bottom: 1.5px; }
+.tiny { font-size: 7.35pt; line-height: 1.38; }
+</style>
+  <foreignObject x="0" y="0" width="582" height="398">
+    <div xmlns="http://www.w3.org/1999/xhtml" dir="rtl" style="width:582px;background:#fff;">
+    <div class="canvas" style="gap:4px;">
+      <div class="title-bar">
+        <h1>النظرة العامة للمخطط الفيزيائي لقاعدة البيانات (<b>57</b> جدولاً نشطاً)</h1>
+        <p><span class="ltr">MySQL 8.4.3 • InnoDB • utf8mb4_unicode_ci</span> — <b>49</b> جدولاً تصميمياً (<b>433</b> حقلاً، <b>91</b> مفتاحاً أجنبياً) + <b>8</b> لـ <span class="ltr">Laravel</span></p>
+      </div>
+
+      <div class="tier tier-data" style="padding:4px 6px;">
+        <div class="tier-hdr" style="font-size:8.2pt;">
+          <span>البنية التشغيلية والترحيل لإطار <span class="ltr">Laravel 13</span> (<b>8</b> جداول)</span>
+          <span class="badge badge-data ltr">Framework</span>
+        </div>
+        <div class="chips">
+          <span class="chip code">migrations</span>
+          <span class="chip code">personal_access_tokens</span>
+          <span class="chip code">password_reset_tokens</span>
+          <span class="chip code">cache</span>
+          <span class="chip code">cache_locks</span>
+          <span class="chip code">jobs</span>
+          <span class="chip code">job_batches</span>
+          <span class="chip code">failed_jobs</span>
+        </div>
+      </div>
+
+      <div class="row" style="gap:5px;">
+        <div class="tier tier-client" style="flex:1;padding:4px 5px;">
+          <div class="tier-hdr" style="font-size:8pt;"><span><span class="ltr">ERD-01</span>: الهوية والمدارس</span><span class="badge badge-client">13</span></div>
+          <div style="font-size:6.95pt;line-height:1.45;text-align:center;">
+            <span class="code">governorates</span> • <span class="code">directorates</span><br>
+            <span class="code">schools</span> • <span class="code">school_staff_metrics</span><br>
+            <span class="code">school_enrollment_metrics</span><br>
+            <span class="code">school_facilities</span> • <span class="code">ministries</span><br>
+            <span class="code">users</span> • <span class="code">roles</span> • <span class="code">permissions</span><br>
+            <span class="code">user_roles</span> • <span class="code">role_permissions</span><br>
+            <span class="nw"><b><span class="code">sessions</span></b> (مخصّص)</span>
+          </div>
+        </div>
+        <div class="tier tier-server" style="flex:1;padding:4px 5px;">
+          <div class="tier-hdr" style="font-size:8pt;"><span><span class="ltr">ERD-02</span>: الإطار المعياري</span><span class="badge">9</span></div>
+          <div style="font-size:6.95pt;line-height:1.45;text-align:center;">
+            <span class="code">standard_versions</span><br>
+            <span class="code">standards</span> • <span class="code">sub_standards</span><br>
+            <span class="code">indicators</span> • <span class="code">score_levels</span><br>
+            <span class="code">indicator_score_descriptors</span><br>
+            <span class="code">indicator_evidence_requirements</span><br>
+            <span class="code">verification_tools</span><br>
+            <span class="code">indicator_verification_methods</span>
+          </div>
+        </div>
+        <div class="tier tier-server" style="flex:1.08;padding:4px 5px;">
+          <div class="tier-hdr" style="font-size:8pt;"><span><span class="ltr">ERD-03</span>: التقييم والشواهد</span><span class="badge">10</span></div>
+          <div style="font-size:6.85pt;line-height:1.45;text-align:center;">
+            <span class="code">evaluation_cycles</span><br>
+            <span class="code">cycle_participations</span><br>
+            <span class="code">evaluations</span> (<span class="ltr">UNIQUE</span>)<br>
+            <span class="code">evaluation_results</span> • <span class="code">notes</span><br>
+            <span class="code" style="font-size:6.3pt;">evaluation_result_verification_methods</span><br>
+            <span class="code">school_documents</span> • <span class="code">attachments</span><br>
+            <span class="code">document_versions</span> (<span class="ltr">RESTRICT</span>)<br>
+            <span class="code">evidence_links</span> (<span class="ltr">UNIQUE + action_id</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="gap:5px;">
+        <div class="tier tier-data" style="flex:0.95;padding:4px 5px;">
+          <div class="tier-hdr" style="font-size:8pt;"><span><span class="ltr">ERD-04</span>: خطط التحسين</span><span class="badge badge-data">4</span></div>
+          <div style="font-size:6.9pt;line-height:1.48;text-align:center;">
+            <span class="code">improvement_areas</span> (<span class="ltr">CHECK</span>)<br>
+            <span class="code">improvement_plans</span> (<span class="code">parent_plan_id</span>)<br>
+            <span class="code">plan_improvement_areas</span> (<span class="ltr">Comp. PK</span>)<br>
+            <span class="code">improvement_actions</span> (<span class="ltr">Comp. FK</span>)
+          </div>
+        </div>
+        <div class="tier tier-client" style="flex:1.12;padding:4px 5px;">
+          <div class="tier-hdr" style="font-size:8pt;"><span><span class="ltr">ERD-05</span>: الإرسال والتدقيق</span><span class="badge badge-client">10</span></div>
+          <div style="font-size:6.85pt;line-height:1.45;text-align:center;">
+            <span class="code">reports</span> • <span class="code">evaluation_submissions</span> (<span class="ltr">CHECK</span>)<br>
+            <span class="code">internal_review_notes</span> • <span class="code">plan_review_notes</span><br>
+            <span class="code">supervisor_notes</span> • <span class="code">supervision_deficiency_notes</span><br>
+            <span class="code">completion_requests</span> • <span class="code">completion_request_items</span><br>
+            <span class="code">notifications</span> • <span class="code">audit_logs</span> (<span class="ltr">Append-Only</span>)
+          </div>
+        </div>
+        <div class="tier tier-ai" style="flex:1;padding:4px 5px;">
+          <div class="tier-hdr" style="font-size:8pt;"><span><span class="ltr">ERD-06</span>: الذكاء الاصطناعي</span><span class="badge badge-ai">3</span></div>
+          <div style="font-size:6.85pt;line-height:1.48;text-align:center;">
+            <span class="code">ai_analysis</span><br>
+            <span class="ltr" style="font-size:6.2pt;">(evaluation_id, ai_provider)</span><br>
+            <span class="code">ai_recommendations</span><br>
+            <span class="code">ai_evidence_inspections</span><br>
+            <span class="code" style="font-size:6.3pt;">idx_ai_inspections_ver_ind</span><br>
+            <span class="code" style="font-size:6.3pt;">idx_ai_inspections_school_status</span>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </foreignObject>
+</svg>

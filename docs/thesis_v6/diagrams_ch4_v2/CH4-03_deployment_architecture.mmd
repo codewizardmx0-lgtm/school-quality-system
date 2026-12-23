@@ -1,0 +1,46 @@
+%%{init: {'theme':'base', 'themeVariables': {'fontFamily':'Segoe UI, Cairo, Tahoma, sans-serif', 'fontSize':'13px'}}}%%
+flowchart TB
+    %% ===== شكل 4-3: مخطط النشر الفيزيائي للنظام (Physical Deployment Architecture — v1.0.0) =====
+
+    subgraph N1["1. عقدة العميل (Client Browser Node — RTL • HTTPS Only)"]
+        direction LR
+        WEB["حزمة الواجهة الأمامية<br/>React 19.3.1 SPA • Vite 8.3.8 • TypeScript 6.0.3<br/>لا تتصل مباشرةً بقاعدة البيانات أو بمزود الذكاء"]
+        LOCAL["الحالة المحلية<br/>حفظ Bearer Token وتفضيل السمة والوضع الداكن"]
+    end
+
+    subgraph N2["2. عقدة الويب والتطبيق (Web & Application Server Node — Windows / Laragon مرجعي)"]
+        direction TB
+        RP["خادم الويب والوسيط العكسي (Nginx / Apache Reverse Proxy)<br/>توجيه TLS / HTTPS وعزل جذر الويب (public/) عن التخزين والأسرار (.env)"]
+        subgraph N2B[" "]
+            direction LR
+            PHP["بيئة PHP 8.4.20 (FPM) • Laravel 13.39.0<br/>• /api/v1 (231 مساراً + 9 توافقية)<br/>• وسائط الأمان وRBAC ومهلة الخمول (30 د)<br/>• جداول Queue مهيّأة (QUEUE_CONNECTION=database بلا مهام في app/Jobs/)"]
+            ENG["المحركات المحلية والمسار الاحتياطي<br/>• mPDF 8.3.1 • Excel 4.0.6 • ZipArchive<br/>• تشفير AES-256-CBC في AdminBackupController<br/>• deterministic-fallback داخل العقدة"]
+        end
+        RP --> PHP
+        RP --> ENG
+    end
+
+    subgraph N3["3. عقد البيانات والتخزين والتكامل الخارجي"]
+        direction LR
+        DB["3أ. خادم قاعدة البيانات<br/>MySQL 8.4.3 (InnoDB • utf8mb4_unicode_ci)<br/>57 جدولاً: 48 + sessions + 8 Laravel"]
+        FS["3ب. التخزين المحلي المحمي<br/>storage/app/documents (UUID)<br/>storage/app/backups (.enc)<br/>معزول عن public/"]
+        AI["3ج. بوابة AI السحابية (اختيارية)<br/>Gemini AI Studio<br/>Vertex Express (AQ.) • OpenAI-Compatible"]
+    end
+
+    N1 <-->|"HTTPS / TLS (JSON • Multipart • PDF • Excel)"| N2
+    N2 <-->|"TCP / PDO (ACID)"| DB
+    N2 <-->|"Local Disk I/O (خارج جذر الويب)"| FS
+    N2 <-.->|"HTTPS REST (عبر PiiSanitizer)"| AI
+
+    classDef client fill:#EEF3F8,stroke:#1E3A5F,stroke-width:1.6px,color:#0F172A;
+    classDef server fill:#ECF7F4,stroke:#0F5C4D,stroke-width:1.8px,color:#0F172A;
+    classDef ai fill:#FBF4EC,stroke:#7C4A1E,stroke-width:1.5px,stroke-dasharray:5 3,color:#0F172A;
+    classDef data fill:#F1F5F9,stroke:#334155,stroke-width:1.6px,color:#0F172A;
+    class WEB,LOCAL client;
+    class RP,PHP,ENG server;
+    class DB,FS data;
+    class AI ai;
+    style N1 fill:#EEF3F8,stroke:#1E3A5F,stroke-width:2px,color:#1E3A5F
+    style N2 fill:#ECF7F4,stroke:#0F5C4D,stroke-width:2px,color:#0F5C4D
+    style N2B fill:transparent,stroke:none
+    style N3 fill:#F8FAFC,stroke:#64748B,stroke-width:1.2px,color:#334155

@@ -1,0 +1,55 @@
+%%{init: {'theme':'base', 'themeVariables': {'fontFamily':'Segoe UI, Cairo, Tahoma, sans-serif', 'fontSize':'13px', 'primaryColor':'#ECF7F4', 'primaryBorderColor':'#0F5C4D', 'primaryTextColor':'#0F172A', 'lineColor':'#334155'}}}%%
+flowchart TB
+    %% ===== شكل 4-1: الرؤية المعمارية الشاملة للنظام (High-Level 3-Tier Architecture — v1.0.0) =====
+
+    subgraph T1["1. طبقة العرض والعميل — school-eval-web (React 19.3.1 • TypeScript 6.0.3 • Vite 8.3.8)"]
+        direction LR
+        SPA["الواجهة أحادية الصفحة (SPA — RTL)<br/>26 صفحة *Page.tsx<br/>portalRouting.ts (46 مساراً)<br/>Axios 1.21.1 + TanStack Query 5.108.4"]
+        PORTALS["البوابات الخمس المعزولة بالأدوار<br/>مسؤول النظام • إدارة المعايير<br/>المشرف الوزاري • مقيّم المدرسة<br/>مدير المدرسة (قراءة فقط)"]
+    end
+
+    subgraph T2["2. طبقة الخادم ومنطق الأعمال — school-eval-api (PHP 8.4.20 • Laravel 13.39.0)"]
+        direction TB
+        subgraph T2A[" "]
+            direction LR
+            API["الواجهة البرمجية والوسائط<br/>231 مسار /api/v1 (+9 توافقية)<br/>32 متحكماً • 6 وسائط (5 مخصّصة + auth:sanctum)<br/>FormRequests (22) • Policies (5)"]
+            SVC["الخدمات المركزية (21 خدمة فعلية)<br/>12 نطاقية مباشرة (قفل، أوزان، تدقيق، إشعارات وغيرها)<br/>7 خدمات AI/ (تشمل DocxTemplateService)<br/>2 Evaluation/ (GapAnalysisService, StandardsTreeBuilderService)"]
+        end
+        subgraph T2B[" "]
+            direction LR
+            EXP["التقارير والاستجابة الموحّدة<br/>mPDF 8.3.1 • Excel 4.0.6 (9 فئات)<br/>API Resources (7) • ApiResponse"]
+            FB["المسار الاحتياطي (داخل الخادم)<br/>deterministic-fallback<br/>محلياً عند تعذّر السحابة أو غياب المفتاح"]
+            PII["واجهة PiiSanitizer (BR-AI-02)<br/>تمرير مباشر في v1.0.0<br/>أمام السهم السحابي فقط"]
+        end
+    end
+
+    subgraph T3["3. طبقة البيانات والتخزين والتكامل الخارجي"]
+        direction LR
+        DB["3أ. قاعدة البيانات — MySQL 8.4.3<br/>57 جدولاً: 48 نطاقياً + sessions المخصّص + 8 لـ Laravel<br/>InnoDB • utf8mb4 • Append-Only Audit"]
+        DISK["3ب. التخزين الخاص (خارج جذر الويب)<br/>storage/app/documents (UUID)<br/>storage/app/backups (.enc — AES-256-CBC)"]
+        CLOUD["3ج. بوابة AI سحابية اختيارية (External)<br/>Gemini AI Studio<br/>Vertex Express (AQ.) • OpenAI-Compatible"]
+    end
+
+    %% الروابط المنفصلة حسب البروتوكول
+    T1 <-->|"HTTPS / JSON (camelCase • Bearer Token)"| T2
+    SVC -->|"عند فشل أو غياب المفتاح"| FB
+    SVC --> PII
+    T2 <-->|"TCP / PDO (ACID)"| DB
+    T2 <-->|"Local Disk I/O"| DISK
+    PII <-.->|"HTTPS REST (اختياري)"| CLOUD
+
+    %% لوحة الألوان المعتمدة عالية التباين
+    classDef client fill:#EEF3F8,stroke:#1E3A5F,stroke-width:1.8px,color:#0F172A;
+    classDef server fill:#ECF7F4,stroke:#0F5C4D,stroke-width:1.8px,color:#0F172A;
+    classDef ai fill:#FBF4EC,stroke:#7C4A1E,stroke-width:1.6px,stroke-dasharray:5 3,color:#0F172A;
+    classDef data fill:#F1F5F9,stroke:#334155,stroke-width:1.8px,color:#0F172A;
+
+    class SPA,PORTALS client;
+    class API,SVC,EXP server;
+    class FB,PII,CLOUD ai;
+    class DB,DISK data;
+    style T1 fill:#EEF3F8,stroke:#1E3A5F,stroke-width:2px,color:#1E3A5F
+    style T2 fill:#ECF7F4,stroke:#0F5C4D,stroke-width:2.2px,color:#0F5C4D
+    style T3 fill:#F8FAFC,stroke:#64748B,stroke-width:1.2px,color:#334155
+    style T2A fill:transparent,stroke:none
+    style T2B fill:transparent,stroke:none

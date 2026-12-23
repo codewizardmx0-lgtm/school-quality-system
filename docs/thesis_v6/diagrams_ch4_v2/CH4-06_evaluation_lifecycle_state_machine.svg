@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="15.4cm" height="8.33cm" viewBox="0 0 582 315">
+  <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #ffffff;
+  font-family: 'Segoe UI', 'Cairo', 'IBM Plex Sans Arabic', 'Tahoma', sans-serif;
+  color: #0F172A;
+  direction: rtl;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  width: 100%;
+  background: #ffffff;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid #CBD5E1;
+}
+.ltr { direction: ltr; unicode-bidi: isolate; white-space: nowrap; display: inline-block; }
+.code {
+  font-family: 'Consolas', 'Segoe UI', monospace;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-size: 0.91em;
+  font-weight: 600;
+}
+.nw { white-space: nowrap; }
+.title-bar {
+  text-align: center;
+  border-bottom: 2px solid #0F5C4D;
+  padding-bottom: 4px;
+  margin-bottom: 1px;
+}
+.title-bar h1 {
+  font-size: 11.2pt;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.28;
+}
+.title-bar p {
+  font-size: 8.3pt;
+  font-weight: 600;
+  color: #334155;
+  margin-top: 2px;
+  line-height: 1.25;
+}
+.tier {
+  border-radius: 6px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tier-client { background: #EEF3F8; border: 1.6px solid #1E3A5F; }
+.tier-server { background: #ECF7F4; border: 1.8px solid #0F5C4D; }
+.tier-ai { background: #FBF4EC; border: 1.5px dashed #7C4A1E; }
+.tier-data { background: #F1F5F9; border: 1.6px solid #334155; }
+.tier-err { background: #FEF2F2; border: 1.5px solid #991B1B; }
+.tier-hdr {
+  font-size: 8.9pt;
+  font-weight: 700;
+  line-height: 1.25;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid rgba(15,23,42,0.14);
+  padding-bottom: 2.5px;
+}
+.tier-client .tier-hdr { color: #1E3A5F; }
+.tier-server .tier-hdr { color: #0F5C4D; }
+.tier-ai .tier-hdr { color: #7C4A1E; }
+.tier-data .tier-hdr { color: #334155; }
+.tier-err .tier-hdr { color: #991B1B; }
+.card {
+  background: #ffffff;
+  border: 1.2px solid #94A3B8;
+  border-radius: 5px;
+  padding: 4px 6px;
+  font-size: 7.7pt;
+  line-height: 1.38;
+}
+.card-client { border-color: #1E3A5F; }
+.card-server { border-color: #0F5C4D; }
+.card-ai { border-color: #7C4A1E; }
+.card-ai-dash { border: 1.3px dashed #7C4A1E; background: #FFFBF5; }
+.card-data { border-color: #334155; }
+.card-err { border-color: #991B1B; background: #FFFBFB; }
+.card-title { font-weight: 700; font-size: 8.2pt; margin-bottom: 2px; line-height: 1.25; }
+.c-client { color: #1E3A5F; }
+.c-server { color: #0F5C4D; }
+.c-ai { color: #7C4A1E; }
+.c-data { color: #334155; }
+.c-err { color: #991B1B; font-weight: 700; }
+.badge {
+  display: inline-block;
+  font-size: 6.9pt;
+  font-weight: 700;
+  padding: 1.5px 5px;
+  border-radius: 3px;
+  background: #0F5C4D;
+  color: #ffffff;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.badge-client { background: #1E3A5F; }
+.badge-ai { background: #7C4A1E; }
+.badge-data { background: #334155; }
+.badge-err { background: #991B1B; }
+.badge-soft { background: #E2E8F0; color: #0F172A; border: 1px solid #64748B; }
+.row { display: flex; flex-direction: row; gap: 6px; align-items: stretch; }
+.col { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
+.chip {
+  font-size: 7.2pt;
+  font-weight: 600;
+  background: #F8FAFC;
+  border: 1px solid #64748B;
+  border-radius: 3px;
+  padding: 1.5px 4.5px;
+  color: #0F172A;
+  white-space: nowrap;
+}
+.arrow-h {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 7.2pt;
+  font-weight: 700;
+  flex-shrink: 0;
+  min-width: 22px;
+}
+.ul { padding-right: 12px; }
+.ul li { margin-bottom: 1.5px; }
+.tiny { font-size: 7.35pt; line-height: 1.38; }
+</style>
+  <foreignObject x="0" y="0" width="582" height="315">
+    <div xmlns="http://www.w3.org/1999/xhtml" dir="rtl" style="width:582px;background:#fff;">
+    <div class="canvas" style="gap:5px;">
+      <div class="title-bar">
+        <h1>مخطط آلة الحالة لدورة حياة مخرج التقييم والاستكمال <span class="ltr">(State Machine)</span></h1>
+        <p>قفل التعديل <span class="ltr">(EvaluationLockChecker — BR-SCH-03)</span> • سقف <b>3</b> محاولات إرسال • <span class="nw">الإغلاق الإشرافي <span class="ltr">(BR-MIN-03)</span></span></p>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:3px;padding:6px 5px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:6px;">
+        <div style="width:16px;height:16px;border-radius:50%;background:#0F172A;flex-shrink:0;"></div>
+        
+  <div class="arrow-h">
+    <span style="font-size:6.6pt;color:#0F5C4D;white-space:nowrap;margin-bottom:1px;line-height:1;">فتح</span>
+    <svg width="20" height="12" viewBox="0 0 20 12">
+      <line x1="19" y1="6" x2="7" y2="6" stroke="#0F5C4D" stroke-width="2"/>
+      <polygon points="8.5,1.5 8.5,10.5 1,6" fill="#0F5C4D"/>
+    </svg>
+  </div>
+        <div class="card card-client" style="flex:1;text-align:center;padding:6px 4px;">
+          <div class="card-title c-client">قيد الإعداد</div>
+          <div class="code" style="font-size:7pt;">InProgress / Draft</div>
+          <div class="tiny">تحرير كامل للمقيّم</div>
+        </div>
+        
+  <div class="arrow-h">
+    <span style="font-size:6.6pt;color:#0F5C4D;white-space:nowrap;margin-bottom:1px;line-height:1;">إرسال (1–3)</span>
+    <svg width="20" height="12" viewBox="0 0 20 12">
+      <line x1="19" y1="6" x2="7" y2="6" stroke="#0F5C4D" stroke-width="2"/>
+      <polygon points="8.5,1.5 8.5,10.5 1,6" fill="#0F5C4D"/>
+    </svg>
+  </div>
+        <div class="card card-server" style="flex:0.96;text-align:center;padding:6px 4px;">
+          <div class="card-title c-server">مُسلَّم للوزارة</div>
+          <div class="code" style="font-size:7.2pt;">Submitted</div>
+          <div class="tiny">مقفل ضد التعديل</div>
+        </div>
+        
+  <div class="arrow-h">
+    <span style="font-size:6.6pt;color:#0F5C4D;white-space:nowrap;margin-bottom:1px;line-height:1;">بدء المراجعة</span>
+    <svg width="20" height="12" viewBox="0 0 20 12">
+      <line x1="19" y1="6" x2="7" y2="6" stroke="#0F5C4D" stroke-width="2"/>
+      <polygon points="8.5,1.5 8.5,10.5 1,6" fill="#0F5C4D"/>
+    </svg>
+  </div>
+        <div class="card card-server" style="flex:1.08;text-align:center;padding:6px 4px;">
+          <div class="card-title c-server">قيد المراجعة الإشرافية</div>
+          <div class="code" style="font-size:7.2pt;">UnderReview</div>
+          <div class="tiny">فحص + ملاحظات</div>
+        </div>
+        
+  <div class="arrow-h">
+    <span style="font-size:6.6pt;color:#334155;white-space:nowrap;margin-bottom:1px;line-height:1;">إغلاق المراجعة</span>
+    <svg width="20" height="12" viewBox="0 0 20 12">
+      <line x1="19" y1="6" x2="7" y2="6" stroke="#334155" stroke-width="2"/>
+      <polygon points="8.5,1.5 8.5,10.5 1,6" fill="#334155"/>
+    </svg>
+  </div>
+        <div class="card card-data" style="flex:0.96;text-align:center;padding:6px 4px;border:2.4px double #0F172A;background:#EEF2F6;">
+          <div class="card-title c-data">مكتمل / مغلق</div>
+          <div class="code" style="font-size:7.2pt;">Completed</div>
+          <div class="tiny">أرشفة نهائية مقفلة</div>
+        </div>
+      </div>
+
+      <div class="tier tier-ai" style="padding:5px 7px;background:#FFFBF5;">
+        <div style="display:flex;align-items:center;gap:4px;">
+          <div class="card card-ai" style="flex:0.95;text-align:center;">
+            <div class="card-title c-ai">من <span class="code">UnderReview</span></div>
+            <div class="tiny">طلب استكمال (أقل من 3 محاولات)</div>
+          </div>
+          
+  <div class="arrow-h">
+    <span style="font-size:6.6pt;color:#7C4A1E;white-space:nowrap;margin-bottom:1px;line-height:1;">فتح جزئي</span>
+    <svg width="20" height="12" viewBox="0 0 20 12">
+      <line x1="19" y1="6" x2="7" y2="6" stroke="#7C4A1E" stroke-width="2"/>
+      <polygon points="8.5,1.5 8.5,10.5 1,6" fill="#7C4A1E"/>
+    </svg>
+  </div>
+          <div class="card card-ai-dash" style="flex:1.28;text-align:center;">
+            <div class="card-title c-ai">استكمال جزئي — <span class="code">NeedsCompletion</span></div>
+            <div class="tiny">تعديل البنود المفتوحة فقط ضمن المهلة</div>
+          </div>
+          
+  <div class="arrow-h">
+    <span style="font-size:6.6pt;color:#0F5C4D;white-space:nowrap;margin-bottom:1px;line-height:1;">resubmit</span>
+    <svg width="20" height="12" viewBox="0 0 20 12">
+      <line x1="19" y1="6" x2="7" y2="6" stroke="#0F5C4D" stroke-width="2"/>
+      <polygon points="8.5,1.5 8.5,10.5 1,6" fill="#0F5C4D"/>
+    </svg>
+  </div>
+          <div class="card card-server" style="flex:1.15;text-align:center;">
+            <div class="card-title c-server">العودة الإلزامية إلى <span class="code">Submitted</span></div>
+            <div class="tiny">ثم <span class="ltr">UnderReview → Completed</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="gap:6px;">
+        <div class="tier tier-data" style="flex:1;padding:4px 7px;">
+          <div class="tier-hdr" style="font-size:8.2pt;"><span>ضوابط الاستكمال الجزئي</span></div>
+          <ul class="ul tiny">
+            <li>يُفتح التعديل حصراً في <span class="code">completion_request_items</span>.</li>
+            <li>قيد الفحص: <span class="code" style="font-size:6.8pt;">chk_completion_item_indicator</span>.</li>
+            <li>لا ينتقل <span class="code">NeedsCompletion</span> مباشرةً إلى <span class="code">Completed</span>.</li>
+          </ul>
+        </div>
+        <div class="tier tier-server" style="flex:1;padding:4px 7px;">
+          <div class="tier-hdr" style="font-size:8.2pt;"><span>قواعد الحوكمة والتدقيق</span></div>
+          <ul class="ul tiny">
+            <li>سقف المحاولات: <b>3</b> في <span class="code">evaluation_submissions</span>.</li>
+            <li><b><span class="ltr">BR-MIN-03</span>:</b> «إغلاق المراجعة (مكتمل)» لا «اعتماد».</li>
+            <li>التدوين في <span class="code">audit_logs</span> والإشعار عبر <span class="code">NotificationService</span>.</li>
+          </ul>
+        </div>
+      </div>
+    </div></div>
+  </foreignObject>
+</svg>

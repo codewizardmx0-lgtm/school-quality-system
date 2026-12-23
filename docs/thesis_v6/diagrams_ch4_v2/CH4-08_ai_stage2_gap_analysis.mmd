@@ -1,0 +1,32 @@
+%%{init: {'theme':'base', 'themeVariables': {'fontFamily':'Segoe UI, Cairo, Tahoma, sans-serif', 'fontSize':'12px'}}}%%
+flowchart TB
+    %% ===== شكل 4-8: خط أنابيب الذكاء الاصطناعي — المرحلة الثانية: تحليل الفجوات والمراجعة البشرية =====
+
+    subgraph PIPE["مسار التحليل واقتراح المبادرات (GapAnalysisService — POST /api/v1/ai/analyses)"]
+        direction LR
+        I1["1. مدخلات التحليل<br/>درجات ومبررات المقيّم<br/>واصفات المستوى 3<br/>نتائج المرحلة 1 (اختياري)"]
+        I2["2. كشف التناقضات (حتمي)<br/>EvaluationAuditService<br/>قواعد case_1..case_6<br/>يستدعي GapAnalysisService حالة case_6:<br/>درجة 2 فأكثر وشاهد أقل من 60%"]
+        I3["3. صياغة المبادرات<br/>PiiSanitizer (تمرير v1.0.0)<br/>↓ AiGatewayService<br/>Gemini • Vertex AQ. • OpenAI-Compat<br/>أو deterministic-fallback"]
+        I4["4. الحفظ المبدئي<br/>ai_analysis • ai_recommendations<br/>strength | improvement | draft<br/>PendingReview"]
+        I1 --> I2 --> I3 --> I4
+    end
+
+    subgraph GATE["5. بوابة المراجعة البشرية الإلزامية (PATCH /api/v1/ai/recommendations/{id} — BR-AI-01)"]
+        direction LR
+        G1["قبول أو تعديل بشري شامل<br/>Accepted / Modified<br/>تُدرج في improvement_actions"]
+        G2["تجاهل التوصية<br/>Ignored<br/>تبقى للأثر التاريخي دون إدراج"]
+        G3["اطلاع المشرف الوزاري<br/>وضع القراءة فقط (Read-Only)<br/>دون تعديل أو إقرار آلي (BR-MIN-03)"]
+    end
+
+    I4 -->|"إلزامية قبل الإدراج بالخطة"| GATE
+
+    classDef client fill:#EEF3F8,stroke:#1E3A5F,stroke-width:1.6px,color:#0F172A;
+    classDef server fill:#ECF7F4,stroke:#0F5C4D,stroke-width:1.6px,color:#0F172A;
+    classDef ai fill:#FFFBF5,stroke:#7C4A1E,stroke-width:1.5px,stroke-dasharray:5 3,color:#0F172A;
+    classDef data fill:#F1F5F9,stroke:#334155,stroke-width:1.6px,color:#0F172A;
+    class I1 client;
+    class I2,G1 server;
+    class I3,G3 ai;
+    class I4,G2 data;
+    style PIPE fill:transparent,stroke:none
+    style GATE fill:#ECF7F4,stroke:#0F5C4D,stroke-width:1.8px,color:#0F5C4D

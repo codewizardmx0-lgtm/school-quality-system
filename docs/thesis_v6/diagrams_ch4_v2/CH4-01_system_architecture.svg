@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="15.4cm" height="13.76cm" viewBox="0 0 582 520">
+  <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #ffffff;
+  font-family: 'Segoe UI', 'Cairo', 'IBM Plex Sans Arabic', 'Tahoma', sans-serif;
+  color: #0F172A;
+  direction: rtl;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  width: 100%;
+  background: #ffffff;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid #CBD5E1;
+}
+.ltr { direction: ltr; unicode-bidi: isolate; white-space: nowrap; display: inline-block; }
+.code {
+  font-family: 'Consolas', 'Segoe UI', monospace;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-size: 0.91em;
+  font-weight: 600;
+}
+.nw { white-space: nowrap; }
+.title-bar {
+  text-align: center;
+  border-bottom: 2px solid #0F5C4D;
+  padding-bottom: 4px;
+  margin-bottom: 1px;
+}
+.title-bar h1 {
+  font-size: 11.2pt;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.28;
+}
+.title-bar p {
+  font-size: 8.3pt;
+  font-weight: 600;
+  color: #334155;
+  margin-top: 2px;
+  line-height: 1.25;
+}
+.tier {
+  border-radius: 6px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tier-client { background: #EEF3F8; border: 1.6px solid #1E3A5F; }
+.tier-server { background: #ECF7F4; border: 1.8px solid #0F5C4D; }
+.tier-ai { background: #FBF4EC; border: 1.5px dashed #7C4A1E; }
+.tier-data { background: #F1F5F9; border: 1.6px solid #334155; }
+.tier-err { background: #FEF2F2; border: 1.5px solid #991B1B; }
+.tier-hdr {
+  font-size: 8.9pt;
+  font-weight: 700;
+  line-height: 1.25;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid rgba(15,23,42,0.14);
+  padding-bottom: 2.5px;
+}
+.tier-client .tier-hdr { color: #1E3A5F; }
+.tier-server .tier-hdr { color: #0F5C4D; }
+.tier-ai .tier-hdr { color: #7C4A1E; }
+.tier-data .tier-hdr { color: #334155; }
+.tier-err .tier-hdr { color: #991B1B; }
+.card {
+  background: #ffffff;
+  border: 1.2px solid #94A3B8;
+  border-radius: 5px;
+  padding: 4px 6px;
+  font-size: 7.7pt;
+  line-height: 1.38;
+}
+.card-client { border-color: #1E3A5F; }
+.card-server { border-color: #0F5C4D; }
+.card-ai { border-color: #7C4A1E; }
+.card-ai-dash { border: 1.3px dashed #7C4A1E; background: #FFFBF5; }
+.card-data { border-color: #334155; }
+.card-err { border-color: #991B1B; background: #FFFBFB; }
+.card-title { font-weight: 700; font-size: 8.2pt; margin-bottom: 2px; line-height: 1.25; }
+.c-client { color: #1E3A5F; }
+.c-server { color: #0F5C4D; }
+.c-ai { color: #7C4A1E; }
+.c-data { color: #334155; }
+.c-err { color: #991B1B; font-weight: 700; }
+.badge {
+  display: inline-block;
+  font-size: 6.9pt;
+  font-weight: 700;
+  padding: 1.5px 5px;
+  border-radius: 3px;
+  background: #0F5C4D;
+  color: #ffffff;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.badge-client { background: #1E3A5F; }
+.badge-ai { background: #7C4A1E; }
+.badge-data { background: #334155; }
+.badge-err { background: #991B1B; }
+.badge-soft { background: #E2E8F0; color: #0F172A; border: 1px solid #64748B; }
+.row { display: flex; flex-direction: row; gap: 6px; align-items: stretch; }
+.col { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
+.chip {
+  font-size: 7.2pt;
+  font-weight: 600;
+  background: #F8FAFC;
+  border: 1px solid #64748B;
+  border-radius: 3px;
+  padding: 1.5px 4.5px;
+  color: #0F172A;
+  white-space: nowrap;
+}
+.arrow-h {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 7.2pt;
+  font-weight: 700;
+  flex-shrink: 0;
+  min-width: 22px;
+}
+.ul { padding-right: 12px; }
+.ul li { margin-bottom: 1.5px; }
+.tiny { font-size: 7.35pt; line-height: 1.38; }
+</style>
+  <foreignObject x="0" y="0" width="582" height="520">
+    <div xmlns="http://www.w3.org/1999/xhtml" dir="rtl" style="width:582px;background:#fff;">
+    <div class="canvas">
+      <div class="title-bar">
+        <h1>الرؤية المعمارية الشاملة للنظام <span class="ltr">(High-Level 3-Tier Architecture)</span></h1>
+        <p>معمارية عميل-خادم مفصولة <span class="ltr">(Decoupled Client-Server REST — v1.0.0)</span></p>
+      </div>
+
+      <!-- Tier 1: Client -->
+      <div class="tier tier-client">
+        <div class="tier-hdr">
+          <span>1. طبقة العرض والعميل <span class="ltr">(school-eval-web)</span></span>
+          <span class="badge badge-client ltr">React 19.3.1 • TS 6.0.3 • Vite 8.3.8</span>
+        </div>
+        <div class="row">
+          <div class="card card-client" style="flex:1.15;">
+            <div class="card-title c-client">الواجهة أحادية الصفحة <span class="ltr">(SPA — RTL)</span></div>
+            <div><b>26</b> صفحة <span class="code">*Page.tsx</span> • <span class="code">portalRouting.ts</span> (<b>46</b> مساراً)</div>
+            <div><span class="code">Axios 1.21.1</span> + <span class="code">TanStack Query 5.108.4</span></div>
+          </div>
+          <div class="card card-client" style="flex:1;">
+            <div class="card-title c-client">البوابات الخمس المعزولة بالأدوار</div>
+            <div class="chips" style="justify-content:flex-start;margin-top:2px;">
+              <span class="chip">مسؤول النظام</span>
+              <span class="chip">إدارة المعايير</span>
+              <span class="chip">المشرف الوزاري</span>
+              <span class="chip">مقيّم المدرسة</span>
+              <span class="chip">المدير (قراءة)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:center;align-items:center;gap:6px;padding:1px 0;">
+        <svg width="20" height="22" viewBox="0 0 20 22">
+          <polygon points="5,6 15,6 10,1" fill="#1E3A5F"/>
+          <line x1="10" y1="5" x2="10" y2="17" stroke="#1E3A5F" stroke-width="2"/>
+          <polygon points="5,16 15,16 10,21" fill="#0F5C4D"/>
+        </svg>
+        <span style="font-size:7.9pt;font-weight:700;color:#1E3A5F;"><span class="ltr">HTTPS / JSON (camelCase • Bearer Token)</span></span>
+      </div>
+
+      <!-- Tier 2: Server -->
+      <div class="tier tier-server">
+        <div class="tier-hdr">
+          <span>2. طبقة الخادم ومنطق الأعمال <span class="ltr">(school-eval-api)</span></span>
+          <span class="badge ltr">PHP 8.4.20 • Laravel 13.39.0</span>
+        </div>
+        <div class="row">
+          <div class="card card-server" style="flex:0.95;">
+            <div class="card-title c-server">الواجهة البرمجية والوسائط</div>
+            <div><b>231</b> مسار <span class="code">/api/v1</span> (+<b>9</b> توافقية) • <b>32</b> متحكماً</div>
+            <div><b>6</b> وسائط (<span class="ltr">5</span> مخصّصة + <span class="code">auth:sanctum</span>)</div>
+            <div><span class="code">FormRequests (22)</span> • <span class="code">Policies (5)</span></div>
+          </div>
+          <div class="card card-server" style="flex:1.25;">
+            <div class="card-title c-server">الخدمات المركزية (<b>21</b> خدمة فعلية)</div>
+            <div>• <b>12</b> خدمة نطاقية مباشرة (قفل التقييم، الأوزان، التدقيق، الإشعارات، وغيرها)</div>
+            <div>• <b>7</b> خدمات <span class="code">AI/</span> (تشمل <span class="code">DocxTemplateService</span>)</div>
+            <div>• خدمتا <span class="code">Evaluation/</span> (<span class="code">GapAnalysisService</span> و <span class="code">StandardsTreeBuilderService</span>)</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="card card-server" style="flex:1.15;">
+            <div class="card-title c-server">التقارير والاستجابة الموحّدة</div>
+            <div><span class="code">mPDF 8.3.1</span> • <span class="code">Excel 4.0.6</span> (<b>9</b> فئات) • <span class="code">API Resources (7)</span> • <span class="code">ApiResponse</span></div>
+          </div>
+          <div class="card card-ai-dash" style="flex:0.9;">
+            <div class="card-title c-ai">المسار الاحتياطي (داخل الخادم)</div>
+            <div><span class="code">deterministic-fallback</span> محلياً داخل الخادم عند تعذّر السحابة</div>
+          </div>
+          <div class="card card-ai" style="flex:0.75;">
+            <div class="card-title c-ai">واجهة <span class="code">PiiSanitizer</span></div>
+            <div>تمرير مباشر <span class="ltr">v1.0.0</span> أمام السهم السحابي فقط</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 SEPARATED PROTOCOL ARROWS -->
+      <div class="row" style="gap:6px;align-items:flex-start;padding:0;">
+        <div style="flex:1.08;display:flex;justify-content:center;">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;">
+    <svg width="20" height="26" viewBox="0 0 20 26">
+      <polygon points="5,7 15,7 10,1" fill="#334155"/>
+      <line x1="10" y1="6" x2="10" y2="20" stroke="#334155" stroke-width="2" />
+      <polygon points="5,19 15,19 10,25" fill="#334155"/>
+    </svg>
+    <div style="font-size:7.4pt;font-weight:700;color:#334155;text-align:center;line-height:1.18;margin-top:1px;"><span class="ltr">TCP / PDO (ACID)</span></div>
+  </div></div>
+        <div style="flex:1.08;display:flex;justify-content:center;">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;">
+    <svg width="20" height="26" viewBox="0 0 20 26">
+      <polygon points="5,7 15,7 10,1" fill="#0F5C4D"/>
+      <line x1="10" y1="6" x2="10" y2="20" stroke="#0F5C4D" stroke-width="2" />
+      <polygon points="5,19 15,19 10,25" fill="#0F5C4D"/>
+    </svg>
+    <div style="font-size:7.4pt;font-weight:700;color:#0F5C4D;text-align:center;line-height:1.18;margin-top:1px;"><span class="ltr">Local Disk I/O</span></div>
+  </div></div>
+        <div style="flex:1.04;display:flex;justify-content:center;">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;">
+    <svg width="20" height="26" viewBox="0 0 20 26">
+      <polygon points="5,7 15,7 10,1" fill="#7C4A1E"/>
+      <line x1="10" y1="6" x2="10" y2="20" stroke="#7C4A1E" stroke-width="2" stroke-dasharray="3.5 2.5"/>
+      <polygon points="5,19 15,19 10,25" fill="#7C4A1E"/>
+    </svg>
+    <div style="font-size:7.4pt;font-weight:700;color:#7C4A1E;text-align:center;line-height:1.18;margin-top:1px;"><span class="ltr">HTTPS REST</span><div style="font-size:6.8pt;font-weight:600;color:#334155;">عبر PiiSanitizer فقط</div></div>
+  </div></div>
+      </div>
+
+      <!-- Tier 3 -->
+      <div class="row" style="gap:6px;">
+        <div class="tier tier-data" style="flex:1.08;padding:4px 6px;">
+          <div class="tier-hdr" style="font-size:8.3pt;"><span>3أ. قاعدة البيانات</span><span class="badge badge-data ltr">MySQL 8.4.3</span></div>
+          <div style="font-size:7.5pt;line-height:1.35;">
+            <div><b>57</b> جدولاً: <b>48</b> نطاقياً + <span class="code">sessions</span> + <b>8</b> لـ <span class="ltr">Laravel</span></div>
+            <div class="ltr" style="font-size:7.1pt;color:#334155;">InnoDB • utf8mb4 • Append-Only Audit</div>
+          </div>
+        </div>
+        <div class="tier tier-server" style="flex:1.08;padding:4px 6px;border-width:1.5px;">
+          <div class="tier-hdr" style="font-size:8.3pt;"><span>3ب. التخزين الخاص</span><span class="badge">خارج الويب</span></div>
+          <div style="font-size:7.35pt;line-height:1.35;">
+            <div>الشواهد (<span class="ltr">UUID</span>): <span class="code">storage/app/documents</span></div>
+            <div>النسخ (<span class="ltr">.enc</span>): <span class="code">storage/app/backups</span></div>
+          </div>
+        </div>
+        <div class="tier tier-ai" style="flex:1.04;padding:4px 6px;">
+          <div class="tier-hdr" style="font-size:8.3pt;"><span>3ج. ذكاء سحابي اختياري</span><span class="badge badge-ai ltr">External</span></div>
+          <div style="font-size:7.35pt;line-height:1.35;">
+            <div class="ltr">Gemini AI Studio</div>
+            <div class="ltr">Vertex Express (AQ.) • OpenAI-Compat</div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </foreignObject>
+</svg>

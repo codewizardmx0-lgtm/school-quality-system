@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="15.4cm" height="7.75cm" viewBox="0 0 582 293">
+  <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #ffffff;
+  font-family: 'Segoe UI', 'Cairo', 'IBM Plex Sans Arabic', 'Tahoma', sans-serif;
+  color: #0F172A;
+  direction: rtl;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  width: 100%;
+  background: #ffffff;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid #CBD5E1;
+}
+.ltr { direction: ltr; unicode-bidi: isolate; white-space: nowrap; display: inline-block; }
+.code {
+  font-family: 'Consolas', 'Segoe UI', monospace;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-size: 0.91em;
+  font-weight: 600;
+}
+.nw { white-space: nowrap; }
+.title-bar {
+  text-align: center;
+  border-bottom: 2px solid #0F5C4D;
+  padding-bottom: 4px;
+  margin-bottom: 1px;
+}
+.title-bar h1 {
+  font-size: 11.2pt;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.28;
+}
+.title-bar p {
+  font-size: 8.3pt;
+  font-weight: 600;
+  color: #334155;
+  margin-top: 2px;
+  line-height: 1.25;
+}
+.tier {
+  border-radius: 6px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tier-client { background: #EEF3F8; border: 1.6px solid #1E3A5F; }
+.tier-server { background: #ECF7F4; border: 1.8px solid #0F5C4D; }
+.tier-ai { background: #FBF4EC; border: 1.5px dashed #7C4A1E; }
+.tier-data { background: #F1F5F9; border: 1.6px solid #334155; }
+.tier-err { background: #FEF2F2; border: 1.5px solid #991B1B; }
+.tier-hdr {
+  font-size: 8.9pt;
+  font-weight: 700;
+  line-height: 1.25;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid rgba(15,23,42,0.14);
+  padding-bottom: 2.5px;
+}
+.tier-client .tier-hdr { color: #1E3A5F; }
+.tier-server .tier-hdr { color: #0F5C4D; }
+.tier-ai .tier-hdr { color: #7C4A1E; }
+.tier-data .tier-hdr { color: #334155; }
+.tier-err .tier-hdr { color: #991B1B; }
+.card {
+  background: #ffffff;
+  border: 1.2px solid #94A3B8;
+  border-radius: 5px;
+  padding: 4px 6px;
+  font-size: 7.7pt;
+  line-height: 1.38;
+}
+.card-client { border-color: #1E3A5F; }
+.card-server { border-color: #0F5C4D; }
+.card-ai { border-color: #7C4A1E; }
+.card-ai-dash { border: 1.3px dashed #7C4A1E; background: #FFFBF5; }
+.card-data { border-color: #334155; }
+.card-err { border-color: #991B1B; background: #FFFBFB; }
+.card-title { font-weight: 700; font-size: 8.2pt; margin-bottom: 2px; line-height: 1.25; }
+.c-client { color: #1E3A5F; }
+.c-server { color: #0F5C4D; }
+.c-ai { color: #7C4A1E; }
+.c-data { color: #334155; }
+.c-err { color: #991B1B; font-weight: 700; }
+.badge {
+  display: inline-block;
+  font-size: 6.9pt;
+  font-weight: 700;
+  padding: 1.5px 5px;
+  border-radius: 3px;
+  background: #0F5C4D;
+  color: #ffffff;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.badge-client { background: #1E3A5F; }
+.badge-ai { background: #7C4A1E; }
+.badge-data { background: #334155; }
+.badge-err { background: #991B1B; }
+.badge-soft { background: #E2E8F0; color: #0F172A; border: 1px solid #64748B; }
+.row { display: flex; flex-direction: row; gap: 6px; align-items: stretch; }
+.col { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
+.chip {
+  font-size: 7.2pt;
+  font-weight: 600;
+  background: #F8FAFC;
+  border: 1px solid #64748B;
+  border-radius: 3px;
+  padding: 1.5px 4.5px;
+  color: #0F172A;
+  white-space: nowrap;
+}
+.arrow-h {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 7.2pt;
+  font-weight: 700;
+  flex-shrink: 0;
+  min-width: 22px;
+}
+.ul { padding-right: 12px; }
+.ul li { margin-bottom: 1.5px; }
+.tiny { font-size: 7.35pt; line-height: 1.38; }
+</style>
+  <foreignObject x="0" y="0" width="582" height="293">
+    <div xmlns="http://www.w3.org/1999/xhtml" dir="rtl" style="width:582px;background:#fff;">
+    <div class="canvas" style="gap:4px;">
+      <div class="title-bar">
+        <h1>مخطط تدفق المصادقة وإدارة الجلسات والعزل المؤسسي <span class="ltr">(Auth, RBAC &amp; Isolation)</span></h1>
+        <p>الترتيب الفعلي للوسائط في <span class="code">routes/api.php</span> و<span class="code">bootstrap/app.php</span> — حماية <span class="ltr">Anti-ID Enumeration</span></p>
+      </div>
+
+      <div class="row" style="align-items:center;gap:3px;">
+        <div class="tier tier-client" style="flex:1;padding:5px 6px;">
+          <div class="tier-hdr" style="font-size:8.3pt;"><span>1. تسجيل الدخول</span><span class="badge badge-client ltr">Public</span></div>
+          <div class="tiny">
+            <div class="code" style="font-size:6.9pt;">POST /api/v1/auth/login</div>
+            <div>خارج <span class="code" style="font-size:6.9pt;">check.maintenance</span></div>
+            <div>حماية <span class="ltr">Throttle</span> • تدوين <span class="code">audit_logs</span></div>
+          </div>
+        </div>
+        
+  <div class="arrow-h">
+    <span style="font-size:6.6pt;color:#0F5C4D;white-space:nowrap;margin-bottom:1px;line-height:1;">نجاح</span>
+    <svg width="20" height="12" viewBox="0 0 20 12">
+      <line x1="19" y1="6" x2="7" y2="6" stroke="#0F5C4D" stroke-width="2"/>
+      <polygon points="8.5,1.5 8.5,10.5 1,6" fill="#0F5C4D"/>
+    </svg>
+  </div>
+        <div class="tier tier-server" style="flex:1;padding:5px 6px;">
+          <div class="tier-hdr" style="font-size:8.3pt;"><span>2. تدوير الجلسة الواحدة</span></div>
+          <div class="tiny">
+            <div>إغلاق الجلسات النشطة السابقة</div>
+            <div>إصدار <span class="ltr">Sanctum 4.3.3 Token</span></div>
+            <div>تجزئة <span class="ltr">SHA-256</span> في <span class="code">sessions</span></div>
+          </div>
+        </div>
+        
+  <div class="arrow-h">
+    <span style="font-size:6.6pt;color:#0F5C4D;white-space:nowrap;margin-bottom:1px;line-height:1;">طلب محمي</span>
+    <svg width="20" height="12" viewBox="0 0 20 12">
+      <line x1="19" y1="6" x2="7" y2="6" stroke="#0F5C4D" stroke-width="2"/>
+      <polygon points="8.5,1.5 8.5,10.5 1,6" fill="#0F5C4D"/>
+    </svg>
+  </div>
+        <div class="tier tier-server" style="flex:1.05;padding:5px 6px;">
+          <div class="tier-hdr" style="font-size:8.3pt;"><span>3. المصادقة والخمول</span><span class="badge badge-err ltr">401</span></div>
+          <div class="tiny">
+            <div>1) <span class="code">auth:sanctum</span> ← <span class="c-err">401</span></div>
+            <div>2) <span class="code" style="font-size:6.9pt;">EnforceSessionTimeout</span></div>
+            <div>مهلة خمول <b>30</b> دقيقة ← <span class="c-err">401</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;padding-left:38px;">
+        <div style="width:31%;display:flex;justify-content:center;">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;">
+    <svg width="20" height="19" viewBox="0 0 20 19">
+      <line x1="10" y1="0" x2="10" y2="12" stroke="#0F5C4D" stroke-width="2" />
+      <polygon points="4.5,10 15.5,10 10,18" fill="#0F5C4D"/>
+    </svg>
+    <div style="font-size:7.3pt;font-weight:700;color:#0F5C4D;text-align:center;line-height:1.15;margin-top:1px;">جلسة نشطة</div>
+  </div></div>
+      </div>
+
+      <div class="row" style="align-items:center;gap:5px;">
+        <div class="tier tier-server" style="flex:1.18;padding:5px 7px;">
+          <div class="tier-hdr" style="font-size:8.3pt;"><span>4. فحص الصيانة والتفويض <span class="ltr">(RBAC)</span></span><span class="badge badge-err ltr">503 / 403</span></div>
+          <div class="tiny">
+            <div>3) <span class="code">CheckMaintenanceMode</span>: غير <span class="code">admin</span> ← <span class="c-err">503</span></div>
+            <div>4) <span class="code">CheckRole / CheckPermission</span>: 5 أدوار و19 صلاحية ← <span class="c-err">403</span></div>
+          </div>
+        </div>
+        
+  <div class="arrow-h">
+    <span style="font-size:6.6pt;color:#991B1B;white-space:nowrap;margin-bottom:1px;line-height:1;">مصرّح</span>
+    <svg width="20" height="12" viewBox="0 0 20 12">
+      <line x1="19" y1="6" x2="7" y2="6" stroke="#991B1B" stroke-width="2"/>
+      <polygon points="8.5,1.5 8.5,10.5 1,6" fill="#991B1B"/>
+    </svg>
+  </div>
+        <div class="tier tier-err" style="flex:0.96;padding:5px 7px;">
+          <div class="tier-hdr" style="font-size:8.3pt;"><span>5. العزل المؤسسي</span><span class="badge badge-err ltr">404</span></div>
+          <div class="tiny">
+            <div>سياسات <span class="code">Policies (5)</span> • عزل المدرسة/المحافظة</div>
+            <div>مورد مدرسة أخرى ← <span class="c-err"><span class="ltr">404 Not Found</span></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="gap:5px;">
+        <div class="card card-server" style="flex:1.12;font-size:7.2pt;">
+          <b class="c-server">الاستجابة الصادرة — <span class="code">SecurityHeadersMiddleware</span></b><br>
+          <span class="ltr">DENY • nosniff • Referrer-Policy • HSTS</span> (في الإنتاج)
+        </div>
+        <div class="card card-data" style="flex:0.98;font-size:7.2pt;">
+          <b class="c-data">توضيح <span class="code">blocked_ips</span>:</b>
+          كاش إداري داخل <span class="code">AdminSecurityController</span> للعرض فقط (غير مفعّل في <span class="code">login</span>)
+        </div>
+      </div>
+    </div></div>
+  </foreignObject>
+</svg>

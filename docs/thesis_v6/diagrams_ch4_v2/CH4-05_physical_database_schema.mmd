@@ -1,0 +1,32 @@
+%%{init: {'theme':'base', 'themeVariables': {'fontFamily':'Segoe UI, Cairo, Tahoma, sans-serif', 'fontSize':'12px'}}}%%
+flowchart TB
+    %% ===== شكل 4-5: النظرة العامة للمخطط الفيزيائي لقاعدة البيانات (57 جدولاً نشطاً — MySQL 8.4.3) =====
+
+    FW["البنية التشغيلية والترحيل لإطار Laravel 13 (8 جداول)<br/>migrations • personal_access_tokens • password_reset_tokens<br/>cache • cache_locks • jobs • job_batches • failed_jobs"]
+
+    subgraph ROW1[" "]
+        direction LR
+        E1["ERD-01: الهوية والمدارس (13 جدولاً)<br/>governorates • directorates • schools<br/>school_staff_metrics • school_enrollment_metrics<br/>school_facilities • ministries • users<br/>roles • permissions • user_roles • role_permissions<br/>sessions (مخصّص)"]
+        E2["ERD-02: الإطار المعياري (9 جداول)<br/>standard_versions • standards • sub_standards<br/>indicators • score_levels<br/>indicator_score_descriptors<br/>indicator_evidence_requirements<br/>verification_tools • indicator_verification_methods"]
+        E3["ERD-03: التقييم والشواهد (10 جداول)<br/>evaluation_cycles • cycle_participations<br/>evaluations (UNIQUE) • evaluation_results • notes<br/>evaluation_result_verification_methods<br/>school_documents • attachments<br/>document_versions (RESTRICT)<br/>evidence_links (UNIQUE + action_id)"]
+    end
+
+    subgraph ROW2[" "]
+        direction LR
+        E4["ERD-04: خطط التحسين (4 جداول)<br/>improvement_areas (CHECK)<br/>improvement_plans (parent_plan_id)<br/>plan_improvement_areas (Comp. PK)<br/>improvement_actions (Comp. FK)"]
+        E5["ERD-05: الإرسال والتدقيق (10 جداول)<br/>reports • evaluation_submissions (CHECK)<br/>internal_review_notes • plan_review_notes<br/>supervisor_notes • supervision_deficiency_notes<br/>completion_requests • completion_request_items<br/>notifications • audit_logs (Append-Only)"]
+        E6["ERD-06: الذكاء الاصطناعي (3 جداول)<br/>ai_analysis (evaluation_id, ai_provider)<br/>ai_recommendations<br/>ai_evidence_inspections<br/>idx_ai_inspections_ver_ind<br/>idx_ai_inspections_school_status"]
+    end
+
+    FW ~~~ ROW1 ~~~ ROW2
+
+    classDef data fill:#F1F5F9,stroke:#334155,stroke-width:1.6px,color:#0F172A;
+    classDef client fill:#EEF3F8,stroke:#1E3A5F,stroke-width:1.6px,color:#0F172A;
+    classDef server fill:#ECF7F4,stroke:#0F5C4D,stroke-width:1.6px,color:#0F172A;
+    classDef ai fill:#FBF4EC,stroke:#7C4A1E,stroke-width:1.6px,stroke-dasharray:5 3,color:#0F172A;
+    class FW,E4 data;
+    class E1,E5 client;
+    class E2,E3 server;
+    class E6 ai;
+    style ROW1 fill:transparent,stroke:none
+    style ROW2 fill:transparent,stroke:none
