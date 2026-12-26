@@ -170,6 +170,9 @@
                     قطاع التوجيه والمناهج • إدارة الجودة
                 </td>
                 <td class="header-center">
+                    @if(file_exists(public_path('images/erteqa-mark.png')))
+                        <img src="{{ public_path('images/erteqa-mark.png') }}" alt="شعار منصة ارتقاء" style="height: 36px; margin-bottom: 3px;" /><br>
+                    @endif
                     <h1>منصة ارتقاء للتقييم الذاتي والتحسين المدرسي</h1>
                     <h2>التقرير التنفيذي الشامل للجاهزية والمدارس</h2>
                 </td>

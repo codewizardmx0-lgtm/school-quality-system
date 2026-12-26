@@ -304,7 +304,9 @@ class EvaluationReportService
         $school = $evaluation->school;
 
         $uniqueDocumentsCount = \App\Models\SchoolDocument::where('school_id', $evaluation->school_id)->count();
-        $requirementsTarget = \App\Models\IndicatorEvidenceRequirement::count() ?: 278;
+        $requirementsTarget = \App\Models\IndicatorEvidenceRequirement::query()
+            ->when($versionId, fn($q) => $q->where('standard_version_id', $versionId))
+            ->count() ?: 278;
 
         return [
             'system_name'            => config('reports.system_name', 'نظام إدارة الجودة والتقويم والاعتماد المدرسي - منصة ارتقاء'),

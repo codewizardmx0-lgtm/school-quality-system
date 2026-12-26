@@ -144,14 +144,21 @@ export const Sidebar: React.FC<{ activeTab: string; onSelectTab: (tab: string) =
               width: '42px',
               height: '42px',
               borderRadius: theme.radii.lg,
-              background: theme.colors.gradients.primaryButton,
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #E2E8F0',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: theme.shadows.emeraldGlow,
+              boxShadow: '0 2px 6px rgba(15, 23, 42, 0.08)',
+              padding: '3px',
+              flexShrink: 0,
             }}
           >
-            <ShieldCheck size={22} color={theme.colors.neutral.white} />
+            <img
+              src="/erteqa-mark.png"
+              alt="شعار منصة ارتقاء"
+              style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+            />
           </div>
           <div>
             <div

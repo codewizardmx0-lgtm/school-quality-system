@@ -256,15 +256,21 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                 width: '38px',
                 height: '38px',
                 borderRadius: '10px',
-                background: 'var(--brand-gradient)',
+                backgroundColor: '#FFFFFF',
+                border: '1px solid rgba(255, 255, 255, 0.16)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: 'var(--brand-glow)',
+                padding: '3px',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)',
                 flexShrink: 0,
               }}
             >
-              <ShieldCheck size={22} color="#FFFFFF" />
+              <img
+                src="/erteqa-mark.png"
+                alt="شعار منصة ارتقاء"
+                style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+              />
             </div>
 
             {(!isCollapsed || isMobile) && (
@@ -636,22 +642,27 @@ export const EvaluatorSidebar: React.FC<EvaluatorSidebarProps> = ({
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   🏫 {user?.school?.schoolName || 'المدرسة المسجلة'}
                 </span>
-                {standardVersionNumber && (
-                  <span
-                    style={{
-                      fontSize: '10px',
-                      padding: '1px 6px',
-                      borderRadius: '999px',
-                      backgroundColor: '#1E293B',
-                      color: '#CBD5E1',
-                      fontWeight: 700,
-                      flexShrink: 0,
-                    }}
-                    title={`وثيقة المعايير المعتمدة: v${standardVersionNumber}`}
-                  >
-                    v{standardVersionNumber}
-                  </span>
-                )}
+                {standardVersionNumber && (() => {
+                  const versionLabel = standardVersionNumber.startsWith('v')
+                    ? standardVersionNumber
+                    : `v${standardVersionNumber}`;
+                  return (
+                    <span
+                      style={{
+                        fontSize: '10px',
+                        padding: '1px 6px',
+                        borderRadius: '999px',
+                        backgroundColor: '#1E293B',
+                        color: '#CBD5E1',
+                        fontWeight: 700,
+                        flexShrink: 0,
+                      }}
+                      title={`وثيقة المعايير المعتمدة: ${versionLabel}`}
+                    >
+                      {versionLabel}
+                    </span>
+                  );
+                })()}
               </div>
 
               {/* Glowing System Status Indicator */}

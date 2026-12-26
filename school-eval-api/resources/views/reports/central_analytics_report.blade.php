@@ -179,6 +179,9 @@
                 الإدارة العامة لضمان الجودة
             </td>
             <td class="header-title" style="width: 50%; vertical-align: middle;">
+                @if(file_exists(public_path('images/erteqa-mark.png')))
+                    <img src="{{ public_path('images/erteqa-mark.png') }}" alt="شعار منصة ارتقاء" style="height: 38px; margin-bottom: 3px;" /><br>
+                @endif
                 <h1>منصة ارتقاء للتقييم والتحسين المدرسي</h1>
                 <h2>التقرير التحليلي المركزي لمؤشرات الجودة المدرسية</h2>
                 <div style="font-size: 8pt; color: #0f766e; margin-top: 2px;">

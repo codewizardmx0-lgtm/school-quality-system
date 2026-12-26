@@ -185,6 +185,9 @@
                 قطاع معايير الاعتماد المدرسي والجودة
             </td>
             <td class="header-title" style="width: 50%;">
+                @if(file_exists(public_path('images/erteqa-mark.png')))
+                    <img src="{{ public_path('images/erteqa-mark.png') }}" alt="شعار منصة ارتقاء" style="height: 40px; margin-bottom: 4px;" /><br>
+                @endif
                 <h1>{{ $system_name }}</h1>
                 <h2>بطاقة تقويم المدرسة الرسمية</h2>
             </td>

@@ -97,21 +97,24 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div
             style={{
-              width: '36px',
-              height: '36px',
+              width: '38px',
+              height: '38px',
               borderRadius: '10px',
-              background: 'var(--brand-gradient)',
+              backgroundColor: '#FFFFFF',
+              border: '1px solid rgba(255, 255, 255, 0.16)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#FFFFFF',
-              fontWeight: 800,
-              fontSize: '1.15rem',
-              boxShadow: 'var(--brand-glow)',
+              padding: '3px',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)',
               flexShrink: 0,
             }}
           >
-            {SYSTEM_SHORT_NAME[0]}
+            <img
+              src="/erteqa-mark.png"
+              alt="شعار منصة ارتقاء"
+              style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+            />
           </div>
           {(!isCollapsed || isMobile) && (
             <div style={{ display: 'flex', flexDirection: 'column' }}>

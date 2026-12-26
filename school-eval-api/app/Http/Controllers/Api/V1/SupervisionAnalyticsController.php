@@ -412,7 +412,7 @@ class SupervisionAnalyticsController extends Controller
             $stdPercentageAttainment = round(($stdMeanScore / 3.0) * 100, 1);
 
             $totalWeightSum += $weight;
-            $totalWeightedScore += ($stdPercentageAttainment * ($weight / 100));
+            $totalWeightedScore += ($stdPercentageAttainment * $weight);
 
             if ($stdMeanScore > $highestScore) {
                 $highestScore = $stdMeanScore;
@@ -437,7 +437,7 @@ class SupervisionAnalyticsController extends Controller
 
             $standardsMeans[] = [
                 'standardId'           => $std->standard_id,
-                'code'                 => "STD-0{$std->standard_id}",
+                'code'                 => $std->code ?? "STD-{$std->standard_id}",
                 'name'                 => $std->name,
                 'weight'               => $weight,
                 'meanScore'            => $stdMeanScore,

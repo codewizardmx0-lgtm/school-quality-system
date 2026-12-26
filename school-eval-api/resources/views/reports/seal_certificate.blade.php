@@ -128,6 +128,9 @@
                 </div>
             </td>
             <td class="header-title" style="width: 50%; vertical-align: middle;">
+                @if(file_exists(public_path('images/erteqa-logo.png')))
+                    <img src="{{ public_path('images/erteqa-logo.png') }}" alt="شعار منصة ارتقاء" style="height: 62px; margin-bottom: 4px;" /><br>
+                @endif
                 <h1>منصة ارتقاء للتقويم المدرسي</h1>
                 <h2>شهادة الختم الرقمي وإشعار التسليم الرسمي</h2>
             </td>

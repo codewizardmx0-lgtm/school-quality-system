@@ -81,7 +81,7 @@ class EvaluatorApiController extends Controller
         } catch (\Throwable $e) {
             $evidencesCount = EvidenceLink::where('evaluation_id', $evaluation->evaluation_id)->count();
         }
-        $targetEvidencesCount = \App\Models\IndicatorEvidenceRequirement::count() ?: 278;
+        $targetEvidencesCount = \App\Models\IndicatorEvidenceRequirement::where('standard_version_id', $version->version_id)->count() ?: 278;
         $uniqueDocumentsCount = SchoolDocument::where('school_id', $evaluation->school_id)->count();
         $coveredIndicatorsCount = EvidenceLink::where('evaluation_id', $evaluation->evaluation_id)
             ->distinct('indicator_id')
