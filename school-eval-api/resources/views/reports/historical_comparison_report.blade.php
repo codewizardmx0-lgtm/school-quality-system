@@ -146,6 +146,9 @@
                 قطاع المناهج والتوجيه
             </td>
             <td style="width: 50%;" class="header-title">
+                @if(file_exists(public_path('images/erteqa-mark.png')))
+                    <img src="{{ public_path('images/erteqa-mark.png') }}" alt="شعار منصة ارتقاء" style="height: 38px; margin-bottom: 3px;" /><br>
+                @endif
                 <h1>منصة ارتقاء للتقييم الذاتي والتحسين المدرسي</h1>
                 <h2>تقرير المقارنة التاريخية التراكمية لمسار النمو المدرسي (FR-SUP-18)</h2>
             </td>

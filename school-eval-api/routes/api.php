@@ -22,6 +22,24 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
 
     // --------------------------------------------------------------------------
+    // بيانات عامة لشاشة تسجيل الدخول (Public Metadata)
+    // --------------------------------------------------------------------------
+    Route::get('/public/active-cycle', function () {
+        $cycle = \App\Models\EvaluationCycle::where('status', 'Active')->latest('cycle_id')->first()
+            ?? \App\Models\EvaluationCycle::latest('cycle_id')->first();
+
+        return \App\Http\Responses\ApiResponse::success(
+            $cycle ? [
+                'cycleId'      => $cycle->cycle_id,
+                'name'         => $cycle->name,
+                'academicYear' => $cycle->academic_year,
+                'status'       => $cycle->status,
+            ] : null,
+            'تم جلب بيانات الدورة النشطة.'
+        );
+    })->name('api.v1.public.active-cycle');
+
+    // --------------------------------------------------------------------------
     // مسارات المصادقة العامة (Public Auth Routes)
     // --------------------------------------------------------------------------
     Route::prefix('auth')->group(function () {

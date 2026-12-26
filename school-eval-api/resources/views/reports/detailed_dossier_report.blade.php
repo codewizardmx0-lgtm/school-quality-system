@@ -197,6 +197,9 @@
                     الإدارة العامة للجودة والاعتماد المدرسي
                 </td>
                 <td style="width: 38%; text-align: center;">
+                    @if(file_exists(public_path('images/erteqa-mark.png')))
+                        <img src="{{ public_path('images/erteqa-mark.png') }}" alt="شعار منصة ارتقاء" style="height: 32px; margin-bottom: 2px;" /><br>
+                    @endif
                     <div style="color: #0f766e; font-size: 12.5pt; font-weight: bold;">استمارة التقرير المفصلة للتقييم الذاتي</div>
                     <div style="color: #334155; font-size: 8.5pt;">ملف الاعتماد المدرسي الشامل (Detailed Dossier)</div>
                 </td>
