@@ -132,6 +132,11 @@ class SupervisionCentralReportsFeatureTest extends TestCase
         $this->assertCount(7, $data['standardsMeans'], 'يجب أن تحتوي التحليلات على المعايير السبعة الوطنية بالضبط.');
         $totalWeight = array_sum(array_column($data['standardsMeans'], 'weight'));
         $this->assertEquals(100.0, (float)$totalWeight, 'مجموع أوزان المعايير السبعة يجب أن يعادل 100%.');
+        $this->assertSame(
+            ['STD-01', 'STD-02', 'STD-03', 'STD-04', 'STD-05', 'STD-06', 'STD-07'],
+            array_column($data['standardsMeans'], 'code'),
+            'يجب استخدام رمز المعيار الفعلي (STD-01..STD-07) بدلاً من standard_id.'
+        );
 
         // تحقق من وجود مصفوفة المؤشرات الشاملة
         $this->assertNotEmpty($data['allIndicatorsMeans'], 'يجب تضمين مصفوفة المؤشرات الوطنية.');
@@ -239,5 +244,58 @@ class SupervisionCentralReportsFeatureTest extends TestCase
         $content = $response->getContent();
         $this->assertNotEmpty($content);
         $this->assertStringStartsWith('%PDF-', $content, 'يجب أن يكون ناتج التصدير دفق ملف PDF ثنائي صالح يبدأ بترويسة %PDF-');
+    }
+
+    /**
+     * 6. اختبار دقة احتساب متوسط الأداء الموزون ونسبة التحقق الإجمالية (منع القسمة المزدوجة على 100).
+     */
+    public function test_central_analytics_calculates_weighted_average_without_double_division(): void
+    {
+        Sanctum::actingAs($this->supervisorCentral);
+
+        $version = StandardVersion::where('status', 'Active')->first() ?? StandardVersion::first();
+        $cycle = EvaluationCycle::create([
+            'academic_year'       => '2025/2026-WAVG',
+            'name'                => 'دورة اختبار المتوسط الموزون',
+            'status'              => 'Active',
+            'version_id'          => $version?->version_id ?? 1,
+            'start_date'          => Carbon::now()->subDays(10)->toDateString(),
+            'end_date'            => Carbon::now()->addDays(60)->toDateString(),
+            'max_completion_days' => 14,
+        ]);
+
+        $eval = Evaluation::create([
+            'school_id'          => $this->schoolAmana->school_id,
+            'cycle_id'           => $cycle->cycle_id,
+            'status'             => 'Submitted',
+            'created_by_user_id' => $this->supervisorCentral->user_id,
+            'created_at'         => now(),
+        ]);
+
+        $indicators = \App\Models\Indicator::whereHas('subStandard.standard', function ($q) use ($version) {
+            $q->where('version_id', $version?->version_id ?? 1);
+        })->get();
+
+        $this->assertNotEmpty($indicators);
+
+        foreach ($indicators as $indicator) {
+            EvaluationResult::create([
+                'evaluation_id'       => $eval->evaluation_id,
+                'indicator_id'        => $indicator->indicator_id,
+                'standard_version_id' => $version?->version_id ?? 1,
+                'evaluator_user_id'   => $this->supervisorCentral->user_id,
+                'completion_status'   => 'Completed',
+                'score'               => 2, // 66.7% of 3.0
+            ]);
+        }
+
+        $response = $this->getJson('/api/v1/supervision/reports/analytics?cycle_id=' . $cycle->cycle_id . '&school_ids=' . $this->schoolAmana->school_id);
+        $response->assertStatus(200);
+
+        $scopeSummary = $response->json('data.scopeSummary');
+        $this->assertEquals(66.7, (float) $scopeSummary['overallPercentage']);
+        $this->assertEquals(2.0, (float) $scopeSummary['averageScore']);
+        $this->assertEquals(66.7, (float) $response->json('data.summaryStats.overallCompliancePercentage'));
+        $this->assertEquals(2.0, (float) $response->json('data.summaryStats.nationalMeanScore'));
     }
 }

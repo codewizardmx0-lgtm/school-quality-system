@@ -47,7 +47,10 @@ class GapAnalysisService
 
         $evidenceLinks = EvidenceLink::where('evaluation_id', $evaluation->evaluation_id)->get();
         $evidencesCount = $evidenceLinks->count();
-        $requirementsTarget = IndicatorEvidenceRequirement::count() ?: 278;
+        $standardVersionId = $evaluation->cycle?->version_id;
+        $requirementsTarget = IndicatorEvidenceRequirement::query()
+            ->when($standardVersionId, fn ($q) => $q->where('standard_version_id', $standardVersionId))
+            ->count() ?: 278;
 
         // جلب آخر نتائج المرحلة الأولى (فحص الشواهد بالذكاء الاصطناعي) للشواهد المرتبطة بهذه المدرسة
         $versionIds = $evidenceLinks->pluck('document_version_id')->filter()->unique()->values()->all();

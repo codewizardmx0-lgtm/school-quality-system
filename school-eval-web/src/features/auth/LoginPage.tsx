@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from './AuthContext';
 import { ForgotPasswordModal } from './ForgotPasswordModal';
 import { ColorModeToggle } from '../../components/ui/ColorModeToggle';
+import { apiClient } from '../../api/client';
 import { theme } from '../../styles/theme';
 import { SYSTEM_FULL_NAME, SYSTEM_TAGLINE, SYSTEM_DESCRIPTION } from '../../constants/systemConstants';
 import {
@@ -34,6 +35,23 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const [activeCycleYear, setActiveCycleYear] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    let isMounted = true;
+    apiClient<{ academicYear?: string } | null>('/public/active-cycle')
+      .then((res) => {
+        if (isMounted && res?.data?.academicYear) {
+          setActiveCycleYear(res.data.academicYear);
+        }
+      })
+      .catch(() => {
+        // Fallback silently to SYSTEM_FULL_NAME without hardcoded year
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // استجابة العرض على الهواتف والشاشات الصغيرة (Samsung / Mobile Responsive)
   const [isMobile, setIsMobile] = useState<boolean>(() => {
@@ -139,7 +157,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
                 }}
               >
                 {/* موضع اللوجو الرسمي لمنصة ارتقاء */}
-                <Building2 size={32} color="var(--brand-primary)" />
+                <img
+                  src="/erteqa-mark.png"
+                  alt="شعار منصة ارتقاء"
+                  style={{ width: '40px', height: '40px', objectFit: 'contain' }}
+                />
               </div>
               <div>
                 <h1
@@ -577,7 +599,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateToReset }) => {
                 fontWeight: theme.typography.fontWeights.semibold,
               }}
             >
-              {SYSTEM_FULL_NAME} — دورة 2026/2027
+              {activeCycleYear ? `${SYSTEM_FULL_NAME} — دورة ${activeCycleYear}` : SYSTEM_FULL_NAME}
             </span>
           </div>
 

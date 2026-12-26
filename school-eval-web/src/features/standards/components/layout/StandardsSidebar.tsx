@@ -113,15 +113,21 @@ export const StandardsSidebar: React.FC<StandardsSidebarProps> = ({
               width: '40px',
               height: '40px',
               borderRadius: '12px',
-              background: 'var(--brand-gradient)',
+              backgroundColor: '#FFFFFF',
+              border: '1px solid rgba(255, 255, 255, 0.16)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              padding: '3px',
               flexShrink: 0,
-              boxShadow: 'var(--brand-glow)',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)',
             }}
           >
-            <Award size={20} color="#FFFFFF" />
+            <img
+              src="/erteqa-mark.png"
+              alt="شعار منصة ارتقاء"
+              style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+            />
           </div>
 
           {(!isCollapsed || isMobile) && (

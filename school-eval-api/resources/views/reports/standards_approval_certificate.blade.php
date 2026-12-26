@@ -136,6 +136,9 @@
                 مجلس الاعتماد وضمان الجودة
             </td>
             <td style="width: 50%;" class="header-title">
+                @if(file_exists(public_path('images/erteqa-logo.png')))
+                    <img src="{{ public_path('images/erteqa-logo.png') }}" alt="شعار منصة ارتقاء" style="height: 62px; margin-bottom: 4px;" /><br>
+                @endif
                 <h1>وثيقة إقرار واعتماد المعايير الوطنية</h1>
                 <h2>منصة ارتقاء للتقويم الذاتي والاعتماد المدرسي</h2>
             </td>
